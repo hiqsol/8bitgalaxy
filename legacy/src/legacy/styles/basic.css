@@ -8,6 +8,7 @@
 @import 'slots.css';
 @import 'notes.css';
 @import 'tokens.css';
+@import 'decks.css';
 
 body {
     font-family: "Open Sans", serif;

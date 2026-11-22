@@ -1,0 +1,63 @@
+/* The two basic decks, as the Deck gallery draws them: Human on white, the legacy look on white;
+   Alien on black, its colors made for black. The second legacy player, the Martian, plays the black deck.
+   The legacy app, the pixel perfect look and bin/deckview all load this file. */
+.Card.Human {
+    background-color: #fff;
+}
+
+.Card:is(.Alien, .Martian) {
+    background-color: #000;
+    border-color: #555;
+}
+
+.Card:is(.Alien, .Martian) .Attack { color: #ff5a4e; }
+.Card:is(.Alien, .Martian) .Colonization { color: #4be06a; }
+.Card:is(.Alien, .Martian) .Production { color: #ffb52e; }
+.Card:is(.Alien, .Martian) .Science { color: #6fa8ff; }
+.Card:is(.Alien, .Martian) .None { color: rgba(220, 220, 220, 0.8); }
+.Card:is(.Alien, .Martian) .Spec.Extracost .Value { color: #fff; }
+.Card:is(.Alien, .Martian) .Spec.Level .Value { color: #fff; }
+.Card:is(.Alien, .Martian) .Spec.Level .Value.Attack { background-color: rgba(255, 50, 40, 0.6); }
+.Card:is(.Alien, .Martian) .Spec.Level .Value.Colonization { background-color: rgba(40, 200, 70, 0.6); }
+.Card:is(.Alien, .Martian) .Spec.Level .Value.Production { background-color: rgba(230, 150, 0, 0.7); }
+.Card:is(.Alien, .Martian) .Spec.Level .Value.Science { background-color: rgba(60, 110, 255, 0.7); }
+.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value { color: #fff !important; }
+.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Attack { background-color: rgba(255, 50, 40, 0.35); }
+.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Colonization { background-color: rgba(40, 200, 70, 0.35); }
+.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Production { background-color: rgba(230, 150, 0, 0.45); }
+.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Science { background-color: rgba(60, 110, 255, 0.45); }
+
+/* Type images in the pale color of the Class, the Human ones are in specs.css */
+.Card:is(.Alien, .Martian).Industrial .Image .lni { color: rgba(230, 150, 0, 0.45); }
+.Card:is(.Alien, .Martian).Social .Image .lni { color: rgba(40, 200, 70, 0.45); }
+.Card:is(.Alien, .Martian).Hyperstructure .Image .lni { color: rgba(190, 110, 255, 0.5); }
+.Card:is(.Alien, .Martian).Tool .Image .lni { color: rgba(200, 200, 200, 0.4); }
+
+/* a face down black card: light stripes, the dark ones of backs.css don't show on black */
+.Card:is(.Alien, .Martian).Turned.Altered .Back1,
+.Card:is(.Alien, .Martian).Turned:not(.Altered) .Back2 {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.0),
+      rgba(255, 255, 255, 0.0) 15px,
+      rgba(255, 255, 255, 0.3) 15px,
+      rgba(255, 255, 255, 0.3) 30px
+    );
+}
+
+/* a third Prerequisite: the legacy card has places for two */
+.Spec.Require3 .Value {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+    line-height: 45px;
+    font-weight: 100;
+    color: #000 !important;
+}
+.Spec.Require3 .Value.Attack { background-color: rgba(255, 0, 0, 0.2); }
+.Spec.Require3 .Value.Colonization { background-color: rgba(0, 255, 0, 0.2); }
+.Spec.Require3 .Value.Science { background-color: rgba(0, 0, 255, 0.2); }
+.Spec.Require3 .Value.Production { background-color: rgba(255, 235, 0, 0.7); }
+.Unit .Spec.Require3 .Value { top: 180px; border-bottom-right-radius: 12px; }
+.Structure .Spec.Require3 .Value { left: 310px; top: 150px; border-bottom-right-radius: 12px; }

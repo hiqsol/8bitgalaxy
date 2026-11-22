@@ -20,9 +20,9 @@ WIKI = next((ROOT / d for d in ('rules', 'docs') if (ROOT / d / 'Cards/Deck.md')
 DECK = WIKI / 'Cards/Deck.md'
 CATALOG = WIKI / 'Concepts/Technology.md'
 TEMPLATE = Path(__file__).resolve().with_name('deckview.html')
-# cards are drawn as the legacy version draws them: its DOM, its CSS as is, the type images of the client
+# cards are drawn as the legacy version draws them: its DOM, its CSS as is with the two decks, the type images of the client
 LEGACY_STYLES = ROOT / 'legacy/src/legacy/styles'
-LEGACY_CSS = ('cards.css', 'specs.css', '8bitfont.css')
+LEGACY_CSS = ('cards.css', 'specs.css', 'decks.css', '8bitfont.css')
 ICONS = ROOT / 'packages/client/src/icons.ts'
 # the new Type images: game-icons.net glyphs, listed with their credits in the README there
 IMAGES = ROOT / 'public/images/types'

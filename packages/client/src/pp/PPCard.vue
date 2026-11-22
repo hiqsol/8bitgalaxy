@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { cardWord } from '../format';
 import { game } from '../session';
 import { cardMarks, clickCard, ui } from '../ui';
-import { HOMES, KLASS_NAMES, M, TYPE_IMAGES } from './legacy';
+import { HOMES, KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, TYPE_IMAGES } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
 // the Normal Specs are the strong End, the Alternative the weak one, Altered is the weak End up.
@@ -30,6 +30,12 @@ const marks = computed(() => (props.show ? [] : cardMarks(props.uid).map((m) => 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */
 const plus = (v: string) => (v.length === 1 ? `+${v}` : v);
 const words = (list: Ability[]) => list.map(cardWord).join(' ');
+/** as the Deck gallery: a combined Ability is smaller to stay on the card, the font is 1em a letter */
+function fit(text: string, spec: 'Power' | 'Cooperation') {
+  const shape = unit.value ? 'Unit' : 'Structure';
+  const width = SPEC_WIDTH[shape];
+  return text.length * SPEC_FONT[spec][shape] > width ? { fontSize: `${Math.floor(width / text.length)}px` } : undefined;
+}
 
 const ENDS: { end: EndName; specs: string }[] = [
   { end: 'strong', specs: 'Normal' },
@@ -94,7 +100,8 @@ function onLeave() {
     <span class="Back1" />
     <span class="Back2" />
     <div class="Image">
-      <div class="Klass lni" :class="def && TYPE_IMAGES[def.type] ? `lni-${TYPE_IMAGES[def.type]}` : ''">
+      <div class="Klass lni">
+        <span v-if="def" style="display: contents" v-html="TYPE_IMAGES[def.type]" />
         <template v-if="show">
           <div v-for="(n, i) in NOTES.Type" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
         </template>
@@ -120,7 +127,7 @@ function onLeave() {
           </div>
         </div>
         <div v-if="def[end].primary.length" class="Spec Power">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]">
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(words(def[end].primary), 'Power')">
             {{ words(def[end].primary) }}
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
@@ -128,7 +135,7 @@ function onLeave() {
           </div>
         </div>
         <div v-if="def[end].secondary.length" class="Spec Cooperation">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]">
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(plus(words(def[end].secondary)), 'Cooperation')">
             {{ plus(words(def[end].secondary)) }}
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Secondary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
@@ -136,7 +143,7 @@ function onLeave() {
           </div>
         </div>
         <template v-if="end === 'strong'">
-          <div v-for="(p, i) in def.prerequisites.slice(0, 2)" :key="i" class="Spec" :class="`Require${i + 1}`">
+          <div v-for="(p, i) in def.prerequisites.slice(0, 3)" :key="i" class="Spec" :class="`Require${i + 1}`">
             <div class="Value" :class="KLASS_NAMES[p.klass]">{{ p.level }}</div>
           </div>
         </template>

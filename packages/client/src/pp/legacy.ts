@@ -1,4 +1,10 @@
 import type { CardType } from '@8bitgalaxy/engine';
+import heroImage from '$images/types/astronaut-helmet.svg?raw';
+import baseImage from '$images/types/defense-satellite.svg?raw';
+import shipImage from '$images/types/jet-fighter.svg?raw';
+import colonyImage from '$images/types/moon-orbit.svg?raw';
+import hyperstructureImage from '$images/types/portal.svg?raw';
+import toolImage from '$images/types/spanner.svg?raw';
 // Positions of the legacy drawers (legacy/src/legacy/js/DivDrawer), in their unit of 50 board
 // pixels, the legacy CSS zooms the board to 0.3. Computed as the drawers do, so they match.
 
@@ -108,5 +114,16 @@ export function pileOffset(k: number, n: number, folded: boolean): number {
 }
 
 export const KLASS_NAMES = { M: 'Attack', C: 'Colonization', P: 'Production', S: 'Science' } as const;
-/** no image yet for Hyperstructure and Tool, not dealt in the first duel */
-export const TYPE_IMAGES: Partial<Record<CardType, string>> = { Hero: 'user', Ship: 'rocket', Base: 'codepen', Colony: 'world' };
+/** CardDrawer.drawImage: the game-icons.net SVG of the Type, see public/images/types */
+export const TYPE_IMAGES: Record<CardType, string> = {
+  Hero: heroImage,
+  Ship: shipImage,
+  Base: baseImage,
+  Colony: colonyImage,
+  Hyperstructure: hyperstructureImage,
+  Tool: toolImage,
+};
+
+/** The width of the Power and Cooperation Values (specs.css) and their font size in the 8bit font */
+export const SPEC_WIDTH = { Unit: 245, Structure: 345 } as const;
+export const SPEC_FONT = { Power: { Unit: 30, Structure: 33 }, Cooperation: { Unit: 30, Structure: 30 } } as const;

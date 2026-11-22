@@ -6,7 +6,7 @@
 <title>Deck Gallery</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-<!-- the legacy card styles as is: legacy/src/legacy/styles, inlined by bin/deckview -->
+<!-- the legacy card styles as is, the two decks in decks.css: legacy/src/legacy/styles, inlined by bin/deckview -->
 <style id="legacy">/*LEGACY_CSS*/</style>
 <style>
 :root {
@@ -74,30 +74,6 @@ table { border-collapse: collapse; }
 .grid td.empty { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--chip) 6px 7px); }
 
 /* card: the legacy Card at half size as in its Show box; sizes below are in its board pixels */
-/* the two basic decks: Human white, the legacy look on white; Alien black, its colors made for black */
-.Card.Human { background-color: #fff; }
-.Card.Alien { background-color: #000; border-color: #555; }
-.Alien .Attack { color: #ff5a4e; }
-.Alien .Colonization { color: #4be06a; }
-.Alien .Production { color: #ffb52e; }
-.Alien .Science { color: #6fa8ff; }
-.Alien .None { color: rgba(220, 220, 220, 0.8); }
-.Alien .Spec.Extracost .Value { color: #fff; }
-.Alien .Spec.Level .Value { color: #fff; }
-.Alien .Spec.Level .Value.Attack { background-color: rgba(255, 50, 40, 0.6); }
-.Alien .Spec.Level .Value.Colonization { background-color: rgba(40, 200, 70, 0.6); }
-.Alien .Spec.Level .Value.Production { background-color: rgba(230, 150, 0, 0.7); }
-.Alien .Spec.Level .Value.Science { background-color: rgba(60, 110, 255, 0.7); }
-.Card.Alien .Spec:is(.Require1, .Require2, .Require3) .Value { color: #fff !important; }
-.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Attack { background-color: rgba(255, 50, 40, 0.35); }
-.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Colonization { background-color: rgba(40, 200, 70, 0.35); }
-.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Production { background-color: rgba(230, 150, 0, 0.45); }
-.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Science { background-color: rgba(60, 110, 255, 0.45); }
-/* Type images in the pale color of the Class, the Human ones are legacy's */
-.Card.Alien.Industrial .Image .lni { color: rgba(230, 150, 0, 0.45); }
-.Card.Alien.Social .Image .lni { color: rgba(40, 200, 70, 0.45); }
-.Card.Alien.Hyperstructure .Image .lni { color: rgba(190, 110, 255, 0.5); }
-.Card.Alien.Tool .Image .lni { color: rgba(200, 200, 200, 0.4); }
 .images { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .images figure { margin: 0; display: flex; gap: 6px; align-items: center; }
 .images svg { width: 28px; height: 28px; fill: var(--ink); }
@@ -106,15 +82,6 @@ table { border-collapse: collapse; }
 .cell .Card:hover { box-shadow: 0 0 20px var(--accent); }
 .cell .Card.dim { opacity: .18; }
 .cell .Card.hl { box-shadow: 0 0 0 6px var(--accent); }
-/* a third Prerequisite: the legacy card has places for two */
-.Spec.Require3 .Value { position: absolute; width: 40px; height: 40px; font-size: 25px; line-height: 45px;
-  font-weight: 100; color: #000 !important; }
-.Spec.Require3 .Value.Attack { background-color: rgba(255, 0, 0, 0.2); }
-.Spec.Require3 .Value.Colonization { background-color: rgba(0, 255, 0, 0.2); }
-.Spec.Require3 .Value.Science { background-color: rgba(0, 0, 255, 0.2); }
-.Spec.Require3 .Value.Production { background-color: rgba(255, 235, 0, 0.7); }
-.Unit .Spec.Require3 .Value { top: 180px; border-bottom-right-radius: 12px; }
-.Structure .Spec.Require3 .Value { left: 310px; top: 150px; border-bottom-right-radius: 12px; }
 .Card .copies { position: absolute; right: 12px; bottom: 50%; transform: translateY(50%); z-index: 1;
   font: 20px/1 system-ui, sans-serif; font-weight: 700; padding: 2px 8px; border-radius: 8px;
   background: #000; color: #fff; }

@@ -6,6 +6,7 @@ import heroImage from '$images/types/astronaut-helmet.svg?raw';
 import shipImage from '$images/types/jet-fighter.svg?raw';
 import baseImage from '$images/types/defense-satellite.svg?raw';
 import colonyImage from '$images/types/moon-orbit.svg?raw';
+import hyperstructureImage from '$images/types/portal.svg?raw';
 import eventImage from '$images/types/spiky-explosion.svg?raw';
 import toolImage from '$images/types/spanner.svg?raw';
 
@@ -120,6 +121,7 @@ const TypeSvgs = Object.freeze({
   ship: shipImage,
   base: baseImage,
   colony: colonyImage,
+  hyperstructure: hyperstructureImage,
   event: eventImage,
   tool: toolImage,
 });
