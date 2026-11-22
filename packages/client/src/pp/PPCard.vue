@@ -4,7 +4,7 @@ import { computed } from 'vue';
 import { cardWord } from '../format';
 import { game } from '../session';
 import { cardMarks, clickCard, ui } from '../ui';
-import { HOMES, KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, TYPE_IMAGES } from './legacy';
+import { KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, TYPE_IMAGES } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
 // the Normal Specs are the strong End, the Alternative the weak one, Altered is the weak End up.
@@ -22,7 +22,8 @@ const def = computed(() => (card.value && !isUnknown(card.value.def) ? cardDef(c
 const turned = computed(() => !props.show && (!def.value || card.value.face !== 'front'));
 const altered = computed(() => (turned.value ? card.value.face === 'damaged' : card.value.end === 'weak'));
 const unit = computed(() => (def.value ? isActorType(def.value.type) : card.value.def === '?Unit'));
-const race = computed(() => HOMES[view.value.players.findIndex((p) => p.id === card.value.owner)]?.race);
+/** the legacy race class: the Faction of the owner, the Human deck on white, the Alien one on black */
+const race = computed(() => view.value.players.find((p) => p.id === card.value.owner)?.faction);
 
 const MARKS: Record<string, string> = { starter: 'Selected', menu: 'Selected', manual: 'Selected' };
 const marks = computed(() => (props.show ? [] : cardMarks(props.uid).map((m) => MARKS[m] ?? `pp-${m}`)));

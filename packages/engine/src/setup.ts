@@ -17,7 +17,7 @@ export function createGame(options: GameOptions): State {
   const state: State = {
     version: 1,
     rng: (options.seed ?? Date.now()) | 0,
-    players: options.players.map((p, i) => ({ id: `p${i + 1}`, name: p.name, faction: 'Human', over: false })),
+    players: options.players.map((p, i) => ({ id: `p${i + 1}`, name: p.name, faction: i === 0 ? 'Human' : 'Alien', over: false })),
     cards: {},
     homes: {},
     stars: {},

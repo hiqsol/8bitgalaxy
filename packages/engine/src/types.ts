@@ -123,10 +123,13 @@ export interface Space {
   cost: number;
 }
 
+/** The two basic [[Faction]]s of a [[Duel]]: the first player is the Human, the other the Alien */
+export type Faction = 'Human' | 'Alien';
+
 export interface PlayerState {
   id: PlayerId;
   name: string;
-  faction: string;
+  faction: Faction;
   over: boolean;
 }
 

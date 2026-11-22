@@ -76,7 +76,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <label :class="{ 'pp-off': !!view.winner }" @click="!view.winner && concede()">Concede</label>
         <label @click="leave">Leave</label>
         <div class="pp-status">
-          Turn {{ view.turn.number }} <span :class="view.turn.player === view.players[0].id ? 'pp-human' : 'pp-alien'">{{ name(view.turn.player) }}</span>
+          Turn {{ view.turn.number }} <span :class="`pp-${view.players.find((p) => p.id === view.turn.player)?.faction.toLowerCase()}`">{{ name(view.turn.player) }}</span>
           <template v-if="local"><br />you see as {{ name(me) }}</template>
           <template v-if="view.twilight"><br />Twilight</template>
           <template v-if="game.kind === 'online' && game.roomId">

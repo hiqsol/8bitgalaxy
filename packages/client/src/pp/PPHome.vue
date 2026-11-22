@@ -39,7 +39,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
 </script>
 
 <template>
-  <div class="Home" :class="legacy.dir" :race="legacy.race" :style="px(legacy.at)">
+  <div class="Home" :class="legacy.dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px(legacy.at)">
     <div class="Counter" :class="layout.counter.dir" :style="px(layout.counter)" title="Energy">
       <b class="Minus" @click.stop="energy(-1)">◀</b>
       <b class="Count" :class="{ nonzero: home.energy }">{{ home.energy }}</b>

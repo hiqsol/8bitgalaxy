@@ -35,8 +35,8 @@ export const px = (at: At) => ({ left: `${at.x * M}px`, top: `${at.y * M}px` });
 /** BoardDrawer: the Field, Home 1 at the bottom right, Home 2 at the top left */
 export const FIELD: At = { x: 18.1, y: 10.8 };
 export const HOMES = [
-  { at: { x: 72.4, y: 56.5 }, dir: 'BottomToTop', race: 'Human' },
-  { at: { x: 1.0, y: 3.0 }, dir: 'TopToBottom', race: 'Alien' },
+  { at: { x: 72.4, y: 56.5 }, dir: 'BottomToTop' },
+  { at: { x: 1.0, y: 3.0 }, dir: 'TopToBottom' },
 ] as const;
 
 export interface Placed extends At {
