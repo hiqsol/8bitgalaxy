@@ -1,0 +1,17 @@
+{
+  "name": "@8bitgalaxy/bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seat": "tsx src/seat.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@8bitgalaxy/engine": "*",
+    "@colyseus/sdk": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15"
+  }
+}

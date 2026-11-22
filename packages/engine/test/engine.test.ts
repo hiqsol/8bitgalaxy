@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   apply,
   cardController,
+  createGame,
   controller,
   distance,
   locate,
@@ -83,6 +84,14 @@ describe('setup', () => {
     const first = s.log[0].player;
     expect(s.homes[first].hand).toHaveLength(3);
     expect(s.homes[first === 'p1' ? 'p2' : 'p1'].hand).toHaveLength(5);
+  });
+
+  it('a chosen first player moves first', () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const s = createGame({ seed, players: [{ name: 'A' }, { name: 'B' }], first: 'p2' });
+      expect(s.turn.player).toBe('p2');
+      expect(s.homes.p2.hand).toHaveLength(3);
+    }
   });
 
   it('is deterministic by seed', () => {

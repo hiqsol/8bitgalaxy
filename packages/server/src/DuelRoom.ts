@@ -7,6 +7,8 @@ interface Seat {
   name: string;
   /** the connected client, null while away */
   client: Client | null;
+  /** asked to move first */
+  first?: boolean;
 }
 
 const RECONNECT_SECONDS = 300;
@@ -20,14 +22,17 @@ export class DuelRoom extends Room {
     this.onMessage('move', (client: Client, move: Move) => this.move(client, move));
   }
 
-  onJoin(client: Client, options: { name?: string } = {}) {
+  onJoin(client: Client, options: { name?: string; first?: boolean } = {}) {
     const name = String(options.name ?? 'Player').slice(0, 24) || 'Player';
     // a player who left takes back the seat with the same name
     const back = this.seats.find((s) => !s.client && s.name === name);
     if (back) back.client = client;
-    else this.seats.push({ player: `p${this.seats.length + 1}`, name, client });
+    else this.seats.push({ player: `p${this.seats.length + 1}`, name, client, first: !!options.first });
     if (!this.game && this.seats.length === 2) {
-      this.game = createGame({ players: this.seats.map((s) => ({ name: s.name })) });
+      // one seat asked to move first, else the engine picks at random
+      const asked = this.seats.filter((s) => s.first);
+      const first = asked.length === 1 ? asked[0].player : undefined;
+      this.game = createGame({ players: this.seats.map((s) => ({ name: s.name })), first });
       void this.lock();
     }
     this.sendViews();

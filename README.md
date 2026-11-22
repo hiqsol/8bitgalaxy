@@ -75,6 +75,10 @@ top right when needed.
   rule, `viewFor(state, player)` hides what a player may not see
 - `packages/client`: Vue 3 + Vite, renders a view, sends moves
 - `packages/server`: Colyseus room that runs the engine
+- `packages/bot`: a seat for a player outside the browser, e.g. an
+  AI: `seat.ts` joins a room and keeps the view in files,
+  `move.ts` sends moves, waits for the [[Turn]] or tries a move on the
+  view; `--first` asks to move first
 - `packages/engine/src/data/deck.json` is generated from
   `rules/Cards/Deck.md`: run `npm run cards` after editing the deck
 - `packages/engine/src/scenario.ts` holds the first duel setup,
