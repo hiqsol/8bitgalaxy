@@ -252,7 +252,7 @@
 }
 .Base .Image .Klass {
     left: 70px;
-    top: 40px;
+    top: 0px;
 }
 
 /* the defense-satellite is narrow, 20% wider */
@@ -262,7 +262,7 @@
 
 .Colony .Image .Klass {
     left: 50px;
-    top: 40px;
+    top: 0px;
 }
 
 .Hyperstructure .Image .Klass {
