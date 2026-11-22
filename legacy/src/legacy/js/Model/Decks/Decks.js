@@ -1,7 +1,7 @@
 import aCard from "../aCard.js";
 import Specs from "../Specs.js";
 import Human from "./Human.js";
-import Alien from "./Alien.js";
+import Galaxy from "./Galaxy.js";
 import Other from "./Other.js";
 
 class Decks {
@@ -28,7 +28,7 @@ class Decks {
         }
         return dst;
       }, {});
-      Decks.copyCards(Decks._all, 'Human', 'Martian');
+      Decks.copyCards(Decks._all, 'Human', 'Alien');
     }
     return Decks._all;
   }
@@ -51,10 +51,10 @@ class Decks {
 
   static allAnyCase() {
     let human = Human.cards();
-    let alien = Alien.cards();
+    let galaxy = Galaxy.cards();
     //let ai = AI.cards();
     let other = Other.cards();
-    return {...human, ...alien, ...other};
+    return {...human, ...galaxy, ...other};
   }
 }
 

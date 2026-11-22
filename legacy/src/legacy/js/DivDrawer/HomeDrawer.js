@@ -10,8 +10,8 @@ class HomeDrawer extends aDrawer {
 
   draw(parent, home, params) {
     let e = this.drawNode(parent, params);
-    if (home.player.isAlien) {
-      this.drawAlien(e, home, params);
+    if (home.player.isGalaxy) {
+      this.drawGalaxy(e, home, params);
     } else {
       this.drawHuman(e, home, params);
     }
@@ -44,7 +44,7 @@ class HomeDrawer extends aDrawer {
     }
   }
 
-  drawAlien(e, home, params) {
+  drawGalaxy(e, home, params) {
     let counterdir = params.direction.counterpart;
     let xStep = counterdir.xStep;
     let yStep = params.direction.yStep;

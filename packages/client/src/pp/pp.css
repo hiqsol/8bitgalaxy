@@ -34,7 +34,7 @@
 .pp-status { margin: 5px; width: 140px; font-size: 8px; line-height: 1.6; text-shadow: 0 0 3px #000; }
 .pp-status a { color: inherit; }
 .pp-human { color: #ffb; }
-.pp-martian { color: #cec; }
+.pp-alien { color: #cec; }
 
 /* panels: the controls of the new game, in its style */
 .pp-ui { font-family: var(--font); font-size: 18px; line-height: 1.15; color: var(--text); }

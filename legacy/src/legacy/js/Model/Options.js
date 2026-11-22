@@ -31,8 +31,8 @@ class Options {
   init(options) {
     this._players = options.players ?? {
       p1: 'human',
-      p2: 'martian',
-      p3: 'alien',
+      p2: 'alien',
+      p3: 'galaxy',
     };
     this._name = options.name ?? this.generateName();
   }

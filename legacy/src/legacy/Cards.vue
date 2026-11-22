@@ -18,9 +18,9 @@ g.draw(h, g.card("Human-C4p"), Params.xyleft(3*8, 0));
 
 let vert = new Pile(g, "");
 let v = g.draw(null, vert, Params.xyleft(1, 10));
-g.draw(v, g.card("Martian-S2c"), Params.xyleft(0,   0));
-g.draw(v, g.card("Martian-H5c"), Params.xyleft(1*8, 0));
-g.draw(v, g.card("Martian-B3s"), Params.xyleft(2*8, 0));
-g.draw(v, g.card("Martian-C4p"), Params.xyleft(3*8, 0));
+g.draw(v, g.card("Alien-S2c"), Params.xyleft(0,   0));
+g.draw(v, g.card("Alien-H5c"), Params.xyleft(1*8, 0));
+g.draw(v, g.card("Alien-B3s"), Params.xyleft(2*8, 0));
+g.draw(v, g.card("Alien-C4p"), Params.xyleft(3*8, 0));
 
 </script>

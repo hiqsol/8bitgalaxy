@@ -1,41 +1,41 @@
 /* The two basic decks, as the Deck gallery draws them: Human on white, the legacy look on white;
-   Alien on black, its colors made for black. The second legacy player, the Martian, plays the black deck.
+   Alien on black, its colors made for black.
    The legacy app, the pixel perfect look and bin/deckview all load this file. */
 .Card.Human {
     background-color: #fff;
 }
 
-.Card:is(.Alien, .Martian) {
+.Card.Alien {
     background-color: #000;
     border-color: #555;
 }
 
-.Card:is(.Alien, .Martian) .Attack { color: #ff5a4e; }
-.Card:is(.Alien, .Martian) .Colonization { color: #4be06a; }
-.Card:is(.Alien, .Martian) .Production { color: #ffb52e; }
-.Card:is(.Alien, .Martian) .Science { color: #6fa8ff; }
-.Card:is(.Alien, .Martian) .None { color: rgba(220, 220, 220, 0.8); }
-.Card:is(.Alien, .Martian) .Spec.Extracost .Value { color: #fff; }
-.Card:is(.Alien, .Martian) .Spec.Level .Value { color: #fff; }
-.Card:is(.Alien, .Martian) .Spec.Level .Value.Attack { background-color: rgba(255, 50, 40, 0.6); }
-.Card:is(.Alien, .Martian) .Spec.Level .Value.Colonization { background-color: rgba(40, 200, 70, 0.6); }
-.Card:is(.Alien, .Martian) .Spec.Level .Value.Production { background-color: rgba(230, 150, 0, 0.7); }
-.Card:is(.Alien, .Martian) .Spec.Level .Value.Science { background-color: rgba(60, 110, 255, 0.7); }
-.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value { color: #fff !important; }
-.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Attack { background-color: rgba(255, 50, 40, 0.35); }
-.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Colonization { background-color: rgba(40, 200, 70, 0.35); }
-.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Production { background-color: rgba(230, 150, 0, 0.45); }
-.Card:is(.Alien, .Martian) .Spec:is(.Require1, .Require2, .Require3) .Value.Science { background-color: rgba(60, 110, 255, 0.45); }
+.Card.Alien .Attack { color: #ff5a4e; }
+.Card.Alien .Colonization { color: #4be06a; }
+.Card.Alien .Production { color: #ffb52e; }
+.Card.Alien .Science { color: #6fa8ff; }
+.Card.Alien .None { color: rgba(220, 220, 220, 0.8); }
+.Card.Alien .Spec.Extracost .Value { color: #fff; }
+.Card.Alien .Spec.Level .Value { color: #fff; }
+.Card.Alien .Spec.Level .Value.Attack { background-color: rgba(255, 50, 40, 0.6); }
+.Card.Alien .Spec.Level .Value.Colonization { background-color: rgba(40, 200, 70, 0.6); }
+.Card.Alien .Spec.Level .Value.Production { background-color: rgba(230, 150, 0, 0.7); }
+.Card.Alien .Spec.Level .Value.Science { background-color: rgba(60, 110, 255, 0.7); }
+.Card.Alien .Spec:is(.Require1, .Require2, .Require3) .Value { color: #fff !important; }
+.Card.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Attack { background-color: rgba(255, 50, 40, 0.35); }
+.Card.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Colonization { background-color: rgba(40, 200, 70, 0.35); }
+.Card.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Production { background-color: rgba(230, 150, 0, 0.45); }
+.Card.Alien .Spec:is(.Require1, .Require2, .Require3) .Value.Science { background-color: rgba(60, 110, 255, 0.45); }
 
 /* Type images in the pale color of the Class, the Human ones are in specs.css */
-.Card:is(.Alien, .Martian).Industrial .Image .lni { color: rgba(230, 150, 0, 0.45); }
-.Card:is(.Alien, .Martian).Social .Image .lni { color: rgba(40, 200, 70, 0.45); }
-.Card:is(.Alien, .Martian).Hyperstructure .Image .lni { color: rgba(190, 110, 255, 0.5); }
-.Card:is(.Alien, .Martian).Tool .Image .lni { color: rgba(200, 200, 200, 0.4); }
+.Card.Alien.Industrial .Image .lni { color: rgba(230, 150, 0, 0.45); }
+.Card.Alien.Social .Image .lni { color: rgba(40, 200, 70, 0.45); }
+.Card.Alien.Hyperstructure .Image .lni { color: rgba(190, 110, 255, 0.5); }
+.Card.Alien.Tool .Image .lni { color: rgba(200, 200, 200, 0.4); }
 
 /* a face down black card: light stripes, the dark ones of backs.css don't show on black */
-.Card:is(.Alien, .Martian).Turned.Altered .Back1,
-.Card:is(.Alien, .Martian).Turned:not(.Altered) .Back2 {
+.Card.Alien.Turned.Altered .Back1,
+.Card.Alien.Turned:not(.Altered) .Back2 {
     background: repeating-linear-gradient(
       45deg,
       rgba(255, 255, 255, 0.0),

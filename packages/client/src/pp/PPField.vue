@@ -98,7 +98,7 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hid
           </div>
         </div>
       </template>
-      <div v-else class="Card Unit Turned Alien pp-star-back" :title="starTitle(star)" :data-star="star.id" @click.stop="clickTile(star.id)">
+      <div v-else class="Card Unit Turned Galaxy pp-star-back" :title="starTitle(star)" :data-star="star.id" @click.stop="clickTile(star.id)">
         <span class="Back1" />
         <span class="Back2" />
       </div>

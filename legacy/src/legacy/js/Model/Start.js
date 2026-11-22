@@ -4,8 +4,8 @@ import Pile from "./Pile.js";
 class Start {
   constructor(home) {
     this._home = Home.assert(home);
-    if (this.home.player.isAlien) {
-      this.initAlien();
+    if (this.home.player.isGalaxy) {
+      this.initGalaxy();
     } else {
       this.initHuman();
     }
@@ -109,7 +109,7 @@ class Start {
     return false;
   }
 
-  initAlien() {
+  initGalaxy() {
     this.initIdeas();
     for (var i in this.ideas.cards) {
       this.ideas.get(i).unknow().turn();
