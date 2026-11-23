@@ -11,6 +11,7 @@ import {
   type Klass,
   type PlayerId,
   restorable,
+  scenario,
   type View,
 } from '@8bitgalaxy/engine';
 
@@ -28,7 +29,8 @@ function endSpec(e: EndDef): string {
 export function spec(def: string): string {
   const d = cardDef(def);
   const pre = d.prerequisites.length ? ` << ${d.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}` : '';
-  return `${def}: ${LETTER[d.type]}${endSpec(d.strong)}/${endSpec(d.weak)}: ${abilities([...d.strong.primary], d.strong.klass)} | ${abilities(d.strong.secondary, d.strong.klass)} / ${abilities(d.weak.primary, d.weak.klass)} | ${abilities(d.weak.secondary, d.weak.klass)}${pre}`;
+  const letter = def.startsWith('World') ? 'W' : LETTER[d.type];
+  return `${def}: ${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${abilities([...d.strong.primary], d.strong.klass)} | ${abilities(d.strong.secondary, d.strong.klass)} / ${abilities(d.weak.primary, d.weak.klass)} | ${abilities(d.weak.secondary, d.weak.klass)}${pre}`;
 }
 
 /** Notation of a card as it lies: `S2m`, `C1c/2c Damaged`, `hidden Unit` */
@@ -38,7 +40,9 @@ export function short(c: Card | undefined): string {
   const d = cardDef(c.def);
   const up = d[c.end];
   const other = d[c.end === 'strong' ? 'weak' : 'strong'];
-  let s = `${LETTER[d.type]}${up.level}${up.klass.toLowerCase()}`;
+  // a World is a Colony in the engine, see HOME_WORLD in scenario.ts
+  const letter = d.id.startsWith('World') ? 'W' : LETTER[d.type];
+  let s = `${letter}${up.level}${up.klass.toLowerCase()}`;
   if (c.end === 'weak') s += `/${other.level}${other.klass.toLowerCase()}`;
   if (c.face === 'damaged') s += ' Damaged';
   if (c.face === 'hidden') s += ' Hidden';
@@ -55,7 +59,7 @@ export function render(v: View): string {
     if (!uid) return '.';
     const c = v.cards[uid];
     if (!isUnknown(c.def)) defs.add(c.def);
-    return `${uid}=${short(c)}${c.owner === me ? '' : '(R)'}`;
+    return `${uid}=${short(c)}${c.owner === me ? '' : c.owner === scenario.GALAXY ? '(G)' : '(R)'}`;
   };
 
   const homeOf = (p: PlayerId) => Object.values(v.stars).find((s) => s.home === p)?.id;
@@ -65,7 +69,7 @@ export function render(v: View): string {
   if (v.twilight) out.push(`Twilight by ${name(v.twilight.by)}, last Turns: ${v.twilight.last.map(name).join(', ')}`);
   for (const p of v.players) if (p.over) out.push(`${name(p.id)} is over`);
 
-  out.push('', '## Field (u = Unit Slots, s = Structure Slots, index from 0; (R) = rival)');
+  out.push('', '## Field (u = Unit Slots, s = Structure Slots, index from 0; (R) = rival, (G) = Galaxy)');
   for (const s of Object.values(v.stars).sort((a, b) => a.id.localeCompare(b.id))) {
     if (!s.revealed) {
       out.push(`S${s.id}: hidden Star, Size ${s.def.units}, Explore cost ${s.def.units + s.def.extraCost}`);
