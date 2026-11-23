@@ -47,7 +47,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
     </div>
     <div class="Slots" :class="layout.hand.dir" :style="px(layout.hand)" @click.stop="onPile('hand')">
       <div class="Name"><div class="Value">Hand</div></div>
-      <div v-for="i in slots" :key="i" class="Slot droppable for-Hero for-Ship" :class="layout.hand.dir" :style="px({ x: i - 1, y: i - 1 })">
+      <div v-for="i in slots" :key="i" class="Slot droppable for-Hero for-Ship" :class="layout.hand.dir" :style="px(layout.handSlot(i - 1))">
         <PPCard v-if="home.hand[i - 1]" :uid="home.hand[i - 1]" />
       </div>
     </div>

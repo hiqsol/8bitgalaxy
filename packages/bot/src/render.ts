@@ -72,11 +72,12 @@ export function render(v: View): string {
       continue;
     }
     const ab = s.def.ability;
-    const abText = ab.kind === 'tech' ? ab.tech : `${ab.kind} +${ab.n}`;
+    const abText = !ab ? 'no Ability' : ab.kind === 'tech' ? ab.tech : `${ab.kind} +${ab.n}`;
     const ctl = controller(v, s.id);
     out.push(
       `S${s.id}: ${s.def.name} (${s.def.klass}, ${abText})${s.home ? ` home of ${name(s.home)}` : ''}, control ${ctl ? name(ctl) : 'none'}` +
-        `\n    u: ${s.units.map(cardText).join('  ')}\n    s: ${s.structures.map(cardText).join('  ')}`,
+        `\n    u: ${s.units.map(cardText).join('  ')}\n    s: ${s.structures.map(cardText).join('  ')}` +
+        (s.world ? `\n    World: ${cardText(s.world)}` : ''),
     );
   }
   const spaces = Object.values(v.spaces);

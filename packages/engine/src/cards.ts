@@ -1,5 +1,6 @@
 // Card definitions and derived [[Property]]s.
 import deck from './data/deck.json';
+import { HOME_WORLD } from './scenario';
 import type { Ability, Card, CardDef, CardType, EndDef, EndName, Klass, TechScope } from './types';
 
 /** Placeholders for cards a viewer doesn't know: only the Role is seen, see view.ts */
@@ -11,7 +12,7 @@ const unknown = (id: string, type: CardType): CardDef => {
 };
 
 const DEFS: Record<string, CardDef> = {};
-for (const def of [...(deck.cards as CardDef[]), unknown(UNKNOWN_UNIT, 'Ship'), unknown(UNKNOWN_STRUCTURE, 'Base')]) {
+for (const def of [...(deck.cards as CardDef[]), HOME_WORLD, unknown(UNKNOWN_UNIT, 'Ship'), unknown(UNKNOWN_STRUCTURE, 'Base')]) {
   DEFS[def.id] = def;
 }
 export const isUnknown = (id: string) => id.startsWith('?');
@@ -24,7 +25,8 @@ export function cardDef(id: string): CardDef {
   return def;
 }
 
-export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id));
+/** the [[Deck]] cards */
+export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id) && d !== HOME_WORLD);
 
 export const isActorType = (type: CardType) => type === 'Ship' || type === 'Hero';
 export const isStructureType = (type: CardType) => type === 'Base' || type === 'Colony' || type === 'Hyperstructure';

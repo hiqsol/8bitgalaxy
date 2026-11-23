@@ -89,13 +89,14 @@ function starClass(star: Star) {
 const ABILITY_WORDS = { M: 'mil', C: 'cult', P: 'prod', S: 'sci' } as const;
 function abilityText(star: Star): string {
   const a = star.def.ability;
+  if (!a) return '';
   if (a.kind === 'energy') return `+${a.n} energy`;
   if (a.kind === 'power') return `+${a.n}${ABILITY_WORDS[star.def.klass]}`;
   if (a.kind === 'defense') return `+${a.n}def`;
   return a.tech.toLowerCase();
 }
 
-const label = (star: Star) => `${star.home ? 'home ' : ''}${abilityText(star)}`;
+const label = (star: Star) => `${star.home ? 'home ' : ''}${abilityText(star)}`.trim();
 /** the label stays between the Space tiles */
 const labelSize = (star: Star) => ({ fontSize: `${Math.min(36, 420 / label(star).length)}px` });
 

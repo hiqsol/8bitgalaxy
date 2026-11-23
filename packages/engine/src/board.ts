@@ -1,5 +1,6 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
 import { endOf, isActor, techsOf } from './cards';
+import { check } from './errors';
 import type { Card, Klass, Location, PlayerId, Row, Star, State } from './types';
 
 export function card(state: State, uid: string): Card {
@@ -23,6 +24,7 @@ export function locate(state: State, uid: string): Location {
       const index = star[row].indexOf(uid);
       if (index >= 0) return { zone: 'slot', star: star.id, row, index };
     }
+    if (star.world === uid) return { zone: 'world', star: star.id };
   }
   throw new Error(`card ${uid} is nowhere`);
 }
@@ -35,6 +37,7 @@ export function starOf(state: State, uid: string): string | null {
 
 export function remove(state: State, uid: string): Location {
   const loc = locate(state, uid);
+  check(loc.zone !== 'world', 'a World never leaves its Star');
   if (loc.zone === 'slot') {
     state.stars[loc.star][loc.row][loc.index] = null;
   } else if (loc.zone === 'factory' || loc.zone === 'laboratory') {
@@ -49,7 +52,10 @@ export function remove(state: State, uid: string): Location {
 
 /** Put a card on top of a pile or into a free slot */
 export function place(state: State, uid: string, to: Location): void {
-  if (to.zone === 'slot') {
+  if (to.zone === 'world') {
+    check(state.stars[to.star].world === null, `the World slot at ${to.star} is taken`);
+    state.stars[to.star].world = uid;
+  } else if (to.zone === 'slot') {
     const slots = state.stars[to.star][to.row];
     if (slots[to.index] === undefined) throw new Error(`no slot ${to.index} at ${to.star}`);
     if (slots[to.index] !== null) throw new Error(`slot ${to.index} at ${to.star} is taken`);
@@ -156,7 +162,7 @@ export function pinsFor(state: State, player: PlayerId): Set<string> {
 export function starTechs(state: State, star: string, player: PlayerId): string[] {
   const s = state.stars[star];
   const techs: string[] = [];
-  if (s.revealed && s.def.ability.kind === 'tech' && controller(state, star) === player) techs.push(s.def.ability.tech);
+  if (s.revealed && s.def.ability?.kind === 'tech' && controller(state, star) === player) techs.push(s.def.ability.tech);
   for (const c of cardsIn(state, star)) {
     if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
     const e = endOf(c);
@@ -169,7 +175,7 @@ export function starTechs(state: State, star: string, player: PlayerId): string[
 /** Star [[Ability]] for its controller: power of the Star Class to own actions there */
 export function starPower(state: State, star: string, player: PlayerId): { klass: Klass; n: number } | null {
   const s = state.stars[star];
-  if (!s?.revealed || s.def.ability.kind !== 'power' || controller(state, star) !== player) return null;
+  if (!s?.revealed || s.def.ability?.kind !== 'power' || controller(state, star) !== player) return null;
   return { klass: s.def.klass, n: s.def.ability.n };
 }
 

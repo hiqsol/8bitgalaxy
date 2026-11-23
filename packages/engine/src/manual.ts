@@ -4,7 +4,7 @@ import { card, log, moveCard, publicName } from './board';
 import { check } from './errors';
 import type { Location, ManualOp, PlayerId, State } from './types';
 
-const where = (to: Location) => (to.zone === 'slot' ? `${to.star}` : `${to.player} ${to.zone}`);
+const where = (to: Location) => ('star' in to ? `${to.star}` : `${to.player} ${to.zone}`);
 
 export function manual(state: State, player: PlayerId, op: ManualOp): void {
   switch (op.op) {

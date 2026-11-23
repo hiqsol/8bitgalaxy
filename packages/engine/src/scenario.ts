@@ -1,6 +1,6 @@
 // First duel [[Scenario]]: field, Star deck and [[StartDraw]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
-import type { CardType, StarDef } from './types';
+import type { CardDef, CardType, StarDef } from './types';
 
 /** Field rows of Star ids, see [[Scenario]] 3.2 */
 export const FIELD_ROWS = [
@@ -20,14 +20,29 @@ export const VOIDS: Record<string, number[]> = {
 /** First duel Spaces have length 1, see [[Scenario]] 3.4. ASSUMPTION: Explore Cost = length */
 export const SPACE = { length: 1, cost: 1 };
 
-/** Home Star: [[Ability]] gives 1 [[Energy]]. ASSUMPTION: Size 6, 3+3 */
+/** Home Star: 10 Slots, 5+5, its [[World]] gives the [[Energy]] */
 export const HOME_STAR: StarDef = {
   name: 'Home',
   klass: 'C',
-  units: 3,
-  structures: 3,
+  units: 5,
+  structures: 5,
   extraCost: 0,
-  ability: { kind: 'energy', n: 1 },
+};
+
+/** Owner of the cards of no [[Faction]]: the [[World]]s */
+export const GALAXY = 'galaxy';
+
+/**
+ * [[World]] of a home Star, the only World at the start: W2s/1s: +1e / -.
+ * ASSUMPTION: instead of the [[Homeworld]] of [[Duel]] 7.
+ */
+export const HOME_WORLD: CardDef = {
+  id: 'World 2S',
+  type: 'Colony',
+  strong: { level: 2, extraCost: 0, klass: 'S', primary: [{ kind: 'plus', what: 'energy', n: 1 }], secondary: [] },
+  weak: { level: 1, extraCost: 0, klass: 'S', primary: [], secondary: [] },
+  prerequisites: [],
+  culturePoints: 0,
 };
 
 /**

@@ -4,7 +4,7 @@ import { cardDef } from './cards';
 import { check } from './errors';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
-import { FIELD_ROWS, HOME_STAR, HOME_STARS, SPACE, STAR_DECK, START, VOIDS } from './scenario';
+import { FIELD_ROWS, GALAXY, HOME_STAR, HOME_STARS, HOME_WORLD, SPACE, STAR_DECK, START, VOIDS } from './scenario';
 import { drawCards } from './turn';
 import { CARD_TYPES, type Card, type Home, type PlayerId, type State } from './types';
 
@@ -59,7 +59,14 @@ function setupField(state: State): void {
         def,
         units: Array(def.units).fill(null),
         structures: Array(def.structures).fill(null),
+        world: null,
       };
+      // only the home Stars start with a World, the others are Wild
+      if (home >= 0) {
+        const uid = `w${id}`;
+        state.cards[uid] = { uid, def: HOME_WORLD.id, owner: GALAXY, end: 'strong', face: 'front' };
+        state.stars[id].world = uid;
+      }
     }),
   );
   for (const seed of buildSpaces(FIELD_ROWS)) {

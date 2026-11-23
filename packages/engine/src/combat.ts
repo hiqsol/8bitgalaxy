@@ -172,7 +172,7 @@ export function combatTotals(state: State, combat: Combat): { attack: number; de
     if (sp?.klass === 'M') attack += sp.n;
   }
   const target = state.stars[combat.target];
-  if (target.def.ability.kind === 'defense' && controller(state, target.id) === combat.defender) {
+  if (target.def.ability?.kind === 'defense' && controller(state, target.id) === combat.defender) {
     defense += target.def.ability.n;
   }
   return { attack, defense };

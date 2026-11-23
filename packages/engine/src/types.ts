@@ -93,7 +93,8 @@ export interface StarDef {
   units: number;
   structures: number;
   extraCost: number;
-  ability: StarAbility;
+  /** printed on the tile, a Star may have none: its [[World]] gives the Abilities */
+  ability?: StarAbility;
 }
 
 export type Row = 'units' | 'structures';
@@ -108,6 +109,8 @@ export interface Star {
   /** [[IPS]] slots from the highest, null is free */
   units: (string | null)[];
   structures: (string | null)[];
+  /** the card in the [[World slot]], see [[Star]] 4; null for a [[Wild]] Star */
+  world: string | null;
 }
 
 export type SpaceType = 'normal' | 'void';
@@ -221,7 +224,8 @@ export interface Combat {
 export type Location =
   | { zone: 'hand' | 'reserve' | 'discard'; player: PlayerId }
   | { zone: 'factory' | 'laboratory'; player: PlayerId; pile: number }
-  | { zone: 'slot'; star: string; row: Row; index: number };
+  | { zone: 'slot'; star: string; row: Row; index: number }
+  | { zone: 'world'; star: string };
 
 /** Free table moves for what the engine doesn't handle yet, logged as manual */
 export type ManualOp =

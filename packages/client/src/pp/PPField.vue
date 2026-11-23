@@ -3,7 +3,7 @@ import type { Row, Space, Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, ui } from '../ui';
-import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, starAt } from './legacy';
+import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import PPCard from './PPCard.vue';
 
 // The legacy Field of FieldDrawer and StarDrawer: a Star has no image, its Space tiles draw
@@ -97,11 +97,12 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hid
             <PPCard v-if="uid" :uid="uid" />
           </div>
         </div>
+        <div v-if="star.world" class="Slots LeftToRight pp-world" :style="px(STAR_WORLD)">
+          <div class="Slot LeftToRight" :data-star="star.id" data-row="world">
+            <PPCard :uid="star.world" />
+          </div>
+        </div>
       </template>
-      <div v-else class="Card Unit Turned Galaxy pp-star-back" :title="starTitle(star)" :data-star="star.id" @click.stop="clickTile(star.id)">
-        <span class="Back1" />
-        <span class="Back2" />
-      </div>
     </div>
   </div>
 </template>

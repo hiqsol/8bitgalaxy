@@ -31,7 +31,8 @@ scope: meta
    `◀0▶` and the fifth RnD pile
 5. PP adds only what the legacy version has no counterpart for,
    invisible at rest or in the legacy style:
-	1. A hidden Star: its tile face down in the middle of the Star
+	1. A hidden Star: no Slots, nothing in the middle, its size and
+	   Explore cost in the title of its click area
 	2. Star click areas, tinted when picked
 	3. Action roles: the legacy Selected for the starter, a glow in
 	   a color per role for the other cards and picked piles

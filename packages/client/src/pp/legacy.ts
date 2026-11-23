@@ -53,6 +53,9 @@ function row(at: At, dir: Dir, size: number): Placed[] {
   }));
 }
 
+/** A card in a Hand Slot is 5 units wide, the row leaves a gap between them */
+const HAND_STEP = 5.3;
+
 /** HomeDrawer.drawHuman without the Progress row, the rules have no such piles */
 export function homeLayout(dir: 'TopToBottom' | 'BottomToTop', factory: number, laboratory: number) {
   const xs = STEP[COUNTERPART[dir]].x;
@@ -64,6 +67,8 @@ export function homeLayout(dir: 'TopToBottom' | 'BottomToTop', factory: number, 
   return {
     counter: top ? p(19, 18, 'LeftToRight') : p(14, 12, 'LeftToRight'),
     hand: top ? p(24, -2, 'TopToBottom') : p(24, 0, 'TopToBottom'),
+    /** the Hand as a row of cards, away from the piles, where the legacy Progress row was */
+    handSlot: (i: number): At => ({ x: i * xs * HAND_STEP, y: 0 }),
     discard: top ? p(17, 9) : p(15, 9),
     reserve: top ? p(17, 0) : p(15, 0),
     factory: { at: factoryAt, piles: row({ x: 0, y: 0 }, dir, factory) },
@@ -80,6 +85,8 @@ export function starAt(row: number, col: number, widths: number[]): At {
 /** SlotsDrawer: Slots in a Star are shifted from the StarDrawer params */
 export const STAR_UNITS: At = { x: 0.2 + 0.4, y: 3.2 + 0.2 };
 export const STAR_STRUCTURES: At = { x: 5.8 + 0.4, y: 3.2 + 0.2 };
+/** The World slot, no legacy counterpart: a Structure slot in the lower center, over the ends of the rows */
+export const STAR_WORLD: At = { x: 3.5, y: 10.6 };
 
 /** Board pixels of a Star's middle and the distance to its corners, for the click area */
 export const STAR_CENTER: At = { x: 350, y: 404 };

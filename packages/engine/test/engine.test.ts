@@ -73,7 +73,10 @@ describe('setup', () => {
       expect(home.factory.map((f) => f.cards.length)).toEqual([0, 2, 3, 3]);
       expect(home.laboratory.map((f) => f.cards.length)).toEqual([4, 4, 4, 4]);
     }
-    expect(s.stars['21'].structures.map((u) => u && s.cards[u].def)).toEqual(['Colony 2C', null, 'Base 2P']);
+    expect(s.stars['21'].structures.map((u) => u && s.cards[u].def)).toEqual(['Colony 2C', null, null, null, 'Base 2P']);
+    expect(s.stars['21'].units).toHaveLength(5);
+    expect(s.cards[s.stars['21'].world!].def).toBe('World 2S');
+    expect(Object.values(s.stars).filter((x) => x.world)).toHaveLength(2);
     expect(controller(s, '21')).toBe('p1');
     expect(controller(s, '00')).toBe('p2');
     expect(Object.values(s.stars).filter((x) => !x.revealed)).toHaveLength(STAR_DECK.length);

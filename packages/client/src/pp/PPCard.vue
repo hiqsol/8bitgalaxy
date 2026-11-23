@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Ability, cardDef, type EndName, isActorType, isSocialType, isUnknown } from '@8bitgalaxy/engine';
+import { type Ability, cardDef, type EndName, isActorType, isSocialType, isUnknown, scenario } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardWord } from '../format';
 import { game } from '../session';
@@ -22,8 +22,11 @@ const def = computed(() => (card.value && !isUnknown(card.value.def) ? cardDef(c
 const turned = computed(() => !props.show && (!def.value || card.value.face !== 'front'));
 const altered = computed(() => (turned.value ? card.value.face === 'damaged' : card.value.end === 'weak'));
 const unit = computed(() => (def.value ? isActorType(def.value.type) : card.value.def === '?Unit'));
-/** the legacy race class: the Faction of the owner, the Human deck on white, the Alien one on black */
-const race = computed(() => view.value.players.find((p) => p.id === card.value.owner)?.faction);
+/** the legacy race class: the Faction of the owner, the Human deck on white, the Alien one on black,
+ * a World of no Faction in the Galaxy tint */
+const race = computed(() =>
+  card.value.owner === scenario.GALAXY ? 'Galaxy' : view.value.players.find((p) => p.id === card.value.owner)?.faction,
+);
 
 const MARKS: Record<string, string> = { starter: 'Selected', menu: 'Selected', manual: 'Selected' };
 const marks = computed(() => (props.show ? [] : cardMarks(props.uid).map((m) => MARKS[m] ?? `pp-${m}`)));

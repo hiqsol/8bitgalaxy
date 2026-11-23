@@ -16,7 +16,10 @@ import { cardDef, endOf, isActor, isHero, printsTech, typeOf } from './cards';
 import { check } from './errors';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
-import { type EndName, KLASSES, type Klass, type PlayerId, type State, type Winner } from './types';
+import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type Winner } from './types';
+
+/** [[Energy]] the [[Plus]]es of an Ability list give */
+const energyOf = (list: Ability[]) => list.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'energy' ? a.n : 0), 0);
 
 const name = (state: State, player: PlayerId) => state.players.find((p) => p.id === player)!.name;
 
@@ -105,11 +108,11 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
     card(state, restored).end = 'strong';
     log(state, `restores ${card(state, restored).def}`, player);
   }
-  // 2. Income: Star Abilities that give Energy, see SimplificationReview S21 a
+  // 2. Income: Star and [[World]] Abilities that give Energy, see SimplificationReview S21 a, [[World]] 6
   for (const star of Object.values(state.stars)) {
-    if (star.revealed && star.def.ability.kind === 'energy' && controller(state, star.id) === player) {
-      home.energy += star.def.ability.n;
-    }
+    if (!star.revealed || controller(state, star.id) !== player) continue;
+    if (star.def.ability?.kind === 'energy') home.energy += star.def.ability.n;
+    if (star.world) home.energy += energyOf(endOf(card(state, star.world)).primary);
   }
   // 3. Goal: has no leader, Singularity
   if (!hasLeader(state, player)) {

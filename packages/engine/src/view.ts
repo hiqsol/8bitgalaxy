@@ -26,9 +26,11 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     if (!star.revealed) {
       const size = star.def.units + star.def.structures;
       // the back shows the Size and the Explore Cost, see SimplificationReview S20
-      star.def = { name: '?', klass: 'C', units: size, structures: 0, extraCost: star.def.extraCost, ability: { kind: 'energy', n: 0 } };
+      star.def = { name: '?', klass: 'C', units: size, structures: 0, extraCost: star.def.extraCost };
       star.units = [];
       star.structures = [];
+      if (star.world) drop(star.world);
+      star.world = null;
     }
     for (const row of ['units', 'structures'] as const) {
       star[row] = star[row].map((uid) => {

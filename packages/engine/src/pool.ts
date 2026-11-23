@@ -153,7 +153,7 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
     const sp = starPower(state, star, player);
     if (sp) power[sp.klass] += sp.n;
     const s = state.stars[star];
-    if (s.def.ability.kind === 'tech' && starTechs(state, star, player).includes(s.def.ability.tech)) {
+    if (s.def.ability?.kind === 'tech' && starTechs(state, star, player).includes(s.def.ability.tech)) {
       techs.set(s.def.ability.tech, [...(techs.get(s.def.ability.tech) ?? []), s.def.klass]);
     }
   }
