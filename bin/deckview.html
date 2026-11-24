@@ -41,6 +41,15 @@ h2 { font-size: 17px; margin: 28px 0 8px; }
 .hint { color: var(--muted); font-size: 12px; margin: -4px 0 8px; }
 code, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12px; }
 
+/* tabs: the decks */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; margin-top: 10px; }
+.tab { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border: 1px solid var(--line);
+  border-radius: 8px 8px 0 0; border-bottom-width: 3px; background: var(--panel); color: var(--muted); cursor: pointer; }
+.tab:hover { color: var(--ink); }
+.tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.tab small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+[hidden] { display: none !important; }
+
 /* filter bar */
 .filters { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin-top: 12px; padding: 10px 16px; }
@@ -79,6 +88,26 @@ table { border-collapse: collapse; }
 .images svg { width: 28px; height: 28px; fill: var(--ink); }
 .images a { color: inherit; }
 .cell .Card { position: relative; zoom: .5; cursor: pointer; transition: opacity .15s, box-shadow .15s; }
+/* a card of no Faction: a World, an Ancient, a Galaxy card, in the Galaxy tint of the legacy basic.css */
+.Card.Galaxy { background-color: #cce; }
+.gcard .gname { position: absolute; top: 14px; left: 14px; right: 14px; text-align: center; font-size: 26px; line-height: 1.15; }
+.gcard .gimg { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); }
+.gcard .gimg svg { display: block; width: 110px; height: 110px; fill: currentColor; opacity: .45; }
+.gcard .gtext { position: absolute; left: 16px; right: 16px; bottom: 16px; color: #222;
+  font: 21px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.gcard.Structure .gimg { left: 22px; top: 70px; transform: none; }
+.gcard.Structure .gimg svg { width: 100px; height: 100px; }
+.gcard.Structure .gtext { left: 136px; top: 64px; bottom: auto; }
+.gcard .gdef { position: absolute; left: 50%; top: 90px; transform: translateX(-50%); font-size: 64px; line-height: 1; white-space: nowrap; text-align: center; }
+.gcard .gdef small { display: block; font-size: 24px; margin-top: 10px; }
+.Card.gcard .copies { bottom: auto; top: 200px; transform: none; }
+
+/* a Space tile: the legacy pentagon, its Type as a fill, its Length in the middle */
+.tile { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+.tile svg { display: block; width: 50px; height: 153px; filter: drop-shadow(0 0 3px rgb(0 0 0 / .5)); }
+.tile:hover svg { filter: drop-shadow(0 0 8px var(--accent)); }
+.tile text { font-family: "Press Start 2P", monospace; fill: #fff; text-anchor: middle; }
+.tile .copies { position: static; transform: none; font-size: 11px; padding: 1px 6px; }
 .cell .Card:hover { box-shadow: 0 0 20px var(--accent); }
 .cell .Card.dim { opacity: .18; }
 .cell .Card.hl { box-shadow: 0 0 0 6px var(--accent); }
@@ -159,14 +188,14 @@ dialog dd { margin: 2px 0 0; color: var(--muted); }
 <header>
   <h1>Deck Gallery</h1>
   <span class="sub" id="meta"></span>
+  <nav class="tabs" id="tabs" aria-label="Decks"></nav>
 </header>
-<div class="filters">
+<div class="filters" id="filters">
   <div class="frow">
     <input type="search" id="q" placeholder="Search cards, Technologies, text…" autocomplete="off">
     <div class="group" id="f-cls"><b>Class</b></div>
     <label class="tog"><input type="checkbox" id="strongOnly"> Strong End only</label>
     <div class="group" id="f-type"><b>Type</b></div>
-    <div class="group" id="f-faction"><b>Deck</b></div>
     <div class="group" id="f-images"><b>Images</b></div>
   </div>
   <div class="frow">
@@ -179,25 +208,43 @@ dialog dd { margin: 2px 0 0; color: var(--muted); }
   </div>
 </div>
 <main>
+<section id="v-deck">
   <h2>Cards</h2>
-  <p class="hint">Rows are Types, columns the Level of the Strong End. Cards are drawn as in the legacy version, Human on white, Alien on black: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.</p>
+  <p class="hint" id="hint-cards"></p>
   <div class="images" id="images"></div>
   <div class="scroll"><table class="grid" id="grid"></table></div>
 
   <h2>Level × Class balance</h2>
-  <p class="hint">Ends of each Class at each Level, Strong + Weak, against Deck rule 6. Click a cell to filter by that Level and Class.</p>
+  <p class="hint" id="hint-bal"></p>
   <div class="scroll"><table class="bal" id="bal"></table></div>
-  <div class="legend"><span><b style="color:var(--bad)">red</b> differs from rule 6</span><span>small: Strong / Weak</span><span>with a filter on: matched / all</span></div>
+  <div class="legend"><span class="rule6"><b style="color:var(--bad)">red</b> differs from rule 6</span><span>small: Strong / Weak</span><span>with a filter on: matched / all</span></div>
 
   <h2>Prerequisites</h2>
   <p class="hint">A node is a Level and Class, sized by its Ends. An arrow runs from a required Level and Class to the Strong End of each card that needs it, thicker when more cards need it. Hover an arrow to see the cards; click a node to filter.</p>
   <div class="scroll graph" id="graph"></div>
 
   <h2>Technologies</h2>
-  <p class="hint">The catalog in Technology, filtered with the cards. Grey rows are planned: no card carries them yet. Click a row to filter cards by it.</p>
+  <p class="hint" id="hint-tech"></p>
   <div class="scroll"><table class="tech" id="tech"></table></div>
+</section>
+<section id="v-galaxy" hidden>
+  <h2>Galaxy cards</h2>
+  <p class="hint">The cards of no Faction the rules name, in the Galaxy tint: the Ancient deck of Duel 8, the Event examples of Event and the Hyperstructure examples of Galaxy 6. No Scenario composes a Galaxy deck yet, see GalaxyDeck; Tools, Objectives and Derelicts have no cards yet. Click a card for details.</p>
+  <div class="scroll"><table class="grid" id="galaxy"></table></div>
+</section>
+<section id="v-space" hidden>
+  <h2>Space tiles</h2>
+  <p class="hint">The Space tiles of the Duel, Duel 6: the Voids placed around 11 at the start and the Space bag. Rows are Types, columns the Length; on a tile the ExtraPrice at the top, the Length in the middle, the Price, Length + ExtraPrice, at the bottom. Click a tile for its Type's rules.</p>
+  <div class="scroll"><table class="grid" id="space"></table></div>
+</section>
   <div style="height:40px"></div>
 </main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="sp-Normal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c2a52"/><stop offset="1" stop-color="#0b1026"/></linearGradient>
+  <linearGradient id="sp-Asteroids" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b5236"/><stop offset="1" stop-color="#2e2418"/></linearGradient>
+  <radialGradient id="sp-Black-hole"><stop offset="0.25" stop-color="#000"/><stop offset="0.55" stop-color="#5b2a9c"/><stop offset="1" stop-color="#120820"/></radialGradient>
+  <linearGradient id="sp-Hyper-pass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#127a7a"/><stop offset="1" stop-color="#3d2378"/></linearGradient>
+</defs></svg>
 <dialog id="detail"></dialog>
 
 <script id="data" type="application/json">/*DATA*/null</script>
@@ -206,19 +253,33 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const CLASSES = ['m', 'c', 'p', 's'];
 const CLASS_NAMES = {m: 'Military', c: 'Culture', p: 'Production', s: 'Science'};
 const UNITS = {m: 'Military', c: 'Culture', p: 'Production', s: 'Science', d: 'Defense', r: 'Range',
-  l: 'Load (Capacity)', e: 'Energy', g: 'Goods'};
-const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T'];
-const TYPE_NAMES = {S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool'};
+  l: 'Load (Capacity)', e: 'Energy', g: 'Goods', Draw: 'Draw'};
+const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'W'];
+const TYPE_NAMES = {S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool', W: 'World'};
 const KINDS = ['Action', 'Modifier', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map(t => t.scope))];
-const LEVELS = [...new Set(D.cards.map(c => c.strong.level))].sort((a, b) => a - b);
 const ALL_LEVELS = Object.keys(D.expected).map(Number);
-const cards = D.cards;
-const byKey = Object.fromEntries(cards.map(c => [c.key, c]));
+/* the tabs: the Human and the Alien Deck are one list in two looks, the World deck in the Galaxy tint */
+const DECKS = {
+  Human: {cards: D.cards, race: 'Human', source: D.sources.Deck, expected: D.expected},
+  Alien: {cards: D.cards, race: 'Alien', source: D.sources.Deck, expected: D.expected},
+  World: {cards: D.world, race: 'Galaxy', source: D.sources.World, expected: null},
+  Galaxy: {source: D.sources.Galaxy},
+  Space: {source: D.sources.Space},
+};
+const HINTS = {
+  Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as in the legacy version, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
+  Alien: 'The Alien Deck: the same cards as the Human one, drawn on black, see Duel 3. Rows are Types, columns the Level of the Strong End. Click a card for details; hover a Technology to highlight every card that carries it.',
+  World: 'The World deck of WorldDeck: Colonies of no Faction in the Galaxy tint, both Ends of one Class, the Weak End one Level lower. A World prints one Ability, `-` gives nothing. Click a card for details.',
+};
+let cards = [], byKey = {}, LEVELS = [];
+for (const c of [...D.cards, ...D.world]) c.image ||= c.typeName;
+const galaxyCards = [...D.galaxy.ancients, ...D.galaxy.deck].map((c, i) => ({...c, key: 'g' + i}));
+const spaceTiles = [...D.space.placed.map(t => ({...t, placed: true})), ...D.space.bag].map((t, i) => ({...t, key: 's' + i}));
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[ch]));
 
-for (const c of cards) {
+for (const c of [...D.cards, ...D.world]) {
   const techText = c.techs.map(t => t.name + ' ' + (D.techs[t.name]?.desc || '')).join(' ');
   c.search = [c.name, c.id, c.line, techText].join(' ').toLowerCase();
   c.kinds = new Set(c.techs.map(t => D.techs[t.name]?.kind).filter(Boolean));
@@ -227,14 +288,16 @@ for (const c of cards) {
 }
 
 const F = {q: '', cls: new Set(), type: new Set(), kind: new Set(), scope: new Set(),
-  tech: null, lc: null, strongOnly: false, hide: false, faction: 'Human', images: 'icons'};
+  tech: null, lc: null, strongOnly: false, hide: false, deck: 'Human', images: 'icons'};
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem('deckview') || '{}');
     for (const k of ['cls', 'type', 'kind', 'scope']) if (s[k]) F[k] = new Set(s[k]);
-    for (const k of ['q', 'tech', 'lc', 'strongOnly', 'hide', 'faction', 'images']) if (k in s) F[k] = s[k];
+    for (const k of ['q', 'tech', 'lc', 'strongOnly', 'hide', 'deck', 'images']) if (k in s) F[k] = s[k];
     if (!['legacy', 'icons'].includes(F.images)) F.images = 'icons';
+    if (s.faction && !s.deck) F.deck = s.faction;
+    if (!(F.deck in DECKS)) F.deck = 'Human';
   } catch (e) {}
 }
 function save() {
@@ -281,12 +344,12 @@ function tok(list) {
 const KLASS = {m: 'Attack', c: 'Colonization', p: 'Production', s: 'Science'};
 /* a Tool parks in a Unit Slot, see Tool#Notes#2 */
 const UNIT_TYPES = new Set(['S', 'H', 'T']);
-const SOCIAL_TYPES = new Set(['H', 'C', 'HS']);
+const SOCIAL_TYPES = new Set(['H', 'C', 'HS', 'W']);
 /* card face words of the legacy version: lowercase, at most 7 letters, see packages/client/src/format.ts */
 const TECH_WORDS = {Shipyard: 'shpyrd', Militarization: 'mobilz', Navigation: 'navi',
   DoNotDeplete: 'nodeplt', PlusFactory: '+fctry', PlusLaboratory: '+lab', EfficientUpgrade: 'effupgr',
   MinusRequirement: '-req', PlusHero: '+hero'};
-const PLUS_WORDS = {d: 'def', r: 'rng', l: 'cap', e: 'ene'};
+const PLUS_WORDS = {d: 'def', r: 'rng', l: 'cap', e: 'ene', Draw: 'drw'};
 /* SpecDrawer.decorate: a one letter plusable value gets a plus */
 const plus = v => v.length === 1 ? '+' + v : v;
 function word(t) {
@@ -321,14 +384,14 @@ function specsHtml(e, specs, unit, prereq = []) {
     ${prereq.map((r, i) => spec(`Require${i + 1}`, KLASS[r.cls], r.level)).join('')}</div>`;
 }
 function imageHtml(c) {
-  const image = D.images[c.typeName];
+  const image = D.images[c.image] || D.images[c.typeName];
   if (F.images === 'icons' && image) return `<div class="Klass lni"><svg viewBox="0 0 512 512"><path d="${image.d}"/></svg></div>`;
   const icon = D.icons[c.typeName];
   return icon ? `<div class="Klass lni"><svg viewBox="0 0 144 144"><path transform="translate(0 128) scale(1 -1)" d="${icon}"/></svg></div>` : '';
 }
 function cardHtml(c) {
   const unit = UNIT_TYPES.has(c.type);
-  return `<div class="Card ${F.faction} ${unit ? 'Unit' : 'Structure'} ${c.typeName} ${SOCIAL_TYPES.has(c.type) ? 'Social' : 'Industrial'}" data-key="${c.key}" title="${esc(c.name + ': ' + c.line)}">
+  return `<div class="Card ${DECKS[F.deck].race} ${unit ? 'Unit' : 'Structure'} ${c.typeName} ${SOCIAL_TYPES.has(c.type) ? 'Social' : 'Industrial'}" data-key="${c.key}" title="${esc(c.name + ': ' + c.line)}">
     <div class="Image">${imageHtml(c)}</div>
     ${specsHtml(c.strong, 'Normal', unit, c.prereq)}${specsHtml(c.weak, 'Alternative', unit)}
     ${c.copies > 1 ? `<span class="copies">${c.copies}×</span>` : ''}</div>`;
@@ -353,7 +416,7 @@ function renderGrid() {
 function renderTechTable() {
   const carriers = {};
   for (const c of cards) for (const t of c.techs) (carriers[t.name] ||= []).push({c, end: t.end});
-  const list = Object.values(D.techs).sort((a, b) =>
+  const list = Object.values(D.techs).filter(t => DECKS[F.deck].expected || carriers[t.name]).sort((a, b) =>
     CLASSES.indexOf(a.classes[0]) - CLASSES.indexOf(b.classes[0]) || a.minLevel - b.minLevel || a.name.localeCompare(b.name));
   let h = '<thead><tr><th>Technology</th><th>Levels</th><th>Kind</th><th>Scope</th><th>Carried by</th><th>Description</th></tr></thead><tbody>';
   for (const t of list) {
@@ -379,7 +442,7 @@ function balanceCounts(set) {
   return n;
 }
 function renderBalance(matched) {
-  const all = balanceCounts(cards), sel = balanceCounts(matched);
+  const all = balanceCounts(cards), sel = balanceCounts(matched), expected = DECKS[F.deck].expected;
   let h = '<thead><tr><th>Class \\ Level</th>' + ALL_LEVELS.map(l => `<th>${l}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
   for (const k of CLASSES) {
     h += `<tr class="${k}"><th>${CLASS_NAMES[k]}</th>`;
@@ -387,14 +450,14 @@ function renderBalance(matched) {
     for (const l of ALL_LEVELS) {
       const a = all[l + k] || {s: 0, w: 0}, n = a.s + a.w, m = sel[l + k] ? sel[l + k].s + sel[l + k].w : 0;
       total += n;
-      const cls = [n !== D.expected[l] ? 'off' : '', n ? '' : 'zero', F.lc && F.lc.level === l && F.lc.cls === k ? 'on' : ''].join(' ');
-      h += `<td class="${cls}" data-level="${l}" data-cls="${k}" title="${CLASS_NAMES[k]} Level ${l}: ${a.s} Strong + ${a.w} Weak, rule 6 wants ${D.expected[l]}">
+      const cls = [expected && n !== expected[l] ? 'off' : '', n ? '' : 'zero', F.lc && F.lc.level === l && F.lc.cls === k ? 'on' : ''].join(' ');
+      h += `<td class="${cls}" data-level="${l}" data-cls="${k}" title="${CLASS_NAMES[k]} Level ${l}: ${a.s} Strong + ${a.w} Weak${expected ? `, rule 6 wants ${expected[l]}` : ''}">
         <span class="n">${active() ? `${m}/${n}` : n}</span><span class="sw">${a.s} / ${a.w}</span></td>`;
     }
     h += `<td><span class="n">${total}</span></td></tr>`;
   }
-  h += '<tr class="exp"><th>rule 6</th>' + ALL_LEVELS.map(l => `<td>${D.expected[l]}</td>`).join('') +
-    `<td>${ALL_LEVELS.reduce((s, l) => s + D.expected[l], 0)}</td></tr>`;
+  if (expected) h += '<tr class="exp"><th>rule 6</th>' + ALL_LEVELS.map(l => `<td>${expected[l]}</td>`).join('') +
+    `<td>${ALL_LEVELS.reduce((s, l) => s + expected[l], 0)}</td></tr>`;
   $('bal').innerHTML = h + '</tbody>';
 }
 
@@ -455,10 +518,9 @@ function switchGroup(id, values, key) {
   }
 }
 function renderFilters() {
-  switchGroup('f-faction', [['Human', 'Human'], ['Alien', 'Alien']], 'faction');
   switchGroup('f-images', [['legacy', 'Legacy'], ['icons', 'game-icons']], 'images');
   chipGroup('f-cls', CLASSES, F.cls, v => CLASS_NAMES[v], v => `cls ${v}`);
-  chipGroup('f-type', TYPES, F.type, v => TYPE_NAMES[v]);
+  chipGroup('f-type', TYPES.filter(t => cards.some(c => c.type === t)), F.type, v => TYPE_NAMES[v]);
   chipGroup('f-kind', KINDS, F.kind);
   chipGroup('f-scope', SCOPES, F.scope);
   const pills = [];
@@ -471,6 +533,7 @@ function renderFilters() {
 }
 
 function update() {
+  if (!DECKS[F.deck].cards) { renderTabs(); return save(); }
   const matched = cards.filter(matches);
   const keys = new Set(matched.map(c => c.key));
   document.querySelectorAll('#grid .Card').forEach(el => {
@@ -492,6 +555,7 @@ function update() {
   renderBalance(matched);
   renderGraph(matched);
   renderFilters();
+  renderTabs();
   save();
 }
 
@@ -509,8 +573,134 @@ function showDetail(c) {
   $('detail').showModal();
 }
 
+/* tabs */
+const copies = list => list.reduce((n, c) => n + c.copies, 0);
+const TAB_COUNTS = {
+  Human: () => `${copies(D.cards)} cards`, Alien: () => `${copies(D.cards)} cards`, World: () => `${copies(D.world)} cards`,
+  Galaxy: () => `${copies(galaxyCards)} cards`, Space: () => `${copies(spaceTiles)} tiles`,
+};
+function renderTabs() {
+  $('tabs').innerHTML = Object.keys(DECKS).map(k =>
+    `<button class="tab${F.deck === k ? ' on' : ''}" data-deck="${k}">${k}<small>${TAB_COUNTS[k]()}</small></button>`).join('');
+}
+/* a tab of cards with Ends uses the filters and the analysis, the Galaxy and Space tabs draw their own */
+function setDeck(deck) {
+  const was = DECKS[F.deck].cards;
+  F.deck = deck;
+  const d = DECKS[deck];
+  if (d.cards && d.cards !== was) { F.type.clear(); F.tech = null; F.lc = null; }
+  $('v-deck').hidden = !d.cards;
+  $('filters').hidden = !d.cards;
+  $('v-galaxy').hidden = deck !== 'Galaxy';
+  $('v-space').hidden = deck !== 'Space';
+  $('meta').textContent = `${d.source} · ${TAB_COUNTS[deck]()} · ${Object.keys(D.techs).length} Technologies · built ${D.generated}`;
+  if (d.cards) {
+    cards = d.cards;
+    byKey = Object.fromEntries(cards.map(c => [c.key, c]));
+    LEVELS = [...new Set(cards.map(c => c.strong.level))].sort((a, b) => a - b);
+    $('hint-cards').textContent = HINTS[deck];
+    $('hint-bal').textContent = d.expected
+      ? 'Ends of each Class at each Level, Strong + Weak, against Deck rule 6. Click a cell to filter by that Level and Class.'
+      : 'Ends of each Class at each Level, Strong + Weak; WorldDeck 1 counts the Strong Ends: 2 of each Class at Levels 2 and 4, 1 at Level 6. Click a cell to filter by that Level and Class.';
+    $('hint-tech').textContent = d.expected
+      ? 'The catalog in Technology, filtered with the cards. Grey rows are planned: no card carries them yet. Click a row to filter cards by it.'
+      : 'The Technologies the Worlds print, from the catalog in Technology; a red one is not in the catalog. Click a row to filter cards by it.';
+    document.querySelector('.legend .rule6').hidden = !d.expected;
+    renderGrid();
+    renderTechTable();
+  }
+  update();
+}
+
+/* Galaxy cards: no Ends to draw, a name, the Type image and the rule text on the legacy card in the Galaxy tint */
+function galaxyCardHtml(c) {
+  const structure = c.type === 'Hyperstructure', image = D.images[c.type];
+  const size = c.text.length > 95 ? 18 : 21;
+  /* the 8-bit font is 1em a letter: the longest word fits the card */
+  const longest = Math.max(...c.name.split(' ').map(w => w.length));
+  const nameSize = Math.min(26, Math.floor(((structure ? 350 : 250) - 28) / longest));
+  const text = c.text[0].toUpperCase() + c.text.slice(1);
+  return `<div class="Card Galaxy gcard ${structure ? 'Structure' : 'Unit'}" data-gkey="${c.key}" title="${esc(c.name + ': ' + text)}">
+    <div class="gname ${KLASS[c.cls]}" style="font-size:${nameSize}px">${esc(c.name)}</div>
+    ${image ? `<div class="gimg ${KLASS[c.cls]}"><svg viewBox="0 0 512 512"><path d="${image.d}"/></svg></div>` : ''}
+    ${c.defense ? `<div class="gdef ${KLASS[c.cls]}">${c.defense}<small>def</small></div>` : ''}
+    <div class="gtext" style="font-size:${size}px">${esc(text)}</div>
+    ${c.copies > 1 ? `<span class="copies">${c.copies}×</span>` : ''}</div>`;
+}
+function renderGalaxy() {
+  const rows = [['Ancient', 'Ancient deck', 'Duel 8'], ['Event', 'Event', 'Event examples'], ['Hyperstructure', 'Hyperstructure', 'Galaxy 6']];
+  let h = '<tbody>';
+  for (const [type, name, from] of rows) {
+    const cs = galaxyCards.filter(c => c.type === type)
+      .sort((a, b) => (a.defense || 0) - (b.defense || 0) || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
+    h += `<tr><th>${esc(name)}<small>${copies(cs)} cards</small><small>${esc(from)}</small></th>
+      <td><div class="cell" style="grid-template-columns:repeat(${Math.min(cs.length, 6)}, max-content)">${cs.map(galaxyCardHtml).join('')}</div></td></tr>`;
+  }
+  $('galaxy').innerHTML = h + '</tbody>';
+}
+
+/* Space tiles: rows Types, columns Lengths */
+const SPACE_TYPES = ['Normal', 'Asteroids', 'Void', 'Black hole', 'Hyper pass'];
+const SPACE_INK = {Normal: '#fff', Asteroids: '#fff', Void: '#888', 'Black hole': '#fff', 'Hyper pass': '#fff'};
+/* `1 on 7, 2 on 6` names no Lengths, see Backlog I:98: both values show */
+const extras = t => [...new Set((t.extra.match(/\d+(?= on)|^\d+$/g) || ['0']).map(Number))];
+const tiles = n => `${n} tile${n === 1 ? '' : 's'}`;
+const priceText = t => extras(t).map(x => t.length + x).join('/');
+function tileHtml(t) {
+  const fill = t.type === 'Void' ? '#000' : `url(#sp-${t.type.replace(' ', '-')})`, ink = SPACE_INK[t.type] || '#fff';
+  const ex = extras(t).map(x => '+' + x).join('/');
+  const art = t.type === 'Asteroids' ? [[18, 70, 5], [44, 96, 7], [24, 140, 4], [48, 160, 3], [16, 112, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a48b6a" opacity=".7"/>`).join('')
+    : t.type === 'Normal' ? [[14, 60], [50, 80], [30, 150], [48, 168], [12, 120], [40, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".8"/>`).join('')
+    : t.type === 'Hyper pass' ? [26, 18, 10].map(r => `<ellipse cx="31" cy="110" rx="${r}" ry="${r * 1.8}" fill="none" stroke="#9ff" stroke-opacity=".35"/>`).join('') : '';
+  return `<div class="tile" data-skey="${t.key}" title="${esc(`${t.type}, Length ${t.length}, ExtraPrice ${t.extra}, Price ${priceText(t)}`)}">
+    <svg viewBox="0 0 62 190"><polygon points="1,19 31,1 61,19 61,189 1,189" fill="${fill}" stroke="${t.type === 'Void' ? '#555' : '#000'}" stroke-width="1.5"/>${art}
+    <text x="31" y="38" font-size="9" fill="${ink}">${ex}</text>
+    <text x="31" y="114" font-size="22" fill="${ink}">${t.length}</text>
+    <text x="31" y="178" font-size="8" fill="${ink}" opacity=".8">=${priceText(t)}</text></svg>
+    <span class="copies">${t.copies}×</span></div>`;
+}
+function renderSpace() {
+  const lengths = Math.max(...spaceTiles.map(t => t.length));
+  const rows = [...SPACE_TYPES.map(k => [k, spaceTiles.filter(t => t.type === k && !t.placed), 'Space bag']),
+    ['Void', spaceTiles.filter(t => t.placed), 'placed around 11']];
+  let h = '<thead><tr><th></th>' + Array.from({length: lengths}, (_, i) => `<th>Length ${i + 1}<small>${tiles(copies(spaceTiles.filter(t => t.length === i + 1)))}</small></th>`).join('') + '</tr></thead><tbody>';
+  for (const [kind, list, where] of rows) {
+    if (!list.length) continue;
+    h += `<tr><th>${esc(kind)}<small>${tiles(copies(list))}, ${where}</small><small>ExtraPrice ${esc(list[0].extra)}</small></th>`;
+    for (let l = 1; l <= lengths; l++) {
+      const ts = list.filter(t => t.length === l);
+      h += ts.length ? `<td><div class="cell">${ts.map(tileHtml).join('')}</div></td>` : '<td class="empty"></td>';
+    }
+    h += '</tr>';
+  }
+  $('space').innerHTML = h + '</tbody>';
+}
+
+function showGalaxyDetail(c) {
+  $('detail').innerHTML = `<button class="close" aria-label="close">×</button>
+    <h3>${esc(c.name)}${c.copies > 1 ? ` <span class="tag">${c.copies}×</span>` : ''}</h3>
+    <div class="sub">${esc(c.type)} · <span class="v ${c.cls}">${CLASS_NAMES[c.cls]}</span>${c.defense ? ` · Defense ${c.defense}` : ''} · ${esc(c.source)}</div>
+    <p>${esc(c.text[0].toUpperCase() + c.text.slice(1))}</p>`;
+  $('detail').showModal();
+}
+function showSpaceDetail(t) {
+  const rules = D.space.rules[t.type] || [];
+  $('detail').innerHTML = `<button class="close" aria-label="close">×</button>
+    <h3>${esc(t.type)} · Length ${t.length} <span class="tag">${t.copies}×</span></h3>
+    <div class="sub">ExtraPrice ${esc(t.extra)} · Price ${priceText(t)} · ${t.placed ? 'placed at the start, Duel 6.1' : 'in the Space bag, Duel 6.2'}</div>
+    ${rules.length ? '<ol>' + rules.map(r => `<li>${esc(r)}</li>`).join('') + '</ol>' : '<p class="sub">A Normal Space: no rules of its own.</p>'}
+    ${extras(t).length > 1 ? '<p class="sub">The Duel table names no Lengths for the two ExtraPrices, see Backlog I:98.</p>' : ''}`;
+  $('detail').showModal();
+}
+
 /* events */
 document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-deck]');
+  if (tab) return setDeck(tab.dataset.deck);
+  const gcard = e.target.closest('[data-gkey]');
+  if (gcard) return showGalaxyDetail(galaxyCards.find(c => c.key === gcard.dataset.gkey));
+  const tile = e.target.closest('[data-skey]');
+  if (tile) return showSpaceDetail(spaceTiles.find(t => t.key === tile.dataset.skey));
   const clear = e.target.closest('[data-clear]');
   if (clear) { F[clear.dataset.clear] = null; return update(); }
   if (e.target.closest('dialog .close')) return $('detail').close();
@@ -547,14 +737,13 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement !== $('q') && !$('detail').open) { e.preventDefault(); $('q').focus(); }
 });
 
-$('meta').textContent = `${D.source} · ${cards.reduce((s, c) => s + c.copies, 0)} cards · ${Object.keys(D.techs).length} Technologies · built ${D.generated}`;
 $('images').innerHTML = Object.entries(D.images).map(([type, i]) =>
   `<figure title="${esc(i.name)}"><svg viewBox="0 0 512 512"><path d="${i.d}"/></svg><figcaption>${esc(type)}</figcaption></figure>`).join('') +
   `<span>Images: <a href="https://game-icons.net">game-icons.net</a> by ${[...new Set(Object.values(D.images).map(i => i.author))].join(', ')}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>`;
 load();
-renderGrid();
-renderTechTable();
-update();
+renderGalaxy();
+renderSpace();
+setDeck(F.deck);
 </script>
 </body>
 </html>

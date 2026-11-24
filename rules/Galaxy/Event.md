@@ -40,15 +40,17 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 
 ### Event Examples
 
-1. **Supernova**: [[Destroy]] everything in the most occupied [[Star]]
-   and put [[Supernova]] at any preferably unexplored [[Space]] around
-   it
-2. **Ancient Outbreak**: add 1 [[Ancient]] to each [[Star]] with an
-   [[Ancient]] in it
-3. **Ancient Invasion**: add 1 [[Ancient]] [[Unit]] openly to every
-   bordering [[Star]] and attack where possible
-4. **Ancient production**: [[Ancient]]s produce 2 [[Goods]] in every
-   [[Star]] [[ControlledBy]] them
-5. **Peace Treaty**: the player [[Faction]]s with the highest
-   [[Military]] [[Level]] each lose one [[ActiveFor|Active]]
+Each example names its [[Class]], see rule 5:
+
+1. **Supernova** - [[Science]]: [[Destroy]] everything in the most
+   occupied [[Star]] and put [[Supernova]] at any preferably
+   unexplored [[Space]] around it
+2. **Ancient Outbreak** - [[Military]]: add 1 [[Ancient]] to each
+   [[Star]] with an [[Ancient]] in it
+3. **Ancient Invasion** - [[Military]]: add 1 [[Ancient]] [[Unit]]
+   openly to every bordering [[Star]] and attack where possible
+4. **Ancient production** - [[Military]]: [[Ancient]]s produce 2
+   [[Goods]] in every [[Star]] [[ControlledBy]] them
+5. **Peace Treaty** - [[Culture]]: the player [[Faction]]s with the
+   highest [[Military]] [[Level]] each lose one [[ActiveFor|Active]]
    [[Military]] [[Card]] of their choice
