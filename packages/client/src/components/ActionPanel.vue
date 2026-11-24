@@ -51,8 +51,9 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
     <div class="field-row">
       <span>starter</span>
       <b v-if="d.starter">{{ name(d.starter) }}</b>
-      <span v-else class="muted">click an Actor in your Hand</span>
-      <template v-if="d.starter">
+      <span v-else class="muted">click an Actor in your Hand or a Field card with Starter</span>
+      <span v-if="d.starter && where(d.starter)?.zone === 'slot'" class="muted">direct, by Starter</span>
+      <template v-else-if="d.starter">
         <select v-model="d.starterEnd" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[d.starter], e) }}</option></select>
         <select v-model="d.starterUse" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, d.starter, d.starterEnd, u) }}</option></select>
       </template>

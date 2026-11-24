@@ -132,7 +132,7 @@ export function combatRetreat(state: State, player: PlayerId): void {
   log(state, 'retreats', player);
   revealAll(state, combat);
   for (const e of combat.entries) {
-    if (e.mode === 'support' || e.side === player) deplete(state, e.card);
+    if (e.mode === 'support' || e.side === player || (e.card === combat.starter && state.cards[e.card])) deplete(state, e.card);
   }
   endCombat(state);
 }
@@ -233,7 +233,8 @@ function finishCombat(state: State, saved: string[]): void {
       if (index >= 0) moveCard(state, e.card, { zone: 'slot', star: target.id, row: 'units', index });
     }
   }
-  for (const e of combat.entries) if (e.mode === 'support') deplete(state, e.card);
+  // a Field starter depletes even when it fought, see [[Starter]]
+  for (const e of combat.entries) if (e.mode === 'support' || (e.card === combat.starter && state.cards[e.card])) deplete(state, e.card);
   endCombat(state);
 }
 

@@ -7,6 +7,7 @@ import {
   type EndName,
   isActiveFor,
   isActor,
+  isFieldStarter,
   locate,
   type Location,
   type Move,
@@ -112,6 +113,9 @@ function selectable(uid: string): boolean {
 
 const handActor = (uid: string) => inMyHand(uid) && isActor(view().cards[uid]);
 
+/** Can the card start an action: an Actor in Hand or a ready Field card with Starter */
+const canStart = (uid: string) => handActor(uid) || isFieldStarter(view(), seat(), uid);
+
 /** The selected Hand Actor a click on a free Unit Slot takes off, the last selected one */
 export const takeoffCard = (): string | undefined => ui.selected.findLast(handActor);
 
@@ -144,16 +148,16 @@ export async function confirmTakeoff(): Promise<void> {
 }
 
 /**
- * Draft an action of the selected cards: the first selected Hand Actor starts it, the others
- * take part, the source is the Star of the first selected Field card that the seat controls.
- * Without a Hand Actor the next one clicked becomes the starter.
+ * Draft an action of the selected cards: the first selected Hand Actor starts it, else a Field
+ * card with Starter, the others take part; the source is the Star of a Field starter or of the
+ * first selected Field card that the seat controls. Without a starter the next one clicked starts.
  */
 export function startAction(kind: ActionKind): void {
   const v = view();
   const picked = [...ui.selected];
   reset();
-  const starter = picked.find(handActor) ?? '';
-  const stars = picked.map((uid) => where(uid)).flatMap((l) => (l?.zone === 'slot' ? [l.star] : []));
+  const starter = picked.find(handActor) ?? picked.find(canStart) ?? '';
+  const stars = [starter, ...picked].map((uid) => where(uid)).flatMap((l) => (l?.zone === 'slot' ? [l.star] : []));
   const source = stars.find((s) => controller(v, s) === seat()) ?? defaultSource();
   ui.mode = 'action';
   ui.draft = {
@@ -201,9 +205,11 @@ function toggleParticipant(uid: string): void {
     d.participants.splice(i, 1);
     return;
   }
-  if (!d.starter && handActor(uid)) {
+  if (!d.starter && canStart(uid)) {
     d.starter = uid;
     d.starterEnd = turnedEnd(uid);
+    const loc = where(uid);
+    if (loc?.zone === 'slot') d.source = loc.star;
     return;
   }
   const loc = where(uid);

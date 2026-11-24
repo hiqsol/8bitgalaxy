@@ -1,6 +1,6 @@
 // What the participants of an action provide, see [[PerformAction]] and [[Support]].
 import { card, isActiveFor, isOverlapped, locate, starOf, starPower, starTechs } from './board';
-import { capacityOf, endOf, isActor, isPlayable, rangeOf, techsOf } from './cards';
+import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
 import { RuleError } from './errors';
 import { type Ability, type ActionDecl, type EndName, KLASSES, type Klass, type PlayerId, type State, type SupportUse } from './types';
 
@@ -103,6 +103,18 @@ export function contribution(
 }
 
 /**
+ * Can the card start an action from the Field by [[Starter]]: an own enabled card with Starter
+ * on its End that is up, a Structure only when [[Ready]], its strong End up
+ */
+export function isFieldStarter(state: State, player: PlayerId, uid: string): boolean {
+  const c = state.cards[uid];
+  if (!c || c.face !== 'front' || !isActiveFor(state, uid, player)) return false;
+  const star = starOf(state, uid);
+  if (!star || (isStructure(c) && c.end !== 'strong')) return false;
+  return contribution(state, uid, 'direct', star).techs.includes('Starter');
+}
+
+/**
  * Collect the participants of an action: the starter and supporters from
  * Hand, direct participants in the source and destination, remote
  * supporters from other Stars.
@@ -113,14 +125,20 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   const contributions: Contribution[] = [];
   const destStar = state.stars[decl.destination] ? decl.destination : null;
 
-  if (!state.homes[player].hand.includes(decl.starter)) throw new RuleError('the starter must be a card from your Hand');
-  const starter = card(state, decl.starter);
-  if (!isActor(starter)) throw new RuleError('the starter must be an Actor');
-  contributions.push({
-    ...contribution(state, decl.starter, 'support', 'hand', { end: decl.starterEnd, use: decl.starterUse }),
-    starter: true,
-    group: decl.starterUse === 'range' ? decl.source : undefined,
-  });
+  if (state.homes[player].hand.includes(decl.starter)) {
+    if (!isActor(card(state, decl.starter))) throw new RuleError('the starter must be an Actor');
+    contributions.push({
+      ...contribution(state, decl.starter, 'support', 'hand', { end: decl.starterEnd, use: decl.starterUse }),
+      starter: true,
+      group: decl.starterUse === 'range' ? decl.source : undefined,
+    });
+  } else {
+    // a Field starter is a direct participant in its own Star, the source, see [[Starter]]
+    if (!isFieldStarter(state, player, decl.starter)) throw new RuleError('the starter must be an Actor from your Hand or a ready Field card with Starter');
+    const star = starOf(state, decl.starter)!;
+    if (star !== decl.source) throw new RuleError("a Field starter's source is its own Star");
+    contributions.push({ ...contribution(state, decl.starter, 'direct', star, { moving }), starter: true });
+  }
   seen.add(decl.starter);
 
   for (const p of decl.participants) {

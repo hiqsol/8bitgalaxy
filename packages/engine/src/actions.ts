@@ -131,7 +131,8 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
 function finishAction(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, keep: Set<string>): void {
   state.homes[player].energy -= pool.boost;
   for (const c of pool.contributions) {
-    if (keep.has(c.card)) continue;
+    // a Field starter depletes even when it moved, see [[Starter]]
+    if (keep.has(c.card) && !c.starter) continue;
     if (decl.kind !== 'move') revealOnField(state, c.card);
     deplete(state, c.card);
   }
@@ -485,7 +486,7 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
 function resolveManage(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Set<string> {
   const ops = decl.manage ?? [];
   check(ops.length, 'select what to manage');
-  const klass = endOf(card(state, decl.starter), decl.starterEnd).klass;
+  const klass = pool.contributions.find((c) => c.starter)!.klass;
   // only the power of the starter's Class, see [[Manage]] 4
   check(pool.power[klass] >= ops.length, `Manage costs ${ops.length} ${klass} power, the participants give ${pool.power[klass]}`);
   checkGroups(state, pool, decl.destination, routeRules(state, player, pool, false));

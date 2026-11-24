@@ -14,6 +14,7 @@ import {
 } from './board';
 import { cardDef, endOf, isActor, isHero, printsTech, typeOf } from './cards';
 import { check } from './errors';
+import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
 import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type Winner } from './types';
@@ -155,7 +156,8 @@ function nextTurn(state: State): void {
 /** Approximation of [[Goal]] 4.1: controls a Star and has a card in Hand */
 function canMove(state: State, player: PlayerId): boolean {
   const controls = Object.keys(state.stars).some((s) => controller(state, s) === player);
-  return controls && state.homes[player].hand.length > 0;
+  // a Field Starter acts with an empty Hand, see [[Starter]]
+  return controls && (state.homes[player].hand.length > 0 || Object.keys(state.cards).some((uid) => isFieldStarter(state, player, uid)));
 }
 
 /** Has an Enabled Hero on the Field, in Hand, Reserve or Discard */

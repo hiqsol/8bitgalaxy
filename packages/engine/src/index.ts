@@ -3,7 +3,7 @@ export { apply, validate, type Result } from './engine';
 export { createGame, type GameOptions } from './setup';
 export { viewFor, type View } from './view';
 export { ACTIONS, MANAGE, canSettle, exploreCost, offeredActions, prepareAction } from './actions';
-export { buildPool, contribution, type Contribution, type Pool } from './pool';
+export { buildPool, contribution, type Contribution, isFieldStarter, type Pool } from './pool';
 export * from './board';
 export * from './cards';
 export { distance, distances, neighbours, starCenter } from './field';

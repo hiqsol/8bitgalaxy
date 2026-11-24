@@ -387,6 +387,23 @@ describe('Research, Create, Upgrade', () => {
   });
 });
 
+describe('Starter', () => {
+  it('a ready Field card with Starter starts an action from its Star and depletes', () => {
+    let s = duel();
+    const base = toSlot(s, 'p1', 'Base 2C', '21');
+    const colony = uid(s, 'p1', 'Colony 2C');
+    const manage = (source: string) =>
+      action({ kind: 'manage', starter: base, source, destination: '21', manage: [{ op: 'rotate', card: colony }] });
+    s.stars['12'].revealed = true;
+    toSlot(s, 'p1', 'Ship 1M', '12');
+    expect(err(s, 'p1', manage('12'))).toMatch(/source is its own Star/);
+    s = ok(s, 'p1', manage('21'));
+    expect(s.cards[colony].end).toBe('weak');
+    expect(s.cards[base].end).toBe('weak');
+    expect(err(s, 'p1', manage('21'))).toMatch(/ready Field card with Starter/);
+  });
+});
+
 describe('offered actions', () => {
   it('offers the actions the picked cards provide for together', () => {
     const s = duel();
