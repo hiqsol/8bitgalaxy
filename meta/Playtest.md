@@ -6,7 +6,8 @@ scope: playtest
 # Playtest
 
 How an AI-vs-AI [[Duel]] is played, logged and reported. A round of
-games plays a frozen version and counts the rulings it needs.
+games plays a frozen version and counts the rulings it needs. A person
+plays an AI on the site as in [Human against AI](#human-against-ai).
 
 1. **Version**: the games play a frozen version, e.g. git tag
    `duel-v1`:
@@ -50,6 +51,29 @@ games plays a frozen version and counts the rulings it needs.
 	   and [[Diagnostic]]
 9. The rulings become issues in [[Backlog]], answered in [[Guidance]]
    and applied, then [[Diagnostic]] runs with 2-3 cold readers
+
+## Human against AI
+
+A person plays an AI session on the site, the engine referees:
+
+1. The person opens the site, `Online`, `Create game` and gives the
+   room id to the AI session
+2. The AI takes a seat of `packages/bot` in the background, `--first`
+   asks to move first:
+   `npx tsx packages/bot/src/seat.ts <room> --first --dir <dir>
+   --server wss://8bitgalaxy.com/colyseus`
+3. The seat keeps the AI's view in [[Notation]] in `<dir>/view.txt`,
+   `packages/bot/src/move.ts --dir <dir>`:
+	1. `--wait` waits for the AI's [[Turn]] or its move in a
+	   [[Combat]], run in the background it wakes the AI
+	2. `'<Move JSON>'` plays, the engine returns the rule it breaks
+	3. `--dry` tries a move on the view without playing it
+4. The server sends each player only their view; the AI's [[Hand]]
+   shows in its tool output, the person doesn't open it
+5. The game lives in the server memory: the game server isn't
+   restarted until the game ends
+6. What the engine lacks is played in `Table` mode, the AI logs it as
+   a ruling, the record goes to `games/` like an AI-vs-AI game
 
 ## Notes
 
