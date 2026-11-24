@@ -2,6 +2,7 @@
 import {
   type ActionDecl,
   type ActionKind,
+  canSettle,
   controller,
   type EndName,
   isActiveFor,
@@ -170,7 +171,21 @@ export function startAction(kind: ActionKind): void {
     manage: kind === 'manage' ? [] : undefined,
   };
   for (const uid of picked) if (uid !== starter) toggleParticipant(uid);
+  // a selected Ship with Settle makes the Create a Settle into its Star
+  const settler = kind === 'create' ? picked.find((uid) => canSettle(v, seat(), uid)) : undefined;
+  if (settler) setSettler(settler);
   ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : 'participant';
+}
+
+/** Create by [[Settle]] of the Ship, or at a Hub without it */
+export function setSettler(uid: string | undefined): void {
+  const d = ui.draft;
+  if (!d?.create) return;
+  d.create.settler = uid;
+  const loc = uid ? where(uid) : null;
+  if (loc?.zone !== 'slot') return;
+  d.destination = loc.star;
+  if (controller(view(), loc.star) === seat()) d.source = loc.star;
 }
 
 export function startManual(): void {

@@ -186,7 +186,7 @@ export interface ActionDecl {
   /** research: from a Laboratory pile to the Factory, or to another Laboratory pile */
   research?: { pile: number; toLab?: number };
   /** create: Factory piles to take the top card from, in order */
-  create?: { piles: number[] };
+  create?: { piles: number[]; settler?: string };
   /** upgrade: old card, Factory pile of the new one, Factory pile for the old one */
   upgrade?: { old: string; pile: number; oldTo?: number };
   /** recover: the Damaged card */

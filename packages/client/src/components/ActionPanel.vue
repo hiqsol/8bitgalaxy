@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { distance, KLASSES, prepareAction } from '@8bitgalaxy/engine';
+import { canSettle, distance, KLASSES, prepareAction } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, isRemote, reset, submitAction, ui, where } from '../ui';
+import { actionError, isRemote, reset, setSettler, submitAction, ui, where } from '../ui';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 
 const view = computed(() => game.view!);
@@ -24,6 +24,9 @@ const preview = computed(() => {
 });
 
 const error = computed(() => actionError());
+
+/** participants that can Settle into their Star */
+const settlers = computed(() => d.value.participants.map((p) => p.card).filter((uid) => canSettle(view.value, game.seat!, uid)));
 
 const handStars = computed(() => [d.value.source, ...Object.keys(view.value.stars).filter((s) => s !== d.value.source)]);
 
@@ -106,6 +109,13 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
     </template>
 
     <template v-if="d.kind === 'create' && d.create">
+      <div v-if="settlers.length || d.create.settler" class="field-row">
+        <span>Settle</span>
+        <select :value="d.create.settler ?? ''" title="a Ship with Settle turns into a Colony in its Star, no Hub" @change="setSettler(($event.target as HTMLSelectElement).value || undefined)">
+          <option value="">no, create at a Hub</option>
+          <option v-for="uid in settlers" :key="uid" :value="uid">{{ name(uid) }} into a Colony</option>
+        </select>
+      </div>
       <h3>Factory piles</h3>
       <div class="field-row">
         <span v-for="(p, i) in d.create.piles" :key="i">{{ view.homes[game.seat!].factory[p].type }} <button @click="d.create.piles.splice(i, 1)">✕</button></span>

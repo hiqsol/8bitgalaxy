@@ -76,10 +76,10 @@ export const START = {
   } as Partial<Record<CardType, string[]>>,
   /** all Level 4 cards */
   laboratory: {
-    Ship: ['Ship 4S', 'Ship 4P', 'Ship 4C', 'Ship 4M'],
-    Hero: ['Hero 4C', 'Hero 4M', 'Hero 4S', 'Hero 4P'],
-    Base: ['Base 4S', 'Base 4P', 'Base 4C', 'Base 4M'],
-    Colony: ['Colony 4S', 'Colony 4P', 'Colony 4C', 'Colony 4M'],
+    Ship: ['Ship 4S', 'Ship 4P', 'Ship 4M'],
+    Hero: ['Hero 4C', 'Hero 4M', 'Hero 4S'],
+    Base: ['Base 4S', 'Base 4P', 'Base 4C'],
+    Colony: ['Colony 4P', 'Colony 4C', 'Colony 4M'],
   } as Partial<Record<CardType, string[]>>,
   handSize: 5,
   firstHand: 3,

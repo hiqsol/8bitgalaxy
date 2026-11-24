@@ -61,7 +61,7 @@ describe('cards', () => {
     expect(card('Ship 1M').weak).toMatchObject({ level: 0, extraCost: 1, klass: 'C' });
     expect(card('Hyperstructure 8C').strong.primary).toEqual([{ kind: 'tech', tech: 'Heritage' }]);
     expect(card('Hyperstructure 8C').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 2 }]);
-    expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(52);
+    expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(48);
   });
 });
 
@@ -72,7 +72,7 @@ describe('setup', () => {
       const home = s.homes[p];
       expect(home.hand.length + home.reserve.length).toBe(10);
       expect(home.factory.map((f) => f.cards.length)).toEqual([0, 2, 3, 3]);
-      expect(home.laboratory.map((f) => f.cards.length)).toEqual([4, 4, 4, 4]);
+      expect(home.laboratory.map((f) => f.cards.length)).toEqual([3, 3, 3, 3]);
     }
     expect(s.stars['21'].structures.map((u) => u && s.cards[u].def)).toEqual(['Colony 2C', null, null, null, 'Base 2P']);
     expect(s.stars['21'].units).toHaveLength(5);
@@ -328,6 +328,25 @@ describe('Research, Create, Upgrade', () => {
     expect(s.cards[colony].end).toBe('weak');
   });
 
+  it('settles a Ship into a Colony from the Factory in its Star, no Hub, the Ship goes to the Factory', () => {
+    let s = duel();
+    s.stars['12'].revealed = true;
+    const ship = toSlot(s, 'p1', 'Ship 2C', '12');
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    s.homes.p1.energy = 1;
+    expect(offeredActions(s, 'p1', [{ card: ship }])).toContain('create');
+    const settle = (piles: number[]) =>
+      action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles, settler: ship }, boost: { C: 1 } });
+    put(s, 'p1', 'Ship 4M', { zone: 'factory', player: 'p1', pile: 0 });
+    expect(err(s, 'p1', settle([0]))).toMatch(/Settle creates a Colony/);
+    s = ok(s, 'p1', settle([3]));
+    const colony = uid(s, 'p1', 'Colony 2M');
+    expect(locate(s, colony)).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
+    const ships = s.homes.p1.factory.find((p) => p.type === 'Ship')!.cards;
+    expect(ships.at(-1)).toBe(ship);
+    expect(s.homes.p1.discard).toContain(starter);
+  });
+
   it('creates a Colony at the Academy, a Social card only from Level 1', () => {
     let s = duel();
     const starter = toHand(s, 'p1', 'Ship 1C');
@@ -455,10 +474,10 @@ describe('view', () => {
 
   it('a Hidden card on the Field shows only its owner and Role', () => {
     const s = duel();
-    const hero = toSlot(s, 'p2', 'Hero 4P', '00');
+    const hero = toSlot(s, 'p2', 'Hero 4C', '00');
     s.cards[hero].face = 'hidden';
     expect(viewFor(s, 'p1').cards[hero]).toMatchObject({ def: '?Unit', owner: 'p2' });
-    expect(viewFor(s, 'p2').cards[hero].def).toBe('Hero 4P');
+    expect(viewFor(s, 'p2').cards[hero].def).toBe('Hero 4C');
   });
 });
 
@@ -507,7 +526,7 @@ describe('more rules', () => {
     expect(s.cards[base].end).toBe('strong');
     const sci = toHand(s, 'p1', 'Ship 1S');
     s = ok(s, 'p1', action({ kind: 'manage', starter: sci, source: '21', destination: '21', manage: [{ op: 'labShift', from: 1, to: 0 }] }));
-    expect(s.homes.p1.laboratory[0].cards).toHaveLength(5);
+    expect(s.homes.p1.laboratory[0].cards).toHaveLength(4);
   });
 
   it('Retreat ends the Combat: own participants deplete instead of damage', () => {
@@ -547,7 +566,7 @@ describe('more rules', () => {
 
   it('Singularity: active cards with the top Level of every Class win at the end of Turn', () => {
     let s = duel();
-    for (const [i, def] of ['Ship 4M', 'Ship 4C', 'Ship 4P'].entries()) toSlot(s, 'p1', def, '21', i);
+    for (const [i, def] of ['Ship 4M', 'Hero 4C', 'Ship 4P'].entries()) toSlot(s, 'p1', def, '21', i);
     toHand(s, 'p1', 'Ship 4S');
     const card = toHand(s, 'p1', 'Ship 1M');
     s.stars['21'].units.push(null);

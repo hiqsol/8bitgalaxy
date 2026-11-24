@@ -55,6 +55,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
   const techs = new Set<string>();
   let actor = false;
   let military = false;
+  let settle = false;
   for (const p of picks) {
     if (!state.cards[p.card] || !isActiveFor(state, p.card, player)) continue;
     const c = card(state, p.card);
@@ -67,6 +68,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
       actor = true;
       if (con.klass === 'M') military = true;
     }
+    if (canSettle(state, player, p.card)) settle = true;
     const s = star ? state.stars[star] : undefined;
     if (s?.revealed && controller(state, s.id) === player) {
       if (s.def.ability?.kind === 'tech') techs.add(s.def.ability.tech);
@@ -79,7 +81,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     attack: military,
     explore: techs.has('Explore'),
     research: power.S > 0,
-    create: hub,
+    create: hub || settle,
     upgrade: hub && techs.has('Upgrade'),
     recover: hub && techs.has('Recover'),
     manage: Object.values(power).some((n) => n > 0),
@@ -327,7 +329,47 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
 
 // --- Create
 
+/** Can the card [[Settle]]: an own Ship on the Field with Settle on its End that is up */
+export function canSettle(state: State, player: PlayerId, uid: string): boolean {
+  const c = state.cards[uid];
+  if (!c || c.owner !== player || c.face !== 'front' || typeOf(c) !== 'Ship' || !starOf(state, uid)) return false;
+  return contribution(state, uid, 'direct', starOf(state, uid)!).techs.includes('Settle');
+}
+
+/** [[Settle]]: the Ship turns into a Colony from the Factory in its Star, no Hub, the Ship goes to the Factory */
+function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, settler: string): Set<string> {
+  check(canSettle(state, player, settler), 'Settle needs your enabled Ship with Settle on the Field');
+  check(pool.contributions.some((c) => c.card === settler && c.mode === 'direct'), 'the settling Ship is a direct participant');
+  const star = starOf(state, settler)!;
+  check(decl.destination === star, "direct Settle to the Ship's Star");
+  const piles = decl.create?.piles ?? [];
+  check(piles.length === 1, 'Settle creates one Colony');
+  const pile = state.homes[player].factory[piles[0]];
+  check(pile?.cards.length, 'the Factory pile is empty');
+  const colony = card(state, pile.cards[pile.cards.length - 1]);
+  check(typeOf(colony) === 'Colony', 'Settle creates a Colony');
+  check(defOf(colony).weak.level === 1, `${colony.def} comes only by Upgrade`);
+  const dest = state.stars[star];
+  check(freeSlots(dest, 'structures') > 0, `no free Structure Slot at ${star}`);
+  requirePower(pool, hubKlass('Academy'), costOf(defOf(colony)), 'Settle');
+  checkGroups(state, pool, star, routeRules(state, player, pool, false));
+
+  const index = freeSlot(dest, 'structures', decl.slots?.[colony.uid]);
+  check(index >= 0, `the Slot at ${star} is taken`);
+  remove(state, colony.uid);
+  colony.face = 'front';
+  colony.end = 'strong';
+  place(state, colony.uid, { zone: 'slot', star, row: 'structures', index });
+  const ship = card(state, settler);
+  const to = state.homes[player].factory.findIndex((p) => p.type === 'Ship');
+  moveCard(state, settler, { zone: 'factory', player, pile: to });
+  ship.end = 'strong';
+  log(state, `settles ${ship.def} into ${colony.def} at ${star}`, player);
+  return new Set([settler]);
+}
+
 function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Set<string> {
+  if (decl.create?.settler) return resolveSettle(state, player, decl, pool, decl.create.settler);
   const piles = decl.create?.piles ?? [];
   check(piles.length, 'select Factory piles to create from');
   const factory = state.homes[player].factory.map((p) => [...p.cards]);
