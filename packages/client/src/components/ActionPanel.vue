@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { distance, KLASSES, prepareAction, validate } from '@8bitgalaxy/engine';
+import { distance, KLASSES, prepareAction } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
-import { isRemote, reset, submitAction, ui, where } from '../ui';
+import { actionError, isRemote, reset, submitAction, ui, where } from '../ui';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 
 const view = computed(() => game.view!);
@@ -23,7 +23,7 @@ const preview = computed(() => {
   }
 });
 
-const error = computed(() => validate(view.value, game.seat!, { type: 'action', action: plain() }));
+const error = computed(() => actionError());
 
 const handStars = computed(() => [d.value.source, ...Object.keys(view.value.stars).filter((s) => s !== d.value.source)]);
 
@@ -159,7 +159,7 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
     </div>
     <div class="status" :class="error ? 'error' : 'ok'">{{ error ?? 'ready' }}</div>
     <div class="row">
-      <button class="primary" :disabled="!!error" @click="submitAction">Perform</button>
+      <button class="primary" :disabled="!!error" title="Enter" @click="submitAction">Perform</button>
       <button @click="reset">Cancel</button>
     </div>
   </div>

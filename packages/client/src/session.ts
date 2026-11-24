@@ -31,7 +31,7 @@ function refresh(): void {
   const seat = game.seat!;
   // views are replaced, never changed: not deeply reactive
   game.view = markRaw(
-    game.openHands ? { ...structuredClone(local), viewer: seat, undoable: local.undo.length, undo: [] } : viewFor(local, seat),
+    game.openHands ? { ...structuredClone(local), viewer: seat, undoable: local.undo.length, redoable: local.redo?.length ?? 0, undo: [], redo: [] } : viewFor(local, seat),
   );
 }
 

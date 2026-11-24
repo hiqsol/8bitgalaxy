@@ -15,6 +15,7 @@ import {
   type Row,
   type SupportUse,
   type View,
+  validate,
 } from '@8bitgalaxy/engine';
 import { reactive } from 'vue';
 import { game, send } from './session';
@@ -389,6 +390,34 @@ export function cardMarks(uid: string): string[] {
 export async function act(move: Move): Promise<boolean> {
   const error = await send(move);
   return error === null;
+}
+
+/** The rule the drafted action breaks, null when it is ready */
+export const actionError = (): string | null =>
+  ui.draft ? validate(view(), seat(), { type: 'action', action: JSON.parse(JSON.stringify(ui.draft)) }) : 'no action';
+
+/** The rule the Takeoff breaks, null when it is ready */
+export const takeoffError = (): string | null =>
+  ui.takeoff.star ? validate(view(), seat(), takeoffMove()) : 'click a free Unit Slot in a Star you control';
+
+/** Keys: Enter performs a ready action or Takeoff, Ctrl-Z undoes, Ctrl-Y and Ctrl-Shift-Z redo */
+export function onKey(e: KeyboardEvent): void {
+  const v = game.view;
+  if (!v || e.altKey || e.metaKey) return;
+  const typing = (e.target as HTMLElement | null)?.matches?.('textarea, input[type=text], input:not([type])');
+  if (e.key === 'Enter' && !e.ctrlKey && !typing) {
+    if (ui.mode === 'action' && !actionError()) void submitAction();
+    else if (ui.mode === 'takeoff' && !takeoffError()) void confirmTakeoff();
+    else return;
+    e.preventDefault();
+    return;
+  }
+  if (!e.ctrlKey || typing) return;
+  const key = e.key.toLowerCase();
+  const move = key === 'z' && !e.shiftKey ? 'undo' : key === 'y' || (key === 'z' && e.shiftKey) ? 'redo' : null;
+  if (!move) return;
+  e.preventDefault();
+  if (move === 'undo' ? v.undoable : v.redoable) void act({ type: move }).then((done) => done && reset());
 }
 
 export async function submitAction(): Promise<void> {

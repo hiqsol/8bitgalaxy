@@ -237,6 +237,9 @@ export type ManualOp =
   /** the Turn player found no legal play, see Decisions S19 */
   | { op: 'pass' };
 
+/** A State without its undo and redo stacks */
+export type Snapshot = Omit<State, 'undo' | 'redo'>;
+
 export type Move =
   | { type: 'takeoff'; card: string; star: string; slot?: number; end: EndName; hidden?: boolean }
   | { type: 'action'; action: ActionDecl }
@@ -247,6 +250,7 @@ export type Move =
   | { type: 'reveal'; card: string }
   | { type: 'endTurn'; restore?: string }
   | { type: 'undo' }
+  | { type: 'redo' }
   | { type: 'manual'; op: ManualOp }
   | { type: 'concede' };
 
@@ -277,5 +281,7 @@ export interface State {
   winner: Winner | null;
   log: LogEntry[];
   /** states before the undoable moves of the current Turn */
-  undo: Omit<State, 'undo'>[];
+  undo: Snapshot[];
+  /** states the undo moves of the current Turn took back, the last undone at the end */
+  redo: Snapshot[];
 }

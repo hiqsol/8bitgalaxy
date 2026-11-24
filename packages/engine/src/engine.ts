@@ -4,7 +4,7 @@ import { combatAdd, combatPass, combatRetreat, combatSave } from './combat';
 import { check, RuleError } from './errors';
 import { manual } from './manual';
 import { concede, endTurn, reveal, takeoff } from './turn';
-import type { Move, PlayerId, State } from './types';
+import type { Move, PlayerId, Snapshot, State } from './types';
 
 export type Result = { ok: true; state: State } | { ok: false; error: string };
 
@@ -41,20 +41,30 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
   }
 }
 
+const snapshot = ({ undo: _, redo: __, ...rest }: State): Snapshot => structuredClone(rest);
+
 /** Apply a move of a player: a new state, or the rule it breaks; the given state is not changed */
 export function apply(state: State, player: PlayerId, move: Move): Result {
   try {
     check(state.players.some((p) => p.id === player), 'not a player of this game');
+    // a saved game of an older version has no redo stack
+    const redo = state.redo ?? [];
     if (move.type === 'undo') {
       check(state.turn.player === player && state.undo.length > 0, 'nothing to undo');
-      const undo = state.undo.slice(0, -1);
-      return { ok: true, state: { ...structuredClone(state.undo[state.undo.length - 1]), undo: structuredClone(undo) } };
+      const prev = structuredClone(state.undo[state.undo.length - 1]);
+      return { ok: true, state: { ...prev, undo: structuredClone(state.undo.slice(0, -1)), redo: [...structuredClone(redo), snapshot(state)] } };
+    }
+    if (move.type === 'redo') {
+      check(state.turn.player === player && redo.length > 0, 'nothing to redo');
+      const next = structuredClone(redo[redo.length - 1]);
+      return { ok: true, state: { ...next, undo: [...structuredClone(state.undo), snapshot(state)], redo: structuredClone(redo.slice(0, -1)) } };
     }
     const next = structuredClone(state);
-    const { undo: _, ...before } = state;
     dispatch(next, player, move);
-    if (undoable(move)) next.undo.push(structuredClone(before));
+    if (undoable(move)) next.undo.push(snapshot(state));
     else next.undo = [];
+    // a new move drops what was undone
+    next.redo = [];
     return { ok: true, state: next };
   } catch (e) {
     if (e instanceof RuleError) return { ok: false, error: e.message };

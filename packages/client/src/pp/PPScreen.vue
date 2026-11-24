@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { culturePoints, isUnknown, restorable } from '@8bitgalaxy/engine';
-import { computed, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
 import { ACTION_KINDS } from '../components/actions';
 import CombatPanel from '../components/CombatPanel.vue';
@@ -9,7 +9,7 @@ import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
-import { act, offered, reset, startAction, startManual, startTakeoff, takeoffCard, ui } from '../ui';
+import { act, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPHome from './PPHome.vue';
@@ -46,6 +46,9 @@ function concede() {
   if (confirm('Concede the game?')) void act({ type: 'concede' });
 }
 
+onMounted(() => window.addEventListener('keydown', onKey));
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
+
 const shareLink = computed(() => `${location.origin}${location.pathname}?room=${game.roomId}`);
 </script>
 
@@ -62,7 +65,10 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <form id="ImportForm">
           <label :class="{ 'pp-off': !local }">Import<input v-if="local" name="files[]" type="file" accept=".json" @change="importFile" /></label>
         </form>
-        <label :class="{ 'pp-off': !view.undoable }" @click="view.undoable && act({ type: 'undo' })">Undo</label>
+        <div class="pp-pair">
+          <label :class="{ 'pp-off': !view.undoable }" title="Ctrl-Z" @click="view.undoable && act({ type: 'undo' })">Undo</label>
+          <label :class="{ 'pp-off': !view.redoable }" title="Ctrl-Y" @click="view.redoable && act({ type: 'redo' })">Redo</label>
+        </div>
         <div id="Show" @click="ui.inspect = null">
           <PPCard v-if="shown" :uid="shown" show :style="{ left: '0px', bottom: '0px' }" />
         </div>

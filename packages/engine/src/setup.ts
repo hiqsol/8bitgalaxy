@@ -31,6 +31,7 @@ export function createGame(options: GameOptions): State {
     winner: null,
     log: [],
     undo: [],
+    redo: [],
   };
   setupField(state);
   for (const [i, p] of state.players.entries()) setupHome(state, p.id, HOME_STARS[i]);

@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { validate } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, ENDS, endText } from '../format';
 import { game } from '../session';
-import { confirmTakeoff, reset, takeoffMove, ui } from '../ui';
+import { confirmTakeoff, reset, takeoffError, ui } from '../ui';
 
 const t = computed(() => ui.takeoff);
-const error = computed(() => (t.value.star ? validate(game.view!, game.seat!, takeoffMove()) : 'click a free Unit Slot in a Star you control'));
+const error = computed(() => takeoffError());
 </script>
 
 <template>
@@ -19,7 +18,7 @@ const error = computed(() => (t.value.star ? validate(game.view!, game.seat!, ta
     </div>
     <div class="status" :class="error ? 'error' : 'ok'">{{ error ?? 'ready' }}</div>
     <div class="row">
-      <button class="primary" :disabled="!!error" @click="confirmTakeoff">Take off</button>
+      <button class="primary" :disabled="!!error" title="Enter" @click="confirmTakeoff">Take off</button>
       <button @click="reset">Cancel</button>
     </div>
   </div>

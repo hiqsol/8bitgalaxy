@@ -27,6 +27,8 @@
 .Scoreboard label { cursor: pointer; }
 .Scoreboard label.pp-off { opacity: 0.4; cursor: default; }
 .Scoreboard label.pp-on { border-color: #fff; color: #fff; }
+.Scoreboard .pp-pair { display: flex; }
+.Scoreboard .pp-pair label { width: 34px; }
 .Scoreboard .pp-restore { display: block; margin: 5px; width: 102px; font-size: 10px; }
 .pp-status { margin: 5px; width: 140px; font-size: 8px; line-height: 1.6; text-shadow: 0 0 3px #000; }
 .pp-status a { color: inherit; }

@@ -3,7 +3,7 @@ import { culturePoints, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
-import { act, reset, startManual, ui } from '../ui';
+import { act, onKey, reset, startManual, ui } from '../ui';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
 import FieldView from './FieldView.vue';
@@ -42,8 +42,12 @@ function fit() {
 onMounted(() => {
   fit();
   addEventListener('resize', fit);
+  addEventListener('keydown', onKey);
 });
-onBeforeUnmount(() => removeEventListener('resize', fit));
+onBeforeUnmount(() => {
+  removeEventListener('resize', fit);
+  removeEventListener('keydown', onKey);
+});
 
 async function endTurn() {
   if (await act({ type: 'endTurn', restore: restore.value || undefined })) {
@@ -85,7 +89,8 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         </select>
         <button class="primary" @click="endTurn">End turn</button>
       </template>
-      <button :disabled="!view.undoable" @click="act({ type: 'undo' })">Undo</button>
+      <button :disabled="!view.undoable" title="Ctrl-Z" @click="act({ type: 'undo' })">Undo</button>
+      <button :disabled="!view.redoable" title="Ctrl-Y" @click="act({ type: 'redo' })">Redo</button>
       <button :class="{ on: ui.mode === 'manual' }" title="Free table moves for what the engine doesn't handle, logged" @click="ui.mode === 'manual' ? reset() : startManual()">
         Table
       </button>

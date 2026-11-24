@@ -4,10 +4,19 @@ import { UNKNOWN_STRUCTURE, UNKNOWN_UNIT } from './cards';
 import type { Card, PlayerId, State } from './types';
 
 /** A State as one player sees it; engine helpers work on it with placeholder cards */
-export type View = State & { viewer: PlayerId | null; undoable: number };
+export type View = State & { viewer: PlayerId | null; undoable: number; redoable: number };
 
 export function viewFor(state: State, viewer: PlayerId | null): View {
-  const v: View = { ...structuredClone(state), viewer, undoable: viewer === state.turn.player ? state.undo.length : 0, rng: 0, undo: [] };
+  const own = viewer === state.turn.player;
+  const v: View = {
+    ...structuredClone(state),
+    viewer,
+    undoable: own ? state.undo.length : 0,
+    redoable: own ? (state.redo?.length ?? 0) : 0,
+    rng: 0,
+    undo: [],
+    redo: [],
+  };
   let n = 0;
   const placeholder = (owner: PlayerId, unit: boolean, face: Card['face'] = 'hidden'): string => {
     const uid = `?${owner}-${n++}`;

@@ -140,6 +140,7 @@ function nextTurn(state: State): void {
     if (p.over) continue;
     state.turn = { player: p.id, number: state.turn.number + 1, played: 0 };
     state.undo = [];
+    state.redo = [];
     // Start of turn: a player who can make neither a Takeoff nor an Action is over
     if (!canMove(state, p.id)) {
       p.over = true;
@@ -245,6 +246,7 @@ export function checkGoals(state: State): boolean {
 export function win(state: State, winner: Winner): void {
   state.winner = winner;
   state.undo = [];
+  state.redo = [];
   log(state, `${winner.players.map((p) => name(state, p)).join(' and ')} ${winner.players.length > 1 ? 'draw' : 'wins'} by ${winner.path}`, winner.players[0]);
 }
 

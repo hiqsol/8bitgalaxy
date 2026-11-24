@@ -42,7 +42,7 @@ if (args.includes('--view')) {
       s = res.state;
       console.log(`${m.type}: ok`);
     }
-    v = { ...(s as View), viewer: v.viewer, undoable: 0 };
+    v = { ...(s as View), viewer: v.viewer, undoable: 0, redoable: 0 };
     console.log(render(v));
   } else {
     const name = `${Date.now()}.json`;

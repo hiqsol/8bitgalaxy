@@ -171,8 +171,20 @@ describe('turn', () => {
     const s1 = ok(s0, 'p1', { type: 'takeoff', card: s0.homes.p1.hand[0], star: '21', end: 'strong' });
     expect(s1.undo).toHaveLength(1);
     const s2 = ok(s1, 'p1', { type: 'undo' });
-    expect(s2).toEqual(s0);
+    expect({ ...s2, redo: [] }).toEqual(s0);
     expect(err(s2, 'p1', { type: 'undo' })).toMatch(/nothing to undo/);
+  });
+
+  it('redo takes again an undone move, a new move drops it', () => {
+    const s0 = game();
+    const s1 = ok(s0, 'p1', { type: 'takeoff', card: s0.homes.p1.hand[0], star: '21', end: 'strong' });
+    const s2 = ok(s1, 'p1', { type: 'undo' });
+    expect(s2.redo).toHaveLength(1);
+    expect(err(s2, 'p2', { type: 'redo' })).toMatch(/nothing to redo/);
+    expect(ok(s2, 'p1', { type: 'redo' })).toEqual(s1);
+    const s3 = ok(s2, 'p1', { type: 'takeoff', card: s0.homes.p1.hand[1], star: '21', end: 'strong' });
+    expect(s3.redo).toHaveLength(0);
+    expect(err(s3, 'p1', { type: 'redo' })).toMatch(/nothing to redo/);
   });
 });
 
