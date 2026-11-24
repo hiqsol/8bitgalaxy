@@ -3,7 +3,7 @@ import { type Ability, cardDef, type EndName, isActorType, isSocialType, isUnkno
 import { computed } from 'vue';
 import { cardWord } from '../format';
 import { game } from '../session';
-import { cardMarks, clickCard, ui } from '../ui';
+import { cardMarks, clickCard, handEnd, inMyHand, rotateHand, ui } from '../ui';
 import { KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, TYPE_IMAGES } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
@@ -20,7 +20,9 @@ const view = computed(() => game.view!);
 const card = computed(() => view.value.cards[props.uid]);
 const def = computed(() => (card.value && !isUnknown(card.value.def) ? cardDef(card.value.def) : null));
 const turned = computed(() => !props.show && (!def.value || card.value.face !== 'front'));
-const altered = computed(() => (turned.value ? card.value.face === 'damaged' : card.value.end === 'weak'));
+/** the End up: a Hand card of the seat as a shift-click turned it */
+const up = computed(() => (inMyHand(props.uid) ? handEnd(props.uid) : card.value.end));
+const altered = computed(() => (turned.value ? card.value.face === 'damaged' : up.value === 'weak'));
 const unit = computed(() => (def.value ? isActorType(def.value.type) : card.value.def === '?Unit'));
 /** the legacy race class: the Faction of the owner, the Human deck on white, the Alien one on black,
  * a World of no Faction in the Galaxy tint */
@@ -46,7 +48,7 @@ const ENDS: { end: EndName; specs: string }[] = [
   { end: 'weak', specs: 'Alternative' },
 ];
 /** the notes of the Show box go to the End that is up */
-const noted = (end: EndName) => props.show && end === card.value.end;
+const noted = (end: EndName) => props.show && end === up.value;
 
 /** ShowDrawer.drawNote: a black note and a white one over it, shifted by a pixel */
 function note(text: string, d: number, at: { x: number; y: number } | null) {
@@ -72,7 +74,12 @@ const NOTES = {
 function onClick(e: MouseEvent) {
   if (props.passive || props.show) return;
   e.stopPropagation();
+  if (e.shiftKey && rotateHand(props.uid)) return;
   clickCard(props.uid);
+}
+/** a shift-click doesn't select the text */
+function onMouseDown(e: MouseEvent) {
+  if (e.shiftKey && !props.passive && !props.show) e.preventDefault();
 }
 
 function onEnter() {
@@ -98,6 +105,7 @@ function onLeave() {
       marks,
     ]"
     @click="onClick"
+    @mousedown="onMouseDown"
     @mouseenter="onEnter"
     @mouseleave="onLeave"
   >

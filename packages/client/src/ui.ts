@@ -35,6 +35,8 @@ export const ui = reactive({
   manualCard: '',
   combat: { card: '', end: 'strong' as EndName, use: 'primary' as SupportUse, boost: 0 },
   saved: [] as string[],
+  /** Hand cards turned to their weak End by a shift-click: the End they play with */
+  handEnds: {} as Record<string, EndName>,
 });
 
 const view = () => game.view as View;
@@ -59,7 +61,35 @@ export function where(uid: string): Location | null {
   }
 }
 
-const inMyHand = (uid: string) => view().homes[seat()]?.hand.includes(uid);
+export const inMyHand = (uid: string) => !!view().homes[seat()]?.hand.includes(uid);
+
+const turnedEnd = (uid: string): EndName => ui.handEnds[uid] ?? 'strong';
+
+/** The End a Hand card plays with: as its role in the draft, takeoff or Combat sets it, else as turned */
+export function handEnd(uid: string): EndName {
+  const d = ui.draft;
+  if (d?.starter === uid) return d.starterEnd;
+  const p = d?.participants.find((x) => x.card === uid);
+  if (p?.end) return p.end;
+  if (ui.mode === 'takeoff' && ui.takeoff.card === uid) return ui.takeoff.end;
+  if (ui.combat.card === uid) return ui.combat.end;
+  return turnedEnd(uid);
+}
+
+/** Shift-click on a Hand card: turns it to the other End, for the role it has and the actions after */
+export function rotateHand(uid: string): boolean {
+  if (!inMyHand(uid)) return false;
+  const end: EndName = handEnd(uid) === 'strong' ? 'weak' : 'strong';
+  if (end === 'weak') ui.handEnds[uid] = end;
+  else delete ui.handEnds[uid];
+  const d = ui.draft;
+  if (d?.starter === uid) d.starterEnd = end;
+  const p = d?.participants.find((x) => x.card === uid);
+  if (p?.end) p.end = end;
+  if (ui.takeoff.card === uid) ui.takeoff.end = end;
+  if (ui.combat.card === uid) ui.combat.end = end;
+  return true;
+}
 
 /** A Star the seat controls, the home Star first */
 export function defaultSource(): string {
@@ -72,7 +102,7 @@ export function defaultSource(): string {
 export function startTakeoff(card: string): void {
   reset();
   ui.mode = 'takeoff';
-  ui.takeoff = { card, end: 'strong', hidden: false };
+  ui.takeoff = { card, end: turnedEnd(card), hidden: false };
 }
 
 export function startAction(card: string, kind: ActionKind): void {
@@ -82,7 +112,7 @@ export function startAction(card: string, kind: ActionKind): void {
   ui.draft = {
     kind,
     starter: card,
-    starterEnd: 'strong',
+    starterEnd: turnedEnd(card),
     starterUse: 'primary',
     source,
     destination: source,
@@ -112,7 +142,7 @@ function toggleParticipant(uid: string): void {
   const loc = where(uid);
   if (!loc) return;
   let p: Participant = { card: uid };
-  if (loc.zone === 'hand') p = { card: uid, end: 'strong', use: 'primary' };
+  if (loc.zone === 'hand') p = { card: uid, end: turnedEnd(uid), use: 'primary' };
   else if (loc.zone === 'slot' && loc.star !== d.source && loc.star !== d.destination) p = { card: uid, use: 'primary' };
   d.participants.push(p);
 }
@@ -145,7 +175,7 @@ export function clickCard(uid: string): void {
     }
     const loc = where(uid);
     if (loc && (inMyHand(uid) || (loc.zone === 'slot' && v.cards[uid]?.owner === seat()))) {
-      ui.combat = { card: uid, end: 'strong', use: 'primary', boost: 0 };
+      ui.combat = { card: uid, end: inMyHand(uid) ? turnedEnd(uid) : 'strong', use: 'primary', boost: 0 };
     }
     return;
   }
