@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { distance, KLASSES, prepareAction, type SupportUse, validate } from '@8bitgalaxy/engine';
+import { distance, KLASSES, prepareAction, validate } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardName } from '../format';
+import { cardName, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
 import { isRemote, reset, submitAction, ui, where } from '../ui';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
-
-const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 
 const view = computed(() => game.view!);
 const d = computed(() => ui.draft!);
@@ -49,9 +47,12 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
 
     <div class="field-row">
       <span>starter</span>
-      <b>{{ name(d.starter) }}</b>
-      <select v-model="d.starterEnd"><option value="strong">strong</option><option value="weak">weak</option></select>
-      <select v-model="d.starterUse"><option v-for="u in USES" :key="u" :value="u">{{ u }}</option></select>
+      <b v-if="d.starter">{{ name(d.starter) }}</b>
+      <span v-else class="muted">click an Actor in your Hand</span>
+      <template v-if="d.starter">
+        <select v-model="d.starterEnd" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[d.starter], e) }}</option></select>
+        <select v-model="d.starterUse" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, d.starter, d.starterEnd, u) }}</option></select>
+      </template>
     </div>
     <div class="field-row">
       <span>from</span>
@@ -67,14 +68,14 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
     <div v-for="(p, i) in d.participants" :key="p.card" class="field-row">
       <span>{{ name(p.card) }} <span class="muted">{{ locText(p.card) }}</span></span>
       <template v-if="where(p.card)?.zone === 'hand'">
-        <select v-model="p.end"><option value="strong">strong</option><option value="weak">weak</option></select>
-        <select v-model="p.use"><option v-for="u in USES" :key="u" :value="u">{{ u }}</option></select>
+        <select v-model="p.end" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[p.card], e) }}</option></select>
+        <select v-model="p.use" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, p.card, p.end, u) }}</option></select>
         <select v-if="p.use === 'range'" v-model="p.group" title="the group it adds Range to">
           <option :value="undefined">source group</option>
           <option v-for="s in handStars" :key="s" :value="s">group at {{ s }}</option>
         </select>
       </template>
-      <select v-else-if="isRemote(p)" v-model="p.use"><option v-for="u in USES" :key="u" :value="u">{{ u }}</option></select>
+      <select v-else-if="isRemote(p)" v-model="p.use" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, p.card, undefined, u) }}</option></select>
       <span v-else class="muted">direct</span>
       <button @click="removeParticipant(i)">✕</button>
     </div>

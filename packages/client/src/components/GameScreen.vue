@@ -60,7 +60,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 </script>
 
 <template>
-  <div class="screen" @click="ui.menu = null">
+  <div class="screen" @click="ui.selected = []">
     <div class="board-wrap" :style="{ width: `${BOARD_W * zoom}px`, height: `${BOARD_H * zoom}px` }">
       <div class="board" :style="{ width: `${BOARD_W}px`, height: `${BOARD_H}px`, zoom }">
         <PilesView :player="rival" class="at" :style="{ left: '0px', top: '0px' }" />

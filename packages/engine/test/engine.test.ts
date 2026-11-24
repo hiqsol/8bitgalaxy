@@ -7,6 +7,7 @@ import {
   controller,
   distance,
   locate,
+  offeredActions,
   restorable,
   viewFor,
   type State,
@@ -352,6 +353,20 @@ describe('Research, Create, Upgrade', () => {
     const hero4s = uid(s, 'p1', 'Hero 4S');
     expect(s.homes.p1.discard).toEqual(expect.arrayContaining([hero4s, starter]));
     expect(locate(s, old)).toEqual({ zone: 'factory', player: 'p1', pile: 1 });
+  });
+});
+
+describe('offered actions', () => {
+  it('offers the actions the picked cards provide for together', () => {
+    const s = duel();
+    const ship = toHand(s, 'p1', 'Ship 1S');
+    expect(offeredActions(s, 'p1', [{ card: ship }])).toEqual(['move', 'research', 'manage']);
+    expect(offeredActions(s, 'p1', [{ card: ship, end: 'weak' }])).toEqual(['move']);
+    const yard = uid(s, 'p1', 'Base 2P');
+    expect(offeredActions(s, 'p1', [{ card: yard }])).toEqual(['manage', 'create']);
+    const hero = toHand(s, 'p1', 'Hero 2C');
+    expect(offeredActions(s, 'p1', [{ card: hero }, { card: yard }])).toEqual(['move', 'manage', 'create', 'recover']);
+    expect(offeredActions(s, 'p2', [{ card: hero }])).toEqual([]);
   });
 });
 

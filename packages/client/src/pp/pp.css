@@ -20,6 +20,7 @@
 .Card.pp-target { border: 3px solid var(--warn); box-shadow: 0 0 20px var(--warn); }
 .Card.pp-saved { border: 3px solid var(--S); box-shadow: 0 0 20px var(--S); }
 .Card.pp-fighting { box-shadow: 0 0 30px 10px var(--warn); }
+.Slot.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 .Pile.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 
 /* Scoreboard labels beyond the legacy Export, Import and Undo */

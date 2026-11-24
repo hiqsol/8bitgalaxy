@@ -2,7 +2,7 @@
 import type { Row, Space, Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
-import { clickSlot, clickTile, ui } from '../ui';
+import { clickSlot, clickTile, slotPicked, ui } from '../ui';
 import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import PPCard from './PPCard.vue';
 
@@ -45,7 +45,10 @@ function hexPoints(star: Star) {
     .map((a) => `${c.x + STAR_R * Math.cos(a)},${c.y + STAR_R * Math.sin(a)}`)
     .join(' ');
 }
-const areaClass = (star: Star) => ({ 'pp-dest': ui.draft?.destination === star.id, 'pp-source': ui.draft?.source === star.id });
+const areaClass = (star: Star) => ({
+  'pp-dest': ui.draft?.destination === star.id || (ui.mode === 'takeoff' && ui.takeoff.star === star.id),
+  'pp-source': ui.draft?.source === star.id,
+});
 
 const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
   { row: 'units', at: STAR_UNITS, dir: 'TopToBottom', name: 'Ship' },
@@ -87,7 +90,7 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hid
             v-for="(uid, i) in star[r.row]"
             :key="i"
             class="Slot droppable"
-            :class="r.dir"
+            :class="[r.dir, { 'pp-picked': slotPicked(star.id, r.row, i) }]"
             :style="px({ x: 0, y: i })"
             :data-star="star.id"
             :data-row="r.row"

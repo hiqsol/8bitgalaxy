@@ -113,8 +113,8 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   const contributions: Contribution[] = [];
   const destStar = state.stars[decl.destination] ? decl.destination : null;
 
-  const starter = card(state, decl.starter);
   if (!state.homes[player].hand.includes(decl.starter)) throw new RuleError('the starter must be a card from your Hand');
+  const starter = card(state, decl.starter);
   if (!isActor(starter)) throw new RuleError('the starter must be an Actor');
   contributions.push({
     ...contribution(state, decl.starter, 'support', 'hand', { end: decl.starterEnd, use: decl.starterUse }),

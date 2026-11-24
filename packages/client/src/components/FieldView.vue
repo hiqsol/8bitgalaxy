@@ -2,7 +2,7 @@
 import { controller, isDisputed, isOverlapped, type Row, starCenter, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
-import { clickSlot, clickTile, ui } from '../ui';
+import { clickSlot, clickTile, slotPicked, ui } from '../ui';
 import CardView from './CardView.vue';
 
 // Board pixels of the legacy version: a Star is 775 wide, Space tiles run along its edges.
@@ -164,7 +164,7 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
             :data-star="star.id"
             :data-row="row"
             :data-index="i"
-            :class="[row, { free: !uid }]"
+            :class="[row, { free: !uid, picked: slotPicked(star.id, row, i) }]"
             :style="{ ...slotPos(star.id, row, i), zIndex: uid ? i + 1 : 0 }"
             @click.stop="clickSlot(star.id, row, i)"
           >
@@ -207,4 +207,5 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
 .slot.structures { width: 350px; height: 150px; }
 .slot.free { border: 3px dashed rgba(255, 255, 255, 0.16); }
 .slot.free:hover { border-color: #fff; }
+.slot.picked { border: 3px solid var(--warn); box-shadow: 0 0 30px 10px var(--warn); }
 </style>

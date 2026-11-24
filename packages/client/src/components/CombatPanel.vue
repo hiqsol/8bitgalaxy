@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { endOf, type SupportUse } from '@8bitgalaxy/engine';
+import { endOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardName } from '../format';
+import { cardName, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
 import { act, ui, where } from '../ui';
 
-const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
@@ -47,9 +46,11 @@ async function save() {
         <div v-if="ui.combat.card" class="row">
           <b>{{ cardName(view.cards[ui.combat.card]) }}</b>
           <template v-if="fromHand">
-            <select v-model="ui.combat.end"><option value="strong">strong</option><option value="weak">weak</option></select>
+            <select v-model="ui.combat.end" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[ui.combat.card], e) }}</option></select>
           </template>
-          <select v-model="ui.combat.use"><option v-for="u in USES" :key="u" :value="u">{{ u }}</option></select>
+          <select v-model="ui.combat.use" title="what it gives">
+            <option v-for="u in USES" :key="u" :value="u">{{ useText(view, ui.combat.card, fromHand ? ui.combat.end : undefined, u) }}</option>
+          </select>
           <label>⚡<input v-model.number="ui.combat.boost" type="number" min="0" /></label>
           <button class="primary" @click="add">Add</button>
         </div>

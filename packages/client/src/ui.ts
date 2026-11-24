@@ -4,10 +4,12 @@ import {
   type ActionKind,
   controller,
   type EndName,
+  isActiveFor,
   isActor,
   locate,
   type Location,
   type Move,
+  offeredActions,
   type Participant,
   type PlayerId,
   type Row,
@@ -23,10 +25,11 @@ export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target'
 export const ui = reactive({
   /** card shown in the inspector */
   inspect: null as string | null,
-  /** Hand card with its menu open */
-  menu: null as string | null,
+  /** own cards selected at rest, the menu offers the actions they take part in together */
+  selected: [] as string[],
   mode: 'idle' as 'idle' | 'takeoff' | 'action' | 'manual',
-  takeoff: { card: '', end: 'strong' as EndName, hidden: false },
+  /** the Unit Slot is picked by a click, the Takeoff waits for a confirm */
+  takeoff: { card: '', end: 'strong' as EndName, hidden: false, star: '', slot: -1 },
   draft: null as ActionDecl | null,
   pick: 'participant' as Pick,
   /** Manage Shift: the Structure waiting for its new Slot */
@@ -43,7 +46,7 @@ const view = () => game.view as View;
 const seat = () => game.seat!;
 
 export function reset(): void {
-  ui.menu = null;
+  ui.selected = [];
   ui.mode = 'idle';
   ui.draft = null;
   ui.pick = 'participant';
@@ -99,20 +102,62 @@ export function defaultSource(): string {
   return (home ?? stars.find((s) => controller(v, s.id) === seat()) ?? stars[0]).id;
 }
 
+/** Can a click select the card at rest: an own active card in the own Turn */
+function selectable(uid: string): boolean {
+  const v = view();
+  return v.turn.player === seat() && !v.combat && !v.winner && isActiveFor(v, uid, seat()) && v.cards[uid]?.face !== 'damaged';
+}
+
+const handActor = (uid: string) => inMyHand(uid) && isActor(view().cards[uid]);
+
+/** The selected Hand Actor a click on a free Unit Slot takes off, the last selected one */
+export const takeoffCard = (): string | undefined => ui.selected.findLast(handActor);
+
+/** The actions the selected cards take part in together */
+export function offered(): ActionKind[] {
+  return offeredActions(
+    view(),
+    seat(),
+    ui.selected.map((card) => ({ card, end: inMyHand(card) ? turnedEnd(card) : undefined })),
+  );
+}
+
 export function startTakeoff(card: string): void {
   reset();
   ui.mode = 'takeoff';
-  ui.takeoff = { card, end: turnedEnd(card), hidden: false };
+  ui.takeoff = { card, end: turnedEnd(card), hidden: false, star: '', slot: -1 };
 }
 
-export function startAction(card: string, kind: ActionKind): void {
+/** Is the Slot the one the Takeoff goes to */
+export const slotPicked = (star: string, row: Row, index: number) =>
+  ui.mode === 'takeoff' && row === 'units' && ui.takeoff.star === star && ui.takeoff.slot === index;
+
+export const takeoffMove = (): Move => {
+  const t = ui.takeoff;
+  return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden };
+};
+
+export async function confirmTakeoff(): Promise<void> {
+  if (await act(takeoffMove())) reset();
+}
+
+/**
+ * Draft an action of the selected cards: the first selected Hand Actor starts it, the others
+ * take part, the source is the Star of the first selected Field card that the seat controls.
+ * Without a Hand Actor the next one clicked becomes the starter.
+ */
+export function startAction(kind: ActionKind): void {
+  const v = view();
+  const picked = [...ui.selected];
   reset();
-  const source = defaultSource();
+  const starter = picked.find(handActor) ?? '';
+  const stars = picked.map((uid) => where(uid)).flatMap((l) => (l?.zone === 'slot' ? [l.star] : []));
+  const source = stars.find((s) => controller(v, s) === seat()) ?? defaultSource();
   ui.mode = 'action';
   ui.draft = {
     kind,
-    starter: card,
-    starterEnd: turnedEnd(card),
+    starter,
+    starterEnd: starter ? turnedEnd(starter) : 'strong',
     starterUse: 'primary',
     source,
     destination: source,
@@ -123,6 +168,7 @@ export function startAction(card: string, kind: ActionKind): void {
     create: kind === 'create' ? { piles: [] } : undefined,
     manage: kind === 'manage' ? [] : undefined,
   };
+  for (const uid of picked) if (uid !== starter) toggleParticipant(uid);
   ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : 'participant';
 }
 
@@ -139,11 +185,17 @@ function toggleParticipant(uid: string): void {
     d.participants.splice(i, 1);
     return;
   }
+  if (!d.starter && handActor(uid)) {
+    d.starter = uid;
+    d.starterEnd = turnedEnd(uid);
+    return;
+  }
   const loc = where(uid);
   if (!loc) return;
+  // a Field card gives its primary ability when it turns out remote, a direct one ignores the use
   let p: Participant = { card: uid };
   if (loc.zone === 'hand') p = { card: uid, end: turnedEnd(uid), use: 'primary' };
-  else if (loc.zone === 'slot' && loc.star !== d.source && loc.star !== d.destination) p = { card: uid, use: 'primary' };
+  else if (loc.zone === 'slot') p = { card: uid, use: 'primary' };
   d.participants.push(p);
 }
 
@@ -217,13 +269,14 @@ export function clickCard(uid: string): void {
         return;
     }
   }
-  if (inMyHand(uid) && v.turn.player === seat() && !v.winner) ui.menu = ui.menu === uid ? null : uid;
+  if (ui.mode === 'idle' && selectable(uid)) toggle(ui.selected, uid);
 }
 
 export async function clickSlot(star: string, row: Row, index: number): Promise<void> {
-  if (ui.mode === 'takeoff' && row === 'units') {
-    const t = ui.takeoff;
-    if (await act({ type: 'takeoff', card: t.card, star, slot: index, end: t.end, hidden: t.hidden })) reset();
+  if (row === 'units' && (ui.mode === 'takeoff' || (ui.mode === 'idle' && takeoffCard()))) {
+    if (ui.mode === 'idle') startTakeoff(takeoffCard()!);
+    ui.takeoff.star = star;
+    ui.takeoff.slot = index;
     return;
   }
   if (ui.mode === 'manual' && ui.manualCard) {
@@ -253,6 +306,9 @@ export function clickTile(id: string): void {
     if (tile && !tile.revealed) void act({ type: 'manual', op: { op: 'revealTile', id } });
     return;
   }
+  // a hidden tile clicked at rest starts an Explore of it with the selected cards
+  const hidden = !(v.stars[id] ?? v.spaces[id])?.revealed;
+  if (ui.mode === 'idle' && hidden && v.turn.player === seat() && !v.combat && !v.winner) startAction('explore');
   if (ui.mode !== 'action' || !ui.draft) return;
   const d = ui.draft;
   if (ui.pick === 'source') {
@@ -322,7 +378,7 @@ export function cardMarks(uid: string): string[] {
   }
   if (ui.mode === 'takeoff' && ui.takeoff.card === uid) m.push('starter');
   if (ui.manualCard === uid) m.push('manual');
-  if (ui.menu === uid) m.push('menu');
+  if (ui.selected.includes(uid)) m.push('selected');
   if (ui.combat.card === uid) m.push('participant');
   if (ui.saved.includes(uid)) m.push('saved');
   if (game.view?.combat?.entries.some((e) => e.card === uid)) m.push('fighting');

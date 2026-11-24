@@ -2,7 +2,7 @@
 import { isActor, type PlayerId } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { game } from '../session';
-import { act, clickPile, startAction, startTakeoff, ui } from '../ui';
+import { act, clickPile, offered, startAction, startTakeoff, takeoffCard, ui } from '../ui';
 import { ACTION_KINDS } from './actions';
 import CardView from './CardView.vue';
 
@@ -64,11 +64,11 @@ function onDiscard() {
     <div class="hand" data-zone="hand" :class="{ drop: manual }" @click.stop="manual && clickPile({ zone: 'hand', player })">
       <div class="label">Hand {{ home.hand.length }}</div>
       <div v-if="!home.hand.length" class="empty">Hand</div>
-      <div v-for="(uid, i) in home.hand" :key="uid" class="hand-card" :style="{ left: `${handX[i]}px`, zIndex: ui.menu === uid ? 30 : i }">
+      <div v-for="(uid, i) in home.hand" :key="uid" class="hand-card" :style="{ left: `${handX[i]}px`, zIndex: ui.selected.at(-1) === uid ? 30 : i }">
         <CardView :uid="uid" look="hand" />
-        <div v-if="ui.menu === uid" class="hand-menu" @click.stop>
-          <button @click="startTakeoff(uid)">Take off</button>
-          <button v-for="(label, kind) in ACTION_KINDS" :key="kind" @click="startAction(uid, kind)">{{ label }}</button>
+        <div v-if="ui.mode === 'idle' && ui.selected.at(-1) === uid" class="hand-menu" @click.stop>
+          <button v-if="takeoffCard()" @click="startTakeoff(takeoffCard()!)">Take off</button>
+          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
         </div>
       </div>
     </div>

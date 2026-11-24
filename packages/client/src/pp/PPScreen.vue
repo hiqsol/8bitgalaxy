@@ -9,7 +9,7 @@ import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
-import { act, reset, startAction, startManual, startTakeoff, ui } from '../ui';
+import { act, offered, reset, startAction, startManual, startTakeoff, takeoffCard, ui } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPHome from './PPHome.vue';
@@ -50,7 +50,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 </script>
 
 <template>
-  <div class="pp" @click="ui.menu = null">
+  <div class="pp" @click="ui.selected = []">
     <canvas id="myCanvas" width="4100" height="3300" />
     <div id="Game" class="Game">
       <div id="Board" class="Board">
@@ -93,12 +93,14 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />
       <TablePanel v-else-if="ui.mode === 'manual'" :my-turn="myTurn" />
-      <div v-else-if="ui.menu" class="panel">
-        <h2>{{ cardName(view.cards[ui.menu]) }}</h2>
+      <div v-else-if="ui.selected.length" class="panel">
+        <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
-          <button @click="startTakeoff(ui.menu)">Take off</button>
-          <button v-for="(label, kind) in ACTION_KINDS" :key="kind" @click="startAction(ui.menu, kind)">{{ label }}</button>
+          <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
+          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
+          <button @click="reset">Clear</button>
         </div>
+        <p v-if="!takeoffCard() && !offered().length" class="muted">no action: select more cards</p>
       </div>
       <LogPanel v-if="showLog" />
     </aside>

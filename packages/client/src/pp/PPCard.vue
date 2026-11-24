@@ -30,7 +30,7 @@ const race = computed(() =>
   card.value.owner === scenario.GALAXY ? 'Galaxy' : view.value.players.find((p) => p.id === card.value.owner)?.faction,
 );
 
-const MARKS: Record<string, string> = { starter: 'Selected', menu: 'Selected', manual: 'Selected' };
+const MARKS: Record<string, string> = { starter: 'Selected', selected: 'Selected', manual: 'Selected' };
 const marks = computed(() => (props.show ? [] : cardMarks(props.uid).map((m) => MARKS[m] ?? `pp-${m}`)));
 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */

@@ -1,5 +1,17 @@
 // Short texts for cards and moves.
-import { type Ability, type Card, cardDef, type EndDef, isPlayable, isUnknown, type Klass } from '@8bitgalaxy/engine';
+import {
+  type Ability,
+  type Card,
+  cardDef,
+  contribution,
+  type EndDef,
+  type EndName,
+  isPlayable,
+  isUnknown,
+  type Klass,
+  type State,
+  type SupportUse,
+} from '@8bitgalaxy/engine';
 
 export const KLASS_NAMES: Record<Klass, string> = { M: 'Military', C: 'Culture', P: 'Production', S: 'Science' };
 
@@ -35,6 +47,29 @@ export const abilitiesText = (list: Ability[], short = false) => list.map((a) =>
 export function levelText(e: EndDef): string {
   if (!e.extraCost) return `${e.level}`;
   return e.extraCost > 0 ? `${e.level}+${e.extraCost}` : `${e.level}${e.extraCost}`;
+}
+
+export const ENDS: EndName[] = ['strong', 'weak'];
+export const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
+
+/** An End as a select shows it: its Level and Class, `2S` */
+export function endText(card: Card | undefined, end: EndName): string {
+  if (!card || isUnknown(card.def)) return end;
+  const e = cardDef(card.def)[end];
+  return `${e.level}${e.klass}`;
+}
+
+/** What a supporter gives with a use, as a select shows it: `1S`, `Explore`, `+1S`, `range 2`, `capacity 2` */
+export function useText(state: State, uid: string, end: EndName | undefined, use: SupportUse): string {
+  try {
+    const c = contribution(state, uid, 'support', 'hand', { end, use });
+    if (use === 'range') return `range ${c.range}`;
+    if (use === 'capacity') return `capacity ${c.capacity}`;
+    const power = (a: Ability) => a.kind === 'power' || (a.kind === 'plus' && a.what === 'power');
+    return c.abilities.map((a) => `${abilityText(a)}${power(a) ? c.klass : ''}`).join(' ') || `no ${use}`;
+  } catch {
+    return use;
+  }
 }
 
 export function cardName(card: Card | undefined): string {

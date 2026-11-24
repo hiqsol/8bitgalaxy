@@ -21,8 +21,8 @@ import { costOf, defOf, endOf, hubKlass, hubTech, isActor, isSocialType, isStruc
 import { startCombat } from './combat';
 import { check } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
-import { buildPool, type Contribution, hasTech, type Pool } from './pool';
-import type { ActionDecl, Card, CardType, Klass, ManageOp, PlayerId, Prerequisite, State } from './types';
+import { buildPool, type Contribution, contribution, hasTech, type Pool } from './pool';
+import type { ActionDecl, ActionKind, Card, CardType, EndName, Klass, ManageOp, PlayerId, Prerequisite, State } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -44,6 +44,48 @@ export const MANAGE: Record<CardType, Klass[]> = {
   Hyperstructure: ['C', 'P', 'S'],
   Tool: ['P', 'S'],
 };
+
+/**
+ * Actions the picked cards could take part in together, for a menu: what they
+ * provide with all their abilities against what each action needs at least.
+ * Targets, Range, costs and the starter are checked when the action is declared.
+ */
+export function offeredActions(state: State, player: PlayerId, picks: { card: string; end?: EndName }[]): ActionKind[] {
+  const power: Record<Klass, number> = { M: 0, C: 0, P: 0, S: 0 };
+  const techs = new Set<string>();
+  let actor = false;
+  let military = false;
+  for (const p of picks) {
+    if (!state.cards[p.card] || !isActiveFor(state, p.card, player)) continue;
+    const c = card(state, p.card);
+    if (c.face === 'damaged') continue;
+    const star = starOf(state, p.card);
+    const con = contribution(state, p.card, 'direct', star ?? 'hand', { end: p.end });
+    power[con.klass] += con.power;
+    for (const t of con.techs) techs.add(t);
+    if (isActor(c)) {
+      actor = true;
+      if (con.klass === 'M') military = true;
+    }
+    const s = star ? state.stars[star] : undefined;
+    if (s?.revealed && controller(state, s.id) === player) {
+      if (s.def.ability?.kind === 'tech') techs.add(s.def.ability.tech);
+      if (s.def.ability?.kind === 'power') power[s.def.klass] += s.def.ability.n;
+    }
+  }
+  const hub = techs.has('Shipyard') || techs.has('Academy');
+  const needs: Record<ActionKind, boolean> = {
+    move: actor,
+    attack: military,
+    explore: techs.has('Explore'),
+    research: power.S > 0,
+    create: hub,
+    upgrade: hub && techs.has('Upgrade'),
+    recover: hub && techs.has('Recover'),
+    manage: Object.values(power).some((n) => n > 0),
+  };
+  return (Object.keys(ACTIONS) as ActionKind[]).filter((k) => needs[k]);
+}
 
 /** Common checks and the pool, without resolving: for validation and previews */
 export function prepareAction(state: State, player: PlayerId, decl: ActionDecl): Pool {
