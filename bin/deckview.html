@@ -90,11 +90,12 @@ table { border-collapse: collapse; }
 .cell .Card { position: relative; zoom: .5; cursor: pointer; transition: opacity .15s, box-shadow .15s; }
 /* a card of no Faction: a World, an Ancient, a Galaxy card, in the Galaxy tint of the legacy basic.css */
 .Card.Galaxy { background-color: #cce; }
-.gcard .gname { position: absolute; top: 14px; left: 14px; right: 14px; text-align: center; font-size: 26px; line-height: 1.15; }
+.gcard .gname { position: absolute; top: 14px; left: 62px; right: 12px; text-align: center; font-size: 26px; line-height: 1.15; }
 .gcard .gimg { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); }
 .gcard .gimg svg { display: block; width: 110px; height: 110px; fill: currentColor; opacity: .45; }
 .gcard .gtext { position: absolute; left: 16px; right: 16px; bottom: 16px; color: #222;
   font: 21px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.gcard.Structure .gname { white-space: nowrap; }
 .gcard.Structure .gimg { left: 22px; top: 70px; transform: none; }
 .gcard.Structure .gimg svg { width: 100px; height: 100px; }
 .gcard.Structure .gtext { left: 136px; top: 64px; bottom: auto; }
@@ -612,15 +613,17 @@ function setDeck(deck) {
   update();
 }
 
-/* Galaxy cards: no Ends to draw, a name, the Type image and the rule text on the legacy card in the Galaxy tint */
+/* Galaxy cards: one Level and no Ends to draw, a name, the Type image and the rule text on the legacy card
+   in the Galaxy tint; every Card has a Class and a Level, see Card#4 */
 function galaxyCardHtml(c) {
   const structure = c.type === 'Hyperstructure', image = D.images[c.type];
   const size = c.text.length > 95 ? 18 : 21;
-  /* the 8-bit font is 1em a letter: the longest word fits the card */
-  const longest = Math.max(...c.name.split(' ').map(w => w.length));
-  const nameSize = Math.min(26, Math.floor(((structure ? 350 : 250) - 28) / longest));
+  /* the 8-bit font is 1em a letter: the longest word fits the card, a Structure's whole name fits one line above its text */
+  const longest = structure ? c.name.length : Math.max(...c.name.split(' ').map(w => w.length));
+  const nameSize = Math.min(26, Math.floor(((structure ? 350 : 250) - (structure ? 84 : 74)) / longest));
   const text = c.text[0].toUpperCase() + c.text.slice(1);
-  return `<div class="Card Galaxy gcard ${structure ? 'Structure' : 'Unit'}" data-gkey="${c.key}" title="${esc(c.name + ': ' + text)}">
+  return `<div class="Card Galaxy gcard ${structure ? 'Structure' : 'Unit'}" data-gkey="${c.key}" title="${esc(`${c.name}, ${CLASS_NAMES[c.cls]} ${c.level}: ${text}`)}">
+    <div class="Specs Normal">${spec('Level', KLASS[c.cls], c.level)}</div>
     <div class="gname ${KLASS[c.cls]}" style="font-size:${nameSize}px">${esc(c.name)}</div>
     ${image ? `<div class="gimg ${KLASS[c.cls]}"><svg viewBox="0 0 512 512"><path d="${image.d}"/></svg></div>` : ''}
     ${c.defense ? `<div class="gdef ${KLASS[c.cls]}">${c.defense}<small>def</small></div>` : ''}
@@ -632,7 +635,7 @@ function renderGalaxy() {
   let h = '<tbody>';
   for (const [type, name, from] of rows) {
     const cs = galaxyCards.filter(c => c.type === type)
-      .sort((a, b) => (a.defense || 0) - (b.defense || 0) || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
+      .sort((a, b) => a.level - b.level || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
     h += `<tr><th>${esc(name)}<small>${copies(cs)} cards</small><small>${esc(from)}</small></th>
       <td><div class="cell" style="grid-template-columns:repeat(${Math.min(cs.length, 6)}, max-content)">${cs.map(galaxyCardHtml).join('')}</div></td></tr>`;
   }
@@ -679,7 +682,7 @@ function renderSpace() {
 function showGalaxyDetail(c) {
   $('detail').innerHTML = `<button class="close" aria-label="close">×</button>
     <h3>${esc(c.name)}${c.copies > 1 ? ` <span class="tag">${c.copies}×</span>` : ''}</h3>
-    <div class="sub">${esc(c.type)} · <span class="v ${c.cls}">${CLASS_NAMES[c.cls]}</span>${c.defense ? ` · Defense ${c.defense}` : ''} · ${esc(c.source)}</div>
+    <div class="sub">${esc(c.type)} · <span class="v ${c.cls}">${CLASS_NAMES[c.cls]} ${c.level}</span>${c.defense ? ` · Defense ${c.defense}, its Level` : ''} · ${esc(c.source)}</div>
     <p>${esc(c.text[0].toUpperCase() + c.text.slice(1))}</p>`;
   $('detail').showModal();
 }

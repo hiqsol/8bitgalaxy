@@ -24,17 +24,19 @@ aliases: [Campaign, Dangerous, Resourceful, Citadel, Senate, Dyson Sphere, Warp 
 	   [[Event]]s, for quick duels
 	3. **Campaign**: a series of [[GalaxyDeck|Galaxy decks]], one per
 	   game
-6. [[Hyperstructure]] examples, one per [[Class]]:
-	1. **Citadel** - [[Military]]: +3 [[Defense]] to the controller's
-	   [[Card]]s in its [[Star]]
-	2. **Senate** - [[Culture]]: [[Hand]] size +1
-	3. **Dyson Sphere** - [[Production]]: +2 [[Energy]] at the end of
-	   each [[Turn]] of the controller
-	4. **Warp Gate** - [[Science]]: [[Distance]] between its [[Star]]
-	   and every [[Star]] with a [[Colony]] of the controller is 2, as
-	   between adjacent [[Star]]s
+6. [[Hyperstructure]] examples, one per [[Class]], with its [[Level]]:
+	1. **Citadel** - [[Military]] 7: +3 [[Defense]] to the
+	   controller's [[Card]]s in its [[Star]]
+	2. **Senate** - [[Culture]] 7: [[Hand]] size +1
+	3. **Dyson Sphere** - [[Production]] 7: +2 [[Energy]] at the end
+	   of each [[Turn]] of the controller
+	4. **Warp Gate** - [[Science]] 7: [[Distance]] between its
+	   [[Star]] and every [[Star]] with a [[Colony]] of the controller
+	   is 2, as between adjacent [[Star]]s
 
 #### Notes
 
 1. The **Galaxy** is neutral but active: it helps, tests and
    threatens, so one rule set serves co-op, solo and duels
+2. The [[Hyperstructure]] examples are of [[Level]] 7: above every
+   [[World]], below the [[Level]] 8 of the [[Crown]]s in the [[Deck]]

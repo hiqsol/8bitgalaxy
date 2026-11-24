@@ -5,20 +5,22 @@ aliases: [Ancient deck, Ancient discard]
 tags: [topic/combat]
 ---
 
-1. **Ancient** is a hostile [[Card]] of no [[Faction]]: it defends a
-   [[Wild]] [[Star]]
-2. **Ancient** [[Card]]s form the **Ancient deck**, face down beside
+1. **Ancient** is a hostile [[Military]] [[Card]] of no [[Faction]]:
+   it defends a [[Wild]] [[Star]]
+2. **Ancient** prints one [[Level]]: it defends with it, see
+   [[Defense#3.1]]
+3. **Ancient** [[Card]]s form the **Ancient deck**, face down beside
    the [[Field]], the [[Scenario]] composes it
-3. When an [[Attack]] conquers a [[Wild]] [[Star]], **Ancients** come
+4. When an [[Attack]] conquers a [[Wild]] [[Star]], **Ancients** come
    from the top of the **Ancient deck**:
 	1. As many as the [[Price]] of the drawn [[World]]
 	2. Face up, before the first round of the [[Combat]]
 	3. They take no [[Slot]]
-4. All **Ancients** of the [[Star]] defend together, each with its
-   printed [[Defense]], nobody adds more
-5. After the [[Combat]] the **Ancients** go to the **Ancient
+5. All **Ancients** of the [[Star]] defend together, each with its
+   [[Defense]], nobody adds more
+6. After the [[Combat]] the **Ancients** go to the **Ancient
    discard**, won or lost, they never become [[Damaged]]
-6. When the **Ancient deck** runs out, the **Ancient discard** is
+7. When the **Ancient deck** runs out, the **Ancient discard** is
    shuffled into a new **Ancient deck**
 
 #### Notes

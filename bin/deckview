@@ -127,8 +127,9 @@ def items(text, start, stop=r'^\S'):
     return out
 
 
-# a Galaxy card item: 1. **Citadel** - [[Military]]: +3 Defense ..., see Galaxy#6, Event#Examples
-GALAXY_ITEM = re.compile(r'\d+\. \*\*(?P<name>[^*]+)\*\* - \[\[(?P<cls>Military|Culture|Production|Science)\]\]: (?P<text>.*)')
+# a Galaxy card item: 1. **Citadel** - [[Military]] 7: +3 Defense ..., see Galaxy#6, Event#Examples;
+# every Card has a Class and a Level, see Card#4
+GALAXY_ITEM = re.compile(r'\d+\. \*\*(?P<name>[^*]+)\*\* - \[\[(?P<cls>Military|Culture|Production|Science)\]\] (?P<level>\d): (?P<text>.*)')
 CLASS_LETTERS = {'Military': 'm', 'Culture': 'c', 'Production': 'p', 'Science': 's'}
 NUMBERS = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6}
 
@@ -138,8 +139,9 @@ def galaxy_cards(path, start, kind, stop=r'^\S'):
     for item in items(path.read_text(), start, stop):
         m = GALAXY_ITEM.match(item)
         if not m:
-            raise SystemExit(f'{path.relative_to(ROOT)}: not a Galaxy card: {item}')
-        cards.append({'name': m['name'], 'type': kind, 'cls': CLASS_LETTERS[m['cls']], 'text': plain(m['text']),
+            raise SystemExit(f'{path.relative_to(ROOT)}: not a Galaxy card with a Class and a Level: {item}')
+        cards.append({'name': m['name'], 'type': kind, 'cls': CLASS_LETTERS[m['cls']], 'level': int(m['level']),
+                      'text': plain(m['text']),
                       'copies': 1, 'source': f'{path.stem}'})
     return cards
 
@@ -147,15 +149,16 @@ def galaxy_cards(path, start, kind, stop=r'^\S'):
 def parse_galaxy():
     """The Galaxy's cards the rules name: the Ancient deck of Duel#8, the Event examples, the Hyperstructures of Galaxy#6"""
     duel = ' '.join(DUEL.read_text().split())
-    m = re.search(r'\[\[Ancient\]\] deck: (\d+) \[\[Ancient\]\]s, \[\[Defense\]\] ([\d, ]+) and (\d+), (\w+) of each', duel)
+    m = re.search(r'\[\[Ancient\]\] deck: (\d+) \[\[Ancient\]\]s, \[\[Level\]\] ([\d, ]+) and (\d+), (\w+) of each', duel)
     if not m:
         raise SystemExit(f'{DUEL.relative_to(ROOT)}: no Ancient deck in item 8')
-    defenses = [int(d) for d in m[2].split(', ')] + [int(m[3])]
+    levels = [int(d) for d in m[2].split(', ')] + [int(m[3])]
     each = NUMBERS.get(m[4], 0)
-    if each * len(defenses) != int(m[1]):
-        raise SystemExit(f'{DUEL.relative_to(ROOT)}: {m[1]} Ancients are not {m[4]} of each Defense {defenses}')
-    ancients = [{'name': 'Ancient', 'type': 'Ancient', 'cls': 'm', 'defense': d, 'copies': each, 'source': 'Duel',
-                 'text': f'Defends a Wild Star with Defense {d}'} for d in defenses]
+    if each * len(levels) != int(m[1]):
+        raise SystemExit(f'{DUEL.relative_to(ROOT)}: {m[1]} Ancients are not {m[4]} of each Level {levels}')
+    # an Ancient is a Military Card, it defends with its Level, see Ancient#1, Ancient#2, Defense#3.1
+    ancients = [{'name': 'Ancient', 'type': 'Ancient', 'cls': 'm', 'level': lv, 'defense': lv, 'copies': each, 'source': 'Duel',
+                 'text': f'Defends a Wild Star with Defense {lv}, its Level'} for lv in levels]
     deck = (galaxy_cards(EVENT, r'^### Event Examples', 'Event', r'^#')
             + galaxy_cards(GALAXY, r'\[\[Hyperstructure\]\] examples', 'Hyperstructure'))
     return {'ancients': ancients, 'deck': deck}

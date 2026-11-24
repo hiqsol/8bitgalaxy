@@ -22,6 +22,7 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 	4. [[Science]] - negative for all, global disasters
 6. An **event** that treats [[Faction]]s by strength names its own
    measure, e.g. **Peace Treaty**
+7. An **Event** prints one [[Level]], the size of its effect
 
 #### Notes
 
@@ -40,17 +41,17 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 
 ### Event Examples
 
-Each example names its [[Class]], see rule 5:
+Each example names its [[Class]] and [[Level]], see rules 5 and 7:
 
-1. **Supernova** - [[Science]]: [[Destroy]] everything in the most
+1. **Supernova** - [[Science]] 6: [[Destroy]] everything in the most
    occupied [[Star]] and put [[Supernova]] at any preferably
    unexplored [[Space]] around it
-2. **Ancient Outbreak** - [[Military]]: add 1 [[Ancient]] to each
+2. **Ancient Outbreak** - [[Military]] 2: add 1 [[Ancient]] to each
    [[Star]] with an [[Ancient]] in it
-3. **Ancient Invasion** - [[Military]]: add 1 [[Ancient]] [[Unit]]
+3. **Ancient Invasion** - [[Military]] 4: add 1 [[Ancient]] [[Unit]]
    openly to every bordering [[Star]] and attack where possible
-4. **Ancient production** - [[Military]]: [[Ancient]]s produce 2
+4. **Ancient production** - [[Military]] 2: [[Ancient]]s produce 2
    [[Goods]] in every [[Star]] [[ControlledBy]] them
-5. **Peace Treaty** - [[Culture]]: the player [[Faction]]s with the
+5. **Peace Treaty** - [[Culture]] 4: the player [[Faction]]s with the
    highest [[Military]] [[Level]] each lose one [[ActiveFor|Active]]
    [[Military]] [[Card]] of their choice

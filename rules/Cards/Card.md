@@ -9,6 +9,8 @@ scope: core
    [[Capacity]] 0 it carries no [[Cargo]] and doesn't [[Boost]]
 3. A [[Ship]] carries [[Cargo]] by [[Class]] when its [[Class]]
    handles the **Card**, see [[Class#5]]
+4. Every **Card** has a [[Class]] and a [[Level]]: a [[Deck]]
+   **Card**, a [[World]] and a [[Galaxy]] **Card** too
 
 | [[Type]] | [[Role]] | [[Origin]] | [[Range]] | [[Size]] | [[Capacity]] | [[Cargo]] of |
 |---|---|---|---|---|---|---|
@@ -20,3 +22,9 @@ scope: core
 | [[Hyperstructure]] | [[Structure]] | [[Social]], [[Industrial]] | 0 | L + X | L | never |
 | [[Event]] | [[Agenda]] | none | - | - | - | - |
 | [[Objective]] | [[Agenda]] | none | - | - | - | - |
+
+#### Notes
+
+1. Rule 4 is a design principle: a player reads every **Card** the
+   same way, and a rule on [[Class]] or [[Level]], e.g. [[Defense]],
+   [[Prerequisites]] or [[Singularity]], reaches every **Card**

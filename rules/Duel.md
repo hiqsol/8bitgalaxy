@@ -30,7 +30,7 @@ scope: duel
 7. [[Home]] [[Star]]s: a [[Homeworld]] [[Hyperstructure]] 2/1,
    [[Science]] on both [[End]]s, [[Archive]] on both, the [[Strong]]
    [[End]]'s Secondary is +1 [[Energy]]. Other [[Star]]s are [[Wild]]
-8. [[Ancient]] deck: 12 [[Ancient]]s, [[Defense]] 1, 2 and 3, four of
+8. [[Ancient]] deck: 12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of
    each
 9. [[WorldDeck|World deck]]: the [[World]] [[Card]]s of [[WorldDeck]],
    shuffled
