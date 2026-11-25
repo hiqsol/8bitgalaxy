@@ -17,8 +17,8 @@ depends = ["docs"]
 run = '{{vars.open}} build/8bitgalaxy.html'
 
 [tasks.deck]
-description = "the Deck gallery: build/deck.html"
-run = "bin/deckview -o build/deck.html"
+description = "the Deck gallery: build/deck.html, copied to dist/deck.html for the site"
+run = ["bin/deckview -o build/deck.html", "mkdir -p dist && cp build/deck.html dist/deck.html"]
 
 [tasks.deckview]
 description = "build and open the Deck gallery"
