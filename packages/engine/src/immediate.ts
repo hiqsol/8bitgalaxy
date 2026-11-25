@@ -1,0 +1,79 @@
+// [[ImmediateAction]]: show a card, get the effect at once; [[Disrupt]] makes the rival discard from Hand.
+import { deplete } from './actions';
+import { card, isActiveFor, locate, log, moveCard, opponentOf } from './board';
+import { endOf, isStructure, techsOf } from './cards';
+import { check } from './errors';
+import type { EndName, PlayerId, State } from './types';
+
+/** Immediate actions the engine plays */
+export const IMMEDIATE = ['Disrupt'];
+
+/** The player whose move the game waits for: a pending choice, the one to act in Combat, the Turn player */
+export function actingPlayer(state: State): PlayerId {
+  return state.pending?.player ?? (state.combat ? state.combat.toAct : state.turn.player);
+}
+
+/** Own Turn at rest, or own move in a Combat the player takes part in */
+function activeNow(state: State, player: PlayerId): boolean {
+  if (state.winner || state.pending) return false;
+  if (state.combat) return state.combat.phase === 'commit' && state.combat.toAct === player;
+  return state.turn.player === player;
+}
+
+/** Immediate actions a card can be shown for now, with the End for a Hand card */
+export function immediateTechs(state: State, player: PlayerId, uid: string, end?: EndName): string[] {
+  if (!state.cards[uid] || !activeNow(state, player) || !isActiveFor(state, uid, player)) return [];
+  const c = card(state, uid);
+  if (c.owner !== player || c.face === 'damaged') return [];
+  if (state.combat?.entries.some((e) => e.card === uid)) return [];
+  const hand = locate(state, uid).zone === 'hand';
+  // a Depleted Structure can't Deplete again
+  if (!hand && isStructure(c) && c.end !== 'strong') return [];
+  const e = endOf(c, hand ? (end ?? c.end) : c.end);
+  return techsOf([...e.primary, ...e.secondary]).filter((t) => IMMEDIATE.includes(t));
+}
+
+/** Hand cards a player may discard: not those committed to a Combat */
+export function discardable(state: State, player: PlayerId): string[] {
+  const busy = new Set(state.combat?.entries.map((e) => e.card));
+  return state.homes[player].hand.filter((uid) => !busy.has(uid));
+}
+
+export function immediate(state: State, player: PlayerId, move: { tech: string; card: string; end?: EndName }): void {
+  check(!state.winner, 'the game is over');
+  check(IMMEDIATE.includes(move.tech), `${move.tech} is not an Immediate action`);
+  check(activeNow(state, player), 'an Immediate action is used at your Turn or at your move in a Combat');
+  check(state.cards[move.card] && isActiveFor(state, move.card, player), 'show a card from your Hand or one you control on the Field');
+  const hand = locate(state, move.card).zone === 'hand';
+  check(!hand || move.end, 'name the End the Hand card is shown with');
+  check(immediateTechs(state, player, move.card, move.end).includes(move.tech), `the card can't be shown for ${move.tech}`);
+  const c = card(state, move.card);
+  log(state, `shows ${c.def} for ${move.tech}`, player);
+  // the shown card Depletes at once, see [[ImmediateAction]] 4
+  if (hand) moveCard(state, move.card, { zone: 'discard', player });
+  else deplete(state, move.card);
+  c.face = 'front';
+  if (state.turn.player === player) state.turn.played++;
+  // the rival may answer in the Combat
+  if (state.combat) state.combat.passes = 0;
+  disrupt(state, player);
+}
+
+function disrupt(state: State, player: PlayerId): void {
+  const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
+  if (!discardable(state, rival).length) {
+    log(state, 'Disrupt: the rival has no card in Hand to discard', player);
+    return;
+  }
+  state.pending = { kind: 'discard', player: rival, by: player };
+}
+
+/** The rival of a [[Disrupt]] moves a card of own choice from Hand to Discard */
+export function discard(state: State, player: PlayerId, uid: string): void {
+  const p = state.pending;
+  check(p?.kind === 'discard' && p.player === player, 'nothing to discard');
+  check(discardable(state, player).includes(uid), 'discard a card from your Hand');
+  moveCard(state, uid, { zone: 'discard', player });
+  log(state, `discards ${card(state, uid).def}`, player);
+  state.pending = null;
+}

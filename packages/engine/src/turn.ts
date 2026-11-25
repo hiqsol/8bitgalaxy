@@ -247,6 +247,7 @@ export function checkGoals(state: State): boolean {
 
 export function win(state: State, winner: Winner): void {
   state.winner = winner;
+  state.pending = null;
   state.undo = [];
   state.redo = [];
   log(state, `${winner.players.map((p) => name(state, p)).join(' and ')} ${winner.players.length > 1 ? 'draw' : 'wins'} by ${winner.path}`, winner.players[0]);

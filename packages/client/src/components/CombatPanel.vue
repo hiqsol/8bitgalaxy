@@ -3,13 +3,15 @@ import { endOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
-import { act, ui, where } from '../ui';
+import { act, immediatesOf, ui, useImmediate, where } from '../ui';
 
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
 const myMove = computed(() => combat.value.toAct === game.seat);
 const fromHand = computed(() => where(ui.combat.card)?.zone === 'hand');
+/** Immediate actions the picked card can be shown for instead of being added */
+const immediates = computed(() => (ui.combat.card && myMove.value ? immediatesOf([ui.combat.card], () => ui.combat.end) : []));
 
 const savedLevels = computed(() => ui.saved.reduce((n, uid) => n + endOf(view.value.cards[uid]).level, 0));
 
@@ -53,6 +55,7 @@ async function save() {
           </select>
           <label>⚡<input v-model.number="ui.combat.boost" type="number" min="0" /></label>
           <button class="primary" @click="add">Add</button>
+          <button v-for="x in immediates" :key="x.tech" title="show the card: it Depletes" @click="useImmediate(x)">{{ x.tech }}</button>
         </div>
         <div class="row">
           <button @click="act({ type: 'combatPass' })">Pass</button>

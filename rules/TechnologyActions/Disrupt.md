@@ -9,6 +9,8 @@ tags: [tech/action, class/military, on/ship, on/hero, on/colony, galaxy, topic/d
 2. **Disrupt** is an [[ImmediateAction]]
 3. **Outcome**: a rival moves one [[Card]] of the rival's choice from
    [[Hand]] to [[Discard]]
+4. The rival chooses at once: the [[Turn]] or the [[Combat]] waits
+   for the choice
 
 #### Notes
 
@@ -20,3 +22,9 @@ tags: [tech/action, class/military, on/ship, on/hero, on/colony, galaxy, topic/d
 3. An empty [[Hand]] at the start of own [[Turn]] leaves only a
    [[Field]] [[Starter]] to make a move, see [[Goal]]: **Disrupt**
    makes it a real risk
+4. Waiting keeps the rival from seeing the rest of the [[Turn]] before
+   choosing
+5. **Disrupt** is an [[Action]], so it counts as the play [[Turn]] 3
+   asks for
+6. [[Card]]s committed face down to a [[Combat]] are no longer in
+   [[Hand]]: they can't be discarded

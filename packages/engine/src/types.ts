@@ -247,6 +247,10 @@ export type Move =
   | { type: 'combatPass' }
   | { type: 'combatRetreat' }
   | { type: 'combatSave'; cards: string[] }
+  /** [[ImmediateAction]]: show a card from Hand with an End, or one on the Field */
+  | { type: 'immediate'; tech: string; card: string; end?: EndName }
+  /** answer a pending [[Disrupt]]: the card to discard from Hand */
+  | { type: 'discard'; card: string }
   | { type: 'reveal'; card: string }
   | { type: 'endTurn'; restore?: string }
   | { type: 'undo' }
@@ -265,6 +269,13 @@ export interface Winner {
   path: 'military' | 'culture' | 'singularity';
 }
 
+/** A choice a player owes before the game goes on: the rival of a [[Disrupt]] discards from Hand */
+export interface Pending {
+  kind: 'discard';
+  player: PlayerId;
+  by: PlayerId;
+}
+
 export interface State {
   version: 1;
   /** seeded RNG state, see rng.ts */
@@ -276,6 +287,8 @@ export interface State {
   spaces: Record<string, Space>;
   turn: { player: PlayerId; number: number; played: number };
   combat: Combat | null;
+  /** the game waits for this choice, absent in older saves */
+  pending?: Pending | null;
   /** [[Twilight]]: players who still make their last Turn */
   twilight: { by: PlayerId; last: PlayerId[] } | null;
   winner: Winner | null;

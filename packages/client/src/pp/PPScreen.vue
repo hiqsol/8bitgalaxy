@@ -4,12 +4,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
 import { ACTION_KINDS } from '../components/actions';
 import CombatPanel from '../components/CombatPanel.vue';
+import PendingPanel from '../components/PendingPanel.vue';
 import LogPanel from '../components/LogPanel.vue';
 import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
-import { act, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui } from '../ui';
+import { act, immediatesOf, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPHome from './PPHome.vue';
@@ -19,7 +20,7 @@ import PPHome from './PPHome.vue';
 const view = computed(() => game.view!);
 const me = computed(() => game.seat!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
-const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.winner);
+const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
 const local = computed(() => game.kind === 'local');
 const restore = ref('');
 const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.value) : []));
@@ -95,6 +96,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
     <aside class="pp-ui pp-side" @click.stop>
       <div v-if="game.error" class="panel error" @click="game.error = ''">{{ game.error }}</div>
+      <PendingPanel v-if="view.pending" />
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />
@@ -104,9 +106,17 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <div class="row">
           <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
           <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
+          <button
+            v-for="x in immediatesOf(ui.selected)"
+            :key="x.card + x.tech"
+            :title="`show ${cardName(view.cards[x.card])}: it Depletes`"
+            @click="useImmediate(x)"
+          >
+            {{ x.tech }}
+          </button>
           <button @click="reset">Clear</button>
         </div>
-        <p v-if="!takeoffCard() && !offered().length" class="muted">no action: select more cards</p>
+        <p v-if="!takeoffCard() && !offered().length && !immediatesOf(ui.selected).length" class="muted">no action: select more cards</p>
       </div>
       <LogPanel v-if="showLog" />
     </aside>

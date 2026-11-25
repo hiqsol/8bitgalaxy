@@ -1,6 +1,6 @@
 // A game session: hot-seat on this device, or online through the server.
 // Components read `game.view` and call `send(move)`, the same for both.
-import { apply, createGame, type Move, type PlayerId, type State, type View, viewFor } from '@8bitgalaxy/engine';
+import { actingPlayer, apply, createGame, type Move, type PlayerId, type State, type View, viewFor } from '@8bitgalaxy/engine';
 import { markRaw, reactive } from 'vue';
 import { connectOnline, type Online } from './online';
 
@@ -22,9 +22,6 @@ export const game = reactive({
 
 let local: State | null = null;
 let online: Online | null = null;
-
-/** The player who must act now: the Turn player or the one to act in Combat */
-export const actingPlayer = (s: State) => (s.combat ? s.combat.toAct : s.turn.player);
 
 function refresh(): void {
   if (!local) return;

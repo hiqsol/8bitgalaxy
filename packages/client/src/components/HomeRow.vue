@@ -2,7 +2,7 @@
 import { isActor, type PlayerId } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { game } from '../session';
-import { act, clickPile, offered, startAction, startTakeoff, takeoffCard, ui } from '../ui';
+import { act, clickPile, immediatesOf, offered, startAction, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
 import { ACTION_KINDS } from './actions';
 import CardView from './CardView.vue';
 
@@ -69,6 +69,7 @@ function onDiscard() {
         <div v-if="ui.mode === 'idle' && ui.selected.at(-1) === uid" class="hand-menu" @click.stop>
           <button v-if="takeoffCard()" @click="startTakeoff(takeoffCard()!)">Take off</button>
           <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
+          <button v-for="x in immediatesOf([uid])" :key="x.tech" @click="useImmediate(x)">{{ x.tech }}</button>
         </div>
       </div>
     </div>

@@ -27,6 +27,7 @@ export function createGame(options: GameOptions): State {
     spaces: {},
     turn: { player: 'p1', number: 1, played: 0 },
     combat: null,
+    pending: null,
     twilight: null,
     winner: null,
     log: [],

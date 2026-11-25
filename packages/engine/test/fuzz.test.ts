@@ -14,6 +14,11 @@ const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 /** A random move: mostly legal-looking, often illegal, never an engine crash */
 function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const pick = <T>(xs: T[]): T => xs[Math.floor(r() * xs.length)];
+  if (s.pending) {
+    const player = s.pending.player;
+    return { player, move: { type: 'discard', card: pick(s.homes[player].hand) } };
+  }
+  const shown = (player: string): Move => ({ type: 'immediate', tech: 'Disrupt', card: pick(s.homes[player].hand), end: pick(['strong', 'weak']) });
   if (s.combat) {
     const player = s.combat.toAct;
     if (s.combat.phase === 'save') return { player, move: { type: 'combatSave', cards: [] } };
@@ -21,6 +26,7 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
     if (hand.length && r() < 0.3) {
       return { player, move: { type: 'combatAdd', card: pick(hand), end: pick(['strong', 'weak']), use: pick(USES) } };
     }
+    if (hand.length && r() < 0.1) return { player, move: shown(player) };
     return { player, move: { type: r() < 0.05 ? 'combatRetreat' : 'combatPass' } };
   }
   const player = s.turn.player;
@@ -30,6 +36,7 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const field = Object.values(s.cards).filter((c) => c.owner === player && locate(s, c.uid).zone === 'slot');
   const roll = r();
   if (roll < 0.15 || !home.hand.length) return { player, move: { type: 'endTurn' } };
+  if (roll < 0.2) return { player, move: shown(player) };
   if (roll < 0.35) return { player, move: { type: 'takeoff', card: pick(home.hand), star: pick(stars), end: pick(['strong', 'weak']) } };
   const kind = pick(Object.keys(ACTIONS) as ActionKind[]);
   const participants = [...field.filter(() => r() < 0.5).map((c) => ({ card: c.uid, use: pick(USES) }))];
@@ -68,7 +75,7 @@ describe('fuzz', () => {
       for (let i = 0; i < 600 && !s.winner; i++) {
         let { player, move } = randomMove(s, r);
         // stuck with no legal play: drop the Hand by a table move, then end the Turn
-        if (failures > 30 && !s.combat) {
+        if (failures > 30 && !s.combat && !s.pending) {
           const hand = s.homes[s.turn.player].hand;
           player = s.turn.player;
           move = hand.length

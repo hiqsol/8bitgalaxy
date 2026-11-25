@@ -3,12 +3,14 @@ import { culturePoints, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
-import { act, onKey, reset, startManual, ui } from '../ui';
+import { act, immediatesOf, inMyHand, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
+import { ACTION_KINDS } from './actions';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
 import FieldView from './FieldView.vue';
 import HomeRow from './HomeRow.vue';
 import Inspector from './Inspector.vue';
+import PendingPanel from './PendingPanel.vue';
 import LogPanel from './LogPanel.vue';
 import PilesView from './PilesView.vue';
 import TablePanel from './TablePanel.vue';
@@ -31,7 +33,7 @@ const view = computed(() => game.view!);
 const me = computed(() => game.seat!);
 const rival = computed(() => view.value.players.find((p) => p.id !== me.value)!.id);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
-const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.winner);
+const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
 const restore = ref('');
 const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.value) : []));
 
@@ -105,10 +107,21 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
     <aside class="side">
       <div v-if="game.error" class="panel error-bar error" @click="game.error = ''">{{ game.error }}</div>
+      <PendingPanel v-if="view.pending" />
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />
       <TablePanel v-else-if="ui.mode === 'manual'" :my-turn="myTurn" />
+      <div v-else-if="ui.selected.length && !inMyHand(ui.selected.at(-1)!)" class="panel">
+        <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
+        <div class="row">
+          <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
+          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
+          <button v-for="x in immediatesOf(ui.selected)" :key="x.card + x.tech" @click="useImmediate(x)">{{ x.tech }}</button>
+          <button @click="reset">Clear</button>
+        </div>
+        <p v-if="!takeoffCard() && !offered().length && !immediatesOf(ui.selected).length" class="muted">no action: select more cards</p>
+      </div>
       <div v-else-if="myTurn" class="panel muted">
         Your turn: click a card in your Hand to take it off or start an action. Play at least one card, then end the turn.
       </div>

@@ -5,6 +5,7 @@ import {
   canSettle,
   controller,
   type EndName,
+  immediateTechs,
   isActiveFor,
   isActor,
   isFieldStarter,
@@ -41,6 +42,8 @@ export const ui = reactive({
   manualCard: '',
   combat: { card: '', end: 'strong' as EndName, use: 'primary' as SupportUse, boost: 0 },
   saved: [] as string[],
+  /** a pending [[Disrupt]]: the Hand card picked to discard */
+  discard: '',
   /** Hand cards turned to their weak End by a shift-click: the End they play with */
   handEnds: {} as Record<string, EndName>,
 });
@@ -57,6 +60,7 @@ export function reset(): void {
   ui.manualCard = '';
   ui.combat.card = '';
   ui.saved = [];
+  ui.discard = '';
 }
 
 export function where(uid: string): Location | null {
@@ -108,7 +112,7 @@ export function defaultSource(): string {
 /** Can a click select the card at rest: an own active card in the own Turn */
 function selectable(uid: string): boolean {
   const v = view();
-  return v.turn.player === seat() && !v.combat && !v.winner && isActiveFor(v, uid, seat()) && v.cards[uid]?.face !== 'damaged';
+  return v.turn.player === seat() && !v.combat && !v.pending && !v.winner && isActiveFor(v, uid, seat()) && v.cards[uid]?.face !== 'damaged';
 }
 
 const handActor = (uid: string) => inMyHand(uid) && isActor(view().cards[uid]);
@@ -126,6 +130,31 @@ export function offered(): ActionKind[] {
     seat(),
     ui.selected.map((card) => ({ card, end: inMyHand(card) ? turnedEnd(card) : undefined })),
   );
+}
+
+export interface Immediate {
+  tech: string;
+  card: string;
+  end?: EndName;
+}
+
+/** Immediate actions the cards can be shown for now, one per card and tech */
+export function immediatesOf(cards: string[], end = (uid: string): EndName => turnedEnd(uid)): Immediate[] {
+  return cards.flatMap((card) => {
+    const e = inMyHand(card) ? end(card) : undefined;
+    return immediateTechs(view(), seat(), card, e).map((tech) => ({ tech, card, end: e }));
+  });
+}
+
+export async function useImmediate(x: Immediate): Promise<void> {
+  if (await act({ type: 'immediate', ...x })) reset();
+}
+
+/** Does the game wait for the seat to discard, see [[Disrupt]] */
+export const mustDiscard = () => view().pending?.player === seat();
+
+export async function confirmDiscard(): Promise<void> {
+  if (ui.discard && (await act({ type: 'discard', card: ui.discard }))) reset();
 }
 
 export function startTakeoff(card: string): void {
@@ -241,6 +270,10 @@ export function clickCard(uid: string): void {
     ui.manualCard = ui.manualCard === uid ? '' : uid;
     return;
   }
+  if (v.pending) {
+    if (mustDiscard() && inMyHand(uid)) ui.discard = ui.discard === uid ? '' : uid;
+    return;
+  }
   if (v.combat) {
     if (v.combat.toAct !== seat()) return;
     if (v.combat.phase === 'save') {
@@ -330,7 +363,7 @@ export function clickTile(id: string): void {
   }
   // a hidden tile clicked at rest starts an Explore of it with the selected cards
   const hidden = !(v.stars[id] ?? v.spaces[id])?.revealed;
-  if (ui.mode === 'idle' && hidden && v.turn.player === seat() && !v.combat && !v.winner) startAction('explore');
+  if (ui.mode === 'idle' && hidden && v.turn.player === seat() && !v.combat && !v.pending && !v.winner) startAction('explore');
   if (ui.mode !== 'action' || !ui.draft) return;
   const d = ui.draft;
   if (ui.pick === 'source') {
@@ -403,6 +436,7 @@ export function cardMarks(uid: string): string[] {
   if (ui.selected.includes(uid)) m.push('selected');
   if (ui.combat.card === uid) m.push('participant');
   if (ui.saved.includes(uid)) m.push('saved');
+  if (ui.discard === uid) m.push('target');
   if (game.view?.combat?.entries.some((e) => e.card === uid)) m.push('fighting');
   return m;
 }
@@ -427,7 +461,8 @@ export function onKey(e: KeyboardEvent): void {
   if (!v || e.altKey || e.metaKey) return;
   const typing = (e.target as HTMLElement | null)?.matches?.('textarea, input[type=text], input:not([type])');
   if (e.key === 'Enter' && !e.ctrlKey && !typing) {
-    if (ui.mode === 'action' && !actionError()) void submitAction();
+    if (v.pending && mustDiscard() && ui.discard) void confirmDiscard();
+    else if (ui.mode === 'action' && !actionError()) void submitAction();
     else if (ui.mode === 'takeoff' && !takeoffError()) void confirmTakeoff();
     else return;
     e.preventDefault();

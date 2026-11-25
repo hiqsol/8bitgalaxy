@@ -2,6 +2,7 @@
 import { performAction } from './actions';
 import { combatAdd, combatPass, combatRetreat, combatSave } from './combat';
 import { check, RuleError } from './errors';
+import { discard, immediate } from './immediate';
 import { manual } from './manual';
 import { concede, endTurn, reveal, takeoff } from './turn';
 import type { Move, PlayerId, Snapshot, State } from './types';
@@ -28,6 +29,10 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
       return combatRetreat(state, player);
     case 'combatSave':
       return combatSave(state, player, move.cards);
+    case 'immediate':
+      return immediate(state, player, move);
+    case 'discard':
+      return discard(state, player, move.card);
     case 'reveal':
       return reveal(state, player, move.card);
     case 'endTurn':
@@ -47,6 +52,12 @@ const snapshot = ({ undo: _, redo: __, ...rest }: State): Snapshot => structured
 export function apply(state: State, player: PlayerId, move: Move): Result {
   try {
     check(state.players.some((p) => p.id === player), 'not a player of this game');
+    // a pending choice holds the game until it is made, see [[Disrupt]]
+    const pending = state.pending;
+    if (pending && move.type !== 'concede') {
+      const who = state.players.find((p) => p.id === pending.player)!.name;
+      check(move.type === 'discard' && player === pending.player, `waiting for ${who} to discard a card`);
+    }
     // a saved game of an older version has no redo stack
     const redo = state.redo ?? [];
     if (move.type === 'undo') {

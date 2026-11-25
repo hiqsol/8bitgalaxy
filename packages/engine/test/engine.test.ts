@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  actingPlayer,
   apply,
+  discardable,
   cardController,
   createGame,
   controller,
@@ -401,6 +403,59 @@ describe('Starter', () => {
     expect(s.cards[colony].end).toBe('weak');
     expect(s.cards[base].end).toBe('weak');
     expect(err(s, 'p1', manage('21'))).toMatch(/ready Field card with Starter/);
+  });
+});
+
+describe('Disrupt', () => {
+  it('a shown Ship makes the rival discard a card of own choice, the Turn waits for it', () => {
+    let s = duel();
+    const ship = toHand(s, 'p1', 'Ship 4M'); // strong: Disrupt
+    const keep = toHand(s, 'p2', 'Ship 1M');
+    const lose = toHand(s, 'p2', 'Hero 2M');
+    expect(err(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: ship, end: 'weak' })).toMatch(/can't be shown for Disrupt/);
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: ship, end: 'strong' });
+    expect(locate(s, ship)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(s.turn.played).toBe(1);
+    expect(s.pending).toEqual({ kind: 'discard', player: 'p2', by: 'p1' });
+    expect(actingPlayer(s)).toBe('p2');
+    expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/waiting for Bob to discard/);
+    expect(err(s, 'p1', { type: 'undo' })).toMatch(/waiting for Bob/);
+    expect(err(s, 'p2', { type: 'discard', card: ship })).toMatch(/from your Hand/);
+    s = ok(s, 'p2', { type: 'discard', card: lose });
+    expect(s.pending).toBeNull();
+    expect(s.homes.p2.hand).toEqual([keep]);
+    expect(locate(s, lose)).toEqual({ zone: 'discard', player: 'p2' });
+    expect(err(s, 'p2', { type: 'discard', card: keep })).toMatch(/nothing to discard/);
+    ok(s, 'p1', { type: 'endTurn' });
+  });
+
+  it('a Field card Depletes when shown, an empty rival Hand loses nothing', () => {
+    let s = duel();
+    const ship = toSlot(s, 'p1', 'Ship 4M', '21');
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: ship });
+    expect(locate(s, ship)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(s.pending).toBeNull();
+    expect(s.log.at(-1)!.text).toMatch(/no card in Hand/);
+  });
+
+  it('works at own move in a Combat, the cards committed to it are not discarded', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.stars['12'].revealed = true;
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    const starter = toHand(s, 'p1', 'Ship 1M');
+    const disrupter = toHand(s, 'p1', 'Ship 4M');
+    const committed = toHand(s, 'p2', 'Hero 2M');
+    const other = toHand(s, 'p2', 'Ship 1M');
+    s = ok(s, 'p1', action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }] }));
+    expect(err(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: disrupter, end: 'strong' })).toMatch(/at your move in a Combat/);
+    s = ok(s, 'p2', { type: 'combatAdd', card: committed, end: 'strong', use: 'primary' });
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: disrupter, end: 'strong' });
+    expect(discardable(s, 'p2')).toEqual([other]);
+    expect(err(s, 'p2', { type: 'discard', card: committed })).toMatch(/from your Hand/);
+    s = ok(s, 'p2', { type: 'discard', card: other });
+    expect(s.combat!.toAct).toBe('p1');
   });
 });
 

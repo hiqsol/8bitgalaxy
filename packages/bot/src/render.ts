@@ -1,12 +1,14 @@
 // A View as text for a player who reads instead of looking: Field, Homes, Combat, log.
 import {
   type Ability,
+  actingPlayer,
   abilityLabel,
   type Card,
   cardDef,
   controller,
   distances,
   type EndDef,
+  immediateTechs,
   isUnknown,
   type Klass,
   type PlayerId,
@@ -110,6 +112,23 @@ export function render(v: View): string {
     if (r.length) out.push(`Restorable at End turn: ${r.map(cardText).join(' ')}`);
   }
 
+  if (mustAct(v) && !v.pending) {
+    const shows: string[] = [];
+    for (const uid of Object.keys(v.cards)) {
+      for (const end of v.homes[me].hand.includes(uid) ? (['strong', 'weak'] as const) : [undefined]) {
+        for (const tech of immediateTechs(v, me, uid, end)) shows.push(JSON.stringify({ type: 'immediate', tech, card: uid, end }));
+      }
+    }
+    if (shows.length) out.push('', `Immediate actions, the shown card Depletes: ${shows.join('  ')}`);
+  }
+
+  if (v.pending) {
+    const p = v.pending;
+    const who = p.player === me ? 'I must' : 'the rival must';
+    out.push('', `## Pending: ${name(p.by)} disrupts, ${who} discard a card from Hand, nothing else goes on until then`);
+    if (p.player === me) out.push(`  Move: {"type":"discard","card":"<uid from my Hand>"}`);
+  }
+
   if (v.combat) {
     const c = v.combat;
     out.push('', `## Combat at S${c.target} from S${c.source}: ${name(c.attacker)} attacks, ${name(c.toAct)} to act, phase ${c.phase}, passes ${c.passes}`);
@@ -125,9 +144,8 @@ export function render(v: View): string {
   return out.join('\n');
 }
 
-/** Must this player move now: own Turn, or own move in a Combat */
+/** Must this player move now: a pending discard, own move in a Combat, own Turn */
 export function mustAct(v: View): boolean {
   if (v.winner) return false;
-  if (v.combat) return v.combat.toAct === v.viewer;
-  return v.turn.player === v.viewer;
+  return actingPlayer(v) === v.viewer;
 }
