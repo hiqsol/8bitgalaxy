@@ -9,6 +9,7 @@ import {
   isActiveFor,
   isActor,
   isFieldStarter,
+  isTool,
   locate,
   type Location,
   type Move,
@@ -32,8 +33,8 @@ export const ui = reactive({
   /** own cards selected at rest, the menu offers the actions they take part in together */
   selected: [] as string[],
   mode: 'idle' as 'idle' | 'takeoff' | 'action' | 'manual',
-  /** the Unit Slot is picked by a click, the Takeoff waits for a confirm */
-  takeoff: { card: '', end: 'strong' as EndName, hidden: false, star: '', slot: -1 },
+  /** the Unit Slot is picked by a click, the Takeoff waits for a confirm; a Ship may take a Hand Tool as Cargo */
+  takeoff: { card: '', end: 'strong' as EndName, hidden: false, star: '', slot: -1, cargo: '' },
   draft: null as ActionDecl | null,
   pick: 'participant' as Pick,
   /** Manage Shift: the Structure waiting for its new Slot */
@@ -116,12 +117,18 @@ function selectable(uid: string): boolean {
 }
 
 const handActor = (uid: string) => inMyHand(uid) && isActor(view().cards[uid]);
+const handTool = (uid: string) => inMyHand(uid) && isTool(view().cards[uid]);
+const fieldTool = (uid: string) => where(uid)?.zone === 'slot' && isTool(view().cards[uid]);
 
 /** Can the card start an action: an Actor in Hand or a ready Field card with Starter */
 const canStart = (uid: string) => handActor(uid) || isFieldStarter(view(), seat(), uid);
 
 /** The selected Hand Actor a click on a free Unit Slot takes off, the last selected one */
 export const takeoffCard = (): string | undefined => ui.selected.findLast(handActor);
+
+/** The menu name of an offered action: a Move of Tools alone is their Cargo */
+export const actionLabel = (kind: ActionKind, label: string): string =>
+  kind === 'move' && ui.selected.length && ui.selected.every(fieldTool) ? 'Cargo' : label;
 
 /** The actions the selected cards take part in together */
 export function offered(): ActionKind[] {
@@ -157,10 +164,12 @@ export async function confirmDiscard(): Promise<void> {
   if (ui.discard && (await act({ type: 'discard', card: ui.discard }))) reset();
 }
 
+/** A Takeoff of the card, with a selected Hand Tool as its Cargo */
 export function startTakeoff(card: string): void {
+  const cargo = ui.selected.find(handTool) ?? '';
   reset();
   ui.mode = 'takeoff';
-  ui.takeoff = { card, end: turnedEnd(card), hidden: false, star: '', slot: -1 };
+  ui.takeoff = { card, end: turnedEnd(card), hidden: false, star: '', slot: -1, cargo };
 }
 
 /** Is the Slot the one the Takeoff goes to */
@@ -169,7 +178,8 @@ export const slotPicked = (star: string, row: Row, index: number) =>
 
 export const takeoffMove = (): Move => {
   const t = ui.takeoff;
-  return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden };
+  const cargo = t.cargo ? { card: t.cargo, end: turnedEnd(t.cargo) } : undefined;
+  return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden, cargo };
 };
 
 export async function confirmTakeoff(): Promise<void> {
@@ -229,6 +239,12 @@ export function startManual(): void {
 function toggleParticipant(uid: string): void {
   const d = ui.draft!;
   if (uid === d.starter) return;
+  // a Tool doesn't move on its own: in a Move it is Cargo
+  if (d.kind === 'move' && fieldTool(uid)) {
+    d.cargo ??= [];
+    toggle(d.cargo, uid);
+    return;
+  }
   const i = d.participants.findIndex((p) => p.card === uid);
   if (i >= 0) {
     d.participants.splice(i, 1);
@@ -323,6 +339,10 @@ export function clickCard(uid: string): void {
         toggleParticipant(uid);
         return;
     }
+  }
+  if (ui.mode === 'takeoff') {
+    if (handTool(uid)) ui.takeoff.cargo = ui.takeoff.cargo === uid ? '' : uid;
+    return;
   }
   if (ui.mode === 'idle' && selectable(uid)) toggle(ui.selected, uid);
 }
@@ -432,6 +452,7 @@ export function cardMarks(uid: string): string[] {
     if (d.manage?.some((o) => 'card' in o && o.card === uid) || ui.shiftCard === uid) m.push('target');
   }
   if (ui.mode === 'takeoff' && ui.takeoff.card === uid) m.push('starter');
+  if (ui.mode === 'takeoff' && ui.takeoff.cargo === uid) m.push('cargo');
   if (ui.manualCard === uid) m.push('manual');
   if (ui.selected.includes(uid)) m.push('selected');
   if (ui.combat.card === uid) m.push('participant');

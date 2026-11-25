@@ -1,5 +1,5 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
-import { endOf, isActor, techsOf } from './cards';
+import { endOf, isActor, isUnit, techsOf } from './cards';
 import { check } from './errors';
 import type { Card, Klass, Location, PlayerId, Row, Star, State } from './types';
 
@@ -72,7 +72,7 @@ export function moveCard(state: State, uid: string, to: Location): void {
   place(state, uid, to);
 }
 
-export const rowFor = (c: Card): Row => (isActor(c) ? 'units' : 'structures');
+export const rowFor = (c: Card): Row => (isUnit(c) ? 'units' : 'structures');
 
 export function freeSlot(star: Star, row: Row, preferred?: number): number {
   if (preferred !== undefined) return star[row][preferred] === null ? preferred : -1;
@@ -93,12 +93,12 @@ export function isOverlapped(state: State, uid: string): boolean {
   return state.stars[loc.star][loc.row][loc.index + 1] != null;
 }
 
-/** [[Control]] level: 0 none, 1 Structure, 2 Actor; Enabled or Hidden cards count */
+/** [[Control]] level: 0 none, 1 Structure, 2 Unit; Enabled or Hidden cards count */
 export function controlLevel(state: State, star: string, player: PlayerId): number {
   let level = 0;
   for (const c of cardsIn(state, star)) {
     if (c.owner !== player || c.face === 'damaged') continue;
-    level = Math.max(level, isActor(c) ? 2 : 1);
+    level = Math.max(level, isUnit(c) ? 2 : 1);
   }
   return level;
 }
@@ -130,7 +130,7 @@ export function cardController(state: State, uid: string): PlayerId | null {
   const c = card(state, uid);
   if (c.face === 'damaged') return null;
   const star = starOf(state, uid);
-  if (!star || isActor(c)) return c.owner;
+  if (!star || isUnit(c)) return c.owner;
   if (isDisputed(state, star)) {
     const levels = state.players.map((p) => controlLevel(state, star, p.id));
     const top = Math.max(...levels);

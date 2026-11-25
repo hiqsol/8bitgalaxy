@@ -3,7 +3,7 @@ import { culturePoints, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
-import { act, immediatesOf, inMyHand, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
+import { act, actionLabel, immediatesOf, inMyHand, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
 import { ACTION_KINDS } from './actions';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
@@ -116,7 +116,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
           <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
-          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
+          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ actionLabel(kind, ACTION_KINDS[kind]) }}</button>
           <button v-for="x in immediatesOf(ui.selected)" :key="x.card + x.tech" @click="useImmediate(x)">{{ x.tech }}</button>
           <button @click="reset">Clear</button>
         </div>

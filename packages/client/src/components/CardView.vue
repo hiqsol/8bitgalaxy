@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Ability, cardDef, type EndName, isActorType, isPlayable, isSocialType, isUnknown } from '@8bitgalaxy/engine';
+import { type Ability, cardDef, type EndName, isStructureType, isPlayable, isSocialType, isUnknown } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardWord } from '../format';
 import { TYPE_ICONS } from '../icons';
@@ -22,7 +22,7 @@ const props = withDefaults(
 const card = computed(() => game.view?.cards[props.uid]);
 const def = computed(() => (card.value && !isUnknown(card.value.def) ? cardDef(card.value.def) : null));
 const back = computed(() => !def.value || card.value!.face !== 'front');
-const unit = computed(() => (def.value ? isActorType(def.value.type) : card.value?.def === '?Unit'));
+const unit = computed(() => (def.value ? !isStructureType(def.value.type) : card.value?.def === '?Unit'));
 const ends = computed<EndName[]>(() => (props.look === 'hand' ? ['strong', 'weak'] : [card.value!.end]));
 
 const marks = computed(() => cardMarks(props.uid));

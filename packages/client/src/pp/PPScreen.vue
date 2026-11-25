@@ -10,7 +10,7 @@ import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
-import { act, immediatesOf, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
+import { act, actionLabel, immediatesOf, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPHome from './PPHome.vue';
@@ -105,7 +105,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
           <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
-          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ ACTION_KINDS[kind] }}</button>
+          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ actionLabel(kind, ACTION_KINDS[kind]) }}</button>
           <button
             v-for="x in immediatesOf(ui.selected)"
             :key="x.card + x.tech"

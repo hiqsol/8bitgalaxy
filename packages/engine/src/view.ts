@@ -1,5 +1,5 @@
 // What a player may see: rival Hand, Reserve order, hidden tiles and cards are redacted.
-import { isActor } from './cards';
+import { isUnit } from './cards';
 import { UNKNOWN_STRUCTURE, UNKNOWN_UNIT } from './cards';
 import type { Card, PlayerId, State } from './types';
 
@@ -47,7 +47,7 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
         const c = v.cards[uid];
         if (c.face !== 'hidden' || c.owner === viewer || (viewer && c.known?.includes(viewer))) return uid;
         // a Hidden card keeps its id: it can be targeted, see [[Hidden]]
-        v.cards[uid] = { uid, def: isActor(c) ? UNKNOWN_UNIT : UNKNOWN_STRUCTURE, owner: c.owner, end: 'strong', face: 'hidden' };
+        v.cards[uid] = { uid, def: isUnit(c) ? UNKNOWN_UNIT : UNKNOWN_STRUCTURE, owner: c.owner, end: 'strong', face: 'hidden' };
         return uid;
       });
     }

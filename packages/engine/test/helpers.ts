@@ -25,7 +25,7 @@ export const toHand = (state: State, player: PlayerId, def: string) => put(state
 
 export function toSlot(state: State, player: PlayerId, def: string, star: string, index?: number): string {
   const id = uid(state, player, def);
-  const row = ['Ship', 'Hero'].includes(def.split(' ')[0]) ? 'units' : 'structures';
+  const row = ['Ship', 'Hero', 'Tool'].includes(def.split(' ')[0]) ? 'units' : 'structures';
   const slots = state.stars[star][row];
   moveCard(state, id, { zone: 'slot', star, row, index: index ?? slots.indexOf(null) });
   return id;

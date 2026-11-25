@@ -17,12 +17,12 @@ import {
   starOf,
   starTechs,
 } from './board';
-import { costOf, defOf, endOf, hubTech, isActor, isSocialType, isStructure, sizeOf, typeOf } from './cards';
+import { carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
 import { startCombat } from './combat';
 import { check } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
 import { buildPool, type Contribution, contribution, hasTech, type Pool } from './pool';
-import type { ActionDecl, ActionKind, Card, CardType, EndName, Klass, ManageOp, PlayerId, Prerequisite, State } from './types';
+import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Prerequisite, State } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -35,19 +35,12 @@ export const ACTIONS = {
   recover: 'Recover',
 } as const;
 
-/** [[Class]] 5: the Classes that handle each Type, for [[Manage]], [[Cargo]] and the build actions */
-export const HANDLES: Record<CardType, Klass[]> = {
-  Base: ['P', 'S'],
-  Colony: ['C', 'S'],
-  Ship: ['M', 'P', 'S'],
-  Hero: ['M', 'C', 'S'],
-  Hyperstructure: ['C', 'P', 'S'],
-  Tool: ['P', 'S'],
-};
+export { HANDLES };
 
 /**
  * Actions the picked cards could take part in together, for a menu: what they
  * provide with all their abilities against what each action needs at least.
+ * Field Tools alone are offered only a Move, as its Cargo.
  * Targets, Range, costs and the starter are checked when the action is declared.
  */
 export function offeredActions(state: State, player: PlayerId, picks: { card: string; end?: EndName }[]): ActionKind[] {
@@ -56,11 +49,17 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
   let actor = false;
   let military = false;
   let settle = false;
+  let tools = 0;
+  let others = 0;
   for (const p of picks) {
     if (!state.cards[p.card] || !isActiveFor(state, p.card, player)) continue;
     const c = card(state, p.card);
     if (c.face === 'damaged') continue;
     const star = starOf(state, p.card);
+    if (isTool(c)) {
+      // a Tool takes part, it starts nothing and doesn't move on its own: alone it is only Cargo, see [[Tool]]
+      if (star) tools++;
+    } else others++;
     const con = contribution(state, p.card, 'direct', star ?? 'hand', { end: p.end });
     power[con.klass] += con.power;
     for (const t of con.techs) techs.add(t);
@@ -86,6 +85,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     recover: hub && techs.has('Recover'),
     manage: Object.values(power).some((n) => n > 0),
   };
+  if (!others) return tools ? ['move'] : [];
   return (Object.keys(ACTIONS) as ActionKind[]).filter((k) => needs[k]);
 }
 
@@ -200,8 +200,8 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   check(dest, "a Move can't finish in Space");
   check(dest.revealed, "cards can't enter a hidden Star");
   const movers = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && isActor(card(state, c.card)));
-  check(movers.length > 0, 'select the cards that move: Actors in the source');
   const cargo = decl.cargo ?? [];
+  check(movers.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
   const ships = movers.filter((m) => typeOf(card(state, m.card)) === 'Ship' || m.hidden);
   let size = 0;
   for (const uid of cargo) {
@@ -234,11 +234,6 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   return new Set(travellers);
 }
 
-/** [[Move]] 5: a Ship carries the cargo its Class handles, a Hidden Ship has no known Class */
-function carries(ship: Card, klass: Klass, cargo: Card): boolean {
-  if (ship.face === 'hidden') return false;
-  return HANDLES[typeOf(cargo)].includes(klass);
-}
 
 // --- Explore
 

@@ -12,12 +12,12 @@ import {
   remove,
   starTechs,
 } from './board';
-import { cardDef, endOf, isActor, isHero, printsTech, typeOf } from './cards';
+import { capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
 import { check } from './errors';
 import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
-import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type Winner } from './types';
+import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Winner } from './types';
 
 /** [[Energy]] the [[Plus]]es of an Ability list give */
 const energyOf = (list: Ability[]) => list.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'energy' ? a.n : 0), 0);
@@ -51,13 +51,17 @@ export function drawCards(state: State, player: PlayerId, n: number): void {
   }
 }
 
-export function takeoff(state: State, player: PlayerId, move: { card: string; star: string; slot?: number; end: EndName; hidden?: boolean }): void {
+export function takeoff(
+  state: State,
+  player: PlayerId,
+  move: { card: string; star: string; slot?: number; end: EndName; hidden?: boolean; cargo?: TakeoffCargo },
+): void {
   check(!state.winner, 'the game is over');
   check(!state.combat, 'finish the Combat first');
   check(state.turn.player === player, 'not your Turn');
   check(state.homes[player].hand.includes(move.card), 'Takeoff plays a card from your Hand');
   const c = card(state, move.card);
-  check(isActor(c), 'only Units take off');
+  check(isActor(c), isTool(c) ? 'a Tool takes off only as Cargo of a Ship' : 'only Actors take off');
   const star = state.stars[move.star];
   check(star && controller(state, move.star) === player, 'Takeoff goes to a Star you control');
   const index = freeSlot(star, 'units', move.slot);
@@ -70,8 +74,27 @@ export function takeoff(state: State, player: PlayerId, move: { card: string; st
   place(state, move.card, { zone: 'slot', star: move.star, row: 'units', index });
   c.end = move.end;
   c.face = move.hidden ? 'hidden' : 'front';
+  if (move.cargo) takeoffCargo(state, player, move.card, move.star, move.cargo);
   state.turn.played++;
-  log(state, move.hidden ? `takes off a hidden card at ${move.star}` : `takes off ${c.def} (${move.end}) at ${move.star}`, player);
+  const cargo = move.cargo ? ` with ${card(state, move.cargo.card).def}` : '';
+  log(state, move.hidden ? `takes off a hidden card at ${move.star}` : `takes off ${c.def} (${move.end})${cargo} at ${move.star}`, player);
+}
+
+/** A Ship takes off with a Tool from Hand as its [[Cargo]], see [[Tool]] 4 */
+function takeoffCargo(state: State, player: PlayerId, ship: string, star: string, cargo: TakeoffCargo): void {
+  const s = card(state, ship);
+  check(state.homes[player].hand.includes(cargo.card), 'the Cargo comes from your Hand');
+  const t = card(state, cargo.card);
+  check(isTool(t), 'only a Tool takes off as Cargo');
+  check(typeOf(s) === 'Ship', 'only a Ship takes off with Cargo');
+  check(carries(s, endOf(s).klass, t), `${s.face === 'hidden' ? 'a Hidden Ship' : `a ${endOf(s).klass} Ship`} doesn't carry a Tool`);
+  t.end = cargo.end;
+  check(sizeOf(t) <= capacityOf(s), `Tool Size ${sizeOf(t)} is over the Ship Capacity ${capacityOf(s)}`);
+  const index = freeSlot(state.stars[star], 'units', cargo.slot);
+  check(index >= 0, `no free Unit Slot at ${star} for the Tool`);
+  remove(state, cargo.card);
+  place(state, cargo.card, { zone: 'slot', star, row: 'units', index });
+  t.face = 'front';
 }
 
 /** A player reveals own Hidden card on the Field at any time of own Turn */
@@ -88,7 +111,7 @@ export function restorable(state: State, player: PlayerId): string[] {
   const res: string[] = [];
   for (const star of Object.keys(state.stars)) {
     for (const c of cardsIn(state, star)) {
-      if (!isActor(c) && c.face === 'front' && c.end === 'weak' && cardController(state, c.uid) === player) res.push(c.uid);
+      if (isStructure(c) && c.face === 'front' && c.end === 'weak' && cardController(state, c.uid) === player) res.push(c.uid);
     }
   }
   return res;

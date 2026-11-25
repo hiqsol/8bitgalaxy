@@ -142,6 +142,23 @@ describe('turn', () => {
     expect(s.cards[ship].end).toBe('weak');
   });
 
+  it('a Tool takes off only as Cargo of a Ship whose Class handles it', () => {
+    let s = game();
+    clearHands(s);
+    const tool = toHand(s, 'p1', 'Tool 1M');
+    const warship = toHand(s, 'p1', 'Ship 2M');
+    const freighter = toHand(s, 'p1', 'Ship 2P');
+    const hero = toHand(s, 'p1', 'Hero 2P');
+    expect(err(s, 'p1', { type: 'takeoff', card: tool, star: '21', end: 'strong' })).toMatch(/only as Cargo of a Ship/);
+    const cargo = { card: tool, end: 'strong' as const };
+    expect(err(s, 'p1', { type: 'takeoff', card: warship, star: '21', end: 'strong', cargo })).toMatch(/M Ship doesn't carry a Tool/);
+    expect(err(s, 'p1', { type: 'takeoff', card: hero, star: '21', end: 'strong', cargo })).toMatch(/only a Ship/);
+    s = ok(s, 'p1', { type: 'takeoff', card: freighter, star: '21', end: 'strong', cargo });
+    expect(locate(s, freighter)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 0 });
+    expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 1 });
+    expect(s.turn.played).toBe(1);
+  });
+
   it("a player can't pass, the end of Turn restores, earns, discards and draws", () => {
     let s = game();
     expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/play at least one card/);
@@ -254,6 +271,22 @@ describe('Move', () => {
     revealBetween(s, '21', [1]);
     s.stars['12'].revealed = true;
   }
+
+  it('a Tool alone offers only a Move, as its Cargo, and a Ship must carry it', () => {
+    let s = duel();
+    open(s);
+    const tool = toSlot(s, 'p1', 'Tool 1S', '21');
+    const inHand = toHand(s, 'p1', 'Tool 1P');
+    expect(offeredActions(s, 'p1', [{ card: tool }])).toEqual(['move']);
+    expect(offeredActions(s, 'p1', [{ card: inHand, end: 'strong' }])).toEqual([]);
+    expect(offeredActions(s, 'p1', [{ card: tool, end: 'strong' }, { card: inHand, end: 'strong' }])).toEqual(['move']);
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    const alone = action({ kind: 'move', starter, source: '21', destination: '12', cargo: [tool] });
+    expect(err(s, 'p1', alone)).toMatch(/select a Ship in the source to carry the Cargo/);
+    const freighter = toSlot(s, 'p1', 'Ship 2P', '21');
+    s = ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: freighter }], cargo: [tool] }));
+    expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '12', row: 'units' });
+  });
 
   it('moves a group within Range with cargo carried by the right Ship', () => {
     let s = duel();

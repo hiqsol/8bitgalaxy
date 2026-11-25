@@ -41,6 +41,25 @@ export const typeOf = (card: Card) => defOf(card).type;
 export const isActor = (card: Card) => isActorType(typeOf(card));
 export const isStructure = (card: Card) => isStructureType(typeOf(card));
 export const isHero = (card: Card) => typeOf(card) === 'Hero';
+/** a [[Unit]]: an [[Actor]] or a [[Tool]] */
+export const isUnit = (card: Card) => !isStructure(card);
+export const isTool = (card: Card) => typeOf(card) === 'Tool';
+
+/** [[Class]] 5: the Classes that handle each Type, for [[Manage]], [[Cargo]] and the build actions */
+export const HANDLES: Record<CardType, Klass[]> = {
+  Base: ['P', 'S'],
+  Colony: ['C', 'S'],
+  Ship: ['M', 'P', 'S'],
+  Hero: ['M', 'C', 'S'],
+  Hyperstructure: ['C', 'P', 'S'],
+  Tool: ['P', 'S'],
+};
+
+/** [[Move]] 5: a Ship carries the cargo its Class handles, a Hidden Ship has no known Class */
+export function carries(ship: Card, klass: Klass, cargo: Card): boolean {
+  if (ship.face === 'hidden') return false;
+  return HANDLES[typeOf(cargo)].includes(klass);
+}
 
 export function endOf(card: Card, end: EndName = card.end): EndDef {
   return defOf(card)[end];

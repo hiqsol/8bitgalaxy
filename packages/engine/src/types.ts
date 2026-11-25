@@ -239,11 +239,18 @@ export type ManualOp =
   /** the Turn player found no legal play, see Decisions S19 */
   | { op: 'pass' };
 
+/** A Tool from Hand a Ship takes off with, see [[Takeoff]] */
+export interface TakeoffCargo {
+  card: string;
+  end: EndName;
+  slot?: number;
+}
+
 /** A State without its undo and redo stacks */
 export type Snapshot = Omit<State, 'undo' | 'redo'>;
 
 export type Move =
-  | { type: 'takeoff'; card: string; star: string; slot?: number; end: EndName; hidden?: boolean }
+  | { type: 'takeoff'; card: string; star: string; slot?: number; end: EndName; hidden?: boolean; cargo?: TakeoffCargo }
   | { type: 'action'; action: ActionDecl }
   | { type: 'combatAdd'; card: string; end?: EndName; use?: SupportUse; boost?: number }
   | { type: 'combatPass' }
