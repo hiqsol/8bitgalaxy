@@ -45,11 +45,8 @@
 }
 
 .Hyperstructure .Image .lni {
-    color: rgba(140, 50, 255, 0.4);
-}
-
-.Tool .Image .lni {
-    color: rgba(100, 100, 100, 0.45);
+    color: rgb(140, 50, 255);
+    opacity: 0.4;
 }
 
 .Spec .Value {
@@ -232,17 +229,17 @@
 /* the place of the Type image, each Type its own */
 .Ship .Image .Klass {
     left: 40px;
-    top: 60px;
+    top: 0px;
 }
 
 .Tool .Image .Klass {
     left: 41px;
-    top: 39px;
+    top: 0px;
 }
 
 .Hero .Image .Klass {
     left: 50px;
-    top: 30px;
+    top: 0px;
 }
 
 .Structure .Spec.Level .Value {
@@ -267,7 +264,20 @@
 
 .Hyperstructure .Image .Klass {
     left: 50px;
-    top: 40px;
+    top: 0px;
+}
+
+/* the portal lines are thin, a stroke makes them 40% fatter;
+   the transparency is the opacity of the whole image, so the stroke doesn't darken the fill */
+.Hyperstructure .Image .Klass svg path {
+    stroke: currentColor;
+    stroke-width: 10px;
+    stroke-linejoin: round;
+}
+
+/* and 30% wider */
+.Hyperstructure .Image .Klass svg {
+    transform: scaleX(1.3);
 }
 .Structure .Spec.Require1 .Value {
     top: 70px;

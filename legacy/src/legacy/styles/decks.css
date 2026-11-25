@@ -30,8 +30,7 @@
 /* Type images in the pale color of the Class, the Human ones are in specs.css */
 .Card.Alien.Industrial .Image .lni { color: rgba(230, 150, 0, 0.45); }
 .Card.Alien.Social .Image .lni { color: rgba(40, 200, 70, 0.45); }
-.Card.Alien.Hyperstructure .Image .lni { color: rgba(190, 110, 255, 0.5); }
-.Card.Alien.Tool .Image .lni { color: rgba(200, 200, 200, 0.4); }
+.Card.Alien.Hyperstructure .Image .lni { color: rgb(190, 110, 255); opacity: 0.5; }
 
 /* a face down black card: light stripes, the dark ones of backs.css don't show on black */
 .Card.Alien.Turned.Altered .Back1,
