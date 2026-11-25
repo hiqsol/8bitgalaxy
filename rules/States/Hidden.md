@@ -13,10 +13,11 @@ tags: [topic/hidden]
 	2. [[Move]]s as a minimal [[Ship]]: [[Range]] 1, [[Capacity]] 1,
 	   no [[Class]]: it carries no [[Cargo]] alone, see [[Move#5]]
 	3. A **Hidden** [[Structure]] doesn't move
-	4. Can be attacked
-	5. Doesn't [[Pinning|Pin]] and doesn't get pinned
-	6. Doesn't trigger an [[Intercept]] and can't be selected in it
-	7. Counts for the [[Goal]] paths only when revealed
+	4. Has no known [[Size]]: it is never [[Cargo]]
+	5. Can be attacked
+	6. Doesn't [[Pinning|Pin]] and doesn't get pinned
+	7. Doesn't trigger an [[Intercept]] and can't be selected in it
+	8. Counts for the [[Goal]] paths only when revealed
 4. **Hidden** [[Card]] on [[Field]] is revealed:
 	1. When it takes part in any [[Action]] other than [[Move]], in
 	   [[Combat]] at the reveal, not at the start

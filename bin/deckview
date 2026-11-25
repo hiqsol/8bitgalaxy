@@ -28,7 +28,12 @@ GALAXY = WIKI / 'Galaxy/Galaxy.md'
 TEMPLATE = Path(__file__).resolve().with_name('deckview.html')
 # cards are drawn as the legacy version draws them: its DOM, its CSS as is with the two decks, the type images of the client
 LEGACY_STYLES = ROOT / 'legacy/src/legacy/styles'
-LEGACY_CSS = ('cards.css', 'specs.css', 'decks.css', '8bitfont.css')
+LEGACY_CSS = ('cards.css', 'backs.css', 'specs.css', 'decks.css', '8bitfont.css')
+# the Anatomy tab: every Card Property and State as the rules define them
+CARD = WIKI / 'Cards/Card.md'
+PROPERTY = WIKI / 'Properties/Property.md'
+CLASS = WIKI / 'Properties/Class.md'
+STATE = WIKI / 'States/State.md'
 ICONS = ROOT / 'packages/client/src/icons.ts'
 # the new Type images: game-icons.net glyphs, listed with their credits in the README there
 IMAGES = ROOT / 'public/images/types'
@@ -230,6 +235,75 @@ def parse_catalog():
     return techs
 
 
+FRONTMATTER = re.compile(r'\A---\n.*?\n---\n', re.S)
+RULE_ITEM = re.compile(r'^(\t*)(\d+)\. (.*)$')
+
+
+def rules_of(path):
+    """A page's numbered rules and notes, nested ones numbered 3.1, the text in markdown: the page shows links as terms"""
+    out, section, stack, fence = {'rules': [], 'notes': []}, 'rules', [], False
+    for line in FRONTMATTER.sub('', path.read_text()).splitlines():
+        if line.startswith('```'):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        if line.startswith('#'):
+            section = 'notes' if line.strip() == '#### Notes' else None
+            stack = []
+            continue
+        if section is None:
+            continue
+        if m := RULE_ITEM.match(line):
+            depth = len(m[1])
+            stack = stack[:depth] + [m[2]]
+            out[section].append([stack and '.'.join(stack), m[3].strip()])
+        elif out[section] and line[:1] in ' \t' and line.strip():
+            out[section][-1][1] += ' ' + line.strip()
+    return out
+
+
+def table(path):
+    """The first table of a page: its rows of cells in markdown, the header first"""
+    rows = []
+    for line in path.read_text().splitlines():
+        if line.startswith('|'):
+            cells = [c.strip() for c in re.split(r'(?<!\\)\|', line.strip())[1:-1]]
+            if not all(set(c) <= set('-: ') for c in cells):
+                rows.append(cells)
+        elif rows:
+            break
+    return rows
+
+
+# Class#5: the Cards a Class handles, by Role, by Origin or any
+HANDLES = {'[[Actor]]s': {'role': 'Actor'}, '[[Social]] [[Card]]s': {'origin': 'Social'},
+           '[[Industrial]] [[Card]]s': {'origin': 'Industrial'}, 'any [[Card]]': {'any': True}}
+
+
+def parse_anatomy():
+    """The Card Properties by kind, Property#1, each Property and State page's rules, the Type table of Card,
+    the State table of State and the Class handling of Class#5"""
+    kinds = {}
+    for _, text in rules_of(PROPERTY)['rules']:
+        if m := re.match(r'\*\*(physical|explicit|implicit)\*\*[^:]*: (.*)', text):
+            kinds[m[1]] = [n for n, _ in WIKILINK.findall(m[2])]
+    if set(kinds) != {'physical', 'explicit', 'implicit'}:
+        raise SystemExit(f'{PROPERTY.relative_to(ROOT)}: no physical, explicit and implicit Properties in item 1')
+    properties = {name: rules_of(WIKI / 'Properties' / f'{name}.md') for names in kinds.values() for name in names}
+    states = {p.stem: rules_of(p) for p in sorted((WIKI / 'States').glob('*.md'))}
+    handles = {}
+    for line in CLASS.read_text().splitlines():
+        if m := re.match(r'^\t+\d+\. \[\[(Military|Culture|Production|Science)\]\] - (.+)$', line):
+            if m[2].strip() not in HANDLES:
+                raise SystemExit(f'{CLASS.relative_to(ROOT)}: unknown Cards a Class handles: {m[2]}')
+            handles[CLASS_LETTERS[m[1]]] = {**HANDLES[m[2].strip()], 'text': m[2].strip()}
+    if len(handles) != 4:
+        raise SystemExit(f'{CLASS.relative_to(ROOT)}: no handling of each Class in item 5')
+    return {'kinds': kinds, 'properties': properties, 'states': states, 'property': rules_of(PROPERTY),
+            'types': table(CARD), 'card': rules_of(CARD), 'stateTable': table(STATE), 'handles': handles}
+
+
 def legacy_css():
     """The legacy card styles in the order the legacy app loads them, the font set on the Card, not the page"""
     css = '\n'.join((LEGACY_STYLES / name).read_text() for name in LEGACY_CSS)
@@ -257,9 +331,11 @@ def main():
     args = parser.parse_args()
     data = {'cards': parse_deck(), 'world': parse_deck(WORLD_DECK), 'galaxy': parse_galaxy(), 'space': parse_space(),
             'techs': parse_catalog(), 'expected': EXPECTED_ENDS, 'icons': icons(), 'images': images(),
+            'anatomy': parse_anatomy(),
             'sources': {'Deck': str(DECK.relative_to(ROOT)), 'World': str(WORLD_DECK.relative_to(ROOT)),
                         'Galaxy': ', '.join(str(p.relative_to(ROOT)) for p in (DUEL, EVENT, GALAXY)),
-                        'Space': str(DUEL.relative_to(ROOT))},
+                        'Space': str(DUEL.relative_to(ROOT)),
+                        'Anatomy': ', '.join(str(p.relative_to(ROOT)) for p in (CARD, PROPERTY.parent, STATE.parent))},
             'generated': datetime.now().strftime('%Y-%m-%d %H:%M')}
     payload = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -180,6 +180,125 @@ dialog dl { margin: 0; font-size: 13px; }
 dialog dt { font-weight: 700; margin-top: 8px; }
 dialog dd { margin: 2px 0 0; color: var(--muted); }
 @media (max-width: 560px) { dialog .ends { grid-template-columns: 1fr; } }
+
+/* anatomy: one card's Properties and States */
+.atool { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin: 16px 0 0; }
+.atool select { font: inherit; font-weight: 600; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); }
+.atool .group > b { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-right: 2px; }
+.atool .note { font-size: 12px; color: var(--muted); }
+h3.sub2 { font-size: 14px; margin: 22px 0 6px; }
+.alay { display: grid; grid-template-columns: max-content minmax(360px, 1fr); gap: 20px; align-items: start; }
+.astick { position: sticky; top: 8px; max-height: calc(100vh - 16px); overflow: auto; }
+@media (max-width: 1180px) { .alay { grid-template-columns: 1fr; } .astick { position: static; max-height: none; } }
+.apanel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px 10px; }
+.dlabel { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--muted); padding: 8px 6px 0; }
+.dlabel span { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.dia { position: relative; margin: 0 auto; }
+.dia .dcard { position: absolute; }
+.ana .Card { position: relative; box-shadow: 0 2px 12px rgb(0 0 0 / .35); }
+.dia svg.lines { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+.dia .ln { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.dia .halo { fill: none; stroke: var(--panel); stroke-width: 4.5; stroke-linejoin: round; opacity: .85; }
+.dia .dot { fill: var(--accent); stroke: var(--panel); stroke-width: 1.5; }
+.dia .tgt { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 2;
+  stroke-dasharray: 5 3; opacity: 0; transition: opacity .15s; }
+.dia .g { transition: opacity .15s; }
+.dia .g.on .tgt { opacity: 1; }
+.dia .g.on .ln { stroke-width: 2.5; }
+.dia.hl .g:not(.on) { opacity: .12; }
+.co { position: absolute; width: 172px; font-size: 12px; line-height: 1.3; padding: 4px 8px; border-radius: 6px;
+  background: var(--panel); border: 1px solid var(--line); cursor: default; transition: opacity .15s, box-shadow .15s; }
+.co.L { border-right: 3px solid var(--k, var(--x)); text-align: right; }
+.co.R { border-left: 3px solid var(--k, var(--x)); }
+.co.C { text-align: center; border-bottom: 3px solid var(--accent); width: auto; white-space: nowrap; }
+.co b { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; }
+.co b i { font-style: normal; color: var(--k, var(--muted)); }
+.co .val { font-weight: 600; }
+.co.on { box-shadow: 0 0 0 2px var(--accent); }
+.dia.hl .co:not(.on) { opacity: .3; }
+.ana .t { border-bottom: 0; }
+
+.pgroup h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 0 8px; }
+.pgroup + .pgroup h3 { margin-top: 18px; }
+.pgroup h3 span { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.ptiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; }
+.ptile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.ptile:hover, .ptile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ptile h4 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ptile h4 .tag { font-weight: 400; }
+.ptile h4 .from { font-size: 11px; font-weight: 400; color: var(--muted); }
+.this { margin: 7px 0 4px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px; align-items: baseline; }
+.this > b { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-right: 2px; }
+.ev { display: inline-flex; gap: 5px; align-items: baseline; padding: 1px 7px; border-radius: 6px;
+  background: color-mix(in srgb, var(--k, var(--x)) var(--tint), var(--panel));
+  border: 1px solid color-mix(in srgb, var(--k, var(--x)) 40%, transparent); }
+.ev > i { font-style: normal; font-size: 10px; color: var(--k, var(--muted)); }
+.fx { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 11.5px; padding: 1px 6px; border-radius: 4px;
+  background: var(--chip); color: var(--muted); }
+ol.rules { list-style: none; margin: 6px 0 0; padding: 0; font-size: 12.5px; }
+ol.rules li { display: grid; grid-template-columns: max-content 1fr; gap: 6px; margin: 3px 0; }
+ol.rules .n { min-width: 16px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; font-size: 11.5px; padding-top: 1px; }
+details.notes { margin-top: 4px; }
+details.notes summary { font-size: 11.5px; color: var(--muted); cursor: pointer; }
+.term { text-decoration: underline dotted color-mix(in srgb, var(--ink) 45%, transparent); text-underline-offset: 2px; }
+
+/* states: the card in each State, its Properties by State */
+.smx { width: 100%; }
+.smx th, .smx td { padding: 7px 10px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+  vertical-align: top; text-align: left; font-size: 13px; transition: background .15s; }
+.smx tr > *:last-child { border-right: 0; } .smx tr:last-child > * { border-bottom: 0; }
+.smx thead th { vertical-align: bottom; background: var(--chip); text-align: center; min-width: 150px; }
+.smx thead th:first-child { min-width: 0; }
+.smx thead th b { display: block; font-size: 14px; margin-top: 8px; }
+.smx thead th small { display: block; color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.smx tbody th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; background: var(--chip); }
+.smx tbody th small { display: block; font-weight: 400; }
+.smx .ref { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.smx .no { color: var(--muted); }
+.smx .colhl { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.smx thead th.colhl { background: color-mix(in srgb, var(--accent) 18%, var(--chip)); }
+.scard { display: flex; justify-content: center; align-items: flex-end; min-height: 120px; }
+.scard .Card { zoom: .5; }
+.slotf { display: inline-flex; flex-direction: column; align-items: center; padding: 6px 6px 0; border-radius: 10px;
+  border: 1px dashed var(--muted); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.slotf .pocket { font-size: 10.5px; color: var(--muted); padding: 3px 0 4px; }
+.ana .Card.inslot { overflow: hidden; border-bottom-left-radius: 7px; border-bottom-right-radius: 7px; }
+.ana .Card.inslot.Unit { height: 250px; }
+.ana .Card.inslot.Structure { height: 150px; }
+.ana .Card.inslot:not(.Turned).Altered .Specs.Normal,
+.ana .Card.inslot:not(.Turned):not(.Altered) .Specs.Alternative { display: none; }
+
+/* transitions */
+.flow svg { display: block; min-width: 900px; margin: 0 auto; }
+.flow .band { fill: var(--chip); }
+.flow .bandt { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.flow .node rect { fill: var(--panel); stroke: var(--muted); stroke-width: 1.5; }
+.flow .node.face rect { stroke: var(--accent); stroke-width: 2; }
+.flow .node.back rect { fill: url(#hatch); stroke: var(--ink); }
+.flow .node.pile rect { stroke-dasharray: 5 3; }
+.flow .node text { fill: var(--ink); text-anchor: middle; }
+.flow .node .t1 { font-size: 13px; font-weight: 700; }
+.flow .node .t2 { font-size: 11px; fill: var(--muted); }
+.flow .node[data-col] { cursor: pointer; }
+.flow .node[data-col]:hover rect { stroke-width: 3; }
+.flow .edge { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.flow .edge.combat { stroke: var(--bad); }
+.flow .edge.build { stroke: var(--good); }
+.flow .lab { font-size: 11px; fill: var(--ink); }
+.flow .lab tspan.r { fill: var(--muted); font-size: 10px; }
+.flow .lab.mid { text-anchor: middle; }
+.flow .lab.end { text-anchor: end; }
+
+/* types */
+.ttab td, .ttab th { white-space: nowrap; }
+.ttab td.desc { white-space: normal; }
+.ttab tbody tr[data-ana] { cursor: pointer; }
+.ttab tbody tr.cur { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ttab svg { width: 22px; height: 22px; fill: var(--ink); vertical-align: middle; margin-right: 6px; }
+.hand { display: inline-block; width: 20px; text-align: center; font-weight: 700; color: var(--k); }
+.hand.off { color: var(--line); font-weight: 400; }
 /* class colors last: they win over the defaults above */
 .m { --k: var(--m); } .c { --k: var(--c); } .p { --k: var(--p); } .s { --k: var(--s); }
 .v.u { color: var(--ink); }
@@ -238,6 +357,37 @@ dialog dd { margin: 2px 0 0; color: var(--muted); }
   <p class="hint">The Space tiles of the Duel, Duel 6: the Voids placed around 11 at the start and the Space bag. Rows are Types, columns the Length; on a tile the ExtraPrice at the top, the Length in the middle, the Price, Length + ExtraPrice, at the bottom. Click a tile for its Type's rules.</p>
   <div class="scroll"><table class="grid" id="space"></table></div>
 </section>
+<section id="v-anatomy" class="ana" hidden>
+  <div class="atool">
+    <select id="a-card" aria-label="Card"></select>
+    <div class="group" id="a-ex"><b>Type</b></div>
+    <div class="group" id="a-look"><b>Deck</b></div>
+  </div>
+  <h2>Properties</h2>
+  <p class="hint">Card, Property 1: physical, explicit (printed) and implicit (derived) Properties, the rules of each page, and the values of the chosen card. Hover a Property to see where the card shows it or what it is derived from; hover a callout to find its Property.</p>
+  <div class="alay">
+    <div class="astick"><div class="apanel">
+      <div class="dlabel">Front <span>Side 1.1: Properties and Abilities</span></div><div id="a-front"></div>
+      <div class="dlabel">Back <span>Side 1.2: as a Hidden card shows it</span></div><div id="a-back"></div>
+    </div></div>
+    <div id="a-props"></div>
+  </div>
+
+  <h2>States</h2>
+  <p class="hint" id="a-states-hint"></p>
+  <div class="atool" style="margin:0 0 8px"><div class="group" id="a-view"><b>Drawn</b></div></div>
+  <div class="scroll"><table class="smx" id="a-states"></table></div>
+  <h3 class="sub2">How a card changes State</h3>
+  <p class="hint">Field States in the middle, Home piles at the sides; green builds, red is Combat. Hover a State to find its column above.</p>
+  <div class="scroll flow" id="a-flow"></div>
+  <h3 class="sub2">Relative States</h3>
+  <p class="hint">State 4 and 5: a card's States relative to a Faction, and the Star States they depend on.</p>
+  <div class="ptiles" id="a-rel"></div>
+
+  <h2>Types</h2>
+  <p class="hint">The Type table of Card, L is the current Level, X the ExtraPrice, with the Classes that handle each Type, Class 5, and pay for its build, Class 6. A World is a Colony of no Faction. Click a row to see an example card.</p>
+  <div class="scroll"><table class="tech ttab" id="a-types"></table></div>
+</section>
   <div style="height:40px"></div>
 </main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -267,6 +417,7 @@ const DECKS = {
   World: {cards: D.world, race: 'Galaxy', source: D.sources.World, expected: null},
   Galaxy: {source: D.sources.Galaxy},
   Space: {source: D.sources.Space},
+  Anatomy: {source: D.sources.Anatomy},
 };
 const HINTS = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as in the legacy version, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
@@ -289,17 +440,23 @@ for (const c of [...D.cards, ...D.world]) {
 }
 
 const F = {q: '', cls: new Set(), type: new Set(), kind: new Set(), scope: new Set(),
-  tech: null, lc: null, strongOnly: false, hide: false, deck: 'Human', images: 'icons'};
+  tech: null, lc: null, strongOnly: false, hide: false, deck: 'Human', images: 'icons', ana: null, look: 'Human', anaView: 'card'};
 
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem('deckview') || '{}');
     for (const k of ['cls', 'type', 'kind', 'scope']) if (s[k]) F[k] = new Set(s[k]);
-    for (const k of ['q', 'tech', 'lc', 'strongOnly', 'hide', 'deck', 'images']) if (k in s) F[k] = s[k];
+    for (const k of ['q', 'tech', 'lc', 'strongOnly', 'hide', 'deck', 'images', 'ana', 'look', 'anaView']) if (k in s) F[k] = s[k];
+    if (!['Human', 'Alien'].includes(F.look)) F.look = 'Human';
+    if (!['card', 'slot'].includes(F.anaView)) F.anaView = 'card';
     if (!['legacy', 'icons'].includes(F.images)) F.images = 'icons';
     if (s.faction && !s.deck) F.deck = s.faction;
     if (!(F.deck in DECKS)) F.deck = 'Human';
   } catch (e) {}
+  /* a tab by link: deck.html#Anatomy, a card's anatomy: deck.html#Anatomy/d:B4C */
+  const [tab, card] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (tab in DECKS) F.deck = tab;
+  if (card) F.ana = card;
 }
 function save() {
   try {
@@ -579,6 +736,7 @@ const copies = list => list.reduce((n, c) => n + c.copies, 0);
 const TAB_COUNTS = {
   Human: () => `${copies(D.cards)} cards`, Alien: () => `${copies(D.cards)} cards`, World: () => `${copies(D.world)} cards`,
   Galaxy: () => `${copies(galaxyCards)} cards`, Space: () => `${copies(spaceTiles)} tiles`,
+  Anatomy: () => `${Object.keys(D.anatomy.properties).length} Properties`,
 };
 function renderTabs() {
   $('tabs').innerHTML = Object.keys(DECKS).map(k =>
@@ -594,6 +752,7 @@ function setDeck(deck) {
   $('filters').hidden = !d.cards;
   $('v-galaxy').hidden = deck !== 'Galaxy';
   $('v-space').hidden = deck !== 'Space';
+  $('v-anatomy').hidden = deck !== 'Anatomy';
   $('meta').textContent = `${d.source} · ${TAB_COUNTS[deck]()} · ${Object.keys(D.techs).length} Technologies · built ${D.generated}`;
   if (d.cards) {
     cards = d.cards;
@@ -611,6 +770,7 @@ function setDeck(deck) {
     renderTechTable();
   }
   update();
+  if (deck === 'Anatomy') renderAnatomy();
 }
 
 /* Galaxy cards: one Level and no Ends to draw, a name, the Type image and the rule text on the legacy card
@@ -696,8 +856,389 @@ function showSpaceDetail(t) {
   $('detail').showModal();
 }
 
+/* Anatomy: one card, every Property and State the rules define, drawn as the legacy version draws it */
+const A = D.anatomy;
+const ANA_CARDS = [...D.cards.map(c => ({...c, akey: 'd:' + c.key})), ...D.world.map(c => ({...c, akey: 'w:' + c.key}))];
+const anaByKey = Object.fromEntries(ANA_CARDS.map(c => [c.akey, c]));
+/* an example of each Type: the card nearest to Level 4, it prints the most */
+const ANA_EXAMPLES = Object.fromEntries(TYPES.map(t => [t, ANA_CARDS.filter(c => c.type === t)
+  .sort((a, b) => Math.abs(a.strong.level - 4) - Math.abs(b.strong.level - 4) || b.prereq.length - a.prereq.length)[0]]).filter(([, c]) => c));
+const WL = /\[\[([^\]|#]*)(#[^\]|]*)?(?:\\?\|([^\]]*))?\]\]/g;
+const anchorText = a => a ? ' ' + a.slice(1).replace(/#/g, ' ') : '';
+/* a rule in markdown: links are defined terms, a link to an item reads as Page 3.1 */
+const md = s => esc(s).replace(WL, (_, p, a, l) => `<span class="term" title="${esc(p + (a || ''))}">${esc(l || p + anchorText(a))}</span>`)
+  .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+const plainMd = s => s.replace(WL, (_, p, a, l) => l || p).replace(/\*\*/g, '');
+function rulesHtml(page, skip = 0) {
+  const li = ([n, t]) => `<li style="padding-left:${(n.split('.').length - 1) * 22}px"><span class="n">${n}</span><span>${md(t)}</span></li>`;
+  return `<ol class="rules">${page.rules.slice(skip).map(li).join('')}</ol>` + (page.notes.length
+    ? `<details class="notes"><summary>Notes (${page.notes.length})</summary><ol class="rules">${page.notes.map(li).join('')}</ol></details>` : '');
+}
+
+/* the Type table of Card: a value is L, X, a number or their sum, `-` is none */
+const TYPE_HEAD = A.types[0].map(plainMd);
+const TYPE_ROWS = Object.fromEntries(A.types.slice(1).map(r => [plainMd(r[0]), r]));
+const typeCell = (c, name) => plainMd((TYPE_ROWS[c.typeName] || [])[TYPE_HEAD.findIndex(h => h.startsWith(name))] || '-');
+function evalExpr(expr, e) {
+  if (!/^[LX\d +]+$/.test(expr)) return null;
+  return expr.split('+').reduce((s, t) => s + (t.trim() === 'L' ? e.level : t.trim() === 'X' ? e.extra : +t), 0);
+}
+/* Price and Size stay at least 1, ExtraPrice 3 */
+const atLeast1 = v => v === null ? null : Math.max(1, v);
+const derived = {
+  Range: (c, e) => evalExpr(typeCell(c, 'Range'), e),
+  Capacity: (c, e) => evalExpr(typeCell(c, 'Capacity'), e),
+  Size: (c, e) => atLeast1(evalExpr(typeCell(c, 'Size'), e)),
+  Price: (c, e) => atLeast1(e.level + e.extra),
+};
+const roleOf = c => typeCell(c, 'Role');
+const originsOf = c => typeCell(c, 'Origin').split(/,\s*/);
+const isUnit = c => UNIT_TYPES.has(c.type);
+/* Class 5: Military handles Actors, Culture Social Cards, Production Industrial ones, Science any */
+const handledBy = c => CLASSES.filter(k => { const h = A.handles[k];
+  return h.any || (h.role && roleOf(c) === h.role) || (h.origin && originsOf(c).includes(h.origin)); });
+/* Defense 3: a Military Card its Level, another 1 in a Star, 0 from Hand */
+const defense = (e, where) => e.cls === 'm' ? e.level : where === 'hand' ? 0 : 1;
+const signed = n => (n > 0 ? '+' : '') + n;
+const lc = e => `<span class="v ${e.cls}">${e.level}${e.cls.toUpperCase()}</span>`;
+const endChip = (e, mark, html) => `<span class="ev ${e.cls}"><i>${mark}</i>${html}</span>`;
+const ends2 = (c, f) => endChip(c.strong, '▲', f(c.strong)) + endChip(c.weak, '▼', f(c.weak));
+const abilities = e => [tok(e.primary), tok(e.secondary)].filter(Boolean).join(' · ') || '<span class="no">nothing</span>';
+const anaRace = c => c.type === 'W' ? 'Galaxy' : F.look;
+
+function anaCardHtml(c, o = {}) {
+  const unit = isUnit(c);
+  const cls = ['Card', o.race || anaRace(c), unit ? 'Unit' : 'Structure', c.typeName, SOCIAL_TYPES.has(c.type) ? 'Social' : 'Industrial',
+    o.turned ? 'Turned' : '', o.altered ? 'Altered' : '', o.slot ? 'inslot' : ''].join(' ');
+  return `<div class="${cls}"><span class="Back1"></span><span class="Back2"></span>
+    <div class="Image">${imageHtml(c)}</div>${specsHtml(c.strong, 'Normal', unit, c.prereq)}${specsHtml(c.weak, 'Alternative', unit)}</div>`;
+}
+
+/* where a Property shows on the drawn card, or what it is derived from: the callouts it lights */
+const PROP_CALLOUTS = {
+  Side: ['bFaction', 'bHidden', 'bDamaged', 'bRole'], End: ['endS', 'endW', 'bHidden', 'bDamaged'],
+  Faction: ['faction', 'bFaction'], Class: ['lcS', 'lcW'], Level: ['lcS', 'lcW'], ExtraPrice: ['xS', 'xW'],
+  Type: ['type'], PrimaryAbility: ['priS', 'priW'], SecondaryAbility: ['secS', 'secW'], Trait: [], Prerequisites: ['req'],
+  Defense: ['lcS', 'lcW'], Capacity: ['lcS', 'lcW', 'type'], Range: ['lcS', 'lcW', 'type'], Price: ['lcS', 'xS'],
+  Size: ['lcS', 'xS', 'lcW', 'xW', 'type'], Role: ['type', 'bRole'], Origin: ['type'],
+};
+const PROP_TITLES = {PrimaryAbility: 'Primary Ability', SecondaryAbility: 'Secondary Ability'};
+
+function frontCallouts(c) {
+  const S = c.strong, W = c.weak, sp = (n, k) => `.Specs.${n} .Spec.${k} .Value`;
+  const end = (e, n, mark) => [
+    {id: 'lc' + mark, name: 'Level · Class', val: `${e.level} ${CLASS_NAMES[e.cls]}`, e, t: [sp(n, 'Level')]},
+    e.extra && {id: 'x' + mark, name: 'ExtraPrice', val: signed(e.extra), e, t: [sp(n, 'Extracost')], text: true},
+    e.primary.length && {id: 'pri' + mark, name: 'Primary Ability', val: tok(e.primary), e, t: [sp(n, 'Power')], text: true},
+    e.secondary.length && {id: 'sec' + mark, name: 'Secondary Ability', val: tok(e.secondary), e, t: [sp(n, 'Cooperation')], text: true},
+  ];
+  return [...end(S, 'Normal', 'S'), ...end(W, 'Alternative', 'W'),
+    c.prereq.length && {id: 'req', name: 'Prerequisites', val: c.prereq.map(lc).join(' '), t: ['.Specs.Normal .Spec[class*="Require"] .Value']},
+    {id: 'type', name: 'Type · image', val: `${c.typeName}${c.type === 'W' ? ' (World)' : ''}`, t: ['.Image svg'], side: 'L'},
+    {id: 'faction', name: 'Faction · color', val: c.type === 'W' ? 'none: Galaxy tint' : `${F.look} deck`, t: ['.Card'], side: 'R', edge: true},
+    {id: 'endS', name: 'Strong End · up', val: `${S.level}+${S.extra} ${CLASS_NAMES[S.cls]}`, e: S, t: ['.Card'], side: 'T'},
+    {id: 'endW', name: 'Weak End · upside down', val: `${W.level}+${W.extra} ${CLASS_NAMES[W.cls]}`, e: W, t: ['.Card'], side: 'B'},
+  ].filter(Boolean).map(co => ({...co, mark: co.e ? (co.e === S ? '▲' : '▼') : ''}));
+}
+function backCallouts(c) {
+  const unit = isUnit(c);
+  return [
+    {id: 'bHidden', name: 'Hidden End · up', val: 'plain', t: ['.Back1'], side: 'L'},
+    {id: 'bDamaged', name: 'Damaged End', val: 'hatched', t: ['.Back2'], side: 'L'},
+    {id: 'bFaction', name: 'Faction', val: c.type === 'W' ? 'none: Galaxy tint' : `${F.look}: color and design`, t: ['.Card'], side: 'R', edge: true},
+    {id: 'bRole', name: 'Role', val: unit ? 'Unit: vertical' : 'Structure: horizontal', t: ['.Card'], side: 'R', edge: true},
+  ];
+}
+
+const LW = 200, PAD = 34;
+function diagramHtml(c, opts, zoom) {
+  const w = (isUnit(c) ? 250 : 350) * zoom, h = (isUnit(c) ? 350 : 250) * zoom;
+  return `<div class="dia" style="width:${LW * 2 + w}px;height:${h + PAD * 2}px">
+    <div class="dcard" style="left:${LW}px;top:${PAD}px"><div style="zoom:${zoom}">${anaCardHtml(c, opts)}</div></div>
+    <svg class="lines"></svg><div class="cos"></div></div>`;
+}
+/* the text of a Value, not its box: a Power box is the card's whole width */
+function targetRect(el, text) {
+  if (text) {
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const b = r.getBoundingClientRect();
+    if (b.width) return b;
+  }
+  return el.getBoundingClientRect();
+}
+function layoutDia(box, callouts) {
+  if (!box || !box.offsetParent) return;
+  const B = box.getBoundingClientRect();
+  const rel = r => ({x: r.left - B.left, y: r.top - B.top, w: r.width, h: r.height});
+  const C = rel(box.querySelector('.Card').getBoundingClientRect());
+  const items = callouts.map(co => {
+    const rects = co.t.flatMap(sel => sel === '.Card' ? [box.querySelector('.Card')] : [...box.querySelectorAll(sel)])
+      .map(el => rel(targetRect(el, co.text))).filter(r => r.w);
+    if (!rects.length) return null;
+    const cx = rects.reduce((s, r) => s + r.x + r.w / 2, 0) / rects.length;
+    const cy = rects.reduce((s, r) => s + r.y + r.h / 2, 0) / rects.length;
+    return {...co, rects, cy, side: co.side || (cx < C.x + C.w / 2 ? 'L' : 'R')};
+  }).filter(Boolean);
+  const cos = box.querySelector('.cos');
+  cos.innerHTML = items.map((it, i) => `<div class="co ${'TB'.includes(it.side) ? 'C' : it.side} ${it.e ? it.e.cls : ''}" data-co="${it.id}" data-i="${i}">
+    <b>${it.mark ? `<i>${it.mark}</i> ` : ''}${esc(it.name)}</b><span class="val">${it.val}</span></div>`).join('');
+  const W = box.clientWidth, H = box.clientHeight;
+  for (const side of ['L', 'R']) {
+    const list = items.filter(it => it.side === side).sort((a, b) => a.cy - b.cy);
+    list.forEach(it => it.h = cos.querySelector(`[data-i="${items.indexOf(it)}"]`).offsetHeight);
+    let y = 0;
+    for (const it of list) { it.y = Math.max(it.cy - it.h / 2, y); y = it.y + it.h + 5; }
+    let limit = H;
+    for (const it of [...list].reverse()) { if (it.y + it.h > limit) it.y = limit - it.h; limit = it.y - 5; }
+  }
+  let svg = '';
+  items.forEach((it, i) => {
+    const el = cos.querySelector(`[data-i="${i}"]`);
+    let paths = '', dots = '';
+    if (it.side === 'T' || it.side === 'B') {
+      /* an End is a half of the card: the label above or below it, the half lights on hover */
+      const top = it.side === 'T';
+      el.style.left = `${C.x + C.w / 2 - el.offsetWidth / 2}px`;
+      el.style.top = top ? `${C.y - el.offsetHeight - 6}px` : `${C.y + C.h + 6}px`;
+      svg += `<g class="g" data-g="${it.id}"><rect class="tgt" x="${C.x}" y="${top ? C.y : C.y + C.h / 2}" width="${C.w}" height="${C.h / 2}" rx="8"/></g>`;
+      return;
+    }
+    const L = it.side === 'L', ly = it.y + it.h / 2;
+    el.style.top = `${it.y}px`;
+    el.style[L ? 'left' : 'right'] = '4px';
+    const lx = L ? 4 + el.offsetWidth : W - 4 - el.offsetWidth, ex = L ? C.x - 14 : C.x + C.w + 14;
+    const tgts = it.rects.map(r => {
+      const tx = it.edge ? (L ? C.x : C.x + C.w) : L ? r.x : r.x + r.w;
+      const ty = Math.min(Math.max(ly, r.y + 3), r.y + r.h - 3);
+      paths += `M${lx},${ly} H${ex} L${tx},${ty} `;
+      dots += `<circle class="dot" cx="${tx}" cy="${ty}" r="3.5"/>`;
+      return it.edge ? '' : `<rect class="tgt" x="${r.x - 3}" y="${r.y - 3}" width="${r.w + 6}" height="${r.h + 6}" rx="4"/>`;
+    }).join('');
+    const whole = it.edge ? `<rect class="tgt" x="${C.x - 4}" y="${C.y - 4}" width="${C.w + 8}" height="${C.h + 8}" rx="14"/>` : '';
+    svg += `<g class="g" data-g="${it.id}">${tgts}${whole}<path class="halo" d="${paths}"/><path class="ln" d="${paths}"/>${dots}</g>`;
+  });
+  box.querySelector('svg.lines').innerHTML = svg;
+}
+
+function propTile(name, kind, c) {
+  const page = A.properties[name], S = c.strong, W = c.weak;
+  const type = c.typeName, formula = n => `<span class="fx">${esc(type)}: ${esc(typeCell(c, n))}</span>`;
+  const DERIVED_FROM = {Defense: 'Class, Level', Capacity: 'Level, Type', Range: 'Level, Type', Price: 'Level, ExtraPrice',
+    Size: 'Level, ExtraPrice, Type', Role: 'Type', Origin: 'Type'};
+  const value = {
+    Side: () => '<span class="ev">Front: drawn above</span><span class="ev">Back: below it</span>',
+    End: () => ends2(c, e => `${e === S ? 'Strong' : 'Weak'} ${lc(e)}`),
+    Faction: () => c.type === 'W' ? '<span class="ev">none: a World is a Galaxy card</span>'
+      : `<span class="ev">${F.look}</span><span class="note sub">the same card in both decks, Deck 1</span>`,
+    Class: () => ends2(c, e => CLASS_NAMES[e.cls]),
+    Level: () => ends2(c, e => e.level),
+    ExtraPrice: () => ends2(c, e => e.extra ? signed(e.extra) : '0, not printed'),
+    Type: () => `<span class="ev">${esc(type)}${c.type === 'W' ? ', a World' : ''}</span>`,
+    PrimaryAbility: () => ends2(c, e => tok(e.primary) || 'nothing'),
+    SecondaryAbility: () => ends2(c, e => tok(e.secondary) || 'none'),
+    Trait: () => '<span class="ev">none printed</span>',
+    Prerequisites: () => c.prereq.length ? c.prereq.map(r => `<span class="ev ${r.cls}">${lc(r)}</span>`).join('') : '<span class="ev">none</span>',
+    Defense: () => ends2(c, e => e.cls === 'm' ? `${e.level}, its Level` : '1 in a Star, 0 from Hand'),
+    Capacity: () => ends2(c, e => derived.Capacity(c, e)) + formula('Capacity'),
+    Range: () => ends2(c, e => derived.Range(c, e)) + formula('Range'),
+    Price: () => `<span class="ev">card ${derived.Price(c, S)}</span>` + ends2(c, e => derived.Price(c, e)) + '<span class="fx">L + X</span>',
+    Size: () => ends2(c, e => derived.Size(c, e)) + formula('Size'),
+    Role: () => `<span class="ev">${esc(roleOf(c))}${roleOf(c) === 'Actor' ? ', a Unit' : ''}</span>`,
+    Origin: () => originsOf(c).map(o => `<span class="ev">${esc(o)}</span>`).join(''),
+  }[name];
+  return `<div class="ptile" data-prop="${name}">
+    <h4>${esc(PROP_TITLES[name] || name)} <span class="tag">${kind}</span>${DERIVED_FROM[name] ? `<span class="from">from ${DERIVED_FROM[name]}</span>` : ''}</h4>
+    ${value ? `<div class="this"><b>${esc(c.name)}</b>${value()}</div>` : ''}
+    ${page ? rulesHtml(page, 1) : ''}</div>`;
+}
+function renderProps(c) {
+  const KIND_TEXT = {physical: 'the card as an object', explicit: 'printed on the card', implicit: 'derived from other Properties'};
+  $('a-props').innerHTML = Object.entries(A.kinds).map(([kind, names]) => `<div class="pgroup">
+    <h3>${kind} <span>· ${KIND_TEXT[kind]}</span></h3>
+    <div class="ptiles">${names.map(n => propTile(n, kind, c)).join('')}</div></div>`).join('');
+}
+
+/* the States: the card on the Field in each one, and in Home */
+function stateCols(c) {
+  const unit = isUnit(c), row = name => A.stateTable.find(r => plainMd(r[0]) === name)?.map(plainMd);
+  const st = (name, fallback) => { const r = row(name); return r ? `${r[2]} up · ${r[3]} End up` : fallback; };
+  return [
+    {id: 'strong', name: unit ? 'Face up' : 'Ready', sub: unit ? 'Front up · Strong End up' : st('Ready'), page: unit ? null : 'Ready', o: {}, pocket: 'Weak End'},
+    {id: 'weak', name: unit ? 'Face up' : 'Depleted', sub: unit ? 'Front up · Weak End up' : st('Depleted'), page: unit ? null : 'Depleted', o: {altered: true}, pocket: 'Strong End'},
+    {id: 'hidden', name: 'Hidden', sub: st('Hidden'), page: 'Hidden', o: {turned: true}, pocket: 'Damaged End'},
+    {id: 'damaged', name: 'Damaged', sub: st('Damaged'), page: 'Damaged', o: {turned: true, altered: true}, pocket: 'Hidden End'},
+    {id: 'home', name: unit ? 'In Hand, History' : 'In Home', sub: 'no Side or End State, Home 2', home: true, o: {}},
+  ];
+}
+function stateRows(c) {
+  const unit = isUnit(c), S = c.strong, W = c.weak, no = (t, ref) => ({html: `<span class="no">${t}</span>`, ref});
+  const v = (html, ref) => ({html, ref});
+  const both = (f, ref) => ({strong: v(f(S), ref), weak: v(f(W), ref)});
+  const control = roleOf(c) === 'Structure' ? 'Structure' : 'Unit';
+  return [
+    ['Seen by', {strong: v('everyone'), weak: v('everyone'), hidden: v('its player only', 'Hidden 2'),
+      damaged: v('anyone may look', 'Damaged 5'), home: unit ? v('Hand: its player only', 'Hand 2') : no('—')}],
+    ['Level · Class', 'it provides', {...both(lc, 'Level 4'), hidden: no('once revealed', 'Hidden 3.8, 4'),
+      damaged: no('none: not Active', 'ActiveFor 2.1'), home: v(`${lc(S)} or ${lc(W)}: one, of the player's choice`, 'Level 4')}],
+    ['Abilities', 'Primary · Secondary', {...both(abilities, 'End 6'), hidden: no('none until revealed', 'Hidden 4.1'),
+      damaged: no('none: no Participant', 'Damaged 6'), home: unit ? v('those of the End selected', 'End 6') : no('—')}],
+    ['Range', '', {...both(e => derived.Range(c, e), 'Card'), hidden: unit ? v('1', 'Hidden 3.2') : no("0: doesn't move", 'Hidden 3.3'),
+      damaged: no('none: moves only as Cargo', 'Damaged 8'), home: no('—')}],
+    ['Capacity', '', {...both(e => derived.Capacity(c, e), 'Card'), hidden: unit ? v('1, no Class: carries nothing alone', 'Hidden 3.2') : no('—'),
+      damaged: no('none', 'Damaged 6'), home: no('—')}],
+    ['Size', 'as Cargo', {...both(e => derived.Size(c, e), 'Card'), hidden: no('unknown: never Cargo', 'Hidden 3.4'),
+      damaged: v(`${derived.Size(c, W)}: its Weak End's`, 'Damaged 8, Size 3'), home: no('—')}],
+    ['Defense', '', {...both(e => defense(e, 'field'), 'Defense 3'), hidden: no('as face up, revealed in Combat', 'Hidden 4.1'),
+      damaged: no('none: 1 Military power destroys it', 'Damaged 7'),
+      home: unit ? v(`${defense(S, 'hand')} / ${defense(W, 'hand')}: only Military defends from Hand`, 'Defense 3.3, Notes 2') : no('—')}],
+    ['Control', 'it gives in a Star', {strong: v(control, 'ControlledBy 2'), weak: v(control, 'ControlledBy 2'),
+      hidden: v(`${control}, by its Role`, 'Hidden 3.1'), damaged: no('none', 'ControlledBy 2'), home: no('—')}],
+    ['Active', 'for its Faction', {strong: v('yes'), weak: v('yes'), hidden: v('yes'), damaged: no('no', 'ActiveFor 2.1'),
+      home: v(unit ? 'yes, in Hand or History' : 'only in History', 'ActiveFor 2.3')}],
+  ].map(r => r.length === 2 ? [r[0], '', r[1]] : r);
+}
+function renderStates(c) {
+  const cols = stateCols(c), slot = F.anaView === 'slot';
+  const card = col => {
+    const html = anaCardHtml(c, {...col.o, slot: slot && !col.home});
+    return `<div class="scard">${slot && !col.home ? `<div class="slotf">${html}<div class="pocket">${esc(col.pocket)} in the Pocket</div></div>` : html}</div>`;
+  };
+  let h = `<thead><tr><th></th>${cols.map(col => `<th data-col="${col.id}">${card(col)}<b>${esc(col.name)}</b><small>${esc(col.sub)}</small></th>`).join('')}</tr></thead><tbody>`;
+  for (const [label, sub, cells] of stateRows(c))
+    h += `<tr><th>${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</th>${cols.map(col => { const x = cells[col.id];
+      return `<td data-col="${col.id}">${x.html}${x.ref ? `<span class="ref">${esc(x.ref)}</span>` : ''}</td>`; }).join('')}</tr>`;
+  const stateRule = A.states.State.rules.find(([n]) => n === '3');
+  h += `<tr><th>Rules</th>${cols.map(col => `<td data-col="${col.id}">${col.page
+    ? `<details class="notes"><summary>${col.page}</summary>${rulesHtml(A.states[col.page], 1)}</details>`
+    : col.home ? `<details class="notes"><summary>Home 2, Level 4</summary><ol class="rules"><li><span class="n"></span><span>${md(A.properties.Level.rules.find(([n]) => n === '4')[1])}</span></li></ol></details>`
+    : stateRule ? `<details class="notes"><summary>State 3</summary><ol class="rules"><li><span class="n">3</span><span>${md(stateRule[1])}</span></li></ol></details>` : ''}</td>`).join('')}</tr>`;
+  $('a-states').innerHTML = h + '</tbody>';
+  $('a-states-hint').textContent = `State: a card on the Field shows its State by the Side and the End up, ${isUnit(c)
+    ? 'a face-up Unit has no other State' : 'a face-up Structure is Ready or Depleted'}; a card in Home has none. Each column is ${c.name} in that State, `
+    + 'then what it provides there, with the rule that says so. Drawn in a Slot, a card shows only the End up, the other End is inside the Pocket, Slot 2.';
+}
+
+function renderFlow() {
+  const N = {
+    factory: {x: 10, y: 40, title: 'Factory', sub: 'Home pile', k: 'pile'},
+    hand: {x: 10, y: 196, title: 'Hand', sub: 'Home', k: 'pile', col: 'home'},
+    strong: {x: 300, y: 40, title: 'Face up · Strong End', sub: 'a Structure is Ready', k: 'face', col: 'strong'},
+    weak: {x: 660, y: 40, title: 'Face up · Weak End', sub: 'a Structure is Depleted', k: 'face', col: 'weak'},
+    hidden: {x: 300, y: 266, title: 'Hidden', sub: 'Back up · Hidden End', k: 'back', col: 'hidden'},
+    damaged: {x: 660, y: 266, title: 'Damaged', sub: 'Back up · Damaged End', k: 'back', col: 'damaged'},
+    discard: {x: 980, y: 40, title: 'Discard', sub: 'Home pile', k: 'pile'},
+    destroyed: {x: 980, y: 266, title: 'Factory', sub: 'Home pile', k: 'pile'},
+  };
+  const nw = n => n.x < 200 || n.x > 900 ? 150 : 200, NH = 58;
+  const E = [
+    {d: 'M160,69 H298', cls: 'build', lab: [229, 49, 'mid', 'Create', 'Ready 2']},
+    {d: 'M160,215 C230,215 240,90 298,90', lab: [234, 122, 'end', 'Takeoff,', 'either End · Takeoff 2']},
+    {d: 'M160,240 C230,240 240,290 298,290', lab: [182, 296, '', 'Takeoff with', 'Stealth · Stealth 4']},
+    {d: 'M500,58 H658', lab: [579, 38, 'mid', 'Deplete a Structure, Rotate', 'Deplete 1.2, Manage 2.1']},
+    {d: 'M660,84 H502', lab: [579, 112, 'mid', 'Restore, Rotate', 'Restore 1, Manage 2.1']},
+    {d: 'M370,98 V264', lab: [362, 182, 'end', 'Stealth', 'Stealth 3']},
+    {d: 'M430,264 V100', lab: [438, 182, '', 'reveal', 'Hidden 4']},
+    {d: 'M730,98 V264', cls: 'combat', lab: [722, 182, 'end', 'lost in Combat', 'Damaged 2']},
+    {d: 'M790,264 V100', cls: 'build', lab: [798, 172, '', 'Recover: Weak End,', 'Strong for 1 more · Recover 2']},
+    {d: 'M500,300 H658', cls: 'combat', lab: [579, 280, 'mid', 'lost in Combat', 'Damaged 2']},
+    {d: 'M480,98 L672,264', cls: 'combat'},
+    {d: 'M860,69 H978', lab: [919, 49, 'mid', 'Deplete a Unit', 'Deplete 1.1']},
+    {d: 'M860,300 H978', cls: 'combat', lab: [919, 280, 'mid', 'Destroy', 'Damaged 3, 7']},
+  ];
+  let s = `<svg viewBox="0 0 1140 350" width="1140" height="350" role="img" aria-label="Card State transitions"><defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--panel)"/><rect width="3" height="8" fill="var(--chip)"/></pattern>
+    ${['muted', 'bad', 'good'].map(k => `<marker id="fa-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="var(--${k})"/></marker>`).join('')}</defs>
+    <rect class="band" x="0" y="0" width="170" height="350" rx="10"/><text class="bandt" x="85" y="20" text-anchor="middle">HOME</text>
+    <rect class="band" x="270" y="0" width="620" height="350" rx="10" opacity=".55"/><text class="bandt" x="580" y="20" text-anchor="middle">FIELD</text>
+    <rect class="band" x="970" y="0" width="170" height="350" rx="10"/><text class="bandt" x="1055" y="20" text-anchor="middle">HOME</text>`;
+  for (const e of E) {
+    s += `<path class="edge ${e.cls || ''}" d="${e.d}" marker-end="url(#fa-${e.cls === 'combat' ? 'bad' : e.cls === 'build' ? 'good' : 'muted'})"/>`;
+    if (e.lab) { const [x, y, anchor, t, ref] = e.lab;
+      s += `<text class="lab ${anchor}" x="${x}" y="${y}">${esc(t)}<tspan class="r" x="${x}" dy="13">${esc(ref)}</tspan></text>`; }
+  }
+  for (const n of Object.values(N)) {
+    const w = nw(n);
+    s += `<g class="node ${n.k}"${n.col ? ` data-col="${n.col}"` : ''}><rect x="${n.x}" y="${n.y}" width="${w}" height="${NH}" rx="10"/>
+      <text class="t1" x="${n.x + w / 2}" y="${n.y + 24}">${esc(n.title)}</text><text class="t2" x="${n.x + w / 2}" y="${n.y + 42}">${esc(n.sub)}</text></g>`;
+  }
+  $('a-flow').innerHTML = s + '</svg>';
+}
+
+function renderRelative() {
+  const tile = (name, what) => A.states[name] ? `<div class="ptile"><h4>${esc(name)} <span class="tag">${what}</span></h4>${rulesHtml(A.states[name], 1)}</div>` : '';
+  $('a-rel').innerHTML = tile('ActiveFor', 'Card and Star') + tile('ControlledBy', 'Card and Star') + tile('Disputed', 'Star') + tile('Wild', 'Star');
+}
+
+function renderTypes(c) {
+  const cols = TYPE_HEAD.slice(1);
+  let h = `<thead><tr><th>${esc(TYPE_HEAD[0])}</th>${cols.map(x => `<th>${esc(x)}</th>`).join('')}<th>Handled by</th><th>Build pays in</th><th>Example</th></tr></thead><tbody>`;
+  for (const row of A.types.slice(1)) {
+    const name = plainMd(row[0]), letter = Object.keys(TYPE_NAMES).find(k => TYPE_NAMES[k] === name), ex = ANA_EXAMPLES[letter];
+    const probe = {typeName: name};
+    const handled = handledBy(probe);
+    const img = D.images[name];
+    h += `<tr${ex ? ` data-ana="${ex.akey}"` : ''} class="${c.typeName === name && c.type !== 'W' ? 'cur' : ''}">
+      <td><b>${img ? `<svg viewBox="0 0 512 512"><path d="${img.d}"/></svg>` : ''}${esc(name)}</b></td>
+      ${row.slice(1).map(x => `<td>${md(x)}</td>`).join('')}
+      <td>${CLASSES.map(k => `<span class="hand ${k}${handled.includes(k) ? '' : ' off'}" title="${CLASS_NAMES[k]}: ${esc(plainMd(A.handles[k].text))}">${handled.includes(k) ? k.toUpperCase() : '·'}</span>`).join('')}</td>
+      <td>${handled.filter(k => k !== 'm').map(k => `<span class="v ${k}">${CLASS_NAMES[k]}</span>`).join(', ')}</td>
+      <td>${ex ? `<span class="carrier ${ex.strong.cls}">${ex.id}</span>` : '<span class="tag">no card yet</span>'}</td></tr>`;
+  }
+  $('a-types').innerHTML = h + '</tbody>';
+}
+
+let anaCallouts = {};
+function layoutAnatomy() {
+  layoutDia($('a-front').querySelector('.dia'), anaCallouts.front || []);
+  layoutDia($('a-back').querySelector('.dia'), anaCallouts.back || []);
+}
+function renderAnatomy() {
+  const c = anaByKey[F.ana] || ANA_EXAMPLES.S || ANA_CARDS[0];
+  F.ana = c.akey;
+  if (!$('a-card').options.length) {
+    const groups = [['Deck', ANA_CARDS.filter(x => x.type !== 'W')], ['World deck', ANA_CARDS.filter(x => x.type === 'W')]];
+    $('a-card').innerHTML = groups.map(([g, list]) => `<optgroup label="${g}">${list.map(x =>
+      `<option value="${x.akey}">${esc(x.name)} · ${esc(x.line.split(':')[0])}</option>`).join('')}</optgroup>`).join('');
+  }
+  $('a-card').value = c.akey;
+  $('a-ex').querySelectorAll('.chip').forEach(b => b.remove());
+  $('a-ex').insertAdjacentHTML('beforeend', Object.entries(ANA_EXAMPLES).map(([t, x]) =>
+    `<button class="chip${c.type === t ? ' on' : ''}" data-ana="${x.akey}">${TYPE_NAMES[t]}</button>`).join(''));
+  $('a-look').querySelectorAll('.chip, .note').forEach(b => b.remove());
+  $('a-look').insertAdjacentHTML('beforeend', ['Human', 'Alien'].map(k =>
+    `<button class="chip${F.look === k ? ' on' : ''}" data-look="${k}">${k}</button>`).join('') +
+    (c.type === 'W' ? '<span class="note">a World is of no Faction</span>' : ''));
+  $('a-view').querySelectorAll('.chip').forEach(b => b.remove());
+  $('a-view').insertAdjacentHTML('beforeend', [['card', 'Whole card'], ['slot', 'In a Slot']].map(([k, t]) =>
+    `<button class="chip${F.anaView === k ? ' on' : ''}" data-aview="${k}">${t}</button>`).join(''));
+  anaCallouts = {front: frontCallouts(c), back: backCallouts(c)};
+  $('a-front').innerHTML = diagramHtml(c, {}, isUnit(c) ? 1.1 : 1);
+  $('a-back').innerHTML = diagramHtml(c, {turned: true}, isUnit(c) ? .62 : .6);
+  renderProps(c);
+  renderStates(c);
+  renderTypes(c);
+  layoutAnatomy();
+  document.fonts?.ready.then(layoutAnatomy);
+}
+/* a Property lights its callouts, a callout its Properties */
+function anaHighlight(ids, props = []) {
+  for (const box of document.querySelectorAll('#v-anatomy .dia')) {
+    box.classList.toggle('hl', ids.length > 0);
+    box.querySelectorAll('[data-co]').forEach(el => el.classList.toggle('on', ids.includes(el.dataset.co)));
+    box.querySelectorAll('[data-g]').forEach(el => el.classList.toggle('on', ids.includes(el.dataset.g)));
+  }
+  document.querySelectorAll('#a-props .ptile').forEach(el => el.classList.toggle('on', props.includes(el.dataset.prop)));
+}
+
 /* events */
 document.addEventListener('click', e => {
+  const ana = e.target.closest('[data-ana]');
+  if (ana) { F.ana = ana.dataset.ana; renderAnatomy(); return save(); }
+  const look = e.target.closest('[data-look]');
+  if (look) { F.look = look.dataset.look; renderAnatomy(); return save(); }
+  const view = e.target.closest('[data-aview]');
+  if (view) { F.anaView = view.dataset.aview; renderAnatomy(); return save(); }
   const tab = e.target.closest('[data-deck]');
   if (tab) return setDeck(tab.dataset.deck);
   const gcard = e.target.closest('[data-gkey]');
@@ -728,6 +1269,17 @@ document.addEventListener('mouseover', e => {
   for (const c of cards) if (c.techs.some(x => x.name === t.dataset.tech))
     document.querySelector(`#grid .Card[data-key="${c.key}"]`)?.classList.add('hl');
 });
+document.addEventListener('mouseover', e => {
+  if ($('v-anatomy').hidden) return;
+  const co = e.target.closest('#v-anatomy [data-co]'), tile = e.target.closest('#a-props .ptile');
+  if (co) anaHighlight([co.dataset.co], Object.keys(PROP_CALLOUTS).filter(p => PROP_CALLOUTS[p].includes(co.dataset.co)));
+  else if (tile) anaHighlight(PROP_CALLOUTS[tile.dataset.prop] || [], [tile.dataset.prop]);
+  else anaHighlight([]);
+  const node = e.target.closest('#a-flow [data-col], #a-states [data-col]');
+  document.querySelectorAll('#a-states .colhl').forEach(el => el.classList.remove('colhl'));
+  if (node) document.querySelectorAll(`#a-states [data-col="${node.dataset.col}"]`).forEach(el => el.classList.add('colhl'));
+});
+$('a-card').addEventListener('change', e => { F.ana = e.target.value; renderAnatomy(); save(); });
 $('q').addEventListener('input', e => { F.q = e.target.value; update(); });
 $('strongOnly').addEventListener('change', e => { F.strongOnly = e.target.checked; update(); });
 $('hide').addEventListener('change', e => { F.hide = e.target.checked; update(); });
@@ -746,6 +1298,8 @@ $('images').innerHTML = Object.entries(D.images).map(([type, i]) =>
 load();
 renderGalaxy();
 renderSpace();
+renderFlow();
+renderRelative();
 setDeck(F.deck);
 </script>
 </body>

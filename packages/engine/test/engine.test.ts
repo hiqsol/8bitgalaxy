@@ -670,6 +670,21 @@ describe('more rules', () => {
     expect(s.stars['12'].units.filter(Boolean)).toEqual([warship, hero]);
   });
 
+  it('A Hidden card is never cargo: its Size is unknown', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.stars['12'].revealed = true;
+    const hero = toSlot(s, 'p1', 'Hero 2M', '21');
+    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    const move = action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [hero] });
+    s.cards[hero].face = 'hidden';
+    expect(err(s, 'p1', move)).toMatch(/a Hidden card is never cargo/);
+    s.cards[hero].face = 'front';
+    s = ok(s, 'p1', move);
+    expect(locate(s, hero)).toMatchObject({ zone: 'slot', star: '12' });
+  });
+
   it("Anybody's wreck is cargo by Class handling, with the Size of its Weak End", () => {
     let s = duel();
     revealBetween(s, '21', [1]);

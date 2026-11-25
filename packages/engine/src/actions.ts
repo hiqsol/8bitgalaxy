@@ -209,6 +209,8 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     check(starOf(state, uid) === decl.source, 'cargo is taken from the source');
     // anybody's wreck is cargo, see [[Damaged]] 8: the movers make the source active for the player
     check(c.face === 'damaged' || isActiveFor(state, uid, player), `cargo ${publicName(state, uid)} is not active for you`);
+    // a Hidden card has no known Size, see [[Hidden]] 3.4
+    check(c.face !== 'hidden', `a Hidden card is never cargo: reveal ${publicName(state, uid)} first`);
     check(!pool.contributions.some((p) => p.card === uid), 'cargo is a target, not a participant');
     size += sizeOf(c);
     check(ships.some((s) => carries(card(state, s.card), s.klass, c)), `no Ship in the group carries ${publicName(state, uid)}`);

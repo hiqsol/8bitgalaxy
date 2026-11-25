@@ -49,9 +49,8 @@ export function endOf(card: Card, end: EndName = card.end): EndDef {
 /** [[Cost]] = strong End Level + its ExtraCost, at least 1 */
 export const costOf = (def: CardDef) => Math.max(1, def.strong.level + def.strong.extraCost);
 
-/** [[Size]] = current Level + ExtraCost, Level for a Hero, at least 1 */
+/** [[Size]] = current Level + ExtraCost, Level for a Hero, at least 1; a Hidden card has none known, it is no cargo, see [[Hidden]] 3.4 */
 export function sizeOf(card: Card, end: EndName = card.end): number {
-  if (card.face === 'hidden') return 1;
   // a wreck weighs as its Weak End, see [[Damaged]] 8
   const e = endOf(card, card.face === 'damaged' ? 'weak' : end);
   return Math.max(1, isHero(card) ? e.level : e.level + e.extraCost);
