@@ -438,7 +438,7 @@ That is why we sing the hold before we sing the chord.
 
 | Scene | Rule |
 |---|---|
-| Four eighths held at the Listening | [[Singularity#2]], [[Deck#7]] |
+| Four eighths held at the Listening | [[Singularity#2]], [[Deck#6]] |
 | A struck note falls, the chord is held, not struck | [[Singularity#Notes#4]], [[Depleted]] |
 | The Great Horn bends space: few places per star | [[LoreRequirements#1]] |
 | Ione raised at the first note, grown step by step | [[Create#3]], [[Upgrade#5.4]] |

@@ -72,7 +72,7 @@ describe('setup', () => {
     const s = game(7);
     for (const p of ['p1', 'p2']) {
       const home = s.homes[p];
-      expect(home.hand.length + home.reserve.length).toBe(10);
+      expect(home.hand.length + home.reserve.length).toBe(14);
       expect(home.factory.map((f) => f.cards.length)).toEqual([0, 2, 3, 3]);
       expect(home.laboratory.map((f) => f.cards.length)).toEqual([3, 3, 3, 3]);
     }

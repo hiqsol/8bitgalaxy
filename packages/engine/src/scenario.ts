@@ -62,10 +62,11 @@ export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
 
 /**
  * [[StartDraw]] by RulesReview P27, Guidance G1.
- * ASSUMPTION: no Tools, Hyperstructures and Level 6-8 cards yet.
+ * ASSUMPTION: no Hyperstructures and Level 6-8 cards yet.
  */
 export const START = {
-  reserve: ['Ship 2M', 'Ship 2C', 'Ship 2P', 'Ship 2S', 'Hero 2M', 'Hero 2P', ...STARTING_CARDS],
+  /** all Ships and Tools up to Level 2 and two Heroes 2/1 */
+  reserve: [...STARTING_CARDS, 'Ship 2M', 'Ship 2C', 'Ship 2P', 'Ship 2S', 'Tool 1M', 'Tool 1C', 'Tool 1P', 'Tool 1S', 'Hero 2M', 'Hero 2P'],
   homeStar: ['Colony 2C', 'Base 2P'],
   /** one pile per Type, top card last */
   factory: {

@@ -110,8 +110,6 @@ games.
   of [[Factory]] and [[Laboratory]] piles, the [[Slot]]s of the
   starting [[Structure]]s, the starting [[Energy]] (RG4-1, RG5-3,
   RG5-5, RG6-3, RG6-4).
-- [ ] **I:100. Starting Ships**: [[Deck#8]] gives 1M/0S, 1C/0M, 1P/0C,
-  1S/0P, the list prints `S1+0m/0+1c` and its like (RG5-1).
 - [ ] **I:101. Explore Range to a bordering Hidden Space**, read two
   ways: none (RG4-7), or the laid [[Tile]]'s [[Length]] (RG6-6), see
   [[Explore#5]].

@@ -22,30 +22,13 @@ aliases: [Crown, Starting cards]
 	4. `2×` - two copies
 3. [[Card]] name is [[Type]] with [[Strong]] [[End]] [[Level]] and
    [[Class]]
-4. **Deck** holds 48 [[Card]]s, counted by the [[Level]] of the
-   [[Strong]] [[End]]:
-	1. Up to [[Level]] 2: 8 [[Ship]]s, 4 [[Tool]]s and 4 each of
-	   [[Hero]], [[Base]] and [[Colony]]
-	2. [[Level]] 4: 3 each of [[Ship]], [[Hero]], [[Base]] and
-	   [[Colony]]
-	3. [[Level]] 6: 2 each of [[Ship]] and [[Hero]], and 4
-	   [[Hyperstructure]]s
-	4. [[Level]] 8: 1 each of [[Ship]] and [[Hero]], and 2
-	   [[Hyperstructure]]s
-5. A [[Card]] has its [[Weak]] [[End]] one [[Level]] below its
+4. A [[Card]] has its [[Weak]] [[End]] one [[Level]] below its
    [[Strong]] [[End]]: 1/0, 2/1, 4/3, 6/5, 8/7
-6. Every [[Class]] has as many [[End]]s at each [[Level]] as any other
-   [[Class]]: 2 at [[Level]] 0, 6 at [[Level]] 1, 4 at [[Level]] 2, 3
-   at [[Level]]s 3 and 4, 2 at 5 and 6, 1 at 7 and 8
-7. Every [[Class]] has one [[Level]] 8 [[Card]], its **crown**:
-   [[Ship]] 8M, [[Hero]] 8S, [[Hyperstructure]] 8P and
-   [[Hyperstructure]] 8C
-8. **Starting cards** are 4 [[Ship]]s 1/0, one of each [[Class]]:
-   [[Level]] 1, Primary 1, nothing else; the [[Weak]] [[End]] is
-   `0+1`, Primary 0, of the [[Class]] of the [[Weak]] [[End]] of the
-   [[Ship]] 2/1: 1M/0S, 1C/0M, 1P/0C, 1S/0P, see [[StartDraw]]
-9. **Tools** are 4 [[Card]]s 1/0, one of each [[Class]], made like the
-   **Starting cards** with both [[End]]s of one [[Class]], see
+5. Every [[Class]] has as many [[End]]s at each [[Level]] as any other
+   [[Class]]
+6. Every [[Class]] has one [[Level]] 8 [[Card]], its **crown**
+7. **Starting cards** are the [[Ship]]s 1/0, see [[StartDraw]]
+8. **Tools** are the [[Card]]s 1/0 of the [[Tool]] [[Type]], see
    [[Tool]]
 
 ```text
@@ -150,10 +133,9 @@ T1+0s/0+1s:    1s                    / 0s
 6. The **Crowns** are the [[Card]]s of [[Singularity]]. Reaching all
    four takes both [[Origin]]s and both [[Hub]]s
 7. **Starting cards** and [[Tool]]s are like Scouts and Vipers of Star
-   Realms: the [[Ship]]s 1/0 with [[Ship]] 2M, 2C, 2P, 2S are the 8
-   [[Ship]]s of the starting deck, see [[StartDraw]]. The [[Tool]]s
-   are in the **Deck**: with the same [[Back]] as the other [[Card]]s
-   of the [[Faction]] a shuffle doesn't tell them apart
+   Realms, see [[StartDraw]]. The [[Tool]]s are in the **Deck**: with
+   the same [[Back]] as the other [[Card]]s of the [[Faction]] a
+   shuffle doesn't tell them apart
 8. [[Technology]] [[Class]]es and scopes are in [[Technology]]
 9. [[Explore]] on a [[Military]] [[End]] is printed as **Recon**
 10. Human and Alien are for even, [[Symmetric]] games: every

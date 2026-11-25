@@ -168,7 +168,7 @@ and must not build on it:
 3. **Levels 1 to 8 and the crowns**: the top [[Level]] comes from the
    [[Faction]] deck, see [[Singularity#Notes#1]], [[Deck]]
 4. **The Deck's End pairs** 2/1, 4/3, 6/5, 8/7 and the [[Class]] of
-   each [[End]], see [[Deck#5]]
+   each [[End]], see [[Deck#4]]
 5. **Tools as junk**, see [[Tool]]
 6. **Grow one Level at a time**, see [[Upgrade]]
 7. **Technologies**: [[Explore]]'s [[Cost]] shown after the start,
