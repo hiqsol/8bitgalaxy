@@ -55,8 +55,8 @@ scope: core
    [[Create]] puts new [[Actor]]s on top of the [[Reserve]]
 10. [[Starter]]: 2c - Modifier - [[Base]] - Player - duel
     A [[Field]] [[Card]] starts an [[Action]] from its own [[Star]]
-11. [[Settle]]: 2c 6c - Modifier - [[Ship]] - Player - duel A [[Ship]]
-    turns itself into a [[Colony]] where it is
+11. [[Settle]]: 2c 4p 6c - Modifier - [[Ship]] - Player - duel A
+    [[Ship]] turns itself into a [[Colony]] or a [[Base]] where it is
 12. [[Shipyard]]: 2p - [[Industrial Hub]] - [[Base]] -
     Player - duel Building facility for [[Industrial]] [[Card]]s
 13. [[MegaYard]]: 4p - [[Industrial Hub]] -

@@ -340,13 +340,26 @@ describe('Research, Create, Upgrade', () => {
     const settle = (piles: number[]) =>
       action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles, settler: ship }, boost: { C: 1 } });
     put(s, 'p1', 'Ship 4M', { zone: 'factory', player: 'p1', pile: 0 });
-    expect(err(s, 'p1', settle([0]))).toMatch(/Settle creates a Colony/);
+    expect(err(s, 'p1', settle([0]))).toMatch(/Settle creates a Colony or a Base/);
     s = ok(s, 'p1', settle([3]));
     const colony = uid(s, 'p1', 'Colony 2M');
     expect(locate(s, colony)).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
     const ships = s.homes.p1.factory.find((p) => p.type === 'Ship')!.cards;
     expect(ships.at(-1)).toBe(ship);
     expect(s.homes.p1.discard).toContain(starter);
+  });
+
+  it('settles a Ship into a Base, paid in Production, not in Culture', () => {
+    let s = duel();
+    s.stars['12'].revealed = true;
+    const ship = toSlot(s, 'p1', 'Ship 4P', '12');
+    put(s, 'p1', 'Base 2M', { zone: 'factory', player: 'p1', pile: 0 });
+    const settle = (starter: string) =>
+      action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles: [0], settler: ship } });
+    expect(err(s, 'p1', settle(toHand(s, 'p1', 'Ship 1C')))).toMatch(/Settle costs 3 P power/);
+    s = ok(s, 'p1', settle(toHand(s, 'p1', 'Ship 1P')));
+    expect(locate(s, uid(s, 'p1', 'Base 2M'))).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
+    expect(s.homes.p1.factory.find((p) => p.type === 'Ship')!.cards.at(-1)).toBe(ship);
   });
 
   it('creates a Colony at the Academy, a Social card only from Level 1', () => {

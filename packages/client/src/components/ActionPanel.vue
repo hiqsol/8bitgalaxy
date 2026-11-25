@@ -112,9 +112,9 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
     <template v-if="d.kind === 'create' && d.create">
       <div v-if="settlers.length || d.create.settler" class="field-row">
         <span>Settle</span>
-        <select :value="d.create.settler ?? ''" title="a Ship with Settle turns into a Colony in its Star, no Hub" @change="setSettler(($event.target as HTMLSelectElement).value || undefined)">
+        <select :value="d.create.settler ?? ''" title="a Ship with Settle turns into a Colony or a Base in its Star, no Hub" @change="setSettler(($event.target as HTMLSelectElement).value || undefined)">
           <option value="">no, create at a Hub</option>
-          <option v-for="uid in settlers" :key="uid" :value="uid">{{ name(uid) }} into a Colony</option>
+          <option v-for="uid in settlers" :key="uid" :value="uid">{{ name(uid) }} into a Colony or Base</option>
         </select>
       </div>
       <h3>Factory piles</h3>

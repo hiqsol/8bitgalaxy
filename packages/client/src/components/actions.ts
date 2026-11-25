@@ -18,7 +18,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   explore: 'Pick a hidden tile (or a rival hidden card). Needs a participant with Explore and its Cost in M or S power.',
   research: 'Click a Laboratory pile; the destination is the Star with your hub for the card. Costs the card Cost in S power.',
   create:
-    'Click Factory piles. Actors: destination is the hub Star; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony pile card in its Star, no hub.',
+    'Click Factory piles. Actors: destination is the hub Star; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony or Base pile card in its Star, no hub.',
   upgrade: 'Pick the old card (Discard or Field) and click a Factory pile with the new one. Needs Upgrade and the hub.',
   recover: 'Pick your Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level.',
   manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each.",

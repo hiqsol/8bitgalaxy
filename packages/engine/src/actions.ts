@@ -337,22 +337,23 @@ export function canSettle(state: State, player: PlayerId, uid: string): boolean 
   return contribution(state, uid, 'direct', starOf(state, uid)!).techs.includes('Settle');
 }
 
-/** [[Settle]]: the Ship turns into a Colony from the Factory in its Star, no Hub, the Ship goes to the Factory */
+/** [[Settle]]: the Ship turns into a Colony, paid in Culture, or a Base, paid in Production, from the Factory in its Star, no Hub, the Ship goes to the Factory */
 function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, settler: string): Set<string> {
   check(canSettle(state, player, settler), 'Settle needs your enabled Ship with Settle on the Field');
   check(pool.contributions.some((c) => c.card === settler && c.mode === 'direct'), 'the settling Ship is a direct participant');
   const star = starOf(state, settler)!;
   check(decl.destination === star, "direct Settle to the Ship's Star");
   const piles = decl.create?.piles ?? [];
-  check(piles.length === 1, 'Settle creates one Colony');
+  check(piles.length === 1, 'Settle creates one Colony or Base');
   const pile = state.homes[player].factory[piles[0]];
   check(pile?.cards.length, 'the Factory pile is empty');
   const colony = card(state, pile.cards[pile.cards.length - 1]);
-  check(typeOf(colony) === 'Colony', 'Settle creates a Colony');
-  check(defOf(colony).weak.level === 1, `${colony.def} comes only by Upgrade`);
+  const type = typeOf(colony);
+  check(type === 'Colony' || type === 'Base', 'Settle creates a Colony or a Base');
+  if (type === 'Colony') check(defOf(colony).weak.level === 1, `${colony.def} comes only by Upgrade`);
   const dest = state.stars[star];
   check(freeSlots(dest, 'structures') > 0, `no free Structure Slot at ${star}`);
-  requirePower(pool, hubKlass('Academy'), costOf(defOf(colony)), 'Settle');
+  requirePower(pool, hubKlass(hubTech(type)), costOf(defOf(colony)), 'Settle');
   checkGroups(state, pool, star, routeRules(state, player, pool, false));
 
   const index = freeSlot(dest, 'structures', decl.slots?.[colony.uid]);
