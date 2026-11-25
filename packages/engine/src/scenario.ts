@@ -61,7 +61,7 @@ export const STAR_DECK: StarDef[] = [
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
 
 /**
- * [[StartDraw]] by RulesReview P27, Guidance G1, Heroes renamed by [[Deck]] Notes 8.
+ * [[StartDraw]] by RulesReview P27, Guidance G1.
  * ASSUMPTION: no Tools, Hyperstructures and Level 6-8 cards yet.
  */
 export const START = {

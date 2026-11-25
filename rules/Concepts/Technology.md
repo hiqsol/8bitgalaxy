@@ -36,7 +36,7 @@ scope: core
    escapes a [[Combat]], loses it as by a Rout, the winner takes no
    damage, own [[Participants]] only [[Deplete]], a [[Defender]]'s
    [[Unit]]s leave to [[Discard]]
-3. [[Stealth]]: 4m - [[Action]] - [[Hero]], [[Base]] - Player - duel
+3. [[Stealth]]: 2m 4m - [[Action]] - [[Hero]] - Player - duel
    +[[Hidden]], Immediate: makes another own [[Card]] on the [[Field]]
    [[Hidden]]
 4. [[Disrupt]]: 4m 6m - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
@@ -46,8 +46,8 @@ scope: core
    [[Base]] - Player - duel Building facility for [[Social]] [[Card]]s
 6. [[Recover]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
    -[[Damaged]]: [[Flip]]s a [[Damaged]] [[Card]] face up
-7. [[Upgrade]]: 2cp 4cp - [[Action]] - [[Hero]], [[Ship]] - Player -
-   duel +[[Level]]: replaces a [[Card]] on the [[Field]] with a higher
+7. [[Upgrade]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
+   +[[Level]]: replaces a [[Card]] on the [[Field]] with a higher
    [[Card]] of its [[Type]]
 8. [[Megacademy]]: 4c - [[Social Hub]] - [[Base]] - Player - duel
    An [[Academy]] that also [[Recover]]s and [[Upgrade]]s
@@ -66,7 +66,7 @@ scope: core
 15. [[Archive]]: 2s - [[Research Hub]] -
     [[Hyperstructure]] - Player - duel [[Research]] facility for
     [[Laboratory]] [[Card]]s
-16. [[Militarization]]: 2m - Modifier - [[Base]] -
+16. [[Militarization]]: 2m 4m - Modifier - [[Hero]], [[Base]] -
     Player - advanced [[Manage]] [[Rotate]]s or shifts rival [[Card]]s
 17. [[Scuttle]]: 4m - [[Action]] - [[Base]] - Player - advanced
     Immediate: [[Destroy]]s a [[Structure]] of own [[Faction]], a
@@ -150,9 +150,9 @@ scope: core
     +Pin: a [[Structure]] pins like a [[Military]] [[Actor]]
 46. [[Logistics]]: 4p - Modifier - [[Base]] - Player - advanced An
     [[Action]] spends [[Goods]] of the [[Star]]s of all its [[Group]]s
-47. [[PlusPile]]: 4ps - [[Action]] - [[Base]] - Player - advanced
-    +Pile: its [[Card]] goes [[Home]] [[Back]] up as a new [[Factory]]
-    or [[Laboratory]] pile
+47. [[PlusPile]]: 4ps 6s - [[Action]] - [[Base]], [[Hyperstructure]] -
+    Player - advanced +Pile: its [[Card]] goes [[Home]] [[Back]] up as
+    a new [[Factory]] or [[Laboratory]] pile
 48. [[Salvage]]: 4p - Modifier - [[Ship]] - Player - advanced
     +[[Goods]]: 1 for each rival [[Card]] [[Damaged]] in the
     [[Combat]], winner or loser

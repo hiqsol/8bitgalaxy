@@ -46,8 +46,8 @@ describe('cards', () => {
       { kind: 'tech', tech: 'Upgrade' },
     ]);
     expect(hero.prerequisites).toEqual([
-      { level: 1, klass: 'P' },
       { level: 2, klass: 'M' },
+      { level: 1, klass: 'P' },
     ]);
   });
 
@@ -320,7 +320,7 @@ describe('Research, Create, Upgrade', () => {
         { card: colony },
       ],
     });
-    expect(err(s, 'p1', decl)).toMatch(/Ship 4M needs 1C, 2M/);
+    expect(err(s, 'p1', decl)).toMatch(/Ship 4M needs 2M, 1C/);
     if (decl.type === 'action') decl.action.participants.push({ card: mil, use: 'primary', end: 'strong' });
     s = ok(s, 'p1', decl);
     const ship4m = uid(s, 'p1', 'Ship 4M');

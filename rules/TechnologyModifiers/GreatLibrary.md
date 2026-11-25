@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: advanced
-tags: [tech/modifier, class/science, on/hyperstructure, topic/build]
+tags: [tech/modifier, class/science, on/hyperstructure, planned, topic/build]
 ---
 
 1. **Great Library** is [[Science]] [[TechnologyModifier]]

@@ -68,7 +68,7 @@ def tokens(text, cls):
     out = []
     for m in TOKEN.finditer(text):
         if m['tech']:
-            # Explore on a Military End is printed as Recon, see Deck#Notes#10
+            # Explore on a Military End is printed as Recon, see Deck#Notes#9
             tech = TECH_ALIASES.get(m['tech'], m['tech'])
             out.append({'tech': tech, 'label': 'Recon' if tech == 'Explore' and cls == 'm' else m['tech']})
         elif m['val']:

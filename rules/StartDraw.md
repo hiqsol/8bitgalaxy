@@ -21,7 +21,7 @@ tags: [topic/deck]
 	1. 2 [[Hero]]es
 	2. 3 [[Base]]s
 	3. 3 [[Colony|Colonies]]
-5. [[Laboratory]]: the [[Card]]s 4/3, 6/5 and 8/7, 28 [[Card]]s,
+5. [[Laboratory]]: the [[Card]]s 4/3, 6/5 and 8/7, 24 [[Card]]s,
    including the [[Faction]]'s 6 [[Hyperstructure]]s
 
 #### Notes
