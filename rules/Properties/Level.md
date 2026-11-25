@@ -10,7 +10,9 @@ scope: core
    own **Level**
 4. A [[Card]] provides one **Level**, the **current** one: the
    **Level** of its [[End]] in use, with its [[Class]], e.g. for
-   [[Prerequisites]] and [[Singularity]]
+   [[Prerequisites]] and [[Singularity]]. A [[Card]] in [[Hand]] or
+   [[History]] has no [[End]] in use, see [[Home#2]]: it provides one
+   [[End]] of the player's choice, never both
 
 #### Notes
 

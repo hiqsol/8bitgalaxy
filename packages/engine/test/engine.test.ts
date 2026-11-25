@@ -526,8 +526,9 @@ describe('Combat', () => {
     expect(s.combat!.phase).toBe('save');
     s = ok(s, 'p1', { type: 'combatSave', cards: [f.ship] });
     expect(s.combat).toBeNull();
-    // the loser's only card there is Damaged and alone: Destroyed to its Factory
-    expect(locate(s, f.defender)).toMatchObject({ zone: 'factory', player: 'p2' });
+    // the loser's card stays Damaged in its place, see [[Combat]] 11
+    expect(locate(s, f.defender)).toMatchObject({ zone: 'slot', star: '12' });
+    expect(s.cards[f.defender].face).toBe('damaged');
     expect(locate(s, f.ship)).toMatchObject({ zone: 'slot', star: '12' });
     expect(controller(s, '12')).toBe('p1');
     expect(locate(s, f.hero)).toEqual({ zone: 'discard', player: 'p1' });
@@ -539,7 +540,7 @@ describe('Combat', () => {
     s = ok(s, 'p2', { type: 'combatPass' });
     s = ok(s, 'p1', { type: 'combatPass' });
     expect(s.combat).toBeNull();
-    expect(s.log.at(-1)?.text ?? '').toMatch(/destroyed/);
+    expect(s.log.some((l) => /destroyed/.test(l.text))).toBe(false); // a wreck stays, see [[Combat]] 11
     expect(s.log.some((l) => /attack 1, defense 1, Bob wins/.test(l.text))).toBe(true);
     expect(s.cards[f.ship].face).toBe('damaged');
     expect(cardController(s, f.ship)).toBeNull();
@@ -730,6 +731,26 @@ describe('more rules', () => {
     const card = toHand(s, 'p1', 'Ship 1M');
     s.stars['21'].units.push(null);
     s = ok(s, 'p1', { type: 'takeoff', card, star: '21', slot: 3, end: 'strong' });
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+  });
+
+  it('Singularity counts a History card, a stolen rival one too, by one End', () => {
+    let s = duel();
+    for (const [i, def] of ['Ship 4M', 'Hero 4C', 'Ship 4P'].entries()) toSlot(s, 'p1', def, '21', i);
+    const stolen = put(s, 'p2', 'Ship 4S', { zone: 'history', player: 'p1' });
+    s.cards[stolen].owner = 'p1'; // taken by Recover, see [[Recover]] 5
+    s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+  });
+
+  it('Singularity counts a rival Structure captured in a controlled Star', () => {
+    let s = duel();
+    for (const [i, def] of ['Ship 4M', 'Hero 4C', 'Ship 4P'].entries()) toSlot(s, 'p1', def, '21', i);
+    const captured = toSlot(s, 'p2', 'Base 4S', '21'); // p1 controls 21: the Base serves p1
+    expect(cardController(s, captured)).toBe('p1');
+    s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
   });

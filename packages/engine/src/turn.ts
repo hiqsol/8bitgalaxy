@@ -184,8 +184,13 @@ export function reachesSingularity(state: State, player: PlayerId): boolean {
   const top = topLevels();
   const options: Klass[][] = [];
   for (const c of Object.values(state.cards)) {
-    if (c.owner !== player || c.face === 'damaged' || !isActiveFor(state, c.uid, player)) continue;
-    const ends: EndName[] = locate(state, c.uid).zone === 'hand' ? ['strong', 'weak'] : [c.end];
+    const loc = locate(state, c.uid);
+    // a History card is active too, a stolen one as well, see [[History]] 4;
+    // on the Field a captured rival Structure is active for the captor, see [[ControlledBy]] 4
+    const history = loc.zone === 'history' && loc.player === player;
+    if (!history && !isActiveFor(state, c.uid, player)) continue;
+    // a Hand or History card has no End in use: it provides one End of the two, see [[Level]] 4
+    const ends: EndName[] = loc.zone === 'hand' || history ? ['strong', 'weak'] : [c.end];
     const provides = ends.map((e) => endOf(c, e)).filter((e) => e.level >= top[e.klass]).map((e) => e.klass);
     if (provides.length) options.push(provides);
   }

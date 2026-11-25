@@ -19,3 +19,9 @@ scope: core
    **Check**: a [[Structure]] shows its [[Weak]] [[End]], a lower
    [[Level]], an [[Actor]] is in [[Discard]]. The highest [[Card]]s
    are held, not used
+5. Any [[ActiveFor|Active]] [[Card]] counts, one [[End]] each, see
+   [[Level#4]]: an own or a stolen [[Card]] in [[History]], see
+   [[History#4]], and a rival [[Structure]] captured in a controlled
+   [[Star]], see [[ControlledBy#4]]. The highest [[Level]] is of the
+   [[Faction]] deck as dealt: a rival [[Card]] provides its [[Level]],
+   it doesn't raise the bar

@@ -239,7 +239,6 @@ function finishCombat(state: State, saved: string[]): void {
 }
 
 function endCombat(state: State): void {
-  destroyLonelyWrecks(state);
   state.combat = null;
   checkGoals(state);
 }
@@ -261,15 +260,4 @@ export function destroy(state: State, uid: string): void {
   c.end = 'strong';
   delete c.known;
   log(state, `${c.def} is destroyed`, c.owner);
-}
-
-/** A Damaged card in a Star where its faction has no Enabled card is Destroyed, [[Damaged]] 7 */
-export function destroyLonelyWrecks(state: State): void {
-  for (const star of Object.keys(state.stars)) {
-    const cards = cardsIn(state, star);
-    for (const c of cards) {
-      if (c.face !== 'damaged') continue;
-      if (!cards.some((o) => o.owner === c.owner && o.face === 'front')) destroy(state, c.uid);
-    }
-  }
 }

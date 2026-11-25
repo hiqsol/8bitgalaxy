@@ -44,5 +44,5 @@ see [[Docs]]:
 4. Extensions:
 	1. `events` - the [[Galaxy]] plays its [[GalaxyDeck]]:
 	   [[Event]]s, [[Derelict]]s, [[WarpStorm|Warp storm]]s
-	2. `objectives` - [[Objective]]s, [[History]] and [[Legacy]]
+	2. `objectives` - [[Objective]]s and [[Legacy]]
 	3. `politics` - [[Politics]]

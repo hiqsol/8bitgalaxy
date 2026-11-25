@@ -26,6 +26,7 @@ tags: [topic/hero]
    [[History]], the player can show them
 4. A [[Damaged]] **Hero** counts: a captive keeps its [[Faction]]
    from raising a new leader, see [[PaxGalactica|Pax Galactica]];
-   [[Destroy]]ing it makes room
+   [[Destroy]]ing it makes room, and so does a rival's [[Recover]]
+   that steals it into [[History]]
 5. Stronger **Heroes** come by [[Upgrade]], one for one: [[Create]]
    makes only **Heroes** 2/1, see [[Create#3]]

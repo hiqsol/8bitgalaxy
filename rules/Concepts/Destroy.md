@@ -14,3 +14,5 @@ tags: [topic/damage]
 
 1. **Destroy** is not a [[State]]: a destroyed [[Card]] is like any
    other [[Card]] in the [[Factory]]
+2. A [[Card]] stolen by [[Recover]] goes to the [[Factory]] of the
+   [[Faction]] it joined, see [[Recover#5]]

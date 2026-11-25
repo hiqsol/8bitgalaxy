@@ -45,7 +45,8 @@ scope: core
 5. [[Academy]]: 2c 4c - [[Social Hub]] - [[Colony]],
    [[Base]] - Player - duel Building facility for [[Social]] [[Card]]s
 6. [[Recover]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
-   -[[Damaged]]: [[Flip]]s a [[Damaged]] [[Card]] face up
+   -[[Damaged]]: [[Flip]]s a [[Damaged]] [[Card]] face up, a rival
+   one joins the player
 7. [[Upgrade]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
    +[[Level]]: replaces a [[Card]] on the [[Field]] with a higher
    [[Card]] of its [[Type]]

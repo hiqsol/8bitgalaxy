@@ -13,8 +13,8 @@ tags: [tech/modifier, class/military, on/hero, on/base]
 
 #### Notes
 
-1. Any [[Power]] hijacks what its [[Class]] handles: [[Military]]
-   rival [[Actor]]s, [[Culture]] [[Social]] [[Card]]s, [[Production]]
-   [[Industrial]] ones, [[Science]] any
+1. Any [[Power]] hijacks what its [[Class]] handles: a warship turns a
+   rival [[Ship]] to its weaker [[End]] before a fight, [[Production]]
+   shifts a rival [[Base]], [[Science]] reaches anything
 2. The [[Level]] as the [[Cost]]: a big rival [[Card]] is hard to
    turn
