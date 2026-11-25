@@ -10,7 +10,8 @@ tags: [topic/hidden]
    [[Star]] is not enough to see it
 3. **Hidden** [[Card]] on [[Field]]:
 	1. Gives [[Control]] by its [[Role]]
-	2. [[Move]]s as a minimal [[Ship]]: [[Range]] 1, [[Capacity]] 1
+	2. [[Move]]s as a minimal [[Ship]]: [[Range]] 1, [[Capacity]] 1,
+	   no [[Class]]: it carries no [[Cargo]] alone, see [[Move#5]]
 	3. A **Hidden** [[Structure]] doesn't move
 	4. Can be attacked
 	5. Doesn't [[Pinning|Pin]] and doesn't get pinned

@@ -107,6 +107,7 @@ function setupHome(state: State, player: PlayerId, homeStar: string): void {
     hand: [],
     reserve: shuffle(state, START.reserve.map(id)),
     discard: [],
+    history: [],
     factory: CARD_TYPES.map((type) => ({ type, cards: (START.factory[type] ?? []).map(id) })),
     laboratory: CARD_TYPES.map((type) => ({ type, cards: (START.laboratory[type] ?? []).map(id) })),
     energy: 0,

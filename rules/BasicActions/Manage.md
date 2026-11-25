@@ -15,4 +15,5 @@ aliases: [Rotate, Shift]
    [[Hub]] for a [[Card]] in a pile
 4. **Cost**: 1 [[Power]] of the [[Starter]]'s [[Class]] per [[Card]]
 5. **Manage** works only on [[Card]]s the [[Starter]]'s [[Class]]
-   handles, see [[Class]]
+   handles, see [[Class#5]]
+6. **Manage** works on own [[Card]]s, on rival ones with [[Hijack]]

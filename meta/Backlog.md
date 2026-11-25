@@ -169,8 +169,8 @@ games.
   `objectives` or drop it?
 - [ ] **I:75a. Actions per Turn.** [[GameBalance]] expects about 5
   [[Action]]s per [[Turn]], 2-3 is likelier.
-- [ ] **I:75f. Militarization Defense.** The [[Plus]] [[Defense]] of
-  [[Militarization]] [[Card]]s was set for [[Defense]] 1, but
+- [ ] **I:75f. Hijack Defense.** The [[Plus]] [[Defense]] of
+  [[Hijack]] [[Card]]s was set for [[Defense]] 1, but
   [[Military]] [[Card]]s defend with their [[Level]]: revise the
   values?
 - [ ] **I:19. Crossroads deck**: the 6/5 and 8/7 [[Card]]s of the

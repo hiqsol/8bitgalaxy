@@ -54,7 +54,7 @@ describe('cards', () => {
   it('parses Plus letters, combined prints and aliases', () => {
     const cards = parseDeck(docs('Cards/Deck.md'));
     const card = (id: string) => cards.find((c) => c.id === id)!;
-    expect(card('Base 2M').strong.primary).toEqual([{ kind: 'tech', tech: 'Militarization' }]);
+    expect(card('Base 2M').strong.primary).toEqual([{ kind: 'tech', tech: 'Hijack' }]);
     expect(card('Base 2M').strong.secondary).toEqual([{ kind: 'plus', what: 'power', n: 1 }]);
     expect(card('Hero 2C').strong.secondary).toEqual([{ kind: 'tech', tech: 'Recover' }]);
     expect(card('Hyperstructure 6M').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 1 }]);
@@ -349,14 +349,16 @@ describe('Research, Create, Upgrade', () => {
     expect(s.homes.p1.discard).toContain(starter);
   });
 
-  it('settles a Ship into a Base, paid in Production, not in Culture', () => {
+  it('settles a Ship into a Base, paid in Production or Science, not in Culture', () => {
     let s = duel();
     s.stars['12'].revealed = true;
+    s.stars['12'].def = { ...s.stars['12'].def, ability: undefined }; // no Science power of the Star
     const ship = toSlot(s, 'p1', 'Ship 4P', '12');
     put(s, 'p1', 'Base 2M', { zone: 'factory', player: 'p1', pile: 0 });
     const settle = (starter: string) =>
       action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles: [0], settler: ship } });
-    expect(err(s, 'p1', settle(toHand(s, 'p1', 'Ship 1C')))).toMatch(/Settle costs 3 P power/);
+    expect(err(s, 'p1', settle(toHand(s, 'p1', 'Ship 1C')))).toMatch(/Settle costs 3 P or S power, the participants give 2/);
+    ok(s, 'p1', settle(toHand(s, 'p1', 'Ship 1S')));
     s = ok(s, 'p1', settle(toHand(s, 'p1', 'Ship 1P')));
     expect(locate(s, uid(s, 'p1', 'Base 2M'))).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
     expect(s.homes.p1.factory.find((p) => p.type === 'Ship')!.cards.at(-1)).toBe(ship);
@@ -592,11 +594,32 @@ describe('more rules', () => {
     const starter = toHand(s, 'p1', 'Hero 2P'); // strong: Recover
     const yard = uid(s, 'p1', 'Base 2P'); // Shipyard, +1 P
     const decl = action({ kind: 'recover', starter, starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: yard }], recover: { card: ship } });
-    expect(err(s, 'p1', decl)).toMatch(/Recover costs 2 P power, the participants give 1/);
+    expect(err(s, 'p1', decl)).toMatch(/Recover costs 2 P or S power, the participants give 1/);
     const p = toHand(s, 'p1', 'Ship 1P');
     if (decl.type === 'action') decl.action.participants.push({ card: p, use: 'primary', end: 'strong' });
     s = ok(s, 'p1', decl);
     expect(s.cards[ship].face).toBe('front');
+  });
+
+  it('Recover of a rival wreck steals it: a Structure serves in place, an Actor goes to History', () => {
+    let s = duel();
+    const ship = toSlot(s, 'p2', 'Ship 2M', '21');
+    const base = toSlot(s, 'p2', 'Base 2C', '21');
+    s.cards[ship].face = 'damaged';
+    s.cards[base].face = 'damaged';
+    const yard = uid(s, 'p1', 'Base 2P'); // Shipyard, +1 P
+    const recover = (target: string, hub: string) =>
+      action({
+        kind: 'recover', starter: toHand(s, 'p1', 'Hero 2P'), starterUse: 'secondary', source: '21', destination: '21',
+        participants: [{ card: hub }, { card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' }], recover: { card: target },
+      });
+    s = ok(s, 'p1', recover(ship, yard));
+    expect(locate(s, ship)).toEqual({ zone: 'history', player: 'p1' });
+    expect(s.cards[ship]).toMatchObject({ owner: 'p1', face: 'front' });
+    s.cards[yard].end = 'strong'; // the first Recover depleted the Shipyard
+    s = ok(s, 'p1', recover(base, yard));
+    expect(locate(s, base)).toMatchObject({ zone: 'slot', star: '21', row: 'structures' });
+    expect(s.cards[base]).toMatchObject({ owner: 'p1', face: 'front' });
   });
 
   it("Manage pays 1 power of the starter's Class per operation, within the table", () => {
@@ -612,6 +635,57 @@ describe('more rules', () => {
     const sci = toHand(s, 'p1', 'Ship 1S');
     s = ok(s, 'p1', action({ kind: 'manage', starter: sci, source: '21', destination: '21', manage: [{ op: 'labShift', from: 1, to: 0 }] }));
     expect(s.homes.p1.laboratory[0].cards).toHaveLength(4);
+  });
+
+  it('Hijack lets Manage reach a rival card by Class handling for its Level', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.stars['12'].revealed = true;
+    const rival = toSlot(s, 'p2', 'Ship 2P', '12');
+    const hijacker = toSlot(s, 'p1', 'Base 2M', '21'); // strong: Hijack
+    const rotate = (starter: string, participants: { card: string }[]) =>
+      action({ kind: 'manage', starter, source: '21', destination: '12', participants, manage: [{ op: 'rotate', card: rival }] });
+    expect(err(s, 'p1', rotate(toHand(s, 'p1', 'Ship 1P'), []))).toMatch(/a rival one with Hijack/);
+    expect(err(s, 'p1', rotate(toHand(s, 'p1', 'Ship 1C'), [{ card: hijacker }]))).toMatch(/C power doesn't manage a Ship/);
+    expect(err(s, 'p1', rotate(toHand(s, 'p1', 'Ship 1P'), [{ card: hijacker }]))).toMatch(/Manage costs 2 P power, the participants give 1/);
+    const helper = toSlot(s, 'p1', 'Ship 2P', '21');
+    s = ok(s, 'p1', rotate(toHand(s, 'p1', 'Ship 1P'), [{ card: hijacker }, { card: helper }]));
+    expect(s.cards[rival].end).toBe('weak');
+  });
+
+  it('Cargo goes by Class handling: a Hero on a Military Ship, not on a Production or a Hidden one', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.stars['12'].revealed = true;
+    const freighter = toSlot(s, 'p1', 'Ship 2P', '21');
+    const hero = toSlot(s, 'p1', 'Hero 2M', '21');
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    const move = action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: freighter }], cargo: [hero] });
+    expect(err(s, 'p1', move)).toMatch(/no Ship in the group carries Hero 2M/);
+    s.cards[freighter].face = 'hidden';
+    expect(err(s, 'p1', move)).toMatch(/no Ship in the group carries Hero 2M/);
+    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    s = ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [hero] }));
+    expect(s.stars['12'].units.filter(Boolean)).toEqual([warship, hero]);
+  });
+
+  it("Anybody's wreck is cargo by Class handling, with the Size of its Weak End", () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.stars['12'].revealed = true;
+    const wreck = toSlot(s, 'p2', 'Ship 2P', '21');
+    s.cards[wreck].face = 'damaged'; // Weak End: Level 1 + 2 extra, Size 3
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    const liner = toSlot(s, 'p1', 'Ship 2C', '21');
+    const move = (participants: { card: string }[]) =>
+      action({ kind: 'move', starter, source: '21', destination: '12', participants, cargo: [wreck] });
+    expect(err(s, 'p1', move([{ card: liner }]))).toMatch(/no Ship in the group carries/);
+    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    expect(err(s, 'p1', move([{ card: warship }]))).toMatch(/cargo Size 3 is over the group Capacity 2/);
+    const freighter = toSlot(s, 'p1', 'Ship 4P', '21'); // Capacity 4
+    s = ok(s, 'p1', move([{ card: freighter }]));
+    expect(locate(s, wreck)).toMatchObject({ zone: 'slot', star: '12' });
+    expect(s.cards[wreck]).toMatchObject({ face: 'damaged', owner: 'p2' });
   });
 
   it('Retreat ends the Combat: own participants deplete instead of damage', () => {

@@ -75,6 +75,8 @@ export interface Home {
   /** face down, top is the last */
   reserve: string[];
   discard: string[];
+  /** [[History]]: out of play, an Actor stolen by [[Recover]] too */
+  history: string[];
   factory: Pile[];
   laboratory: Pile[];
   energy: number;
@@ -222,7 +224,7 @@ export interface Combat {
 }
 
 export type Location =
-  | { zone: 'hand' | 'reserve' | 'discard'; player: PlayerId }
+  | { zone: 'hand' | 'reserve' | 'discard' | 'history'; player: PlayerId }
   | { zone: 'factory' | 'laboratory'; player: PlayerId; pile: number }
   | { zone: 'slot'; star: string; row: Row; index: number }
   | { zone: 'world'; star: string };

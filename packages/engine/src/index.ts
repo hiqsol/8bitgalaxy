@@ -2,7 +2,7 @@ export * from './types';
 export { apply, validate, type Result } from './engine';
 export { createGame, type GameOptions } from './setup';
 export { viewFor, type View } from './view';
-export { ACTIONS, MANAGE, canSettle, exploreCost, offeredActions, prepareAction } from './actions';
+export { ACTIONS, HANDLES, canSettle, exploreCost, offeredActions, prepareAction } from './actions';
 export { buildPool, contribution, type Contribution, isFieldStarter, type Pool } from './pool';
 export { actingPlayer, discardable, IMMEDIATE, immediateTechs } from './immediate';
 export * from './board';

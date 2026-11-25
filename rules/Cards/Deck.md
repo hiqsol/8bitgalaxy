@@ -70,12 +70,12 @@ H2+1p/1+1s:    2p Fix                / 2s Recycle
 H2+1s/1+1m:    2s Recycle            / 2m Stealth
 H4+1m/3+1p:    3m Stealth            / 3p Fix+Upgrade     << *2m *1p
 H4+1c/3+1s:    3c Fix+Upgrade        / 3s Navigation      << *2c *1s
-H4+1s/3+1m:    3s Navigation         / 3m Militarization  << *2s *1m
+H4+1s/3+1m:    3s Navigation         / 3m Hijack          << *2s *1m
 H6+1c/5+1m:    4c Envoy              / 4m Defection       << *4c *3m
 H6+1s/5+1p:    4s Invent             / 4p FieldRepair     << *4s *3p
 H8+1s/7+1m:    5s UnifiedTheory      / 5m Counterintelligence << *4m *4p *6s
 
-B2+1m/1+1m:    Militarization +1m    / Militarization
+B2+1m/1+1m:    Hijack +1m            / Hijack
 B2+1c/1+1c:    Starter +1c           / Starter
 B2+1p/1+1p:    Shipyard +1p          / Shipyard
 B2+1s/1+1s:    Recycle +1s           / Recycle

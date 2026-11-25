@@ -104,6 +104,7 @@ export function render(v: View): string {
     out.push('', `## ${p === me ? 'My' : 'Rival'} Home`);
     out.push(`Hand (${h.hand.length}): ${h.hand.map(cardText).join('  ') || '-'}`);
     out.push(`Reserve: ${h.reserve.length} | Discard (${h.discard.length}): ${h.discard.map(cardText).join('  ') || '-'}`);
+    if (h.history?.length) out.push(`History (${h.history.length}): ${h.history.map(cardText).join('  ')}`);
     out.push(`Factory: ${h.factory.map((pl, i) => `${i}:${pl.type}[${pl.cards.map(cardText).join(' ')}]`).join('  ')}`);
     out.push(`Laboratory: ${h.laboratory.map((pl, i) => `${i}:${pl.type}[${pl.cards.map(cardText).join(' ')}]`).join('  ')}`);
   }

@@ -11,8 +11,8 @@ export function card(state: State, uid: string): Card {
 
 export function locate(state: State, uid: string): Location {
   for (const [player, home] of Object.entries(state.homes)) {
-    for (const zone of ['hand', 'reserve', 'discard'] as const) {
-      if (home[zone].includes(uid)) return { zone, player };
+    for (const zone of ['hand', 'reserve', 'discard', 'history'] as const) {
+      if (home[zone]?.includes(uid)) return { zone, player };
     }
     for (const zone of ['factory', 'laboratory'] as const) {
       const pile = home[zone].findIndex((p) => p.cards.includes(uid));

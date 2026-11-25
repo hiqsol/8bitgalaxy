@@ -20,6 +20,6 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   create:
     'Click Factory piles. Actors: destination is the hub Star; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony or Base pile card in its Star, no hub.',
   upgrade: 'Pick the old card (Discard or Field) and click a Factory pile with the new one. Needs Upgrade and the hub.',
-  recover: 'Pick your Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level.',
-  manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each.",
+  recover: 'Pick a Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level. A rival card becomes yours: a Structure in place, an Actor into your History.',
+  manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each; a rival card needs Hijack and costs its Level.",
 };

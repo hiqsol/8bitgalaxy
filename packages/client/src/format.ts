@@ -24,7 +24,7 @@ const TECH_SHORT: Record<string, string> = {
   Retreat: 'Retr',
   Stealth: 'Stlh',
   Navigation: 'Navi',
-  Militarization: 'Milz',
+  Hijack: 'Hijk',
   Trade: 'Trad',
   Export: 'Expt',
   Extract: 'Extr',
@@ -83,7 +83,7 @@ export const defOf = (card: Card) => cardDef(card.def);
 /** Card face words of the legacy version: lowercase, at most 7 letters */
 const TECH_WORDS: Record<string, string> = {
   Shipyard: 'shpyrd',
-  Militarization: 'mobilz',
+  Hijack: 'hijack',
   Navigation: 'navi',
   DoNotDeplete: 'nodeplt',
   PlusFactory: '+fctry',

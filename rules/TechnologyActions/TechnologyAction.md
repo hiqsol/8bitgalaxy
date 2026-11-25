@@ -8,5 +8,5 @@ tags: [tech/action]
    [[Technology]] provided by a participant
 2. **Cost** is paid in the [[Power]] of the [[Class]] of the
    [[Technology]], for a two-[[Class]] [[Technology]] of the [[End]]
-   that provides it
+   that provides it; a build action pays by [[Class#6]]
 3. List of **Technology actions**, see [[Technology]]

@@ -20,6 +20,9 @@ tags: [topic/damage]
    [[Combat]]: the [[Attacker]] selects only **Damaged** [[Card]]s in
    the target [[Star]], nobody defends them, each 1 [[Military power]]
    [[Destroy]]s one of them
+8. Anybody's **Damaged** [[Card]] is [[Cargo]] of a [[Move]] by the
+   usual [[Class]] handling, see [[Move#5]], with the [[Size]] of its
+   [[Weak]] [[End]]; it stays **Damaged** and keeps its owner
 
 #### Notes
 
@@ -27,3 +30,10 @@ tags: [topic/damage]
    indistinguishable
 2. Wrecks are cleared by force, in their own [[Combat]], not in a
    fight for the [[Star]]: three wrecks take 3 [[Military power]]
+3. A wreck is salvaged by a fitting [[Ship]]: a warship tows a
+   wrecked [[Actor]], a freighter a wrecked [[Ship]] or [[Base]],
+   [[Culture]] carries a wounded [[Hero]]. Its [[Weak]] [[End]] sets
+   the [[Size]] because it lies face down and [[Recover]] brings it
+   back on that [[End]] by default: a big wreck stays heavy
+4. A rival wreck is taken only from a [[Star]] [[ActiveFor]] the
+   mover, and the moving [[Actor]]s already make the [[Source]] so

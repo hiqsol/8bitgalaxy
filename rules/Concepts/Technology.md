@@ -66,8 +66,9 @@ scope: core
 15. [[Archive]]: 2s - [[Research Hub]] -
     [[Hyperstructure]] - Player - duel [[Research]] facility for
     [[Laboratory]] [[Card]]s
-16. [[Militarization]]: 2m 4m - Modifier - [[Hero]], [[Base]] -
-    Player - advanced [[Manage]] [[Rotate]]s or shifts rival [[Card]]s
+16. [[Hijack]]: 2m 4m - Modifier - [[Hero]], [[Base]] -
+    Player - duel [[Manage]] [[Rotate]]s or shifts rival [[Card]]s
+    by [[Class]] handling, for their [[Level]]
 17. [[Scuttle]]: 4m - [[Action]] - [[Base]] - Player - advanced
     Immediate: [[Destroy]]s a [[Structure]] of own [[Faction]], a
     captured one too

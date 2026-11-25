@@ -272,7 +272,7 @@ Made before play where the docs were silent, in `RULES.md` section 11:
 - PR-6 [[Energy]] income at the start of own [[Turn]]: the
   [[Homeworld]] pays +1e when it joins a [[Science]] [[Action]],
   [[Receive]] is the [[Action]] for it ([[Duel#7]], [[Receive]]).
-- PR-7 [[Militarization]]'s `+N Defense` kept: [[Militarization]] is
+- PR-7 [[Hijack]]'s `+N Defense` kept: [[Hijack]] is
   defined, the values in I:75f.
 - PR-8 starting [[Ship]]s 1/1: [[Ship]]s 1/0, the [[Weak]] [[End]]
   [[Level]] 0 of another [[Class]] ([[Deck]] 8).

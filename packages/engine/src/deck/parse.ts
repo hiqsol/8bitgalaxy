@@ -44,7 +44,7 @@ export function parseAbility(token: string, klass: Klass, aliases: Aliases = {})
     if (klassOf(plus[2]) !== klass) throw new Error(`plus ${token} of another class than ${klass}`);
     return [{ kind: 'plus', what: 'power', n }];
   }
-  // a combined print is one Ability: `Recover+Upgrade`, `Militarization+1d`
+  // a combined print is one Ability: `Recover+Upgrade`, `Hijack+1d`
   const parts = token.split(/\+(?=[A-Z\d])/);
   if (parts.length > 1) return parts.flatMap((p, i) => parseAbility(i ? (/^\d/.test(p) ? `+${p}` : p) : p, klass, aliases));
   if (/^[A-Z][A-Za-z]+$/.test(token)) return [{ kind: 'tech', tech: aliases[token] ?? token }];

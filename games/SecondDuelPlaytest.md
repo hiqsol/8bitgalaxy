@@ -218,8 +218,8 @@ by [[Slot]] k+1.
 - I:46 [[Deck]] thinning by [[Takeoff]]: used in every game, F:12.
 - I:79b [[Legacy]]: not in `duel`, not seen.
 - I:75a [[Action]]s per [[Turn]]: 0.65-2.16, F:7.
-- I:75f [[Militarization]] [[Defense]]: not seen, no [[Combat]] with a
-  [[Militarization]] [[Card]]; no B2m reached the [[Field]] in games 4
+- I:75f [[Hijack]] [[Defense]]: not seen, no [[Combat]] with a
+  [[Hijack]] [[Card]]; no B2m reached the [[Field]] in games 4
   and 5.
 - I:19 Crossroads deck, games 4 and 5 played the 6/5 and 8/7
   [[Card]]s (H6s, H8s, S6m, S8m, HS6m, HS6p, HS6c, HS8p):

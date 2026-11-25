@@ -8,4 +8,5 @@ tags: [topic/movement]
    [[Level]], [[ExtraPrice]] and [[Type]]
 2. **Size** is the weight of a [[Card]] as [[Cargo]] of a [[Move]],
    see [[Capacity]]
-3. Value by [[Type]], see [[Card]]
+3. Value by [[Type]], see [[Card]]; a [[Damaged]] [[Card]] weighs as
+   its [[Weak]] [[End]], see [[Damaged#8]]

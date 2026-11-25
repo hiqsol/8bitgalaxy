@@ -87,7 +87,7 @@ scope: playtest
 	1. An [[End]] gives its [[PrimaryAbility]], then its
 	   [[SecondaryAbility]] after a space; a combined [[Ability]]
 	   joins by `+`, `-` gives nothing:
-	   `B2+1m/1+1m: Militarization+1d +1m / Militarization`
+	   `B2+1m/1+1m: Hijack+1d +1m / Hijack`
 	2. Copies come first: `2× T1+0m/0+1m: 1m / 0m`
 	3. A **spec** defines a [[Card]], so its `:` takes a space like a
 	   label: `S4+1m/3+2c: 2m Smuggle / 2c +1c << *1c *2m`
@@ -126,7 +126,7 @@ My idea to make logs more readable, from most important info to least:
     in the [[Class]] it adds to: `S1m@Hand:1m+1e = 2m`, `+1g` for
     [[Goods]]
 11. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
-    its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Militarization+1d+1m`;
+    its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`;
     what a play requires and its total are lists apart by spaces;
     amounts join without a sign: `<< 3r2l`, `<< 5s *2s`
 12. A [[Prerequisites]] pair is a [[Card]] pattern: `*2s` is any

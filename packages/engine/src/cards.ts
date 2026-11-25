@@ -35,8 +35,6 @@ export const isSocialType = (type: CardType) => type === 'Hero' || type === 'Col
 
 /** [[Origin]] hub technology: [[Academy]] for Social, [[Shipyard]] for Industrial */
 export const hubTech = (type: CardType) => (isSocialType(type) ? 'Academy' : 'Shipyard');
-/** [[Hub]] Class pays for [[Create]], [[Upgrade]], [[Recover]] */
-export const hubKlass = (tech: string): Klass => (tech === 'Academy' ? 'C' : 'P');
 
 export const defOf = (card: Card) => cardDef(card.def);
 export const typeOf = (card: Card) => defOf(card).type;
@@ -54,7 +52,8 @@ export const costOf = (def: CardDef) => Math.max(1, def.strong.level + def.stron
 /** [[Size]] = current Level + ExtraCost, Level for a Hero, at least 1 */
 export function sizeOf(card: Card, end: EndName = card.end): number {
   if (card.face === 'hidden') return 1;
-  const e = endOf(card, end);
+  // a wreck weighs as its Weak End, see [[Damaged]] 8
+  const e = endOf(card, card.face === 'damaged' ? 'weak' : end);
   return Math.max(1, isHero(card) ? e.level : e.level + e.extraCost);
 }
 

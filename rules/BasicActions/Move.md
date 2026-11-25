@@ -18,7 +18,11 @@ tags: [topic/movement]
 	1. The total [[Size]] of **Cargo** is within the [[Group]]'s total
 	   [[Capacity]]
 	2. Every **Cargo** [[Card]] needs a [[Ship]] in the [[Group]]
-	   whose [[Class]] handles it
+	   whose [[Class]] handles it, see [[Class#5]]
+	3. A [[Hidden]] [[Ship]] has no known [[Class]]: it carries no
+	   **Cargo** alone, but adds its [[Capacity]]
+	4. Anybody's [[Damaged]] [[Card]] is **Cargo** too, see
+	   [[Damaged#8]]
 6. Its [[Unit]] [[Direct participant]]s don't [[Deplete]]: they hold
    their [[Slot]]s, the moving ones in the [[Destination]]
 

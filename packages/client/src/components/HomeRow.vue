@@ -60,6 +60,7 @@ function onDiscard() {
       <div class="label">Discard {{ home.discard.length }}</div>
       <CardView v-if="home.discard.length" :uid="home.discard.at(-1)!" passive />
       <div v-else class="empty">Discard</div>
+      <div v-if="home.history?.length" class="label">History {{ home.history.length }}</div>
     </div>
     <div class="hand" data-zone="hand" :class="{ drop: manual }" @click.stop="manual && clickPile({ zone: 'hand', player })">
       <div class="label">Hand {{ home.hand.length }}</div>

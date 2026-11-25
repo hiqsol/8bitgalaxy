@@ -39,9 +39,9 @@ Deferred until the [[Duel]] is clear.
 	- [ ] c) 4 to 6.
 	- [ ] d) 7 or more.
 	- [ ] e) The record doesn't show.
-- **Q:20. Militarization Defense** (I:75f). A [[Ready]] [[Colony]]
+- **Q:20. Hijack Defense** (I:75f). A [[Ready]] [[Colony]]
   4M, not overlapped, shows its [[Strong]] [[End]]:
-  [[Militarization]], +3 [[Defense]], Secondary +4. It defends alone.
+  [[Hijack]], +3 [[Defense]], Secondary +4. It defends alone.
   What is its [[Defense]]?
 	- [ ] a) 3: the printed [[Defense]].
 	- [ ] b) 4: the +3 raises [[Defense]] 1 to its [[Level]].

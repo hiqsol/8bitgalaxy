@@ -13,9 +13,25 @@ scope: core
    [[Industrial]])
 4. An [[Actor]] [[Card]] can have a different **class** at each
    [[End]]
-5. A **class** handles [[Card]]s, e.g. for [[Manage]] and [[Move]]
-   [[Cargo]]:
+5. A **class** handles [[Card]]s, one rule with no exceptions for
+   [[Manage]], [[Cargo]], [[Hijack]] and the build actions:
 	1. [[Military]] - [[Actor]]s
 	2. [[Culture]] - [[Social]] [[Card]]s
 	3. [[Production]] - [[Industrial]] [[Card]]s
 	4. [[Science]] - any [[Card]]
+6. The build actions [[Create]], [[Upgrade]], [[Recover]] and
+   [[Settle]] pay their [[Cost]] in the [[Power]] of the **classes**
+   that handle the [[Card]], except [[Military]]: [[Culture]] or
+   [[Science]] for a [[Social]] [[Card]], [[Production]] or
+   [[Science]] for an [[Industrial]] one. The [[Hub]] and the
+   [[Technology]] are needed as usual: [[Science]] pays, it doesn't
+   replace them
+
+#### Notes
+
+1. [[Military]] moves and fights, it doesn't build
+2. By rule 5 a [[Hero]] is [[Cargo]] of a [[Military]], [[Culture]] or
+   [[Science]] [[Ship]]: an own [[Hero]] moves on its own, a rival one
+   is convoyed by a warship or carried by [[Culture]] or [[Science]],
+   not by a freighter. A [[Tool]] doesn't move on its own: only
+   [[Production]] and [[Science]] carry it

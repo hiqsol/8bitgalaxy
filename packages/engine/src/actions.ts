@@ -17,7 +17,7 @@ import {
   starOf,
   starTechs,
 } from './board';
-import { costOf, defOf, endOf, hubKlass, hubTech, isActor, isSocialType, isStructure, sizeOf, typeOf } from './cards';
+import { costOf, defOf, endOf, hubTech, isActor, isSocialType, isStructure, sizeOf, typeOf } from './cards';
 import { startCombat } from './combat';
 import { check } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
@@ -35,8 +35,8 @@ export const ACTIONS = {
   recover: 'Recover',
 } as const;
 
-/** [[Manage]] table: Classes of power that manage each Type */
-export const MANAGE: Record<CardType, Klass[]> = {
+/** [[Class]] 5: the Classes that handle each Type, for [[Manage]], [[Cargo]] and the build actions */
+export const HANDLES: Record<CardType, Klass[]> = {
   Base: ['P', 'S'],
   Colony: ['C', 'S'],
   Ship: ['M', 'P', 'S'],
@@ -186,6 +186,13 @@ function requirePower(pool: Pool, klass: Klass, cost: number, what: string): voi
   check(pool.power[klass] >= cost, `${what} costs ${cost} ${klass} power, the participants give ${pool.power[klass]}`);
 }
 
+/** [[Class]] 6: a build action on a card is paid in the power of the Classes that handle it, Military never builds */
+function requireBuildPower(pool: Pool, type: CardType, cost: number, what: string): void {
+  const klasses = HANDLES[type].filter((k) => k !== 'M');
+  const given = klasses.reduce((n, k) => n + pool.power[k], 0);
+  check(given >= cost, `${what} costs ${cost} ${klasses.join(' or ')} power, the participants give ${given}`);
+}
+
 // --- Move
 
 function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Set<string> {
@@ -200,7 +207,8 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   for (const uid of cargo) {
     const c = card(state, uid);
     check(starOf(state, uid) === decl.source, 'cargo is taken from the source');
-    check(isActiveFor(state, uid, player), `cargo ${publicName(state, uid)} is not active for you`);
+    // anybody's wreck is cargo, see [[Damaged]] 8: the movers make the source active for the player
+    check(c.face === 'damaged' || isActiveFor(state, uid, player), `cargo ${publicName(state, uid)} is not active for you`);
     check(!pool.contributions.some((p) => p.card === uid), 'cargo is a target, not a participant');
     size += sizeOf(c);
     check(ships.some((s) => carries(card(state, s.card), s.klass, c)), `no Ship in the group carries ${publicName(state, uid)}`);
@@ -224,14 +232,10 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   return new Set(travellers);
 }
 
-/** [[Move]] 6.3: which Ship Class carries the cargo card */
+/** [[Move]] 5: a Ship carries the cargo its Class handles, a Hidden Ship has no known Class */
 function carries(ship: Card, klass: Klass, cargo: Card): boolean {
-  if (ship.face === 'hidden') return isActor(cargo) && typeOf(cargo) === 'Hero';
-  if (typeOf(cargo) === 'Hero') return true;
-  if (klass === 'S') return true;
-  if (klass === 'M') return isActor(cargo);
-  if (klass === 'C') return isSocialType(typeOf(cargo));
-  return !isSocialType(typeOf(cargo));
+  if (ship.face === 'hidden') return false;
+  return HANDLES[typeOf(cargo)].includes(klass);
 }
 
 // --- Explore
@@ -353,7 +357,7 @@ function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: P
   if (type === 'Colony') check(defOf(colony).weak.level === 1, `${colony.def} comes only by Upgrade`);
   const dest = state.stars[star];
   check(freeSlots(dest, 'structures') > 0, `no free Structure Slot at ${star}`);
-  requirePower(pool, hubKlass(hubTech(type)), costOf(defOf(colony)), 'Settle');
+  requireBuildPower(pool, type, costOf(defOf(colony)), 'Settle');
   checkGroups(state, pool, star, routeRules(state, player, pool, false));
 
   const index = freeSlot(dest, 'structures', decl.slots?.[colony.uid]);
@@ -391,7 +395,7 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     check(!isSocialType(typeOf(c)) || defOf(c).weak.level === 1, `${c.def} comes only by Upgrade`);
   }
   const cost = cards.reduce((n, c) => n + costOf(defOf(c)), 0);
-  requirePower(pool, hubKlass(hub), cost, 'Create');
+  requireBuildPower(pool, typeOf(cards[0]), cost, 'Create');
 
   if (structures) {
     requireHub(state, decl.source, player, hub);
@@ -445,7 +449,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
     check(oldLoc.zone === 'slot' && decl.destination === oldLoc.star, "direct the Upgrade to the old card's Star");
     requireHub(state, decl.source, player, hub);
   }
-  requirePower(pool, hubKlass(hub), diff, 'Upgrade');
+  requireBuildPower(pool, typeOf(old), diff, 'Upgrade');
   checkGroups(state, pool, decl.destination, routeRules(state, player, pool, false));
   const oldTo = u.oldTo ?? state.homes[player].factory.findIndex((p) => p.type === typeOf(old));
   check(state.homes[player].factory[oldTo], 'select a Factory pile for the old card');
@@ -468,16 +472,23 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const uid = decl.recover?.card;
   check(uid, 'select the Damaged card');
   const target = card(state, uid);
-  check(target.owner === player && target.face === 'damaged', 'recover your own Damaged card');
+  check(target.face === 'damaged', 'recover a Damaged card');
   const star = starOf(state, uid);
   check(star === decl.destination, "direct Recover to the card's Star");
   check(hasTech(pool, 'Recover'), 'Recover needs a participant with Recover');
   const hub = hubTech(typeOf(target));
   check(hasTech(pool, hub), `Recover of a ${typeOf(target)} needs ${hub} as a participant`);
   requireHub(state, decl.source, player, hub);
-  requirePower(pool, hubKlass(hub), endOf(target).level, 'Recover');
+  requireBuildPower(pool, typeOf(target), endOf(target).level, 'Recover');
   checkGroups(state, pool, decl.destination, routeRules(state, player, pool, false));
   target.face = 'front';
+  // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[Recover]] 5
+  if (target.owner !== player) {
+    target.owner = player;
+    if (isActor(target)) moveCard(state, uid, { zone: 'history', player });
+    log(state, `recovers the rival ${target.def} at ${star}${isActor(target) ? ' into History' : ''}`, player);
+    return new Set();
+  }
   log(state, `recovers ${target.def} at ${star}`, player);
   return new Set();
 }
@@ -488,11 +499,21 @@ function resolveManage(state: State, player: PlayerId, decl: ActionDecl, pool: P
   const ops = decl.manage ?? [];
   check(ops.length, 'select what to manage');
   const klass = pool.contributions.find((c) => c.starter)!.klass;
+  // a rival card needs [[Hijack]] and costs its Level, see [[Manage]] 6
+  const hijack = hasTech(pool, 'Hijack');
+  const cost = ops.reduce((n, op) => {
+    if (op.op !== 'rotate' && op.op !== 'shift') return n + 1;
+    const type = typeOf(card(state, op.card));
+    check(HANDLES[type].includes(klass), `${klass} power doesn't manage a ${type}`);
+    if (cardController(state, op.card) === player) return n + 1;
+    check(hijack, 'manage a card you control, a rival one with Hijack');
+    return n + endOf(card(state, op.card)).level;
+  }, 0);
   // only the power of the starter's Class, see [[Manage]] 4
-  check(pool.power[klass] >= ops.length, `Manage costs ${ops.length} ${klass} power, the participants give ${pool.power[klass]}`);
+  check(pool.power[klass] >= cost, `Manage costs ${cost} ${klass} power, the participants give ${pool.power[klass]}`);
   checkGroups(state, pool, decl.destination, routeRules(state, player, pool, false));
   const home = state.homes[player];
-  const allowed = (type: CardType) => check(MANAGE[type].includes(klass), `${klass} power doesn't manage a ${type}`);
+  const allowed = (type: CardType) => check(HANDLES[type].includes(klass), `${klass} power doesn't manage a ${type}`);
   for (const op of ops) manageOne(state, player, decl, op, home, allowed);
   return new Set();
 }
@@ -508,7 +529,8 @@ function manageOne(
   if (op.op === 'rotate' || op.op === 'shift') {
     const c = card(state, op.card);
     check(starOf(state, op.card) === decl.destination, 'direct Manage to the Star of the card');
-    check(c.face === 'front' && cardController(state, op.card) === player, 'manage a card you control');
+    // a rival card is let in by the cost check above
+    check(c.face === 'front' && cardController(state, op.card) !== null, 'manage a face up card');
     allowed(typeOf(c));
     if (op.op === 'rotate') {
       c.end = c.end === 'strong' ? 'weak' : 'strong';
