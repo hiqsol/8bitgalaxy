@@ -45,7 +45,8 @@ scope: playtest
 		1. A shared [[Tile]] has two names: `S00o3` is `S01o10`
 		2. A revealed [[Tile]] with specs [[Type]]+[[Length]]:
 		   `S11o1=Void+1r`
-		3. Normal [[Space]] type is just [[Space]]: `S00o3=Space+2r`
+		3. Normal [[Space]] type is just [[Space]]: `S00o3=Space+2r`,
+		   the others by name: `Asteroids+1r`, `BlackHole+3r`
 	6. `@s1` - at [[Structure]] [[Slot]]-1
 	7. `@u1` - at [[Unit]] [[Slot]]-1
 	8. `@w` - at the [[World slot]]
@@ -73,6 +74,12 @@ scope: playtest
 	7. A list of [[Card]]s is joined by `,` without blanks: `S2s,S3m`
 	8. `->` and `=>` take blanks in the outcome of a play, none in a
 	   [[Deplete]] list: `S2s,S3m -> Discard`, `S2s,S3m->Discard`
+	9. `3+1` - a [[Star]]'s [[Unit]] and [[Structure]] [[Slot]]s, its
+	   split
+	10. `2g@S21` - [[Goods]] in a [[Star]]
+	11. `?s` - an amount nobody knows yet
+	12. `27-20` - a score
+	13. Text in parentheses is a comment: `(Social part)`
 
 ## Cards
 
@@ -141,7 +148,9 @@ Full                 |short | normal  | alternative
 	4. A [[Combat round]] adds its number to the [[Attack]]'s:
 	   `7.2.1`, see [[Combat]]
 	5. An [[ImmediateAction]] in a [[Combat]] takes the number of the
-	   line it answers: `7.2.1 B Disrupt: ...`
+	   line it answers: `7.2.1 B Disrupt: ...`, the rival's discard
+	   takes the number of the [[Disrupt]]:
+	   `7.2.1 A Discard: S2m@Hand -> Discard`
 3. A play is a record of one or more lines, from the most important:
 	1. The play name as a label `Name:`, the outcome with where its
 	   [[Card]]s go, then `<< requirements`
@@ -158,7 +167,7 @@ Full                 |short | normal  | alternative
    `Create at Shipyard:`, `S2s:Survey`
 6. A [[Boost]] follows what its [[Card]] gives, the total counts it in
    the [[Class]] it adds to: `S1m@Hand:1m+1e = 2m`, `+1g` for
-   [[Goods]]
+   [[Goods]]; the total counts a [[Star]] [[Ability]] too
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
    its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`; what a play
    requires and its total are lists apart by spaces; amounts join
@@ -325,7 +334,7 @@ once:
 3. Then the plays, then the phases, each a play with its number when
    it changes something:
 	1. `Check: Singularity: HS8c@S00s4,HS8p@S01s1,H8s@S00u2,S8m@Hand`,
-	   see [[Singularity]]
+	   see [[Singularity]]; `Check: B has no leader and is over`
 	2. `Discard: S2s,T1m -> Discard`: the [[Hand]] [[Card]]s not used
 	3. `Draw: S1p,S2m,T1c,T1s,S1s` as the player and the full record
 	   see it, `Draw: 5 Units` as a rival sees it;
@@ -336,7 +345,8 @@ once:
 5. The record ends with the result, a play of its own:
    `12.4 A Result: A wins by Military`, `40.5 B Result: draw`,
    `12.4 B Result: B concedes, A wins`
-6. A comment names the ruling it follows: `# RG1-5: ...`
+6. A comment names the ruling it follows: `# RG1-5: ...`; the header
+   lines take no number, every line after them does or is a comment
 7. Example:
 
 ```text
@@ -369,8 +379,19 @@ Player B: Bob, Alien, home S21
 	   `S1s/2m@Hand:1s`
 	3. The [[Deplete]] line follows from them, the engine writes it
 	4. A [[Combat]] move is a line of its round: `adds: H2c@Hand:1d`,
-	   `passes`; the winner's moves into the [[Destination]] are the
-	   move after the `Total`: `S1m -> S01u1, H2m -> S01u3`
+	   `passes`, `retreats`; the winner names the [[Card]]s it saves:
+	   `saves: S1m,H2m`, the engine moves the others into the free
+	   [[Slot]]s of the [[Destination]] and writes the `Total`
+	5. Where a play leaves a [[Star]] open, the source of an
+	   [[Explore]] or the [[Hub]] of a [[Research]], the first
+	   [[Star]] that works is taken
+	6. A [[Card]] of the first line of a [[Move]] that gives nothing
+	   is [[Cargo]]
+	7. `Explore: B.Hidden Unit@S12u1 => ?` reveals the [[Card]],
+	   without `=> ?` the explorer only looks at it
+	8. [[Move]]s that are no play: `End`, `Restore: B1p@S21s5` ends
+	   the [[Turn]] restoring that [[Structure]], `Undo`, `Redo`,
+	   `Concede`
 4. Every line in `games/` and every example here must read; the old
    games are not replayed, they were played on older rules
 5. A client label names a [[Card]] in **Notation**, a tooltip may add

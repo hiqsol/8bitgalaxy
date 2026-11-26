@@ -127,5 +127,7 @@ bot text and the client labels.
    preferred, never `G` of the [[Galaxy]]; a bot move is the first
    line with its [[Participants]], the engine writes the [[Deplete]];
    a concede is `Result: B concedes, A wins`
-9. **Applied**: [[Notation]]; to do: the engine library, the log, the
-   bot and the client on it, `games/` rewritten
+9. **Applied**: [[Notation]]; the engine library writes and reads it,
+   the log, the bot and the client use it, `games/` are rewritten and
+   read back; the end of a [[Turn]] follows [[Turn]]: Check, Draw,
+   then [[Restore]]

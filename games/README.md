@@ -30,27 +30,26 @@ games 1-3, rewritten, and round 2 of 2026-11-13/14 on `duel-v2`, games
 ## How to read
 
 ```text
-1a. Create at Academy: C2m@Fac3 -> S00s4 << 3c
+1.1 A Create at Academy: C2m@Fac3 -> S00s4 << 3c
     S1c@Hand:1c + C2c@S00s1:Academy+2c = 3c
     S1c->Discard, C2c=>C1c
 ```
 
-[[Turn]] 1, play a: [[Create]] at the [[Academy]]. C2m comes from
-[[Factory]] pile 3 into [[Structure]] [[Slot]] 4 of S00, it requires 3
-[[Culture]]. The [[Hand]] [[Card]] S1c gives 1 [[Culture]], the
-[[Colony]] C2c in [[Structure]] [[Slot]] 1 of S00 gives its
+[[Turn]] 1, play 1, player A: [[Create]] at the [[Academy]]. C2m comes
+from [[Factory]] pile 3 into [[Structure]] [[Slot]] 4 of S00, it
+requires 3 [[Culture]]. The [[Hand]] [[Card]] S1c gives 1 [[Culture]],
+the [[Colony]] C2c in [[Structure]] [[Slot]] 1 of S00 gives its
 [[Academy]] and 2 [[Culture]]. Then S1c goes to the [[Discard]] and
-C2c is
-[[Depleted]]: its [[Weak]] [[End]] C1c is up.
+C2c is [[Depleted]]: its [[Weak]] [[End]] C1c is up.
 
 A [[Card]] is its [[Type]], then the [[Level]] and [[Class]] of its
 upper [[End]]: `S2m` is a [[Ship]] with its [[Level]] 2 [[Military]]
 [[End]] up. A [[Card]] on its [[Weak]] [[End]] shows both [[End]]s,
-the upper first: `S1c/1p` is the [[Ship]]-1p/1c on its
-[[Weak]] [[End]]. A place is a [[Star]] and a [[Slot]]: `S00u4` is
-[[Unit]] [[Slot]] 4,
-`S00s1` [[Structure]] [[Slot]] 1, `S00o3` the [[Space]] [[Tile]] at 3
-o'clock. `#` starts a comment, `RG1-5` names a ruling of the referee.
+the upper first, when its short form names another [[Card]]:
+`S1c/1p` is the [[Ship]]-1p/1c on its [[Weak]] [[End]]. A place is a
+[[Star]] and a [[Slot]]: `S00u4` is [[Unit]] [[Slot]] 4, `S00s1`
+[[Structure]] [[Slot]] 1, `S00o3` the [[Space]] [[Tile]] at 3 o'clock.
+`#` starts a comment, `RG1-5` names a ruling of the referee.
 The rest is in [meta/Notation.md](../meta/Notation.md).
 
 ## Rules of that day

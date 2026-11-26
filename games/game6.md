@@ -89,41 +89,37 @@ Both open with a [[Colony]] C2m from the [[Academy]]. B takes off five
 tiles toward S12.
 
 ```text
-1. A, Energy 0
-  Play:
-    1a. Takeoff: S2c -> S00u1
-  Draw: T1s,S2s -> Discard
+1.0 A Energy: 0
+1.1 A Takeoff: S2c -> S00u1
+1.2 A Draw: T1s,S2s -> Discard
 
-2. B, Energy 0
-  Play:
-    2a. Takeoff: S2p -> S21u1
-    2b. Takeoff: S1p -> S21u2
-    2c. Create at Academy: C2m@Fac3 -> S21s5 << 3c
-        S1c@Hand:1c + C2c@S21s1:Academy+2c = 3c
-        S1c->Discard, C2c=>C1c
-  Draw: T1c,T1s -> Discard
-  Restore: C1c=>C2c
+2.0 B Energy: 0
+2.1 B Takeoff: S2p -> S21u1
+2.2 B Takeoff: S1p -> S21u2
+2.3 B Create at Academy: C2m@Fac3 -> S21s5 << 3c
+    S1c@Hand:1c + C2c@S21s1:Academy+2c = 3c
+    S1c->Discard, C2c=>C1c
+2.4 B Draw: T1c,T1s -> Discard
+2.5 B Restore: C1c=>C2c
 
-3. A, Energy 0
-  Play:
-    3a. Create at Academy: C2m@Fac3 -> S00s5 << 3c
-        S1c@Hand:1c + C2c@S00s1:Academy+2c = 3c
-        S1c->Discard, C2c=>C1c
-  Draw: S2m,S2p,S1s,T1m -> Discard
-  Restore: C1c=>C2c
+3.0 A Energy: 0
+3.1 A Create at Academy: C2m@Fac3 -> S00s5 << 3c
+    S1c@Hand:1c + C2c@S00s1:Academy+2c = 3c
+    S1c->Discard, C2c=>C1c
+3.2 A Draw: S2m,S2p,S1s,T1m -> Discard
+3.3 A Restore: C1c=>C2c
 
-4. B, Energy 0
-  Play:
-    4a. Takeoff: S1s/2m -> S21u3
-    4b. Explore with Survey: S21o1 => Space+1r << 1r2s
-        Drawn: Space+1r, Space+1r; Space+1r back to the bag
-        S2s@Hand:Survey + S21[S2p@u1:2r + S1s/2m@u3:1r1s+1s] = 3r2s
-        S2s,S2p,S1s/2m->Discard
-    # RG6-6: the Range requirement is the laid tile's Length, known with the Cost
-    4c. Takeoff: S2c -> S21u1
-    4d. Takeoff: S1m -> S21u3
-    4e. Takeoff: S1s -> S21u4
-  Draw with Shuffle
+4.0 B Energy: 0
+4.1 B Takeoff: S1s/2m -> S21u3
+4.2 B Explore with Survey: S21o1 => Space+1r << 1r2s
+    Drawn: Space+1r, Space+1r; Space+1r back to the bag
+    S2s@Hand:Survey + S21[S2p@u1:2r + S1s/2m@u3:1r1s+1s] = 3r2s
+    S2s,S2p,S1s/2m->Discard
+# RG6-6: the Range requirement is the laid tile's Length, known with the Cost
+4.3 B Takeoff: S2c -> S21u1
+4.4 B Takeoff: S1m -> S21u3
+4.5 B Takeoff: S1s -> S21u4
+4.6 B Draw with Shuffle
 ```
 
 ### Turns 5 to 10
@@ -134,54 +130,48 @@ toward S20: S12 and S20 are at [[Distance]] 2 from S21, but B never
 moves there.
 
 ```text
-5. A, Energy 0
-  Play:
-    5a. Create at Shipyard: B2m@Fac2 -> S00s2 << 3p
-        Hand[S1p:1p + T1p:1p] + B2p@S00s3:Shipyard+1p = 3p
-        S1p,T1p->Discard, B2p=>B1p
-  Draw with Shuffle: H2c,T1c,S1m -> Discard
-  Restore: B1p=>B2p
+5.0 A Energy: 0
+5.1 A Create at Shipyard: B2m@Fac2 -> S00s2 << 3p
+    Hand[S1p:1p + T1p:1p] + B2p@S00s3:Shipyard+1p = 3p
+    S1p,T1p->Discard, B2p=>B1p
+5.2 A Draw with Shuffle: H2c,T1c,S1m -> Discard
+5.3 A Restore: B1p=>B2p
 
-6. B, Energy 0
-  Play:
-    6a. Explore with Recon: S21o2 => Space+1r << 1r2m
-        Drawn: BlackHole+1r, Space+1r; BlackHole+1r back to the bag
-        Hand[H2m:Recon + T1m:1m] + S21[S1m@u3:1r1m + S2c@u1:2r] = 3r2m
-        H2m,T1m,S1m,S2c->Discard
-  Draw: H2p,T1p,S2m -> Discard
+6.0 B Energy: 0
+6.1 B Explore with Recon: S21o2 => Space+1r << 1r2m
+    Drawn: BlackHole+1r, Space+1r; BlackHole+1r back to the bag
+    Hand[H2m:Recon + T1m:1m] + S21[S1m@u3:1r1m + S2c@u1:2r] = 3r2m
+    H2m,T1m,S1m,S2c->Discard
+6.2 B Draw: H2p,T1p,S2m -> Discard
 
-7. A, Energy 0
-  Play:
-    7a. Takeoff: S2p -> S00u2
-  Draw: H2p,T1c,T1s,H2c -> Discard
+7.0 A Energy: 0
+7.1 A Takeoff: S2p -> S00u2
+7.2 A Draw: H2p,T1c,T1s,H2c -> Discard
 
-8. B, Energy 0
-  Play:
-    8a. Takeoff: S2p -> S21u3
-    8b. Explore with Survey: S21o9 => Asteroids+1r << 1r2s
-        Drawn: Asteroids+1r, HyperPass+1r; HyperPass+1r back to the bag
-        Hand[S2s:Survey + T1s:1s] + S21[S1s@u4:1r1s + S2p@u3:2r] = 3r2s
-        S2s,T1s,S1s,S2p->Discard
-  # RG6-1: Asteroids of Length 1 have ExtraPrice 1
-  Draw with Shuffle: T1c,S1c -> Discard
+8.0 B Energy: 0
+8.1 B Takeoff: S2p -> S21u3
+8.2 B Explore with Survey: S21o9 => Asteroids+1r << 1r2s
+    Drawn: Asteroids+1r, HyperPass+1r; HyperPass+1r back to the bag
+    Hand[S2s:Survey + T1s:1s] + S21[S1s@u4:1r1s + S2p@u3:2r] = 3r2s
+    S2s,T1s,S1s,S2p->Discard
+# RG6-1: Asteroids of Length 1 have ExtraPrice 1
+8.3 B Draw with Shuffle: T1c,S1c -> Discard
 
-9. A, Energy 0
-  Play:
-    9a. Create at Academy: C2p@Fac3 -> S00s4 << 3c
-        S1c@Hand:1c + C2c@S00s1:Academy+2c = 3c
-        S1c->Discard, C2c=>C1c
-  Draw with Shuffle: S2s,S1p,S1m,T1m -> Discard
-  Restore: C1c=>C2c
+9.0 A Energy: 0
+9.1 A Create at Academy: C2p@Fac3 -> S00s4 << 3c
+    S1c@Hand:1c + C2c@S00s1:Academy+2c = 3c
+    S1c->Discard, C2c=>C1c
+9.2 A Draw with Shuffle: S2s,S1p,S1m,T1m -> Discard
+9.3 A Restore: C1c=>C2c
 
-10. B, Energy 0
-  Play:
-    10a. Takeoff: S2s -> S21u3
-    10b. Explore with Recon: S21o10 => Asteroids+1r << 1r2m
-        Drawn: BlackHole+6r, Asteroids+1r; BlackHole+6r back to the bag
-        H2m@Hand:Recon + S21[C2m@s5:Recon+2m + S1p@u2:1r] = 1r2m
-        H2m,S1p->Discard, C2m=>C1m
-  Draw: S1c,T1s,T1p -> Discard
-  Restore: C1m=>C2m
+10.0 B Energy: 0
+10.1 B Takeoff: S2s -> S21u3
+10.2 B Explore with Recon: S21o10 => Asteroids+1r << 1r2m
+     Drawn: BlackHole+6r, Asteroids+1r; BlackHole+6r back to the bag
+     H2m@Hand:Recon + S21[C2m@s5:Recon+2m + S1p@u2:1r] = 1r2m
+     H2m,S1p->Discard, C2m=>C1m
+10.3 B Draw: S1c,T1s,T1p -> Discard
+10.4 B Restore: C1m=>C2m
 ```
 
 ### Turns 11 to 16
@@ -191,43 +181,37 @@ Both homes fill up: A's 5 [[Unit]] [[Slot]]s by [[Turn]] 15, B's by
 three, 10:8.
 
 ```text
-11. A, Energy 0
-  Play:
-    11a. Takeoff: S2m -> S00u3
-  Draw: T1p,S1s,S1c,H2c -> Discard
+11.0 A Energy: 0
+11.1 A Takeoff: S2m -> S00u3
+11.2 A Draw: T1p,S1s,S1c,H2c -> Discard
 
-12. B, Energy 0
-  Play:
-    12a. Takeoff: S2p -> S21u1
-    12b. Takeoff: S1s -> S21u5
-    12c. Takeoff: S1m -> S21u4
-  Draw with Shuffle: H2p,T1m -> Discard
+12.0 B Energy: 0
+12.1 B Takeoff: S2p -> S21u1
+12.2 B Takeoff: S1s -> S21u5
+12.3 B Takeoff: S1m -> S21u4
+12.4 B Draw with Shuffle: H2p,T1m -> Discard
 
-13. A, Energy 0
-  Play:
-    13a. Takeoff: S2s -> S00u4
-  Draw with Shuffle: T1s,T1c,T1m,S1p -> Discard
+13.0 A Energy: 0
+13.1 A Takeoff: S2s -> S00u4
+13.2 A Draw with Shuffle: T1s,T1c,T1m,S1p -> Discard
 
-14. B, Energy 0
-  Play:
-    14a. Create at Academy: C2p@Fac3 -> S21s2 << 3c
-        S2c@Hand:1c + C2c@S21s1:Academy+2c = 3c
-        S2c->Discard, C2c=>C1c
-  Draw: S2m,T1c,H2p,T1p -> Discard
-  Restore: C1c=>C2c
+14.0 B Energy: 0
+14.1 B Create at Academy: C2p@Fac3 -> S21s2 << 3c
+     S2c@Hand:1c + C2c@S21s1:Academy+2c = 3c
+     S2c->Discard, C2c=>C1c
+14.2 B Draw: S2m,T1c,H2p,T1p -> Discard
+14.3 B Restore: C1c=>C2c
 
-15. A, Energy 0
-  Play:
-    15a. Takeoff: S1s -> S00u5
-  Draw: S1m,H2p,T1m,H2c -> Discard
+15.0 A Energy: 0
+15.1 A Takeoff: S1s -> S00u5
+15.2 A Draw: S1m,H2p,T1m,H2c -> Discard
 
-16. B, Energy 0
-  Play:
-    16a. Create at Academy: C2s@Fac3 -> S21s4 << 3c
-        S1c@Hand:1c + C2c@S21s1:Academy+2c = 3c
-        S1c->Discard, C2c=>C1c
-  Draw with Shuffle: T1m,T1s,S1p,H2m -> Discard
-  Restore: C1c=>C2c
+16.0 B Energy: 0
+16.1 B Create at Academy: C2s@Fac3 -> S21s4 << 3c
+     S1c@Hand:1c + C2c@S21s1:Academy+2c = 3c
+     S1c->Discard, C2c=>C1c
+16.2 B Draw with Shuffle: T1m,T1s,S1p,H2m -> Discard
+16.3 B Restore: C1c=>C2c
 ```
 
 ### Turns 17 to 22
@@ -237,48 +221,42 @@ for nothing (RG6-7). B, told it can still move, [[Explore]]s outer
 tiles of S21 that border no [[Star]].
 
 ```text
-17. A, Energy 0
-  Play:
-    # invalid: Receive started by T1s, a Tool is no Actor
-    17a. Receive: +1e
-        S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
-  Draw with Shuffle: T1p,T1s,S1c,T1c -> Discard
-  Restore: HW1s=>HW2s
+17.0 A Energy: 0
+# invalid: Receive started by T1s, a Tool is no Actor
+17.1 A Receive: +1e
+     S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
+17.2 A Draw with Shuffle: T1p,T1s,S1c,T1c -> Discard
+17.3 A Restore: HW1s=>HW2s
 
-18. B, Energy 0
-  Play:
-    18a. Takeoff: S2m -> S21u2
-  Draw: S1c,T1m,H2m,H2p -> Discard
+18.0 B Energy: 0
+18.1 B Takeoff: S2m -> S21u2
+18.2 B Draw: S1c,T1m,H2m,H2p -> Discard
 
-19. A, Energy 1
-  Play:
-    19a. Receive: +1e
-        S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
-  Draw with Shuffle: H2p,S1c,H2c,T1p -> Discard
-  Restore: HW1s=>HW2s
+19.0 A Energy: 1
+19.1 A Receive: +1e
+     S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
+19.2 A Draw with Shuffle: H2p,S1c,H2c,T1p -> Discard
+19.3 A Restore: HW1s=>HW2s
 
-20. B, Energy 0
-  Play:
-    # B first claimed it could make no move; it could (Move, Receive, Explore)
-    20a. Explore with Survey: S21o3 => Void+1r << 1r1s
-        Drawn: Void+1r, Void+2r; Void+2r back to the bag
-        S2c@Hand:2r + S21[C2s@s4:Survey + S1s@u5:1r1s] = 3r1s
-        S2c,S1s->Discard, C2s=>C1s
-    # B's final line left out C2s, its planned Survey: taken as committed
-  Draw with Shuffle: T1s,S1p,T1p,T1c -> Discard
-  Restore: C1s=>C2s
+20.0 B Energy: 0
+# B first claimed it could make no move; it could (Move, Receive, Explore)
+20.1 B Explore with Survey: S21o3 => Void+1r << 1r1s
+     Drawn: Void+1r, Void+2r; Void+2r back to the bag
+     S2c@Hand:2r + S21[C2s@s4:Survey + S1s@u5:1r1s] = 3r1s
+     S2c,S1s->Discard, C2s=>C1s
+# B's final line left out C2s, its planned Survey: taken as committed
+20.2 B Draw with Shuffle: T1s,S1p,T1p,T1c -> Discard
+20.3 B Restore: C1s=>C2s
 
-21. A, Energy 2
-  Play:
-    # RG6-7: a Receive with only its Starter is a legal Action, no outcome
-    21a. Receive: nothing
-        S0c/1m@Hand; S1m->Discard
-  Draw with Shuffle: T1m,T1c,T1s,H2c -> Discard
+21.0 A Energy: 2
+# RG6-7: a Receive with only its Starter is a legal Action, no outcome
+21.1 A Receive: nothing
+     S0c/1m@Hand; S1m->Discard
+21.2 A Draw with Shuffle: T1m,T1c,T1s,H2c -> Discard
 
-22. B, Energy 0
-  Play:
-    22a. Takeoff: H2m -> S21u5
-  Draw: S2c,T1p,S1c,S1p -> Discard
+22.0 B Energy: 0
+22.1 B Takeoff: H2m -> S21u5
+22.2 B Draw: S2c,T1p,S1c,S1p -> Discard
 ```
 
 ### Turns 23 to 28
@@ -288,48 +266,42 @@ and S21o5, dead ends. B's [[Hero]] H2m scores 2 while on the [[Field]]
 and spends itself on the [[Explore]] of [[Turn]] 24.
 
 ```text
-23. A, Energy 2
-  Play:
-    23a. Receive: +1e
-        S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
-  Draw with Shuffle: S1c,T1p,H2p,T1c -> Discard
-  Restore: HW1s=>HW2s
+23.0 A Energy: 2
+23.1 A Receive: +1e
+     S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
+23.2 A Draw with Shuffle: S1c,T1p,H2p,T1c -> Discard
+23.3 A Restore: HW1s=>HW2s
 
-24. B, Energy 0
-  Play:
-    24a. Explore with Recon: S21o4 => Space+4r << 4r5m
-        Drawn: Space+5r, Space+4r; Space+5r back to the bag
-        Hand[S1s:1r + T1m:1m] + S21[H2m@u5:2r2m+Recon + S2m@u2:2r1m + S1m@u4:1r1m] = 6r5m
-        S1s,T1m,H2m,S2m,S1m->Discard
-  Draw with Shuffle: T1s,H2p,T1c -> Discard
+24.0 B Energy: 0
+24.1 B Explore with Recon: S21o4 => Space+4r << 4r5m
+     Drawn: Space+5r, Space+4r; Space+5r back to the bag
+     Hand[S1s:1r + T1m:1m] + S21[H2m@u5:2r2m+Recon + S2m@u2:2r1m + S1m@u4:1r1m] = 6r5m
+     S1s,T1m,H2m,S2m,S1m->Discard
+24.2 B Draw with Shuffle: T1s,H2p,T1c -> Discard
 
-25. A, Energy 3
-  Play:
-    25a. Receive: nothing
-        S0c/1m@Hand; S1m->Discard
-  Draw with Shuffle: T1s,T1m,H2c,H2p -> Discard
+25.0 A Energy: 3
+25.1 A Receive: nothing
+     S0c/1m@Hand; S1m->Discard
+25.2 A Draw with Shuffle: T1s,T1m,H2c,H2p -> Discard
 
-26. B, Energy 0
-  Play:
-    26a. Takeoff: S1m/2c -> S21u2
-    26b. Takeoff: S1s -> S21u4
-    26c. Takeoff: S1p -> S21u5
-  Draw: T1m,T1p -> Discard
+26.0 B Energy: 0
+26.1 B Takeoff: S1m/2c -> S21u2
+26.2 B Takeoff: S1s -> S21u4
+26.3 B Takeoff: S1p -> S21u5
+26.4 B Draw: T1m,T1p -> Discard
 
-27. A, Energy 3
-  Play:
-    27a. Receive: +1e
-        S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
-  Draw with Shuffle: T1c,S1c,T1p,H2c -> Discard
-  Restore: HW1s=>HW2s
+27.0 A Energy: 3
+27.1 A Receive: +1e
+     S0s/1p@Hand + HW2s@S00w:Archive+1e = +1e; S1p->Discard, HW2s=>HW1s
+27.2 A Draw with Shuffle: T1c,S1c,T1p,H2c -> Discard
+27.3 A Restore: HW1s=>HW2s
 
-28. B, Energy 0
-  Play:
-    28a. Explore with Survey: S21o5 => Space+1r << 1r2s
-        Drawn: Space+4r, Space+1r; Space+4r back to the bag
-        Hand[S1c:1r + T1s:1s] + S21[S2s@u3:2r1s+Survey + S1s@u4:1r1s] = 4r3s
-        S1c,T1s,S2s,S1s->Discard
-  Draw with Shuffle: T1c,H2p,S2m -> Discard
+28.0 B Energy: 0
+28.1 B Explore with Survey: S21o5 => Space+1r << 1r2s
+     Drawn: Space+4r, Space+1r; Space+4r back to the bag
+     Hand[S1c:1r + T1s:1s] + S21[S2s@u3:2r1s+Survey + S1s@u4:1r1s] = 4r3s
+     S1c,T1s,S2s,S1s->Discard
+28.2 B Draw with Shuffle: T1c,H2p,S2m -> Discard
 ```
 
 ### Turns 29 to 34
@@ -338,49 +310,42 @@ A turns to the [[Laboratory]]: [[Research]] of C4m and S4m. B lays
 S21o6 and takes off H2p, 12:8.
 
 ```text
-29. A, Energy 4
-  Play:
-    # invalid: Research priced 4s with the Homeworld counted as 2s
-    29a. Research at Archive: C4m@Lab4 -> Fac3 << 5s *2m
-        Hand[H2p:2s + T1s:1s] + S00[S2s@u4:1s + S1s@u5:1s + B2m@s2:*2m
-          + HW2s@w:Archive+1e] = 5s *2m, +1e to Hand
-        H2p,T1s,S2s,S1s->Discard, B2m=>B1m, HW2s=>HW1s
-  Draw with Shuffle: S1m,T1m,S1c -> Discard
-  Restore: B1m=>B2m, HW1s=>HW2s
+29.0 A Energy: 4
+# invalid: Research priced 4s with the Homeworld counted as 2s
+29.1 A Research at Archive: C4m@Lab4 -> Fac3 << 5s *2m
+     Hand[H2p:2s + T1s:1s] + S00[S2s@u4:1s + S1s@u5:1s + B2m@s2:*2m + HW2s@w:Archive+1e] = 5s *2m, +1e to Hand
+     H2p,T1s,S2s,S1s->Discard, B2m=>B1m, HW2s=>HW1s
+29.2 A Draw with Shuffle: S1m,T1m,S1c -> Discard
+29.3 A Restore: B1m=>B2m, HW1s=>HW2s
 
-30. B, Energy 0
-  Play:
-    30a. Takeoff: S1m -> S21u4
-    30b. Explore with Recon: S21o6 => Void+1r << 1r1m
-        Drawn: Space+1r, Void+1r; Space+1r back to the bag
-        H2m@Hand:Recon + S21[S1m/2c@u2:1r1m + S2p@u1:2r] = 3r1m
-        H2m,S2c,S2p->Discard
-  Draw: S2s,T1p,S1s -> Discard
+30.0 B Energy: 0
+30.1 B Takeoff: S1m -> S21u4
+30.2 B Explore with Recon: S21o6 => Void+1r << 1r1m
+     Drawn: Space+1r, Void+1r; Space+1r back to the bag
+     H2m@Hand:Recon + S21[S1m/2c@u2:1r1m + S2p@u1:2r] = 3r1m
+     H2m,S2c,S2p->Discard
+30.3 B Draw: S2s,T1p,S1s -> Discard
 
-31. A, Energy 5
-  Play:
-    # invalid: Grow of C2p with H2c, whose Upgrade is on its Production End
-    31a. Takeoff: S1m -> S00u4
-  Draw: T1c,H2c,T1p,S1p -> Discard
+31.0 A Energy: 5
+# invalid: Grow of C2p with H2c, whose Upgrade is on its Production End
+31.1 A Takeoff: S1m -> S00u4
+31.2 A Draw: T1c,H2c,T1p,S1p -> Discard
 
-32. B, Energy 0
-  Play:
-    32a. Takeoff: S2m -> S21u1
-    32b. Takeoff: S1c -> S21u2
-  Draw with Shuffle: T1m,T1c,T1s -> Discard
+32.0 B Energy: 0
+32.1 B Takeoff: S2m -> S21u1
+32.2 B Takeoff: S1c -> S21u2
+32.3 B Draw with Shuffle: T1m,T1c,T1s -> Discard
 
-33. A, Energy 5
-  Play:
-    33a. Research at Archive: S4m@Lab1 -> Lab4 << 1s
-        S1s@Hand:1s + HW2s@S00w:Archive+1e = 1s, +1e lost over the Hand size
-        S1s->Discard, HW2s=>HW1s
-  Draw with Shuffle: S1c,T1s,H2p,S2s -> Discard
-  Restore: HW1s=>HW2s
+33.0 A Energy: 5
+33.1 A Research at Archive: S4m@Lab1 -> Lab4 << 1s
+     S1s@Hand:1s + HW2s@S00w:Archive+1e = 1s, +1e lost over the Hand size
+     S1s->Discard, HW2s=>HW1s
+33.2 A Draw with Shuffle: S1c,T1s,H2p,S2s -> Discard
+33.3 A Restore: HW1s=>HW2s
 
-34. B, Energy 0
-  Play:
-    34a. Takeoff: H2p -> S21u3
-  Draw: S2c,T1m,S1s,T1s -> Discard
+34.0 B Energy: 0
+34.1 B Takeoff: H2p -> S21u3
+34.2 B Draw: S2c,T1m,S1s,T1s -> Discard
 ```
 
 ### Turns 35 to 40
@@ -391,62 +356,55 @@ A [[Research]]es S4c and [[Create]]s it to its [[Discard]] for a
 close with empty [[Receive]]s and a [[Takeoff]].
 
 ```text
-35. A, Energy 5
-  Play:
-    # invalid: Boost through S1p on its Level 0 End, Capacity 0
-    35a. Research at Archive: S4c@Lab1 -> Fac2 << 5s *1m *2c
-        Hand[S0s/1p:0s + T1s:1s] + S00[HW2s@w:Archive+1e+2e + S2c@u1:1c+2e
-          + S1m@u4:*1m + C2c@s1:*2c] = 5s *1m *2c
-        # RG6-5: the +1e of the Homeworld boosts the same Action at once, the Hand limit counts what stays
-        S1p,T1s,S2c,S1m->Discard, C2c=>C1c, HW2s=>HW1s; Energy 6-4 = 2
-  Draw: H2c,T1m,T1c -> Discard
-  Restore: C1c=>C2c, HW1s=>HW2s
+35.0 A Energy: 5
+# invalid: Boost through S1p on its Level 0 End, Capacity 0
+35.1 A Research at Archive: S4c@Lab1 -> Fac2 << 5s *1m *2c
+     Hand[S0s/1p:0s + T1s:1s] + S00[HW2s@w:Archive+1e+2e + S2c@u1:1c+2e + S1m@u4:*1m + C2c@s1:*2c] = 5s *1m *2c
+# RG6-5: the +1e of the Homeworld boosts the same Action at once, the Hand limit counts what stays
+     S1p,T1s,S2c,S1m->Discard, C2c=>C1c, HW2s=>HW1s; Energy 6-4 = 2
+35.2 A Draw: H2c,T1m,T1c -> Discard
+35.3 A Restore: C1c=>C2c, HW1s=>HW2s
 
-36. B, Energy 0
-  Play:
-    36a. Explore with Recon: S21o7 fails << 3r5m or 4r5m
-        Drawn: BlackHole+3r, Space+4r; both back to the bag
-        H2m@Hand:Recon, B stops; H2m->Discard
-  Draw with Shuffle: S2s,T1p,T1c,S2p -> Discard
+36.0 B Energy: 0
+36.1 B Explore with Recon: S21o7 fails << 3r5m or 4r5m
+     Drawn: BlackHole+3r, Space+4r; both back to the bag
+     H2m@Hand:Recon, B stops; H2m->Discard
+36.2 B Draw with Shuffle: S2s,T1p,T1c,S2p -> Discard
 
-37. A, Energy 2
-  Play:
-    37a. Takeoff: H2p -> S00u1
-    # invalid: S2s from Hand counted as 1p and +1p
-    37b. Create at Shipyard: S4c@Fac2 -> Discard << 5p
-        Hand[S1p/2s:1p + T1p:1p] + S00[S2p@u2:1p + B2p@s3:Shipyard+2e] = 5p
-        S2s,T1p,S2p->Discard, B2p=>B1p; Energy 2-2 = 0
-  Draw with Shuffle: S1c,S1s -> Discard
-  Restore: B1p=>B2p
+37.0 A Energy: 2
+37.1 A Takeoff: H2p -> S00u1
+# invalid: S2s from Hand counted as 1p and +1p
+37.2 A Create at Shipyard: S4c@Fac2 -> Discard << 5p
+     Hand[S1p/2s:1p + T1p:1p] + S00[S2p@u2:1p + B2p@s3:Shipyard+2e] = 5p
+     S2s,T1p,S2p->Discard, B2p=>B1p; Energy 2-2 = 0
+37.3 A Draw with Shuffle: S1c,S1s -> Discard
+37.4 A Restore: B1p=>B2p
 
 
-38. B, Energy 0
-  Play:
-    # invalid: Grow of C2s at Academy, no Colony at the Factory, and H2m from Hand counted as 2c and Upgrade
-    # referee error: Takeoff S2p -> S21u5 confirmed though u5 holds S1p, then withdrawn
-    # invalid: Receive with S2p (Production) counting the Science +1e of the Homeworld
-    38a. Receive: nothing
-        S2p@Hand; S2p->Discard
-  Draw with Shuffle: H2m,T1p,T1m,T1c -> Discard
+38.0 B Energy: 0
+# invalid: Grow of C2s at Academy, no Colony at the Factory, and H2m from Hand counted as 2c and Upgrade
+# referee error: Takeoff S2p -> S21u5 confirmed though u5 holds S1p, then withdrawn
+# invalid: Receive with S2p (Production) counting the Science +1e of the Homeworld
+38.1 B Receive: nothing
+     S2p@Hand; S2p->Discard
+38.2 B Draw with Shuffle: H2m,T1p,T1m,T1c -> Discard
 
-39. A, Energy 0
-  Play:
-    39a. Takeoff: S2c -> S00u2
-  Draw: S1c,S1m,T1p,T1c -> Discard
+39.0 A Energy: 0
+39.1 A Takeoff: S2c -> S00u2
+39.2 A Draw: S1c,S1m,T1p,T1c -> Discard
 
-40. B, Energy 0
-  Play:
-    40a. Receive: nothing
-        S2c@Hand; S2c->Discard
-  Draw with Shuffle: S1s,T1s,S2s,T1m -> Discard
+40.0 B Energy: 0
+40.1 B Receive: nothing
+     S2c@Hand; S2c->Discard
+40.2 B Draw with Shuffle: S1s,T1s,S2s,T1m -> Discard
 ```
 
 ## Result
 
 ```text
-Cap: 40 Turns, the game ends as at Twilight, no achievement
-Victory points: A 10 (HW2s 2, H2p 2, C2c 2, C2p 2, C2m 2), B 12 (HW2s 2, H2p 2, C2c 2, C2p 2, C2s 2, C2m 2)
-Result: B wins 12:10
+# Cap: 40 Turns, the game ends as at Twilight, no achievement
+# Victory points: A 10 (HW2s 2, H2p 2, C2c 2, C2p 2, C2m 2), B 12 (HW2s 2, H2p 2, C2c 2, C2p 2, C2s 2, C2m 2)
+40.3 B Result: B wins 12:10
 ```
 
 ## Rulings

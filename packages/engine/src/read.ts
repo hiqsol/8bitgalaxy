@@ -10,10 +10,12 @@ export type Term =
   | { t: 'place'; place: string }
   /** `S11o1=Void+1r` */
   | { t: 'tile'; tile: string; spec: string }
-  /** `Space+2r`, `Void+1r` */
+  /** `Space+2r`, `Void+1r`, `Asteroids+1r` */
   | { t: 'spec'; text: string }
-  /** `3r2s`, `+1e`, `*2s`, `5` */
+  /** `3r2s`, `+1e`, `*2s`, `5`, `?s`, a Star split `3+1`, Goods at a place `2g@S21`, a score `27-20` */
   | { t: 'amount'; text: string }
+  /** a comment in parentheses: `(Social part)` */
+  | { t: 'note'; text: string }
   | { t: 'word'; text: string };
 
 /** A blank-separated piece of a line: lists joined by arrows without blanks `S2s,S3m->Discard`, an operator, a separator */
@@ -42,19 +44,19 @@ const MARK = '[A-Z][a-z]{0,2}';
 const NAME = String.raw`(?:(?:HS|HW|[SHBCWT])\d+(?:\+\d+)?[mcps](?:/\d+(?:\+\d+)?[mcps])?|A(?:\d+|\?)|Hidden (?:Unit|Structure))`;
 const STAR = String.raw`S(?:[+-]?\d){2}`;
 const SLOT = String.raw`(?:u\d+|s\d+|w|o\d+)`;
-const PILE = String.raw`(?:Hand|Reserve|Discard|History|Fac\d+|Lab\d+)`;
+const PILE = String.raw`(?:Hand|Reserve|Discard|History|Fac\d*|Lab\d*)`;
 const DECK = '(?:WorldDeck|AncientDeck|AncientDiscard)';
 const PLACE = `(?:${STAR}${SLOT}?|${SLOT}|(?:${MARK}\\.)?${PILE}|${DECK})`;
 const ITEM = String.raw`(?:[A-Z][A-Za-z]*|\*?\d+[a-z*](?:\d+[a-z*])*)`;
 const GIVES = String.raw`\+?${ITEM}(?:\+${ITEM})*`;
-const SPEC = String.raw`(?:Space|Void)\+\d+r`;
+const SPEC = String.raw`[A-Z][A-Za-z]*\+\d+r`;
 
 const CARD_RE = new RegExp(`^(?:(${MARK})\\.)?(${NAME})(?:@(${PLACE}))?(?::(${GIVES}))?$`);
 const PLACE_RE = new RegExp(`^${PLACE}$`);
 const GROUP_RE = new RegExp(`^((?:${MARK}\\.)?(?:${STAR}|${PILE}))\\[(.*)\\]$`);
 const TILE_RE = new RegExp(`^(${STAR}(?:o\\d+)?)=(${SPEC}|${NAME}|[A-Z][a-z]+)$`);
 const SPEC_RE = new RegExp(`^${SPEC}$`);
-const AMOUNT_RE = /^\+?(?:\*?\d+[a-z*]?)+$/;
+const AMOUNT_RE = new RegExp(`^(?:\\+?(?:[*?]?\\d*[a-z*]?)+(?:@${PLACE})?|\\d+\\+\\d+|\\d+[-:]\\d+)$`);
 const WORD_RE = /^[A-Za-z][A-Za-z']*$/;
 const NUMBER_RE = new RegExp(`^(\\d+(?:\\.\\d+){1,2}) (${MARK}) (.*)$`);
 const LABEL_RE = /^([A-Za-z][A-Za-z ]*?): (.*)$/;
@@ -82,10 +84,23 @@ function split(text: string, sep: string): string[] {
   return parts;
 }
 
-/** Blank-separated words outside brackets, `Hidden Unit` is one */
+/** Blank-separated words outside brackets, `Hidden Unit` is one, a comment in parentheses is one */
 function words(text: string): string[] {
   const out: string[] = [];
+  let open: string[] | null = null;
   for (const w of split(text, ' ')) {
+    if (open) {
+      open.push(w);
+      if (w.includes(')')) {
+        out.push(open.join(' '));
+        open = null;
+      }
+      continue;
+    }
+    if (w.startsWith('(') && !w.includes(')')) {
+      open = [w];
+      continue;
+    }
     const prev = out[out.length - 1];
     if (prev !== undefined && /(^|\.)Hidden$/.test(prev) && /^(Unit|Structure)\b/.test(w)) out[out.length - 1] = `${prev} ${w}`;
     else out.push(w);
@@ -112,7 +127,7 @@ export function parseTerm(text: string): Term {
   m = TILE_RE.exec(text);
   if (m) return { t: 'tile', tile: m[1], spec: m[2] };
   if (SPEC_RE.test(text)) return { t: 'spec', text };
-  if (AMOUNT_RE.test(text)) return { t: 'amount', text };
+  if (/\d|\?/.test(text) && AMOUNT_RE.test(text)) return { t: 'amount', text };
   if (WORD_RE.test(text)) return { t: 'word', text };
   throw new NotationError(`"${text}" is no card, place or amount`);
 }
@@ -139,6 +154,8 @@ export function printTerm(term: Term): string {
       return term.place;
     case 'tile':
       return `${term.tile}=${term.spec}`;
+    case 'note':
+      return `(${term.text})`;
     default:
       return term.text;
   }
@@ -168,6 +185,13 @@ export function parseBody(text: string): Tok[] {
   const toks: Tok[] = [];
   for (const w of words(text)) {
     if (w === '') throw new NotationError(`a double blank in "${text}"`);
+    const note = /^\(([^()]*)\)([,;.:]?)$/.exec(w);
+    if (note) {
+      toks.push({ k: 'chain', lists: [[{ t: 'note', text: note[1] }]], arrows: [] });
+      if (note[2] === ',' || note[2] === ';') toks.push({ k: 'sep', sep: note[2] });
+      else if (note[2]) throw new NotationError(`"${w}": a comment closes without "${note[2]}"`);
+      continue;
+    }
     const sep = /[,;]$/.test(w) && !w.endsWith(']') ? (w[w.length - 1] as ',' | ';') : null;
     const core = sep ? w.slice(0, -1) : w;
     if (OPS.has(core)) toks.push({ k: 'op', op: core as '->' });

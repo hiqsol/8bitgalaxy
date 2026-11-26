@@ -118,30 +118,28 @@ PGN tags: all three logged complete games and players wrote their
 plays in it, 0 notation-caused errors. [./](README.md) holds them
 rewritten in [../meta/Notation.md](../meta/Notation.md), which also
 covers the 8BGN gaps: pile moves `S4p@Lab1 -> Lab3`, the setup line
-`Setup A:` and a [[Turn]]'s [[Energy]] `9. A, Energy 1`.
+`Setup A:` and a [[Turn]]'s [[Energy]] `9.0 A Energy: 1`.
 
 The decisive [[Turn]] of game 1:
 
 ```text
-9. A, Energy 1
-  Play:
-    9a. Attack: S01 -> S12[A?,A?] << 2r
-        S01[S2m@Hand:1m Hidden + S1m/2c@Hand:1m+1e Hidden + S1m@u1:1r1m
-          + H1m@u3:1r1m] = 2r5m
-        + S00[S1p@Hand:1r Hidden + C2m@s4:2m + S2s@u4:2r + S1s@u2:1r] = 4r2m
-        Reveal: S2m, S1m/2c, S1p, A1, A3
-        Total: 7m against 4d, attacker wins, Advantage 3
-        Outcome: S1m,H1m saved; S1m->S12u1, H1m->S12u3; A1,A3->AncientDeck
-          S2m,S1m/2c,S1p,S2s,S1s->Discard, C2m=>C1m
-    # RG1-8: the remote group reaches with its own Range, C2m gives 2m
-    9b. Explore with Recon: S12o7 => Space+1r << 1r2m
-        S1m/1c@Hand:1m + H1m@S12u3:Recon+1r1m = 1r2m
-        S1m/1c,H1m->Discard
-    # RG1-7: H1m fought and acts again
-    9c. Move: S1m@S12u1 -> S21u4 << 2r
-        S2p@Hand:2r + S1m@S12u1:1r = 3r; S2p->Discard, S21 Disputed
-  Draw with Shuffle
-  Restore: C1m=>C2m
+9.0 A Energy: 1
+9.1 A Attack: S01 -> S12[A?,A?] << 2r
+    S01[S2m@Hand:1m Hidden + S1m/2c@Hand:1m+1e Hidden + S1m@u1:1r1m + H1m@u3:1r1m] = 2r5m
+    + S00[S1p@Hand:1r Hidden + C2m@s4:2m + S2s@u4:2r + S1s@u2:1r] = 4r2m
+    Reveal: S2m, S1m/2c, S1p, A1, A3
+9.1.1 A Total: 7m against 4d, A wins, Advantage 3
+      Outcome: S1m,H1m saved; S1m->S12u1, H1m->S12u3; A1,A3->AncientDeck
+      S2m,S1m/2c,S1p,S2s,S1s->Discard, C2m=>C1m
+# RG1-8: the remote group reaches with its own Range, C2m gives 2m
+9.2 A Explore with Recon: S12o7 => Space+1r << 1r2m
+    S1m/1c@Hand:1m + H1m@S12u3:Recon+1r1m = 1r2m
+    S1m/1c,H1m->Discard
+# RG1-7: H1m fought and acts again
+9.3 A Move: S1m@S12u1 -> S21u4 << 2r
+    S2p@Hand:2r + S1m@S12u1:1r = 3r; S2p->Discard, S21 Disputed
+9.4 A Draw with Shuffle
+9.5 A Restore: C1m=>C2m
 ```
 
 [[Attack]] S12 from S01 with a remote [[Group]] from S00, win 7:4

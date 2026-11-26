@@ -92,49 +92,45 @@ row by [[Takeoff]]; its first try, a [[Tool]] as [[Starter]], is
 invalid.
 
 ```text
-1. A, Energy 0
-  Play:
-    1a. Create at Academy: C2s@Fac2 -> S00s5 << 3c
-        H2c@Hand:2c + C2c@S00s1:Academy+2c = 4c
-        H2c->Discard, C2c=>C1c
-    1b. Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
-        Hand[S1s:1s + H2s:2s] + S00[C2s@s5:Explore+2s+*2s + HW2s@w:Archive+1e] = 5s *2s
-        S1s,H2s->Discard, C2s=>C1s, HW2s=>HW1s; +1e -> Energy 1
-  Draw: S2m,S1p,S2c,T1s,T1p
-  Restore: C1c=>C2c, C1s=>C2s, HW1s=>HW2s
+1.0 A Energy: 0
+1.1 A Create at Academy: C2s@Fac2 -> S00s5 << 3c
+    H2c@Hand:2c + C2c@S00s1:Academy+2c = 4c
+    H2c->Discard, C2c=>C1c
+1.2 A Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
+    Hand[S1s:1s + H2s:2s] + S00[C2s@s5:Explore+2s+*2s + HW2s@w:Archive+1e] = 5s *2s
+    S1s,H2s->Discard, C2s=>C1s, HW2s=>HW1s; +1e -> Energy 1
+1.3 A Draw: S2m,S1p,S2c,T1s,T1p
+1.4 A Restore: C1c=>C2c, C1s=>C2s, HW1s=>HW2s
 
-2. B, Energy 0
-  Play:
-    # invalid: Create with T1c@Hand as Starter, a Tool is no Actor
-    2a. Create at Academy: C2m@Fac3 -> S21s5 << 3c
-        S2c@Hand:1c + C2c@S21s1:Academy+2c = 3c
-        S2c->Discard, C2c=>C1c
-    # RG5-6: any number of Takeoffs, one Card each
-    2b. Takeoff: S2s -> S21u1
-    2c. Takeoff: S1p -> S21u2
-    2d. Takeoff: T1c -> S21u3
-  Draw: T1s -> Discard; T1m,S1c,H2c,S2m,S1m
-  Restore: C1c=>C2c
+2.0 B Energy: 0
+# invalid: Create with T1c@Hand as Starter, a Tool is no Actor
+2.1 B Create at Academy: C2m@Fac3 -> S21s5 << 3c
+    S2c@Hand:1c + C2c@S21s1:Academy+2c = 3c
+    S2c->Discard, C2c=>C1c
+# RG5-6: any number of Takeoffs, one Card each
+2.2 B Takeoff: S2s -> S21u1
+2.3 B Takeoff: S1p -> S21u2
+2.4 B Takeoff: T1c -> S21u3
+2.5 B Draw: T1s -> Discard; T1m,S1c,H2c,S2m,S1m
+2.6 B Restore: C1c=>C2c
 
-3. A, Energy 1
-  Play:
-    3a. Research at Archive: H4s@Lab2 -> Fac1 << 5s *2s *1c
-        Hand[S1s/2m:1s + T1s:1s + S2c:*2c] + S00[C2s@s5:Explore+2s+*2s + HW2s@w:Archive+1e] +1e = 5s *2s *1c
-        S2m,T1s,S2c->Discard, C2s=>C1s, HW2s=>HW1s; Energy 1
-    3b. Takeoff: T1p -> S00u1
-    3c. Takeoff: S1p -> S00u2
-  Draw: T1m,S2p,S2s,S1c,S1m
-  Restore: C1s=>C2s, HW1s=>HW2s
+3.0 A Energy: 1
+3.1 A Research at Archive: H4s@Lab2 -> Fac1 << 5s *2s *1c
+    Hand[S1s/2m:1s + T1s:1s + S2c:*2c] + S00[C2s@s5:Explore+2s+*2s + HW2s@w:Archive+1e] +1e = 5s *2s *1c
+    S2m,T1s,S2c->Discard, C2s=>C1s, HW2s=>HW1s; Energy 1
+3.2 A Takeoff: T1p -> S00u1
+3.3 A Takeoff: S1p -> S00u2
+3.4 A Draw: T1m,S2p,S2s,S1c,S1m
+3.5 A Restore: C1s=>C2s, HW1s=>HW2s
 
-4. B, Energy 0
-  Play:
-    4a. Create at Academy: C2p@Fac3 -> S21s2 << 3c
-        S1c@Hand:1c + C2c@S21s1:Academy+2c = 3c
-        S1c->Discard, C2c=>C1c
-    4b. Takeoff: S2m -> S21u4
-    4c. Takeoff: S1m -> S21u5
-  Draw with Shuffle: H2c,T1m -> Discard; T1p,S2p,H2m,S1s, Shuffle B.Discard.1, T1s
-  Restore: C1c=>C2c
+4.0 B Energy: 0
+4.1 B Create at Academy: C2p@Fac3 -> S21s2 << 3c
+    S1c@Hand:1c + C2c@S21s1:Academy+2c = 3c
+    S1c->Discard, C2c=>C1c
+4.2 B Takeoff: S2m -> S21u4
+4.3 B Takeoff: S1m -> S21u5
+4.4 B Draw with Shuffle: H2c,T1m -> Discard; T1p,S2p,H2m,S1s, Shuffle, T1s
+4.5 B Restore: C1c=>C2c
 ```
 
 ### Turns 5 to 8
@@ -145,42 +141,38 @@ A [[Research]]es a [[Laboratory]] [[Card]] every [[Turn]] with the
 as [[Starter]]).
 
 ```text
-5. A, Energy 1
-  Play:
-    5a. Research at Archive: B4s@Lab3 -> Fac3 << 5s *2s
-        S2s@Hand:1s + S00[C2s@s5:Explore+2s+*2s + HW2s@w:Archive+1e] +2e = 5s *2s
-        S2s->Discard, C2s=>C1s, HW2s=>HW1s; Energy 0
-    5b. Takeoff: T1m -> S00u3
-    5c. Takeoff: S1m -> S00u4
-  Draw with Shuffle: S2p,S1c -> Discard; T1c, Shuffle A.Discard.1, S2s,T1s,S2c,H2s
-  Restore: C1s=>C2s, HW1s=>HW2s
+5.0 A Energy: 1
+5.1 A Research at Archive: B4s@Lab3 -> Fac3 << 5s *2s
+    S2s@Hand:1s + S00[C2s@s5:Explore+2s+*2s + HW2s@w:Archive+1e] +2e = 5s *2s
+    S2s->Discard, C2s=>C1s, HW2s=>HW1s; Energy 0
+5.2 A Takeoff: T1m -> S00u3
+5.3 A Takeoff: S1m -> S00u4
+5.4 A Draw with Shuffle: S2p,S1c -> Discard; T1c, Shuffle, S2s,T1s,S2c,H2s
+5.5 A Restore: C1s=>C2s, HW1s=>HW2s
 
-6. B, Energy 0
-  Play:
-    # invalid: Create without the Academy among its participants
-    6a. Create at Academy: C2s@Fac3 -> S21s4 << 3c
-        H2m@Hand:2c + C2c@S21s1:Academy+2c = 4c
-        H2m->Discard, C2c=>C1c
-  Draw with Shuffle: T1p,S2p,S1s,T1s -> Discard; H2c,T1m,S2c,S1c, Shuffle B.Discard.2, T1p
-  Restore: C1c=>C2c
+6.0 B Energy: 0
+# invalid: Create without the Academy among its participants
+6.1 B Create at Academy: C2s@Fac3 -> S21s4 << 3c
+    H2m@Hand:2c + C2c@S21s1:Academy+2c = 4c
+    H2m->Discard, C2c=>C1c
+6.2 B Draw with Shuffle: T1p,S2p,S1s,T1s -> Discard; H2c,T1m,S2c,S1c, Shuffle, T1p
+6.3 B Restore: C1c=>C2c
 
-7. A, Energy 0
-  Play:
-    7a. Research at Archive: S4s@Lab4 -> Fac4 << 5s *2s *1p
-        Hand[S2s:1s + H2s:2s] + S00[C2s@s5:Explore+2s+*2s + S1p@u2:*1p + HW2s@w:Archive+1e] = 5s *2s *1p
-        S2s,H2s,S1p->Discard, C2s=>C1s, HW2s=>HW1s; Energy 1
-    7b. Takeoff: T1c -> S00u2
-    7c. Takeoff: T1s -> S00u5
-  Draw: S2c -> Discard; S1s,H2c,S1c,S2m,S2p
-  Restore: C1s=>C2s, HW1s=>HW2s
+7.0 A Energy: 0
+7.1 A Research at Archive: S4s@Lab4 -> Fac4 << 5s *2s *1p
+    Hand[S2s:1s + H2s:2s] + S00[C2s@s5:Explore+2s+*2s + S1p@u2:*1p + HW2s@w:Archive+1e] = 5s *2s *1p
+    S2s,H2s,S1p->Discard, C2s=>C1s, HW2s=>HW1s; Energy 1
+7.2 A Takeoff: T1c -> S00u2
+7.3 A Takeoff: T1s -> S00u5
+7.4 A Draw: S2c -> Discard; S1s,H2c,S1c,S2m,S2p
+7.5 A Restore: C1s=>C2s, HW1s=>HW2s
 
-8. B, Energy 0
-  Play:
-    # invalid: Create at Academy: H2p@Fac1, B is at the Hero limit (H2c, H2m active)
-    # invalid: Receive with T1m@Hand as Starter, a Tool is no Actor
-    8a. Manage: S21[C2c@s1 + C2s@s4] -> S21[C2c@s4 + C2s@s1] << 2c
-        Hand[S1c:1c + S2c:1c] = 2c; S1c,S2c->Discard
-  Draw with Shuffle: H2c,T1m,T1p -> Discard; S1s,H2m,S2p,T1s, Shuffle B.Discard.3, H2c
+8.0 B Energy: 0
+# invalid: Create at Academy: H2p@Fac1, B is at the Hero limit (H2c, H2m active)
+# invalid: Receive with T1m@Hand as Starter, a Tool is no Actor
+8.1 B Manage: S21[C2c@s1 + C2s@s4] -> S21[C2c@s4 + C2s@s1] << 2c
+    Hand[S1c:1c + S2c:1c] = 2c; S1c,S2c->Discard
+8.2 B Draw with Shuffle: H2c,T1m,T1p -> Discard; S1s,H2m,S2p,T1s, Shuffle, H2c
 ```
 
 ### Turns 9 to 12
@@ -190,50 +182,46 @@ A builds B4c, the [[Megacademy]], and [[Grow]]s C2s to C4s: its
 into it.
 
 ```text
-9. A, Energy 1
-  Play:
-    # invalid: Upgrade with Grow from H2c/1p@Hand:Upgrade, a Production End
-    # RG5-7: an Upgrade from a Production End only Enhances
-    9a. Research at Archive: B4p@Lab3 -> Lab1 << 1s
-        S1s@Hand:1s + HW2s@S00w:Archive+1e = 1s
-        S1s->Discard, HW2s=>HW1s; Energy 2
-    9b. Research at Archive: B4c@Lab3 -> Fac1 << 5s *2c
-        S1s/2m@Hand:1s + S00[C2s@s5:Explore+2s +2e + C2c@s1:Academy+2c+*2c + HW1s@w:Archive] = 5s *2c
-        S2m->Discard, C2s=>C1s, C2c=>C1c; Energy 0
-  Draw with Shuffle: S2p,H2c,S1c -> Discard; Shuffle A.Discard.2, S1p,S1s,S2c,S2p,S2m
-  Restore: C1s=>C2s, C1c=>C2c, HW1s=>HW2s
+9.0 A Energy: 1
+# invalid: Upgrade with Grow from H2c/1p@Hand:Upgrade, a Production End
+# RG5-7: an Upgrade from a Production End only Enhances
+9.1 A Research at Archive: B4p@Lab3 -> Lab1 << 1s
+    S1s@Hand:1s + HW2s@S00w:Archive+1e = 1s
+    S1s->Discard, HW2s=>HW1s; Energy 2
+9.2 A Research at Archive: B4c@Lab3 -> Fac1 << 5s *2c
+    S1s/2m@Hand:1s + S00[C2s@s5:Explore+2s+2e + C2c@s1:Academy+2c+*2c + HW1s@w:Archive] = 5s *2c
+    S2m->Discard, C2s=>C1s, C2c=>C1c; Energy 0
+9.3 A Draw with Shuffle: S2p,H2c,S1c -> Discard; Shuffle, S1p,S1s,S2c,S2p,S2m
+9.4 A Restore: C1s=>C2s, C1c=>C2c, HW1s=>HW2s
 
-10. B, Energy 0
-  Play:
-    # invalid: Research of C4s@Lab4, not the top Card of the pile
-    10a. Research at Archive: C4m@Lab4 -> Fac3 << 5s *2m
-         Hand[S1s:1s + T1s:1s] + S21[C2s@s1:Explore+2s + C2m@s5:*2m + HW2s@w:Archive+1e] +1e = 5s *2m
-         S1s,T1s->Discard, C2s=>C1s, C2m=>C1m, HW2s=>HW1s; Energy 0
-  Draw with Shuffle: H2m,S2p,H2c -> Discard; S2c,T1p,S1c,T1m, Shuffle B.Discard.4, H2m
-  Restore: C1s=>C2s, C1m=>C2m, HW1s=>HW2s
+10.0 B Energy: 0
+# invalid: Research of C4s@Lab4, not the top Card of the pile
+10.1 B Research at Archive: C4m@Lab4 -> Fac3 << 5s *2m
+     Hand[S1s:1s + T1s:1s] + S21[C2s@s1:Explore+2s + C2m@s5:*2m + HW2s@w:Archive+1e] +1e = 5s *2m
+     S1s,T1s->Discard, C2s=>C1s, C2m=>C1m, HW2s=>HW1s; Energy 0
+10.2 B Draw with Shuffle: H2m,S2p,H2c -> Discard; S2c,T1p,S1c,T1m, Shuffle, H2m
+10.3 B Restore: C1s=>C2s, C1m=>C2m, HW1s=>HW2s
 
-11. A, Energy 0
-  Play:
-    11a. Receive: +1e
-         S1s@Hand + HW2s@S00w:+1e = +1e; S1s->Discard, HW2s=>HW1s; Energy 1
-    11b. Create at Shipyard: B4c@Fac1 -> S00s2 << 5p
-         Hand[S2p:1p+1e + S1p:1p] + S00[B2p@s3:Shipyard+1p + T1p@u1:1p] = 5p
-         S2p,S1p,T1p->Discard, B2p=>B1p; Energy 0
-    11c. Upgrade with Grow at Megacademy: C2s@S00s5 => C3s << 2c
-         S2c@Hand:1c + S00[C2c@s1:Academy+2c + B4c@s2:Megacademy] = 3c
-         S2c->Discard, C2c=>C1c, B4c=>B3c, C2s->Fac2
-    11d. Takeoff: S2m -> S00u1
-  Draw with Shuffle: S2s,H2s,H2c,S1c, Shuffle A.Discard.3, S2p
-  Restore: C3s=>C4s, B3c=>B4c, HW1s=>HW2s
+11.0 A Energy: 0
+11.1 A Receive: +1e
+     S1s@Hand + HW2s@S00w:+1e = +1e; S1s->Discard, HW2s=>HW1s; Energy 1
+11.2 A Create at Shipyard: B4c@Fac1 -> S00s2 << 5p
+     Hand[S2p:1p+1e + S1p:1p] + S00[B2p@s3:Shipyard+1p + T1p@u1:1p] = 5p
+     S2p,S1p,T1p->Discard, B2p=>B1p; Energy 0
+11.3 A Upgrade with Grow at Megacademy: C2s@S00s5 => C3s << 2c
+     S2c@Hand:1c + S00[C2c@s1:Academy+2c + B4c@s2:Megacademy] = 3c
+     S2c->Discard, C2c=>C1c, B4c=>B3c, C2s->Fac2
+11.4 A Takeoff: S2m -> S00u1
+11.5 A Draw with Shuffle: S2s,H2s,H2c,S1c, Shuffle, S2p
+11.6 A Restore: C3s=>C4s, B3c=>B4c, HW1s=>HW2s
 
-12. B, Energy 0
-  Play:
-    # invalid: Grow with H2m@Hand:2c+Upgrade (a Supporter gives one Ability) and C2c@S21s4:+2c (overlapped)
-    12a. Upgrade with Grow at Academy: C2m@S21s5 => C3m << 2c
-         Hand[H2m:Upgrade + S2c:1c + S1c:1c] + C2c@S21s4:Academy = 2c
-         H2m,S2c,S1c->Discard, C2c=>C1c, C2m->Fac3
-  Draw with Shuffle: T1p,T1m -> Discard; S1s,T1s,S2p,H2c, Shuffle B.Discard.5, S1c
-  Restore: C1c=>C2c, C3m=>C4m
+12.0 B Energy: 0
+# invalid: Grow with H2m@Hand:2c+Upgrade (a Supporter gives one Ability) and C2c@S21s4:+2c (overlapped)
+12.1 B Upgrade with Grow at Academy: C2m@S21s5 => C3m << 2c
+     Hand[H2m:Upgrade + S2c:1c + S1c:1c] + C2c@S21s4:Academy = 2c
+     H2m,S2c,S1c->Discard, C2c=>C1c, C2m->Fac3
+12.2 B Draw with Shuffle: T1p,T1m -> Discard; S1s,T1s,S2p,H2c, Shuffle, S1c
+12.3 B Restore: C1c=>C2c, C3m=>C4m
 ```
 
 ### Turns 13 to 16
@@ -244,50 +232,46 @@ A starts the [[Hero]] climb: H2s taken off and Grown to H4s at the
 [[Asteroids]] next to S21.
 
 ```text
-13. A, Energy 0
-  Play:
-    # RG5-8: a Supporter from Hand gives its Level for a Prerequisite as its one Ability; A wrote S2s:1s+*1s, C4s gives the *1s
-    13a. Research at Archive: S4p@Lab4 -> Fac4 << 5s *1s *2p
-         Hand[S2s:1s + S2p:*2p] + S00[C4s@s5:+3r+4s+*4s + HW2s@w:Archive+1e + S2m@u1] = 5s *1s *2p
-         S2s,S2p,S2m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 1
-    13b. Takeoff: H2s -> S00u1
-    13c. Upgrade with Grow at Megacademy: H2s@S00u1 => H3c << 2c
-         Hand[S1c:1c + H2c:2c] + B4c@S00s2:Megacademy = 3c
-         S1c,H2c->Discard, B4c=>B3c, H2s->Fac1
-  Draw with Shuffle: S1s,S1p,T1p,S2c, Shuffle A.Discard.4, H2c
-  Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
+13.0 A Energy: 0
+# RG5-8: a Supporter from Hand gives its Level for a Prerequisite as its one Ability; A wrote S2s:1s+*1s, C4s gives the *1s
+13.1 A Research at Archive: S4p@Lab4 -> Fac4 << 5s *1s *2p
+     Hand[S2s:1s + S2p:*2p] + S00[C4s@s5:+3r+4s+*4s + HW2s@w:Archive+1e + S2m@u1] = 5s *1s *2p
+     S2s,S2p,S2m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 1
+13.2 A Takeoff: H2s -> S00u1
+13.3 A Upgrade with Grow at Megacademy: H2s@S00u1 => H3c << 2c
+     Hand[S1c:1c + H2c:2c] + B4c@S00s2:Megacademy = 3c
+     S1c,H2c->Discard, B4c=>B3c, H2s->Fac1
+13.4 A Draw with Shuffle: S1s,S1p,T1p,S2c, Shuffle, H2c
+13.5 A Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
 
-14. B, Energy 0
-  Play:
-    # RG5-9: one Research moves several Cards between Laboratory piles, 1s each
-    14a. Research at Archive: C4c,C4p@Lab4 -> Lab5 << 2s
-         Hand[S1s:1s + T1s:1s] + HW2s@S21w:Archive+1e = 2s
-         S1s,T1s->Discard, HW2s=>HW1s; Energy 1
-  Draw with Shuffle: S2p,H2c,S1c -> Discard; T1m,S2c,T1p,H2m, Shuffle B.Discard.6, S1c
-  Restore: HW1s=>HW2s
+14.0 B Energy: 0
+# RG5-9: one Research moves several Cards between Laboratory piles, 1s each
+14.1 B Research at Archive: C4c,C4p@Lab4 -> Lab5 << 2s
+     Hand[S1s:1s + T1s:1s] + HW2s@S21w:Archive+1e = 2s
+     S1s,T1s->Discard, HW2s=>HW1s; Energy 1
+14.2 B Draw with Shuffle: S2p,H2c,S1c -> Discard; T1m,S2c,T1p,H2m, Shuffle, S1c
+14.3 B Restore: HW1s=>HW2s
 
-15. A, Energy 1
-  Play:
-    15a. Upgrade with Enhance at Shipyard: S1m@S00u4 => S4p << 3p
-         Hand[H2c/1p:Upgrade + S1p:1p+1e + T1p:1p] + B1p@S00s3:Shipyard = 3p
-         H2c,S1p,T1p->Discard, S1m->Fac2; Energy 0
-    15b. Research at Archive: H6s@Lab2 -> Fac1 << 7s *4s *3p
-         S1s@Hand:1s + S00[C4s@s5:+3r+4s+*4s + T1s@u5:1s + S4p@u4:*4p + HW2s@w:Archive+1e] +1e = 7s *4s *3p
-         S1s,T1s,S4p->Discard, C4s=>C3s, HW2s=>HW1s; Energy 0
-    15c. Manage: H3c@S00u1 => H4s << 1c
-         S2c@Hand:1c = 1c; S2c->Discard
-  Draw with Shuffle: S2m,S2p,S1c,S2s, Shuffle A.Discard.5, S2c
-  Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
+15.0 A Energy: 1
+15.1 A Upgrade with Enhance at Shipyard: S1m@S00u4 => S4p << 3p
+     Hand[H2c/1p:Upgrade + S1p:1p+1e + T1p:1p] + B1p@S00s3:Shipyard = 3p
+     H2c,S1p,T1p->Discard, S1m->Fac2; Energy 0
+15.2 A Research at Archive: H6s@Lab2 -> Fac1 << 7s *4s *3p
+     S1s@Hand:1s + S00[C4s@s5:+3r+4s+*4s + T1s@u5:1s + S4p@u4:*4p + HW2s@w:Archive+1e] +1e = 7s *4s *3p
+     S1s,T1s,S4p->Discard, C4s=>C3s, HW2s=>HW1s; Energy 0
+15.3 A Manage: H3c@S00u1 => H4s << 1c
+     S2c@Hand:1c = 1c; S2c->Discard
+15.4 A Draw with Shuffle: S2m,S2p,S1c,S2s, Shuffle, S2c
+15.5 A Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
 
-16. B, Energy 1
-  Play:
-    # invalid claim: H2m@Hand:2m+Explore, a Supporter gives one Ability; read as H2m:Explore
-    16a. Explore with Recon: S21o9 => Asteroids+1 << 2m
-         Hand[H2m:Recon + T1m:1m + S2c/1m:1m] = 2m
-         drawn Asteroids+1 (Price 2) and Space+5 (Price 6), Space+5 back to the bag
-         H2m,T1m,S2c->Discard
-  Draw with Shuffle: T1p,S1c -> Discard; H2c,S1s,T1s,S2p, Shuffle B.Discard.7, S2c
-  Restore: none needed
+16.0 B Energy: 1
+# invalid claim: H2m@Hand:2m+Explore, a Supporter gives one Ability; read as H2m:Explore
+16.1 B Explore with Recon: S21o9 => Asteroids+1r << 2m
+     Hand[H2m:Recon + T1m:1m + S2c/1m:1m] = 2m
+     drawn Asteroids+1r (Price 2) and Space+5r (Price 6), Space+5r back to the bag
+     H2m,T1m,S2c->Discard
+16.2 B Draw with Shuffle: T1p,S1c -> Discard; H2c,S1s,T1s,S2p, Shuffle, S2c
+16.3 B Restore: none needed
 ```
 
 ### Turns 17 to 20
@@ -298,47 +282,43 @@ any [[Class]] starts a [[Research]]. B [[Research]]es C4s and
 [[Grow]]s into it.
 
 ```text
-17. A, Energy 0
-  Play:
-    17a. Upgrade with Grow at Megacademy: H4s@S00u1 => H5p << 3c
-         Hand[S1c:1c + S2c:1c] + S00[C2c@s1:Academy+2c + B4c@s2:Megacademy] = 4c
-         S1c,S2c->Discard, C2c=>C1c, B4c=>B3c, H4s->Fac1
-    17b. Manage: H5p@S00u1 => H6s << 1c
-         S1c/2p@Hand:1c = 1c; S2p->Discard
-    17c. Research at Archive: S4m@Lab4 -> Fac4 << 5s *1c *2m
-         Hand[S2s:1s + S2m:*2m] + S00[C4s@s5:+3r+4s + C1c@s1:*1c + HW2s@w:Archive+1e] = 5s *1c *2m
-         S2s,S2m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 1
-  Draw: S4p,S1s,H2c,S1p,T1p
-  Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
+17.0 A Energy: 0
+17.1 A Upgrade with Grow at Megacademy: H4s@S00u1 => H5p << 3c
+     Hand[S1c:1c + S2c:1c] + S00[C2c@s1:Academy+2c + B4c@s2:Megacademy] = 4c
+     S1c,S2c->Discard, C2c=>C1c, B4c=>B3c, H4s->Fac1
+17.2 A Manage: H5p@S00u1 => H6s << 1c
+     S1c/2p@Hand:1c = 1c; S2p->Discard
+17.3 A Research at Archive: S4m@Lab4 -> Fac4 << 5s *1c *2m
+     Hand[S2s:1s + S2m:*2m] + S00[C4s@s5:+3r+4s + C1c@s1:*1c + HW2s@w:Archive+1e] = 5s *1c *2m
+     S2s,S2m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 1
+17.4 A Draw: S4p,S1s,H2c,S1p,T1p
+17.5 A Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
 
-18. B, Energy 1
-  Play:
-    18a. Research at Archive: C4s@Lab4 -> Fac4 << 5s *2s
-         Hand[S1s:1s+1e + T1s:1s] + S21[C2s@s1:Explore+2s + HW2s@w:Archive+1e] = 5s *2s
-         S1s,T1s->Discard, C2s=>C1s, HW2s=>HW1s; Energy 1
-  Draw with Shuffle: H2c,S2p,S2c -> Discard; S1c,T1m,H2m,T1p, Shuffle B.Discard.8, S2c
-  Restore: C1s=>C2s, HW1s=>HW2s
+18.0 B Energy: 1
+18.1 B Research at Archive: C4s@Lab4 -> Fac4 << 5s *2s
+     Hand[S1s:1s+1e + T1s:1s] + S21[C2s@s1:Explore+2s + HW2s@w:Archive+1e] = 5s *2s
+     S1s,T1s->Discard, C2s=>C1s, HW2s=>HW1s; Energy 1
+18.2 B Draw with Shuffle: H2c,S2p,S2c -> Discard; S1c,T1m,H2m,T1p, Shuffle, S2c
+18.3 B Restore: C1s=>C2s, HW1s=>HW2s
 
-19. A, Energy 1
-  Play:
-    19a. Takeoff: S1s -> S00u4
-    19b. Upgrade with Enhance at Shipyard: S1s@S00u4 => S4m << 3p
-         Hand[H2c/1p:Upgrade + S1p:1p+1e + T1p:1p] + B1p@S00s3:Shipyard = 3p
-         H2c,S1p,T1p->Discard, S1s->Fac2; Energy 0
-    # RG5-10: any Actor from Hand may start any Action; only Manage and Receive take the Starter's Class
-    19c. Research at Archive: H8s@Lab2 -> Fac1 << 9s *4m *4p *6s
-         S4p@Hand:*4p + S00[H6s@u1:4s+*6s + C4s@s5:+3r+4s + S4m@u4:*4m + HW2s@w:Archive+1e+1e] = 9s *4m *4p *6s
-         S4p,H6s,S4m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 0
-  Draw with Shuffle: T1s, Shuffle A.Discard.6, S4p,S2m,S2p,S2s
-  Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
+19.0 A Energy: 1
+19.1 A Takeoff: S1s -> S00u4
+19.2 A Upgrade with Enhance at Shipyard: S1s@S00u4 => S4m << 3p
+     Hand[H2c/1p:Upgrade + S1p:1p+1e + T1p:1p] + B1p@S00s3:Shipyard = 3p
+     H2c,S1p,T1p->Discard, S1s->Fac2; Energy 0
+# RG5-10: any Actor from Hand may start any Action; only Manage and Receive take the Starter's Class
+19.3 A Research at Archive: H8s@Lab2 -> Fac1 << 9s *4m *4p *6s
+     S4p@Hand:*4p + S00[H6s@u1:4s+*6s + C4s@s5:+3r+4s + S4m@u4:*4m + HW2s@w:Archive+1e+1e] = 9s *4m *4p *6s
+     S4p,H6s,S4m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 0
+19.4 A Draw with Shuffle: T1s, Shuffle, S4p,S2m,S2p,S2s
+19.5 A Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
 
-20. B, Energy 1
-  Play:
-    20a. Upgrade with Grow at Academy: C2s@S21s1 => C3s << 2c
-         Hand[H1c/2m:Upgrade + S1c:1c + S2c:1c] + C2c@S21s4:Academy = 2c
-         H2m,S1c,S2c->Discard, C2c=>C1c, C2s->Fac3
-  Draw with Shuffle: T1m,T1p -> Discard; S1s,H2c,S2p,T1s, Shuffle B.Discard.9, T1p
-  Restore: C3s=>C4s, C1c=>C2c
+20.0 B Energy: 1
+20.1 B Upgrade with Grow at Academy: C2s@S21s1 => C3s << 2c
+     Hand[H1c/2m:Upgrade + S1c:1c + S2c:1c] + C2c@S21s4:Academy = 2c
+     H2m,S1c,S2c->Discard, C2c=>C1c, C2s->Fac3
+20.2 B Draw with Shuffle: T1m,T1p -> Discard; S1s,H2c,S2p,T1s, Shuffle, T1p
+20.3 B Restore: C3s=>C4s, C1c=>C2c
 ```
 
 ### Turns 21 to 24
@@ -348,47 +328,43 @@ H6s to H8s, the [[Science]] [[Crown]] on the [[Field]] ([[Turn]] 23).
 B [[Grow]]s C2p into C4p, MegaYard.
 
 ```text
-21. A, Energy 0
-  Play:
-    21a. Research at Archive: S4c@Lab4 -> Lab3, H4c@Lab2 -> Lab3, H4p@Lab2 -> Lab3, H4m@Lab2 -> Lab3 << 4s
-         Hand[S1s/2m:1s + T1s:1s + S3s/4p:2s] + HW2s@S00w:Archive+1e = 4s
-         S2m,T1s,S4p->Discard, HW2s=>HW1s; Energy 1
-    21b. Research at Archive: B4p@Lab1 -> Fac2 << 5s *2p
-         Hand[S2s:1s + S2p:*2p] + S00[C4s@s5:+3r+4s + HW1s@w:Archive] = 5s *2p
-         S2s,S2p->Discard, C4s=>C3s; Energy 1
-  Draw: H2c,H6s,T1p,S1p,S2c
-  Restore: C3s=>C4s, HW1s=>HW2s, B1p=>B2p
+21.0 A Energy: 0
+21.1 A Research at Archive: S4c@Lab4 -> Lab3, H4c@Lab2 -> Lab3, H4p@Lab2 -> Lab3, H4m@Lab2 -> Lab3 << 4s
+     Hand[S1s/2m:1s + T1s:1s + S3s/4p:2s] + HW2s@S00w:Archive+1e = 4s
+     S2m,T1s,S4p->Discard, HW2s=>HW1s; Energy 1
+21.2 A Research at Archive: B4p@Lab1 -> Fac2 << 5s *2p
+     Hand[S2s:1s + S2p:*2p] + S00[C4s@s5:+3r+4s + HW1s@w:Archive] = 5s *2p
+     S2s,S2p->Discard, C4s=>C3s; Energy 1
+21.3 A Draw: H2c,H6s,T1p,S1p,S2c
+21.4 A Restore: C3s=>C4s, HW1s=>HW2s, B1p=>B2p
 
-22. B, Energy 1
-  Play:
-    22a. Research at Archive: C4p@Lab5 -> Fac4 << 5s *2p
-         Hand[S1s:1s + S2p:*2p] + S21[C4s@s1:+3r+4s + HW2s@w:Archive+1e] = 5s *2p
-         S1s,S2p->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
-  Draw with Shuffle: H2c,T1s,T1p -> Discard; S1c,S2c,T1m,H2m, Shuffle B.Discard.10, H2c
-  Restore: C3s=>C4s, HW1s=>HW2s
+22.0 B Energy: 1
+22.1 B Research at Archive: C4p@Lab5 -> Fac4 << 5s *2p
+     Hand[S1s:1s + S2p:*2p] + S21[C4s@s1:+3r+4s + HW2s@w:Archive+1e] = 5s *2p
+     S1s,S2p->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
+22.2 B Draw with Shuffle: H2c,T1s,T1p -> Discard; S1c,S2c,T1m,H2m, Shuffle, H2c
+22.3 B Restore: C3s=>C4s, HW1s=>HW2s
 
-23. A, Energy 1
-  Play:
-    23a. Takeoff: H6s -> S00u1
-    23b. Upgrade with Grow at Megacademy: H6s@S00u1 => H7m << 4c
-         S2c@Hand:1c + S00[C2c@s1:Academy+2c+1e + B4c@s2:Megacademy] = 4c
-         S2c->Discard, C2c=>C1c, B4c=>B3c, H6s->Fac1; Energy 0
-    23c. Manage: H7m@S00u1 => H8s << 1c
-         H2c@Hand:2c = 2c; H2c->Discard
-    23d. Research at Archive: HS6s@Lab5 -> Lab1, HS6p@Lab5 -> Lab1, HS6c@Lab5 -> Lab1, HS6m@Lab5 -> Lab1 << 4s
-         S1p@Hand + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e] = 4s
-         S1p->Discard, C4s=>C3s, HW2s=>HW1s; Energy 1
-    23e. Takeoff: T1p -> S00u4
-  Draw with Shuffle: S1c,S4m, Shuffle A.Discard.7, T1s,S2s,S2m
-  Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
+23.0 A Energy: 1
+23.1 A Takeoff: H6s -> S00u1
+23.2 A Upgrade with Grow at Megacademy: H6s@S00u1 => H7m << 4c
+     S2c@Hand:1c + S00[C2c@s1:Academy+2c+1e + B4c@s2:Megacademy] = 4c
+     S2c->Discard, C2c=>C1c, B4c=>B3c, H6s->Fac1; Energy 0
+23.3 A Manage: H7m@S00u1 => H8s << 1c
+     H2c@Hand:2c = 2c; H2c->Discard
+23.4 A Research at Archive: HS6s@Lab5 -> Lab1, HS6p@Lab5 -> Lab1, HS6c@Lab5 -> Lab1, HS6m@Lab5 -> Lab1 << 4s
+     S1p@Hand + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e] = 4s
+     S1p->Discard, C4s=>C3s, HW2s=>HW1s; Energy 1
+23.5 A Takeoff: T1p -> S00u4
+23.6 A Draw with Shuffle: S1c,S4m, Shuffle, T1s,S2s,S2m
+23.7 A Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
 
-24. B, Energy 2
-  Play:
-    24a. Upgrade with Grow at Academy: C2p@S21s2 => C3p << 2c
-         Hand[H1c/2m:Upgrade + S1c:1c + S2c:1c] + C2c@S21s4:Academy = 2c
-         H2m,S1c,S2c->Discard, C2c=>C1c, C2p->Fac3
-  Draw with Shuffle: T1m,H2c -> Discard; S1s,S2p,T1p,T1s, Shuffle B.Discard.11, H2m
-  Restore: C3p=>C4p, C1c=>C2c
+24.0 B Energy: 2
+24.1 B Upgrade with Grow at Academy: C2p@S21s2 => C3p << 2c
+     Hand[H1c/2m:Upgrade + S1c:1c + S2c:1c] + C2c@S21s4:Academy = 2c
+     H2m,S1c,S2c->Discard, C2c=>C1c, C2p->Fac3
+24.2 B Draw with Shuffle: T1m,H2c -> Discard; S1s,S2p,T1p,T1s, Shuffle, H2m
+24.3 B Restore: C3p=>C4p, C1c=>C2c
 ```
 
 ### Turns 25 to 28
@@ -399,41 +375,37 @@ reach the other: the [[Void]]s around S11 and the [[Hidden]]
 [[Space]]s close every route.
 
 ```text
-25. A, Energy 1
-  Play:
-    25a. Research at Archive: S6m@Lab4 -> Fac4 << 7s *4m *3s
-         Hand[S4m:*4m + S2s:1s + S1s/2m:1s + T1s:1s] + S00[C4s@s5:+3r+4s+*3s + HW2s@w:Archive+1e] = 7s *4m *3s
-         S4m,S2s,S2m,T1s->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
-    25b. Takeoff: S1c -> S00u5
-  Draw: S1p,H2c,S2p,S2c,S4p
-  Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
+25.0 A Energy: 1
+25.1 A Research at Archive: S6m@Lab4 -> Fac4 << 7s *4m *3s
+     Hand[S4m:*4m + S2s:1s + S1s/2m:1s + T1s:1s] + S00[C4s@s5:+3r+4s+*3s + HW2s@w:Archive+1e] = 7s *4m *3s
+     S4m,S2s,S2m,T1s->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
+25.2 A Takeoff: S1c -> S00u5
+25.3 A Draw: S1p,H2c,S2p,S2c,S4p
+25.4 A Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
 
-26. B, Energy 2
-  Play:
-    26a. Research at Archive: S4m@Lab1 -> Fac4 << 5s *1c *2m
-         Hand[S1s:1s + H2m:*2m] + S21[C4s@s1:+3r+4s + C2c@s4:*1c + HW2s@w:Archive+1e] = 5s *1c *2m
-         S1s,H2m->Discard, C4s=>C3s, C2c=>C1c, HW2s=>HW1s; Energy 3
-  Draw with Shuffle: S2p,T1p,T1s -> Discard; S1c,H2c,T1m,S2c, Shuffle B.Discard.12, S1s
-  Restore: C3s=>C4s, C1c=>C2c, HW1s=>HW2s
+26.0 B Energy: 2
+26.1 B Research at Archive: S4m@Lab1 -> Fac4 << 5s *1c *2m
+     Hand[S1s:1s + H2m:*2m] + S21[C4s@s1:+3r+4s + C2c@s4:*1c + HW2s@w:Archive+1e] = 5s *1c *2m
+     S1s,H2m->Discard, C4s=>C3s, C2c=>C1c, HW2s=>HW1s; Energy 3
+26.2 B Draw with Shuffle: S2p,T1p,T1s -> Discard; S1c,H2c,T1m,S2c, Shuffle, S1s
+26.3 B Restore: C3s=>C4s, C1c=>C2c, HW1s=>HW2s
 
-27. A, Energy 2
-  Play:
-    27a. Upgrade with Enhance at Shipyard: S1c@S00u5 => S6m << 4p
-         Hand[H2c/1p:Upgrade + S4p:2p + S1p:1p + S2p:1p] + B2p@S00s3:Shipyard = 4p
-         H2c,S4p,S1p,S2p->Discard, B2p=>B1p, S1c->Fac2
-    27b. Research at Archive: S6p@Lab4 -> Lab3 << 1s
-         S2c@Hand + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e] = 4s
-         S2c->Discard, C4s=>C3s, HW2s=>HW1s; Energy 3
-  Draw with Shuffle: Shuffle A.Discard.8, S4m,S2m,S2c,T1s,S2p
-  Restore: C3s=>C4s, HW1s=>HW2s, B1p=>B2p
+27.0 A Energy: 2
+27.1 A Upgrade with Enhance at Shipyard: S1c@S00u5 => S6m << 4p
+     Hand[H2c/1p:Upgrade + S4p:2p + S1p:1p + S2p:1p] + B2p@S00s3:Shipyard = 4p
+     H2c,S4p,S1p,S2p->Discard, B2p=>B1p, S1c->Fac2
+27.2 A Research at Archive: S6p@Lab4 -> Lab3 << 1s
+     S2c@Hand + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e] = 4s
+     S2c->Discard, C4s=>C3s, HW2s=>HW1s; Energy 3
+27.3 A Draw with Shuffle: Shuffle, S4m,S2m,S2c,T1s,S2p
+27.4 A Restore: C3s=>C4s, HW1s=>HW2s, B1p=>B2p
 
-28. B, Energy 3
-  Play:
-    28a. Upgrade with Enhance at Shipyard: S2m@S21u4 => S4m << 3p
-         H1p/2c@Hand:Upgrade + S21[S1p@u2:1p+1e + B2p@s3:Shipyard+1e] = 3p
-         H2c,S1p->Discard, B2p=>B1p, S2m->Fac3; Energy 1
-  Draw with Shuffle: S1c,T1m,S2c,S1s -> Discard; T1s,S2p,H2m,T1p, Shuffle B.Discard.13, S2c
-  Restore: B1p=>B2p
+28.0 B Energy: 3
+28.1 B Upgrade with Enhance at Shipyard: S2m@S21u4 => S4m << 3p
+     H1p/2c@Hand:Upgrade + S21[S1p@u2:1p+1e + B2p@s3:Shipyard+1e] = 3p
+     H2c,S1p->Discard, B2p=>B1p, S2m->Fac3; Energy 1
+28.2 B Draw with Shuffle: S1c,T1m,S2c,S1s -> Discard; T1s,S2p,H2m,T1p, Shuffle, S2c
+28.3 B Restore: B1p=>B2p
 ```
 
 ### Turns 29 to 32
@@ -443,43 +415,39 @@ A [[Research]]es S8m and [[Enhance]]s S2c into it, the second
 B's first [[Move]], to S11, has no route; S2s goes to S20 instead.
 
 ```text
-29. A, Energy 3
-  Play:
-    29a. Research at Archive: S8m@Lab4 -> Fac4 << 9s *4c *4s *6m
-         Hand[S4m + S1s/2m:1s + T1s:1s] + S00[C4s@s5:+3r+4s+*4s+3e + B4c@s2:*4c + S6m@u5:*6m + HW2s@w:Archive+1e] = 9s *4c *4s *6m
-         S4m,S2m,T1s,S6m->Discard, C4s=>C3s, B4c=>B3c, HW2s=>HW1s; Energy 1
-    29b. Takeoff: S2c -> S00u5
-  Draw with Shuffle: S2p -> Discard; H2c,S4p,S1p,S2s, Shuffle A.Discard.9, S6m
-  Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
+29.0 A Energy: 3
+29.1 A Research at Archive: S8m@Lab4 -> Fac4 << 9s *4c *4s *6m
+     Hand[S4m + S1s/2m:1s + T1s:1s] + S00[C4s@s5:+3r+4s+*4s+3e + B4c@s2:*4c + S6m@u5:*6m + HW2s@w:Archive+1e] = 9s *4c *4s *6m
+     S4m,S2m,T1s,S6m->Discard, C4s=>C3s, B4c=>B3c, HW2s=>HW1s; Energy 1
+29.2 A Takeoff: S2c -> S00u5
+29.3 A Draw with Shuffle: S2p -> Discard; H2c,S4p,S1p,S2s, Shuffle, S6m
+29.4 A Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
 
-30. B, Energy 1
-  Play:
-    30a. Research at Archive: C4c@Lab5 -> Fac4 << 5s *2c
-         Hand[S2c:*2c + T1s:1s] + S21[C4s@s1:+3r+4s + HW2s@w:Archive+1e] = 5s *2c
-         S2c,T1s->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
-  Draw: S2p,H2m,T1p -> Discard; T1m,S1s,S1c,H2c,S1p
-  Restore: C3s=>C4s, HW1s=>HW2s
+30.0 B Energy: 1
+30.1 B Research at Archive: C4c@Lab5 -> Fac4 << 5s *2c
+     Hand[S2c:*2c + T1s:1s] + S21[C4s@s1:+3r+4s + HW2s@w:Archive+1e] = 5s *2c
+     S2c,T1s->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
+30.2 B Draw: S2p,H2m,T1p -> Discard; T1m,S1s,S1c,H2c,S1p
+30.3 B Restore: C3s=>C4s, HW1s=>HW2s
 
-31. A, Energy 1
-  Play:
-    31a. Upgrade with Enhance at Shipyard: S2c@S00u5 => S8m << 5p
-         Hand[H2c/1p:Upgrade + S4p:2p + S1p:1p + S1p/2s:1p] + S00[T1p@u4:1p + B2p@s3:Shipyard] = 5p
-         H2c,S4p,S1p,S2s,T1p->Discard, B2p=>B1p, S2c->Fac2
-    # invalid: Research of HS6m@Lab1 -> Lab4 and HS6c@Lab1 -> Fac3 in one Action
-    # RG5-11: one Research moves one Card to the Factory, or Cards between Laboratory piles, not both
-    31b. Research at Archive: HS6m@Lab1 -> Lab4 << 1s
-         S6m@Hand + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e] = 4s
-         S6m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
-  Draw with Shuffle: S4m,S2p,S2m,T1s, Shuffle A.Discard.10, S4p
-  Restore: C3s=>C4s, HW1s=>HW2s, B1p=>B2p
+31.0 A Energy: 1
+31.1 A Upgrade with Enhance at Shipyard: S2c@S00u5 => S8m << 5p
+     Hand[H2c/1p:Upgrade + S4p:2p + S1p:1p + S1p/2s:1p] + S00[T1p@u4:1p + B2p@s3:Shipyard] = 5p
+     H2c,S4p,S1p,S2s,T1p->Discard, B2p=>B1p, S2c->Fac2
+# invalid: Research of HS6m@Lab1 -> Lab4 and HS6c@Lab1 -> Fac3 in one Action
+# RG5-11: one Research moves one Card to the Factory, or Cards between Laboratory piles, not both
+31.2 A Research at Archive: HS6m@Lab1 -> Lab4 << 1s
+     S6m@Hand + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e] = 4s
+     S6m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 2
+31.3 A Draw with Shuffle: S4m,S2p,S2m,T1s, Shuffle, S4p
+31.4 A Restore: C3s=>C4s, HW1s=>HW2s, B1p=>B2p
 
-32. B, Energy 2
-  Play:
-    # invalid: Move S2s from S21 to S11, no route (S21o11, S21o12 Voids, the rest Hidden)
-    32a. Move: S21[S2s@u1] -> S20[S2s@u1] << 2r
-         S1s@Hand + S2s@S21u1:2r = 2r; S1s->Discard
-  Draw with Shuffle: T1m,S1c,H2c,S1p -> Discard; Shuffle B.Discard.14, T1p,H2c,H2m,S1c,S1p
-  Restore: none needed
+32.0 B Energy: 2
+# invalid: Move S2s from S21 to S11, no route (S21o11, S21o12 Voids, the rest Hidden)
+32.1 B Move: S21[S2s@u1] -> S20[S2s@u1] << 2r
+     S1s@Hand + S2s@S21u1:2r = 2r; S1s->Discard
+32.2 B Draw with Shuffle: T1m,S1c,H2c,S1p -> Discard; Shuffle, T1p,H2c,H2m,S1c,S1p
+32.3 B Restore: none needed
 ```
 
 ### Turns 33 to 36
@@ -490,47 +458,43 @@ S20o11 and costs it S2s and S20. Told of the cap, A turns to
 [[VictoryPoints|Victory points]] on [[Turn]] 35.
 
 ```text
-33. A, Energy 2
-  Play:
-    33a. Research at Archive: HS8p@Lab5 -> Fac3 << 8s *4c *4s *6p
-         Hand[S4m + S1s/2m:1s + T1s:1s] + S00[C4s@s5:+3r+4s+*4s + B4c@s2:*4c + H8s@u1:5s+UnifiedTheory+*6p + HW2s@w:Archive+1e] = 11s *4c *4s *6p
-         S4m,S2m,T1s,H8s->Discard, C4s=>C3s, B4c=>B3c, HW2s=>HW1s; Energy 3
-    33b. Takeoff: S4p -> S00u4
-    33c. Takeoff: S2p -> S00u1
-  Draw: T1p,S6m,H2c,S1p,S2s
-  Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
+33.0 A Energy: 2
+33.1 A Research at Archive: HS8p@Lab5 -> Fac3 << 8s *4c *4s *6p
+     Hand[S4m + S1s/2m:1s + T1s:1s] + S00[C4s@s5:+3r+4s+*4s + B4c@s2:*4c + H8s@u1:5s+UnifiedTheory+*6p + HW2s@w:Archive+1e] = 11s *4c *4s *6p
+     S4m,S2m,T1s,H8s->Discard, C4s=>C3s, B4c=>B3c, HW2s=>HW1s; Energy 3
+33.2 A Takeoff: S4p -> S00u4
+33.3 A Takeoff: S2p -> S00u1
+33.4 A Draw: T1p,S6m,H2c,S1p,S2s
+33.5 A Restore: C3s=>C4s, HW1s=>HW2s, B3c=>B4c
 
-34. B, Energy 2
-  Play:
-    # invalid: Explore with a remote S21 Group of Range 1 (C4s has Range 0, its +3r adds only in a Move), Distance at least 2
-    34a. Explore with Survey: S20o11 => Space+1 << 2s
-         H2m@Hand:Explore + S2s@S20u1:1s+Explore+1e = 2s
-         drawn Space+1 (Price 2) and BlackHole+6 (Price 8), BlackHole+6 back to the bag
-         H2m,S2s->Discard; Energy 1
-    34b. Takeoff: S1p -> S21u1
-    34c. Takeoff: S1c -> S21u2
-  Draw: T1p,H2c -> Discard; S2p,S2c,T1s,S1s,T1m
-  Restore: none needed
+34.0 B Energy: 2
+# invalid: Explore with a remote S21 Group of Range 1 (C4s has Range 0, its +3r adds only in a Move), Distance at least 2
+34.1 B Explore with Survey: S20o11 => Space+1r << 2s
+     H2m@Hand:Explore + S2s@S20u1:1s+Explore+1e = 2s
+     drawn Space+1r (Price 2) and BlackHole+6r (Price 8), BlackHole+6r back to the bag
+     H2m,S2s->Discard; Energy 1
+34.2 B Takeoff: S1p -> S21u1
+34.3 B Takeoff: S1c -> S21u2
+34.4 B Draw: T1p,H2c -> Discard; S2p,S2c,T1s,S1s,T1m
+34.5 B Restore: none needed
 
-35. A, Energy 3
-  Play:
-    35a. Research at Archive: HS6c@Lab1 -> Lab4 << 1s
-         S2s@Hand:1s + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e + T1c@u2 + T1m@u3] = 5s
-         S2s,T1c,T1m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 4
-    35b. Manage: H6s@Fac1 -> Fac4 << 1c
-         S0c/1p@Hand:0c + C2c@S00s1:Academy+2c = 2c; S1p->Discard, C2c=>C1c
-    35c. Takeoff: H2c -> S00u2
-    35d. Takeoff: T1p -> S00u3
-  Draw with Shuffle: S6m -> Discard; Shuffle A.Discard.11, T1m,T1c,T1s,S6m,S2s
-  Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
+35.0 A Energy: 3
+35.1 A Research at Archive: HS6c@Lab1 -> Lab4 << 1s
+     S2s@Hand:1s + S00[C4s@s5:+3r+4s + HW2s@w:Archive+1e + T1c@u2 + T1m@u3] = 5s
+     S2s,T1c,T1m->Discard, C4s=>C3s, HW2s=>HW1s; Energy 4
+35.2 A Manage: H6s@Fac1 -> Fac4 << 1c
+     S0c/1p@Hand:0c + C2c@S00s1:Academy+2c = 2c; S1p->Discard, C2c=>C1c
+35.3 A Takeoff: H2c -> S00u2
+35.4 A Takeoff: T1p -> S00u3
+35.5 A Draw with Shuffle: S6m -> Discard; Shuffle, T1m,T1c,T1s,S6m,S2s
+35.6 A Restore: C3s=>C4s, HW1s=>HW2s, C1c=>C2c
 
-36. B, Energy 1
-  Play:
-    36a. Research at Archive: H4m@Lab2 -> Fac1 << 5s *1p *2m
-         Hand[S1s:1s + S2p:*1p] + S21[C4s@s1:+3r+4s + C4m@s5:*2m + HW2s@w:Archive+1e] = 5s *1p *2m
-         S1s,S2p->Discard, C4s=>C3s, C4m=>C3m, HW2s=>HW1s; Energy 2
-  Draw with Shuffle: S2c,T1s,T1m -> Discard; Shuffle B.Discard.15, T1p,H2m,T1s,S2p,S2c
-  Restore: C3s=>C4s, C3m=>C4m, HW1s=>HW2s
+36.0 B Energy: 1
+36.1 B Research at Archive: H4m@Lab2 -> Fac1 << 5s *1p *2m
+     Hand[S1s:1s + S2p:*1p] + S21[C4s@s1:+3r+4s + C4m@s5:*2m + HW2s@w:Archive+1e] = 5s *1p *2m
+     S1s,S2p->Discard, C4s=>C3s, C4m=>C3m, HW2s=>HW1s; Energy 2
+36.2 B Draw with Shuffle: S2c,T1s,T1m -> Discard; Shuffle, T1p,H2m,T1s,S2p,S2c
+36.3 B Restore: C3s=>C4s, C3m=>C4m, HW1s=>HW2s
 ```
 
 ### Turns 37 to 40
@@ -540,52 +504,48 @@ H8s off again on [[Turn]] 39, +16 [[VictoryPoints|Victory points]]. B,
 out of reach, can only take off a [[Hero]]. A wins 27-20 at the cap.
 
 ```text
-37. A, Energy 4
-  Play:
-    37a. Upgrade with Grow at Megacademy: H2c@S00u2 => H3c << 2c
-         S6m@Hand + S00[C2c@s1:Academy+2c + B4c@s2:Megacademy] = 2c
-         S6m->Discard, C2c=>C1c, B4c=>B3c, H2c->Fac1
-    37b. Receive: +1e
-         S2s@Hand:1s + HW2s@S00w:Archive+1e = +1e; S2s->Discard, HW2s=>HW1s; Energy 5
-  Draw with Shuffle: T1m,T1c,T1s -> Discard; S1p,S2m,S4m,H8s, Shuffle A.Discard.12, T1c
-  Restore: C1c=>C2c, B3c=>B4c, HW1s=>HW2s
+37.0 A Energy: 4
+37.1 A Upgrade with Grow at Megacademy: H2c@S00u2 => H3c << 2c
+     S6m@Hand + S00[C2c@s1:Academy+2c + B4c@s2:Megacademy] = 2c
+     S6m->Discard, C2c=>C1c, B4c=>B3c, H2c->Fac1
+37.2 A Receive: +1e
+     S2s@Hand:1s + HW2s@S00w:Archive+1e = +1e; S2s->Discard, HW2s=>HW1s; Energy 5
+37.3 A Draw with Shuffle: T1m,T1c,T1s -> Discard; S1p,S2m,S4m,H8s, Shuffle, T1c
+37.4 A Restore: C1c=>C2c, B3c=>B4c, HW1s=>HW2s
 
-38. B, Energy 2
-  Play:
-    38a. Move: S21[S4m@u4 + S1m@u5] -> S20[S4m@u1 + S1m@u2] << 2r
-         S2p@Hand + S21[S4m@u4:4r + S1m@u5:1r] = 5r; S2p->Discard
-    38b. Takeoff: H2m -> S21u4
-  Draw with Shuffle: T1p,T1s,S2c -> Discard; S1s,H2c,T1m,S2s, Shuffle B.Discard.16, T1p
-  Restore: none needed
+38.0 B Energy: 2
+38.1 B Move: S21[S4m@u4 + S1m@u5] -> S20[S4m@u1 + S1m@u2] << 2r
+     S2p@Hand + S21[S4m@u4:4r + S1m@u5:1r] = 5r; S2p->Discard
+38.2 B Takeoff: H2m -> S21u4
+38.3 B Draw with Shuffle: T1p,T1s,S2c -> Discard; S1s,H2c,T1m,S2s, Shuffle, T1p
+38.4 B Restore: none needed
 
-39. A, Energy 5
-  Play:
-    39a. Create at Academy: HS8p@Fac3 -> S00s4, first as a Social Card << 8c
-         Hand[S3c/4m:2c+1e + T1c:1c] + C2c@S00s1:Academy+2c+2e = 8c
-         S4m,T1c->Discard, C2c=>C1c; Energy 2
-    39b. Create at Shipyard: HS8p@Fac3 -> S00s4, then as an Industrial Card, HS8p built << 7p
-         S1p@Hand:1p + S00[S2p@u1:1p + T1p@u3:1p + S4p@u4:2p+2e + B2p@s3:Shipyard] = 7p
-         S1p,S2p,T1p,S4p->Discard, B2p=>B1p; Energy 0
-    39c. Takeoff: H8s -> S00u1
-    39d. Takeoff: S2m -> S00u3
-  Check: no achievement (A provides 8m S8m, 8s H8s, 8p HS8p, no 8c)
-  Draw with Shuffle: T1m,S2s,T1s,S6m, Shuffle A.Discard.13, S2p
-  Restore: C1c=>C2c, B1p=>B2p
+39.0 A Energy: 5
+39.1 A Create at Academy: HS8p@Fac3 -> S00s4, first as a Social Card << 8c
+     Hand[S3c/4m:2c+1e + T1c:1c] + C2c@S00s1:Academy+2c+2e = 8c
+     S4m,T1c->Discard, C2c=>C1c; Energy 2
+39.2 A Create at Shipyard: HS8p@Fac3 -> S00s4, then as an Industrial Card, HS8p built << 7p
+     S1p@Hand:1p + S00[S2p@u1:1p + T1p@u3:1p + S4p@u4:2p+2e + B2p@s3:Shipyard] = 7p
+     S1p,S2p,T1p,S4p->Discard, B2p=>B1p; Energy 0
+39.3 A Takeoff: H8s -> S00u1
+39.4 A Takeoff: S2m -> S00u3
+39.5 A Check: no achievement (A provides 8m S8m, 8s H8s, 8p HS8p, no 8c)
+39.6 A Draw with Shuffle: T1m,S2s,T1s,S6m, Shuffle, S2p
+39.7 A Restore: C1c=>C2c, B1p=>B2p
 
-40. B, Energy 2
-  Play:
-    40a. Takeoff: H2c -> S21u5
-  Check: no achievement
-  Draw with Shuffle: S1s,T1m,S2s,T1p -> Discard; S2c,T1s,S2p, Shuffle B.Discard.17, S2s,T1p
-  Restore: none needed
+40.0 B Energy: 2
+40.1 B Takeoff: H2c -> S21u5
+40.2 B Check: no achievement
+40.3 B Draw with Shuffle: S1s,T1m,S2s,T1p -> Discard; S2c,T1s,S2p, Shuffle, S2s,T1p
+40.4 B Restore: none needed
 ```
 
 ## Result
 
 ```text
-Cap: 40 Turns, the game ends as at Twilight. No achievement on either side (Goal.md 6.2):
-Victory points: A 27 (C2c 2, C4s 4, HW2s 2, H3c 3, H8s 8, HS8p 8), B 20 (C4s 4, C4p 4, C2c 2, C4m 4, HW2s 2, H2m 2, H2c 2)
-Result: A wins 27-20
+# Cap: 40 Turns, the game ends as at Twilight. No achievement on either side (Goal.md 6.2):
+# Victory points: A 27 (C2c 2, C4s 4, HW2s 2, H3c 3, H8s 8, HS8p 8), B 20 (C4s 4, C4p 4, C2c 2, C4m 4, HW2s 2, H2m 2, H2c 2)
+40.5 B Result: A wins 27-20
 ```
 
 ## Rulings
