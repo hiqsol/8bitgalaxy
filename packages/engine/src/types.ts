@@ -269,6 +269,8 @@ export type Move =
 
 export interface LogEntry {
   turn: number;
+  /** the play of the Turn the entry belongs to, none for the Turn itself: Restore, Draw, the result */
+  play?: number;
   player: PlayerId;
   text: string;
 }

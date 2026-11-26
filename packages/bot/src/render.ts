@@ -3,21 +3,21 @@ import {
   type Ability,
   actingPlayer,
   abilityLabel,
-  type Card,
   cardDef,
+  cardNote,
   controller,
   distances,
+  entryNumber,
   type EndDef,
   immediateTechs,
   isUnknown,
+  LETTER,
   type Klass,
   type PlayerId,
   restorable,
   scenario,
   type View,
 } from '@8bitgalaxy/engine';
-
-const LETTER: Record<string, string> = { Ship: 'S', Hero: 'H', Base: 'B', Colony: 'C', Hyperstructure: 'HS', Tool: 'T' };
 
 const abilities = (list: Ability[], klass: Klass) =>
   list.map((a) => (a.kind === 'tech' ? abilityLabel(a) : abilityLabel(a, klass).replace(/[MCPS]$/, (k) => k.toLowerCase()))).join(' ') || '-';
@@ -35,22 +35,6 @@ export function spec(def: string): string {
   return `${def}: ${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${abilities([...d.strong.primary], d.strong.klass)} | ${abilities(d.strong.secondary, d.strong.klass)} / ${abilities(d.weak.primary, d.weak.klass)} | ${abilities(d.weak.secondary, d.weak.klass)}${pre}`;
 }
 
-/** Notation of a card as it lies: `S2m`, `C1c/2c Damaged`, `hidden Unit` */
-export function short(c: Card | undefined): string {
-  if (!c) return '?';
-  if (isUnknown(c.def)) return c.def === '?Unit' ? 'hidden Unit' : 'hidden Structure';
-  const d = cardDef(c.def);
-  const up = d[c.end];
-  const other = d[c.end === 'strong' ? 'weak' : 'strong'];
-  // a World is a Colony in the engine, see HOME_WORLD in scenario.ts
-  const letter = d.id.startsWith('World') ? 'W' : LETTER[d.type];
-  let s = `${letter}${up.level}${up.klass.toLowerCase()}`;
-  if (c.end === 'weak') s += `/${other.level}${other.klass.toLowerCase()}`;
-  if (c.face === 'damaged') s += ' Damaged';
-  if (c.face === 'hidden') s += ' Hidden';
-  return s;
-}
-
 export function render(v: View): string {
   const me = v.viewer as PlayerId;
   const rival = v.players.find((p) => p.id !== me)!.id;
@@ -61,7 +45,7 @@ export function render(v: View): string {
     if (!uid) return '.';
     const c = v.cards[uid];
     if (!isUnknown(c.def)) defs.add(c.def);
-    return `${uid}=${short(c)}${c.owner === me ? '' : c.owner === scenario.GALAXY ? '(G)' : '(R)'}`;
+    return `${uid}=${cardNote(c)}${c.owner === me ? '' : c.owner === scenario.GALAXY ? '(G)' : '(R)'}`;
   };
 
   const homeOf = (p: PlayerId) => Object.values(v.stars).find((s) => s.home === p)?.id;
@@ -138,7 +122,7 @@ export function render(v: View): string {
   }
 
   out.push('', '## Log (last 20)');
-  for (const l of v.log.slice(-20)) out.push(`  T${l.turn} ${name(l.player)}: ${l.text}`);
+  for (const l of v.log.slice(-20)) out.push(`  ${entryNumber(l)} ${name(l.player)} ${l.text}`);
 
   out.push('', '## Cards: Type Level+Extra Class, Primary | Secondary of the strong End / of the weak End');
   for (const d of [...defs].sort()) out.push(`  ${spec(d)}`);

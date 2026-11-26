@@ -8,6 +8,7 @@ import {
   createGame,
   controller,
   distance,
+  entryNumber,
   locate,
   offeredActions,
   restorable,
@@ -140,6 +141,7 @@ describe('turn', () => {
     s = ok(s, 'p1', { type: 'takeoff', card: ship, star: '21', end: 'weak' });
     expect(locate(s, ship)).toEqual({ zone: 'slot', star: '21', row: 'units', index: 0 });
     expect(s.cards[ship].end).toBe('weak');
+    expect(s.log.at(-1)).toEqual({ turn: 1, play: 1, player: 'p1', text: 'Takeoff S1s/2m -> S21u1' });
   });
 
   it('a Tool takes off only as Cargo of a Ship whose Class handles it', () => {
@@ -157,6 +159,19 @@ describe('turn', () => {
     expect(locate(s, freighter)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 0 });
     expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 1 });
     expect(s.turn.played).toBe(1);
+  });
+
+  it('the log numbers each play of the Turn, the Turn itself has no play number', () => {
+    let s = game();
+    clearHands(s);
+    const a = toHand(s, 'p1', 'Ship 2M');
+    const b = toHand(s, 'p1', 'Ship 2C');
+    s.cards[uid(s, 'p1', 'Base 2P')].end = 'weak';
+    s = ok(s, 'p1', { type: 'takeoff', card: a, star: '21', end: 'strong' });
+    s = ok(s, 'p1', { type: 'takeoff', card: b, star: '21', end: 'strong' });
+    s = ok(s, 'p1', { type: 'endTurn' });
+    const entries = s.log.filter((l) => l.turn === 1).map((l) => `${entryNumber(l)} ${l.text}`);
+    expect(entries).toEqual(['1 starts', '1.1 Takeoff S2m -> S21u1', '1.2 Takeoff S2c -> S21u2', '1 Restore B1p/2p@S21s5 => B2p']);
   });
 
   it("a player can't pass, the end of Turn restores, earns, discards and draws", () => {
@@ -573,8 +588,8 @@ describe('Combat', () => {
     s = ok(s, 'p2', { type: 'combatPass' });
     s = ok(s, 'p1', { type: 'combatPass' });
     expect(s.combat).toBeNull();
-    expect(s.log.some((l) => /destroyed/.test(l.text))).toBe(false); // a wreck stays, see [[Combat]] 11
-    expect(s.log.some((l) => /attack 1, defense 1, Bob wins/.test(l.text))).toBe(true);
+    expect(s.log.some((l) => /^Destroy/.test(l.text))).toBe(false); // a wreck stays, see [[Combat]] 11
+    expect(s.log.some((l) => l.player === 'p2' && /^Total: 1m against 1d at S\d+, wins, Advantage 0$/.test(l.text))).toBe(true);
     expect(s.cards[f.ship].face).toBe('damaged');
     expect(cardController(s, f.ship)).toBeNull();
   });
@@ -757,7 +772,7 @@ describe('more rules', () => {
     const hero = toHand(s, 'p2', 'Hero 4M'); // strong: Stealth
     s.turn.player = 'p2';
     s = ok(s, 'p2', { type: 'takeoff', card: hero, star: '00', end: 'strong', hidden: true });
-    expect(s.log.at(-1)!.text).toBe('takes off a hidden card at 00');
+    expect(s.log.at(-1)!.text).toBe('Takeoff Hidden Unit -> S00u1');
     expect(viewFor(s, 'p1').cards[hero].def).toBe('?Unit');
     // Ann explores it from 01 next to 00
     s.turn.player = 'p1';

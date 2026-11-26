@@ -17,6 +17,7 @@ import {
 import { endOf, isActor, typeOf } from './cards';
 import { check } from './errors';
 import { distance } from './field';
+import { groupNote, noteAt, placeNote } from './notation';
 import { abilitiesInUse, plusOf, type Pool, powerOf } from './pool';
 import { checkGoals } from './turn';
 import type { ActionDecl, Combat, CombatEntry, PlayerId, State } from './types';
@@ -69,7 +70,8 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     passes: 0,
     phase: 'commit',
   };
-  log(state, `attacks ${decl.destination} from ${decl.source}`, player);
+  const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
+  log(state, `Attack ${groupNote(state, decl.source, attackers)} -> ${groupNote(state, target.id, defenders.map((c) => c.uid))}`, player);
 }
 
 function requireToAct(state: State, player: PlayerId, phase: Combat['phase']): Combat {
@@ -111,7 +113,8 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
   combat.entries.push(entry);
   combat.passes = 0;
   combat.toAct = other(combat, player);
-  log(state, entry.secret ? 'adds a card face down' : `adds ${publicName(state, move.card)}`, player);
+  // a Hand supporter is an Actor committed face down
+  log(state, `adds ${entry.secret ? 'Hidden Unit@Hand' : noteAt(state, move.card, player)}`, player);
 }
 
 export function combatPass(state: State, player: PlayerId): void {
@@ -194,7 +197,7 @@ function resolveCombat(state: State): void {
   const winner = attack > defense ? combat.attacker : combat.defender;
   const advantage = Math.abs(attack - defense);
   combat.result = { winner, attack, defense, advantage };
-  log(state, `Combat at ${combat.target}: attack ${attack}, defense ${defense}, ${state.players.find((p) => p.id === winner)!.name} wins`, winner);
+  log(state, `Total: ${attack}m against ${defense}d at S${combat.target}, wins, Advantage ${advantage}`, winner);
   const savable = combat.entries.filter((e) => e.side === winner && e.mode === 'direct' && level(state, e.card) <= advantage);
   if (savable.length) {
     combat.phase = 'save';
@@ -254,10 +257,11 @@ export function damage(state: State, uid: string): void {
 /** [[Destroyed]]: to the top of the faction's Factory pile of its Type */
 export function destroy(state: State, uid: string): void {
   const c = card(state, uid);
+  const before = noteAt(state, uid, c.owner);
   const pile = state.homes[c.owner].factory.findIndex((p) => p.type === typeOf(c));
   moveCard(state, uid, { zone: 'factory', player: c.owner, pile });
   c.face = 'front';
   c.end = 'strong';
   delete c.known;
-  log(state, `${c.def} is destroyed`, c.owner);
+  log(state, `Destroy ${before} -> ${placeNote(state, locate(state, uid), c.owner)}`, c.owner);
 }

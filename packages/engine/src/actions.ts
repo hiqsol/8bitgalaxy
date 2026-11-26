@@ -21,6 +21,7 @@ import { carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isSocialType,
 import { startCombat } from './combat';
 import { check } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
+import { groupNote, noteAt, placeNote, publicNote, tileNote, tileSpec } from './notation';
 import { buildPool, type Contribution, contribution, hasTech, type Pool } from './pool';
 import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Prerequisite, State } from './types';
 
@@ -111,6 +112,8 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
     startCombat(state, player, decl, pool);
     return;
   }
+  // the resolver logs the play under its number
+  state.turn.played++;
   const keep = RESOLVERS[decl.kind](state, player, decl, pool);
   finishAction(state, player, decl, pool, keep);
 }
@@ -136,7 +139,6 @@ function finishAction(state: State, player: PlayerId, decl: ActionDecl, pool: Po
     if (decl.kind !== 'move') revealOnField(state, c.card);
     deplete(state, c.card);
   }
-  state.turn.played++;
 }
 
 function revealOnField(state: State, uid: string): void {
@@ -222,6 +224,7 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   }
 
   const travellers = [...movers.map((m) => m.card), ...cargo];
+  const from = groupNote(state, decl.source, travellers);
   // the move works on a copy of the state: a failed check leaves nothing half done
   for (const uid of travellers) remove(state, uid);
   for (const uid of travellers) {
@@ -230,7 +233,7 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     check(index >= 0, `no free ${row === 'units' ? 'Unit' : 'Structure'} Slot at ${dest.id} for ${publicName(state, uid)}`);
     place(state, uid, { zone: 'slot', star: dest.id, row, index });
   }
-  log(state, `moves ${travellers.map((uid) => publicName(state, uid)).join(', ')} from ${decl.source} to ${dest.id}`, player);
+  log(state, `Move ${from} -> ${groupNote(state, dest.id, travellers)}`, player);
   return new Set(travellers);
 }
 
@@ -275,12 +278,13 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
 
   if (t.kind === 'tile') {
     (state.stars[t.id] ?? state.spaces[t.id]).revealed = true;
-    log(state, `explores ${state.stars[t.id] ? `Star ${t.id}: ${state.stars[t.id].def.name}` : `Space ${t.id}`}`, player);
+    log(state, `Explore ${tileNote(t.id)} => ${tileSpec(state, t.id)}`, player);
   } else {
     const c = card(state, t.card);
+    const hidden = noteAt(state, t.card, player);
     if (t.reveal) c.face = 'front';
     else c.known = [...new Set([...(c.known ?? []), player])];
-    log(state, t.reveal ? `explores and reveals ${c.def}` : 'explores a hidden card', player);
+    log(state, t.reveal ? `Explore ${hidden} => ${publicNote(state, t.card)}` : `Explore ${hidden}`, player);
   }
   return new Set();
 }
@@ -317,14 +321,16 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
   if (r.toLab !== undefined) {
     check(home.laboratory[r.toLab] && r.toLab !== r.pile, 'select another Laboratory pile');
     requirePower(pool, 'S', 1, 'Moving a card between Laboratory piles');
+    const from = noteAt(state, uid, player);
     moveCard(state, uid, { zone: 'laboratory', player, pile: r.toLab });
-    log(state, `shifts ${def.id} in the Laboratory`, player);
+    log(state, `Research ${from} -> Lab${r.toLab + 1}`, player);
   } else {
     check(matchPrerequisites(def.prerequisites, pool.contributions), `${def.id} needs ${def.prerequisites.map((p) => p.level + p.klass).join(', ')} from separate participants`);
     requirePower(pool, 'S', costOf(def), `Research of ${def.id}`);
     const to = home.factory.findIndex((p) => p.type === def.type);
+    const from = noteAt(state, uid, player);
     moveCard(state, uid, { zone: 'factory', player, pile: to });
-    log(state, `researches ${def.id}`, player);
+    log(state, `Research ${from} -> Fac${to + 1}`, player);
   }
   return new Set();
 }
@@ -359,6 +365,8 @@ function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: P
 
   const index = freeSlot(dest, 'structures', decl.slots?.[colony.uid]);
   check(index >= 0, `the Slot at ${star} is taken`);
+  const from = noteAt(state, colony.uid, player);
+  const settlerFrom = noteAt(state, settler, player);
   remove(state, colony.uid);
   colony.face = 'front';
   colony.end = 'strong';
@@ -367,7 +375,7 @@ function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: P
   const to = state.homes[player].factory.findIndex((p) => p.type === 'Ship');
   moveCard(state, settler, { zone: 'factory', player, pile: to });
   ship.end = 'strong';
-  log(state, `settles ${ship.def} into ${colony.def} at ${star}`, player);
+  log(state, `Create with Settle ${from} -> ${placeNote(state, locate(state, colony.uid), player)}, ${settlerFrom} -> Fac${to + 1}`, player);
   return new Set([settler]);
 }
 
@@ -404,7 +412,9 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
   }
   checkGroups(state, pool, decl.destination, routeRules(state, player, pool, false));
 
-  for (const c of cards) {
+  const created: string[] = [];
+  for (const [i, c] of cards.entries()) {
+    const from = publicNote(state, c.uid, `Fac${piles[i] + 1}`);
     remove(state, c.uid);
     c.face = 'front';
     c.end = 'strong';
@@ -416,8 +426,9 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     } else {
       place(state, c.uid, { zone: 'discard', player });
     }
+    created.push(`${from} -> ${placeNote(state, locate(state, c.uid), player)}`);
   }
-  log(state, `creates ${cards.map((c) => c.def).join(', ')}${structures ? ` at ${decl.destination}` : ''}`, player);
+  log(state, `Create ${created.join(', ')}`, player);
   return new Set();
 }
 
@@ -451,6 +462,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const oldTo = u.oldTo ?? state.homes[player].factory.findIndex((p) => p.type === typeOf(old));
   check(state.homes[player].factory[oldTo], 'select a Factory pile for the old card');
 
+  const before = noteAt(state, old.uid, player);
   remove(state, fresh.uid);
   remove(state, old.uid);
   place(state, fresh.uid, oldLoc);
@@ -459,7 +471,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   place(state, old.uid, { zone: 'factory', player, pile: oldTo });
   old.face = 'front';
   old.end = 'strong';
-  log(state, `upgrades ${old.def} to ${fresh.def}`, player);
+  log(state, `Upgrade ${before} => ${publicNote(state, fresh.uid)}, ${publicNote(state, old.uid)} -> Fac${oldTo + 1}`, player);
   return new Set();
 }
 
@@ -478,15 +490,16 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   requireHub(state, decl.source, player, hub);
   requireBuildPower(pool, typeOf(target), endOf(target).level, 'Recover');
   checkGroups(state, pool, decl.destination, routeRules(state, player, pool, false));
+  const before = noteAt(state, uid, player);
   target.face = 'front';
   // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[Recover]] 5
   if (target.owner !== player) {
     target.owner = player;
     if (isActor(target)) moveCard(state, uid, { zone: 'history', player });
-    log(state, `recovers the rival ${target.def} at ${star}${isActor(target) ? ' into History' : ''}`, player);
+    log(state, `Recover ${before} ${isActor(target) ? '-> History' : `=> ${publicNote(state, uid)}, stolen`}`, player);
     return new Set();
   }
-  log(state, `recovers ${target.def} at ${star}`, player);
+  log(state, `Recover ${before} => ${publicNote(state, uid)}`, player);
   return new Set();
 }
 
@@ -529,15 +542,16 @@ function manageOne(
     // a rival card is let in by the cost check above
     check(c.face === 'front' && cardController(state, op.card) !== null, 'manage a face up card');
     allowed(typeOf(c));
+    const before = noteAt(state, op.card, player);
     if (op.op === 'rotate') {
       c.end = c.end === 'strong' ? 'weak' : 'strong';
-      log(state, `rotates ${c.def} to its ${c.end} End`, player);
+      log(state, `Manage ${before} => ${publicNote(state, op.card)}`, player);
     } else {
       check(isStructure(c), 'only Structures shift between Slots, Actors Move');
       const star = state.stars[decl.destination];
       check(star.structures[op.slot] === null, 'the Slot is taken');
       moveCard(state, op.card, { zone: 'slot', star: star.id, row: 'structures', index: op.slot });
-      log(state, `shifts ${c.def} at ${star.id}`, player);
+      log(state, `Manage ${before} -> ${placeNote(state, locate(state, op.card), player)}`, player);
     }
     return;
   }
@@ -548,6 +562,7 @@ function manageOne(
   const type = typeOf(card(state, uid));
   allowed(type);
   requireHub(state, decl.destination, player, hubTech(type));
+  const before = noteAt(state, uid, player);
   moveCard(state, uid, { zone, player, pile: op.to });
-  log(state, `shifts ${card(state, uid).def} in the ${zone === 'factory' ? 'Factory' : 'Laboratory'}`, player);
+  log(state, `Manage ${before} -> ${placeNote(state, locate(state, uid), player)}`, player);
 }

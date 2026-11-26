@@ -7,6 +7,7 @@ export { buildPool, contribution, type Contribution, isFieldStarter, type Pool }
 export { actingPlayer, discardable, IMMEDIATE, immediateTechs } from './immediate';
 export * from './board';
 export * from './cards';
+export * from './notation';
 export { distance, distances, neighbours, starCenter } from './field';
 export { combatTotals, attackOf, defenseOf } from './combat';
 export { culturePoints, hasLeader, restorable, topLevels } from './turn';

@@ -1,48 +1,48 @@
 // Table moves: anything a player could do by hand, for what the engine doesn't cover yet.
 // Every one is logged, so both players see it.
-import { card, log, moveCard, publicName } from './board';
+import { card, log, moveCard } from './board';
 import { check } from './errors';
-import type { Location, ManualOp, PlayerId, State } from './types';
-
-const where = (to: Location) => ('star' in to ? `${to.star}` : `${to.player} ${to.zone}`);
+import { noteAt, placeNote, publicNote, tileNote, tileSpec } from './notation';
+import type { ManualOp, PlayerId, State } from './types';
 
 export function manual(state: State, player: PlayerId, op: ManualOp): void {
   switch (op.op) {
     case 'moveCard': {
-      const name = publicName(state, op.card);
+      const from = noteAt(state, op.card, player);
       moveCard(state, op.card, op.to);
-      log(state, `manual: moves ${name} to ${where(op.to)}`, player);
+      log(state, `Table ${from} -> ${placeNote(state, op.to, player)}`, player);
       return;
     }
     case 'setFace': {
-      const c = card(state, op.card);
-      c.face = op.face;
-      log(state, `manual: turns ${c.face === 'hidden' ? 'a card' : c.def} ${op.face}`, player);
+      const before = noteAt(state, op.card, player);
+      card(state, op.card).face = op.face;
+      log(state, `Table ${before} => ${publicNote(state, op.card)}`, player);
       return;
     }
     case 'setEnd': {
-      const c = card(state, op.card);
-      c.end = op.end;
-      log(state, `manual: rotates ${publicName(state, op.card)} to its ${op.end} End`, player);
+      const before = noteAt(state, op.card, player);
+      card(state, op.card).end = op.end;
+      log(state, `Table ${before} => ${publicNote(state, op.card)}`, player);
       return;
     }
     case 'revealTile': {
       const tile = state.stars[op.id] ?? state.spaces[op.id];
       check(tile, 'unknown tile');
       tile.revealed = true;
-      log(state, `manual: reveals ${op.id}`, player);
+      log(state, `Table ${tileNote(op.id)} => ${tileSpec(state, op.id)}`, player);
       return;
     }
     case 'pass':
       check(state.turn.player === player, 'pass at your own Turn');
       state.turn.played++;
-      log(state, 'manual: finds no legal play and passes', player);
+      log(state, 'Pass: no legal play', player);
       return;
     case 'energy': {
       const home = state.homes[op.player];
       check(home && home.energy + op.delta >= 0, 'Energy can not be negative');
       home.energy += op.delta;
-      log(state, `manual: ${op.delta > 0 ? 'adds' : 'removes'} ${Math.abs(op.delta)} Energy of ${op.player}`, player);
+      const whose = op.player === player ? '' : ` ${state.players.find((p) => p.id === op.player)?.name ?? op.player}`;
+      log(state, `Table ${op.delta > 0 ? '+' : '-'}${Math.abs(op.delta)}e${whose}`, player);
       return;
     }
   }

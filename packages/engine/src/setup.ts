@@ -42,7 +42,7 @@ export function createGame(options: GameOptions): State {
   const first = options.first ?? state.players[randomInt(state, state.players.length)].id;
   state.turn.player = first;
   for (const p of state.players) drawCards(state, p.id, p.id === first ? START.firstHand : START.handSize);
-  log(state, `${state.players.find((p) => p.id === first)!.name} starts`, first);
+  log(state, 'starts', first, 0);
   return state;
 }
 

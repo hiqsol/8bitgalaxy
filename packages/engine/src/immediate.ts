@@ -3,6 +3,7 @@ import { deplete } from './actions';
 import { card, isActiveFor, locate, log, moveCard, opponentOf } from './board';
 import { endOf, isStructure, techsOf } from './cards';
 import { check } from './errors';
+import { noteAt, publicNote } from './notation';
 import type { EndName, PlayerId, State } from './types';
 
 /** Immediate actions the engine plays */
@@ -48,12 +49,13 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   check(!hand || move.end, 'name the End the Hand card is shown with');
   check(immediateTechs(state, player, move.card, move.end).includes(move.tech), `the card can't be shown for ${move.tech}`);
   const c = card(state, move.card);
-  log(state, `shows ${c.def} for ${move.tech}`, player);
+  const shown = hand ? publicNote(state, move.card, 'Hand', move.end) : noteAt(state, move.card, player);
+  if (state.turn.player === player) state.turn.played++;
+  log(state, `${move.tech} ${shown}`, player);
   // the shown card Depletes at once, see [[ImmediateAction]] 4
   if (hand) moveCard(state, move.card, { zone: 'discard', player });
   else deplete(state, move.card);
   c.face = 'front';
-  if (state.turn.player === player) state.turn.played++;
   // the rival may answer in the Combat
   if (state.combat) state.combat.passes = 0;
   disrupt(state, player);
@@ -62,7 +64,7 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
 function disrupt(state: State, player: PlayerId): void {
   const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
   if (!discardable(state, rival).length) {
-    log(state, 'Disrupt: the rival has no card in Hand to discard', player);
+    log(state, 'Disrupt: the rival has no card in Hand', player);
     return;
   }
   state.pending = { kind: 'discard', player: rival, by: player };
@@ -73,7 +75,7 @@ export function discard(state: State, player: PlayerId, uid: string): void {
   const p = state.pending;
   check(p?.kind === 'discard' && p.player === player, 'nothing to discard');
   check(discardable(state, player).includes(uid), 'discard a card from your Hand');
+  log(state, `${publicNote(state, uid, 'Hand')} -> Discard`, player);
   moveCard(state, uid, { zone: 'discard', player });
-  log(state, `discards ${card(state, uid).def}`, player);
   state.pending = null;
 }

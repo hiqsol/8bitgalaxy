@@ -182,8 +182,9 @@ export function starPower(state: State, star: string, player: PlayerId): { klass
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>
   state.players.find((p) => p.id !== player)!.id;
 
-export function log(state: State, text: string, player: PlayerId = state.turn.player): void {
-  state.log.push({ turn: state.turn.number, player, text });
+/** A log entry in [[Notation]], of the current play unless `play` is 0 */
+export function log(state: State, text: string, player: PlayerId = state.turn.player, play = state.turn.played): void {
+  state.log.push(play ? { turn: state.turn.number, play, player, text } : { turn: state.turn.number, player, text });
 }
 
 /** Name of a card for the public log: Hidden and unknown cards are not named */

@@ -14,6 +14,7 @@ import {
 } from './board';
 import { capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
 import { check } from './errors';
+import { cardNote, noteAt, placeNote, publicNote } from './notation';
 import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
@@ -45,7 +46,7 @@ export function drawCards(state: State, player: PlayerId, n: number): void {
     if (!home.reserve.length) {
       if (!home.discard.length) return;
       home.reserve = shuffle(state, home.discard.splice(0)).map((uid) => rekey(state, uid));
-      log(state, 'shuffles Discard into Reserve', player);
+      log(state, 'Draw with Shuffle', player, 0);
     }
     home.hand.push(home.reserve.pop()!);
   }
@@ -76,11 +77,11 @@ export function takeoff(
   c.face = move.hidden ? 'hidden' : 'front';
   if (move.cargo) takeoffCargo(state, player, move.card, move.star, move.cargo);
   state.turn.played++;
-  const cargo = move.cargo ? ` with ${card(state, move.cargo.card).def}` : '';
-  log(state, move.hidden ? `takes off a hidden card at ${move.star}` : `takes off ${c.def} (${move.end})${cargo} at ${move.star}`, player);
+  const cargo = move.cargo ? ` + ${publicNote(state, move.cargo.card)}` : '';
+  log(state, `Takeoff ${publicNote(state, move.card)}${cargo} -> ${placeNote(state, locate(state, move.card), player)}`, player);
 }
 
-/** A Ship takes off with a Tool from Hand as its [[Cargo]], see [[Tool]] 4 */
+/** A Ship takes off with a Tool from Hand as its [[Cargo]], see [[Takeoff]] 4 */
 function takeoffCargo(state: State, player: PlayerId, ship: string, star: string, cargo: TakeoffCargo): void {
   const s = card(state, ship);
   check(state.homes[player].hand.includes(cargo.card), 'the Cargo comes from your Hand');
@@ -103,7 +104,7 @@ export function reveal(state: State, player: PlayerId, uid: string): void {
   const c = card(state, uid);
   check(c.owner === player && c.face === 'hidden' && locate(state, uid).zone === 'slot', 'reveal your own Hidden card on the Field');
   c.face = 'front';
-  log(state, `reveals ${c.def}`, player);
+  log(state, `Reveal ${noteAt(state, uid, player)}`, player);
 }
 
 /** Structures the player may [[Restore]] at the end of the Turn */
@@ -129,8 +130,9 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   if (restore) check(candidates.includes(restore), 'restore a Depleted Structure you control');
   const restored = restore ?? candidates.sort((a, b) => endOf(card(state, b), 'strong').level - endOf(card(state, a), 'strong').level)[0];
   if (restored) {
+    const before = noteAt(state, restored, player);
     card(state, restored).end = 'strong';
-    log(state, `restores ${card(state, restored).def}`, player);
+    log(state, `Restore ${before} => ${cardNote(card(state, restored))}`, player, 0);
   }
   // 2. Income: Star and [[World]] Abilities that give Energy, see SimplificationReview S21 a, [[World]] 6
   for (const star of Object.values(state.stars)) {
@@ -141,7 +143,7 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   // 3. Goal: has no leader, Singularity
   if (!hasLeader(state, player)) {
     state.players.find((p) => p.id === player)!.over = true;
-    log(state, `${name(state, player)} has no leader and is over`, player);
+    log(state, 'has no leader and is over', player, 0);
   } else if (reachesSingularity(state, player)) {
     win(state, { players: [player], path: 'singularity' });
     return;
@@ -168,7 +170,7 @@ function nextTurn(state: State): void {
     // Start of turn: a player who can make neither a Takeoff nor an Action is over
     if (!canMove(state, p.id)) {
       p.over = true;
-      log(state, `${p.name} can not make a move and is over`, p.id);
+      log(state, 'can not make a move and is over', p.id, 0);
       if (checkGoals(state)) return;
       continue;
     }
@@ -249,7 +251,7 @@ function checkTwilight(state: State, player: PlayerId): boolean {
     const i = order.indexOf(player);
     const last = [...order.slice(i + 1), ...order.slice(0, i)].filter((p) => !state.players.find((x) => x.id === p)!.over);
     state.twilight = { by: player, last };
-    log(state, 'Twilight: every rival makes one last Turn', player);
+    log(state, 'Twilight: every rival makes one last Turn', player, 0);
   } else if (state.twilight && state.twilight.by !== player) {
     state.twilight.last = state.twilight.last.filter((p) => p !== player);
   }
@@ -278,12 +280,14 @@ export function win(state: State, winner: Winner): void {
   state.pending = null;
   state.undo = [];
   state.redo = [];
-  log(state, `${winner.players.map((p) => name(state, p)).join(' and ')} ${winner.players.length > 1 ? 'draw' : 'wins'} by ${winner.path}`, winner.players[0]);
+  const [first, ...others] = winner.players;
+  const path = winner.path[0].toUpperCase() + winner.path.slice(1);
+  log(state, others.length ? `draws with ${others.map((p) => name(state, p)).join(', ')} by ${path}` : `wins by ${path}`, first, 0);
 }
 
 export function concede(state: State, player: PlayerId): void {
   check(!state.winner, 'the game is over');
   state.players.find((p) => p.id === player)!.over = true;
-  log(state, `${name(state, player)} concedes`, player);
+  log(state, 'concedes', player, 0);
   checkGoals(state);
 }
