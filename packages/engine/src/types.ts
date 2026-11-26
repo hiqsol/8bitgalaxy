@@ -134,6 +134,8 @@ export type Faction = 'Human' | 'Alien';
 export interface PlayerState {
   id: PlayerId;
   name: string;
+  /** the mark in [[Notation]], chosen before the start, absent in older saves */
+  mark?: string;
   faction: Faction;
   over: boolean;
 }
@@ -219,6 +221,12 @@ export interface Combat {
   toAct: PlayerId;
   passes: number;
   phase: 'commit' | 'save';
+  /** lines of the rounds so far, two to a round */
+  lines?: number;
+  /** the number of the Attack play */
+  play?: number;
+  /** the `Reveal` line of the resolution, for the result */
+  reveal?: string[];
   /** set at resolution */
   result?: { winner: PlayerId; attack: number; defense: number; advantage: number };
 }
@@ -267,12 +275,20 @@ export type Move =
   | { type: 'manual'; op: ManualOp }
   | { type: 'concede' };
 
+/** A record of a play in [[Notation]]: its first line, the others unfold, see meta/Notation.md */
 export interface LogEntry {
   turn: number;
-  /** the play of the Turn the entry belongs to, none for the Turn itself: Restore, Draw, the result */
+  /** the play inside the Turn, 0 starts the Turn; absent in older saves */
   play?: number;
+  /** the [[Combat round]] of a line in a Combat */
+  round?: number;
   player: PlayerId;
+  /** the first line after the number and the mark: `Takeoff: S2m -> S21u1` */
   text: string;
+  /** the other lines: [[Participants]], [[Deplete]], `Outcome` */
+  lines?: string[];
+  /** the record as the other players see it, when the player knows more: `Draw: 5 Units` */
+  seen?: { text: string; lines?: string[] };
 }
 
 export interface Winner {
@@ -285,6 +301,9 @@ export interface Pending {
   kind: 'discard';
   player: PlayerId;
   by: PlayerId;
+  /** the number of the Disrupt the discard answers */
+  play?: number;
+  round?: number;
 }
 
 export interface State {
@@ -296,7 +315,8 @@ export interface State {
   homes: Record<PlayerId, Home>;
   stars: Record<string, Star>;
   spaces: Record<string, Space>;
-  turn: { player: PlayerId; number: number; played: number };
+  /** `played` counts the plays a Turn asks for, `line` the numbered records, absent in older saves */
+  turn: { player: PlayerId; number: number; played: number; line?: number };
   combat: Combat | null;
   /** the game waits for this choice, absent in older saves */
   pending?: Pending | null;

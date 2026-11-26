@@ -8,6 +8,7 @@ import {
   createGame,
   controller,
   distance,
+  entryLines,
   entryNumber,
   locate,
   offeredActions,
@@ -141,7 +142,7 @@ describe('turn', () => {
     s = ok(s, 'p1', { type: 'takeoff', card: ship, star: '21', end: 'weak' });
     expect(locate(s, ship)).toEqual({ zone: 'slot', star: '21', row: 'units', index: 0 });
     expect(s.cards[ship].end).toBe('weak');
-    expect(s.log.at(-1)).toEqual({ turn: 1, play: 1, player: 'p1', text: 'Takeoff S1s/2m -> S21u1' });
+    expect(s.log.at(-1)).toEqual({ turn: 1, play: 1, player: 'p1', text: 'Takeoff: S1s/2m -> S21u1' });
   });
 
   it('a Tool takes off only as Cargo of a Ship whose Class handles it', () => {
@@ -161,7 +162,7 @@ describe('turn', () => {
     expect(s.turn.played).toBe(1);
   });
 
-  it('the log numbers each play of the Turn, the Turn itself has no play number', () => {
+  it('the log numbers each play of the Turn, .0 starts it, the phases are plays', () => {
     let s = game();
     clearHands(s);
     const a = toHand(s, 'p1', 'Ship 2M');
@@ -171,7 +172,14 @@ describe('turn', () => {
     s = ok(s, 'p1', { type: 'takeoff', card: b, star: '21', end: 'strong' });
     s = ok(s, 'p1', { type: 'endTurn' });
     const entries = s.log.filter((l) => l.turn === 1).map((l) => `${entryNumber(l)} ${l.text}`);
-    expect(entries).toEqual(['1 starts', '1.1 Takeoff S2m -> S21u1', '1.2 Takeoff S2c -> S21u2', '1 Restore B1p/2p@S21s5 => B2p']);
+    expect(entries.slice(0, 3)).toEqual(['1.0 starts', '1.1 Takeoff: S2m -> S21u1', '1.2 Takeoff: S2c -> S21u2']);
+    expect(entries[3]).toMatch(/^1\.3 Draw: (S|H|T)/);
+    expect(entries[4]).toBe('1.4 Restore: B1p@S21s5 => B2p');
+    // the rival sees the count of the Draw only
+    expect(viewFor(s, 'p2').log.find((l) => l.text.startsWith('Draw'))!.text).toBe('Draw: 5 Units');
+    // Bob's Hand is empty: his Turn starts with .0 and the result is a play of its own
+    expect(s.log.slice(-2).map((l) => entryLines(s, l)[0])).toEqual(['2.0 B can not make a move', '2.1 B Result: A wins by Military']);
+    expect(entryLines(s, s.log[1])).toEqual(['1.1 A Takeoff: S2m -> S21u1']);
   });
 
   it("a player can't pass, the end of Turn restores, earns, discards and draws", () => {
@@ -447,6 +455,11 @@ describe('Research, Create, Upgrade', () => {
       }),
     );
     const hero4s = uid(s, 'p1', 'Hero 4S');
+    // the record: outcome and requirements, the Participants with what they give, the Depletes as they were
+    expect(entryLines(s, s.log.at(-1)!)).toEqual([
+      '1.1 A Upgrade at Academy: H2p@Discard => H4s, H2p -> Fac2 << 2c',
+      '    H1c@Hand:Upgrade + C2c@S21s1:Academy+2c = 2c; H1c->Discard, C2c=>C1c',
+    ]);
     expect(s.homes.p1.discard).toEqual(expect.arrayContaining([hero4s, starter]));
     expect(locate(s, old)).toEqual({ zone: 'factory', player: 'p1', pile: 1 });
   });
@@ -479,12 +492,15 @@ describe('Disrupt', () => {
     s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: ship, end: 'strong' });
     expect(locate(s, ship)).toEqual({ zone: 'discard', player: 'p1' });
     expect(s.turn.played).toBe(1);
-    expect(s.pending).toEqual({ kind: 'discard', player: 'p2', by: 'p1' });
+    expect(s.pending).toEqual({ kind: 'discard', player: 'p2', by: 'p1', play: 1 });
+    expect(s.log.at(-1)!.text).toBe('Disrupt: S4m@Hand -> Discard');
     expect(actingPlayer(s)).toBe('p2');
     expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/waiting for Bob to discard/);
     expect(err(s, 'p1', { type: 'undo' })).toMatch(/waiting for Bob/);
     expect(err(s, 'p2', { type: 'discard', card: ship })).toMatch(/from your Hand/);
     s = ok(s, 'p2', { type: 'discard', card: lose });
+    // the answer takes the number of the Disrupt
+    expect(entryLines(s, s.log.at(-1)!)).toEqual(['1.1 B Discard: H2m@Hand -> Discard']);
     expect(s.pending).toBeNull();
     expect(s.homes.p2.hand).toEqual([keep]);
     expect(locate(s, lose)).toEqual({ zone: 'discard', player: 'p2' });
@@ -498,7 +514,7 @@ describe('Disrupt', () => {
     s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: ship });
     expect(locate(s, ship)).toEqual({ zone: 'discard', player: 'p1' });
     expect(s.pending).toBeNull();
-    expect(s.log.at(-1)!.text).toMatch(/no card in Hand/);
+    expect(s.log.at(-1)).toMatchObject({ text: 'Disrupt: S4m@S21u1 -> Discard', lines: ['B has no card in Hand'] });
   });
 
   it('works at own move in a Combat, the cards committed to it are not discarded', () => {
@@ -589,8 +605,9 @@ describe('Combat', () => {
     s = ok(s, 'p2', { type: 'combatPass' });
     s = ok(s, 'p1', { type: 'combatPass' });
     expect(s.combat).toBeNull();
-    expect(s.log.some((l) => /^Destroy/.test(l.text))).toBe(false); // a wreck stays, see [[Combat]] 11
-    expect(s.log.some((l) => l.player === 'p2' && /^Total: 1m against 1d at S\d+, wins, Advantage 0$/.test(l.text))).toBe(true);
+    // a wreck stays, see [[Combat]] 11
+    const total = s.log.at(-1)!;
+    expect(entryLines(s, total)).toEqual(['1.1.2 A Total: 1m against 1d, B wins, Advantage 0', '      Outcome: S2m,B.S2s Damaged', '      S1m->Discard']);
     expect(s.cards[f.ship].face).toBe('damaged');
     expect(cardController(s, f.ship)).toBeNull();
   });
@@ -773,7 +790,8 @@ describe('more rules', () => {
     const hero = toHand(s, 'p2', 'Hero 4M'); // strong: Stealth
     s.turn.player = 'p2';
     s = ok(s, 'p2', { type: 'takeoff', card: hero, star: '00', end: 'strong', hidden: true });
-    expect(s.log.at(-1)!.text).toBe('Takeoff Hidden Unit -> S00u1');
+    expect(s.log.at(-1)!.text).toBe('Takeoff: H4m Hidden -> S00u1');
+    expect(viewFor(s, 'p1').log.at(-1)!.text).toBe('Takeoff: Hidden Unit -> S00u1');
     expect(viewFor(s, 'p1').cards[hero].def).toBe('?Unit');
     // Ann explores it from 01 next to 00
     s.turn.player = 'p1';

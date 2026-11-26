@@ -1,5 +1,5 @@
 // [[Combat]]: commit, alternate add or pass, reveal, resolve; see RulesReview P28, Guidance G5-G7.
-import { deplete, routeRules } from './actions';
+import { deplete, depleteNote, type Gone, rangeNeeded, routeRules } from './actions';
 import {
   card,
   cardsIn,
@@ -7,22 +7,22 @@ import {
   freeSlot,
   isActiveFor,
   locate,
-  log,
   moveCard,
   opponentOf,
   publicName,
   starOf,
   starPower,
 } from './board';
-import { endOf, isActor, typeOf } from './cards';
+import { endOf, isActor, isStructure, typeOf } from './cards';
 import { check } from './errors';
 import { distance } from './field';
-import { groupNote, noteAt, placeNote } from './notation';
+import { amounts, bareNote, groupNote, markOf, noteAt, placeNote } from './notation';
 import { abilitiesInUse, plusOf, type Pool, powerOf } from './pool';
+import { cat, joinTwo, lit, record, two, type Two } from './record';
 import { checkGoals } from './turn';
 import type { ActionDecl, Combat, CombatEntry, PlayerId, State } from './types';
 
-export function startCombat(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): void {
+export function startCombat(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {
   const target = state.stars[decl.destination];
   check(target && target.revealed, 'Attack is directed to a revealed Star');
   const direct = pool.contributions.filter((c) => c.mode === 'direct');
@@ -59,6 +59,11 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
 
   state.homes[player].energy -= pool.boost;
   state.turn.played++;
+  const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
+  const from = two(player, (sees) => groupNote(state, decl.source, attackers, player, sees));
+  const to = two(player, (sees) => groupNote(state, target.id, defenders.map((c) => c.uid), player, sees));
+  const r = decl.source === decl.destination ? 0 : rangeNeeded(state, pool, decl.destination, routeRules(state, player, pool, true));
+  const e = record(state, player, cat('Attack: ', from, ' -> ', to, r ? ` << ${r}r` : ''), [parts]);
   state.combat = {
     attacker: player,
     defender,
@@ -69,9 +74,26 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     toAct: defender,
     passes: 0,
     phase: 'commit',
+    lines: 0,
+    play: e.play,
   };
-  const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
-  log(state, `Attack ${groupNote(state, decl.source, attackers)} -> ${groupNote(state, target.id, defenders.map((c) => c.uid))}`, player);
+}
+
+/** A line of a [[Combat round]], two lines to a round; an answer shares the round of the line it answers */
+export function combatLog(state: State, player: PlayerId, first: Two, lines: Two[] = [], counts = true): void {
+  const combat = state.combat!;
+  const n = combat.lines ?? 0;
+  record(state, player, first, lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: Math.floor(n / 2) + 1 });
+  if (counts) combat.lines = n + 1;
+}
+
+/** The round after the last one, for the result */
+const resultRound = (combat: Combat) => Math.ceil((combat.lines ?? 0) / 2) + 1;
+
+/** What a Combat card gives: `2m` to the attack, `1d` to the defense, its [[Boost]] */
+function entryGives(state: State, combat: Combat, e: CombatEntry): string {
+  const n = e.side === combat.attacker ? { m: attackOf(state, e) } : { d: defenseOf(state, e) };
+  return [amounts(n), e.boost ? `${e.boost}e` : ''].filter(Boolean).join('+');
 }
 
 function requireToAct(state: State, player: PlayerId, phase: Combat['phase']): Combat {
@@ -113,13 +135,14 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
   combat.entries.push(entry);
   combat.passes = 0;
   combat.toAct = other(combat, player);
-  log(state, `adds ${noteAt(state, move.card, player)}`, player);
+  const gives = entryGives(state, combat, entry);
+  combatLog(state, player, cat('adds: ', two(player, (sees) => noteAt(state, move.card, player, sees, { gives: sees === player || !entry.secret ? gives : undefined }))));
 }
 
 export function combatPass(state: State, player: PlayerId): void {
   const combat = requireToAct(state, player, 'commit');
   combat.passes++;
-  log(state, 'passes', player);
+  combatLog(state, player, lit('passes'));
   if (combat.passes >= 2) resolveCombat(state);
   else combat.toAct = other(combat, player);
 }
@@ -131,12 +154,30 @@ export function combatRetreat(state: State, player: PlayerId): void {
     (e) => e.side === player && abilitiesFor(state, e).some((a) => a.kind === 'tech' && a.tech === 'Retreat'),
   );
   check(has, 'Retreat needs a participant with Retreat');
-  log(state, 'retreats', player);
-  revealAll(state, combat);
-  for (const e of combat.entries) {
-    if (e.mode === 'support' || e.side === player || (e.card === combat.starter && state.cards[e.card])) deplete(state, e.card);
-  }
+  const shown = revealAll(state, combat);
+  const out = depleteAll(state, combat, (e) => e.mode === 'support' || e.side === player || (e.card === combat.starter && !!state.cards[e.card]));
+  combatLog(state, player, lit('retreats'), [...shown, ...(out ? [cat('Outcome: ', out)] : [])]);
   endCombat(state);
+}
+
+/** Deplete the Combat cards that `which` picks: the Deplete text */
+function depleteAll(state: State, combat: Combat, which: (e: CombatEntry) => boolean): Two | null {
+  const player = combat.attacker;
+  const units: Gone[] = [];
+  const turned: Two[] = [];
+  for (const e of combat.entries) {
+    if (!which(e) || !state.cards[e.card]) continue;
+    const loc = locate(state, e.card);
+    if (loc.zone !== 'hand' && loc.zone !== 'slot') continue;
+    const c = card(state, e.card);
+    const structure = isStructure(c);
+    if (!structure && c.face === 'damaged') continue;
+    const before = two(player, (sees) => bareNote(state, e.card, player, sees, { end: loc.zone === 'hand' ? e.end : undefined, mark: structure }));
+    deplete(state, e.card);
+    if (structure) turned.push(cat(before, '=>', two(player, (sees) => bareNote(state, e.card, player, sees))));
+    else units.push({ owner: c.owner, note: before });
+  }
+  return depleteNote(state, player, units, turned);
 }
 
 const other = (combat: Combat, player: PlayerId) => (player === combat.attacker ? combat.defender : combat.attacker);
@@ -180,23 +221,28 @@ export function combatTotals(state: State, combat: Combat): { attack: number; de
   return { attack, defense };
 }
 
-function revealAll(state: State, combat: Combat): void {
+/** Reveal the Hidden Combat cards: the `Reveal` line */
+function revealAll(state: State, combat: Combat): Two[] {
+  const shown: string[] = [];
   for (const e of combat.entries) {
     e.secret = false;
     const c = card(state, e.card);
-    if (c.face === 'hidden') c.face = 'front';
+    if (c.face === 'hidden') {
+      c.face = 'front';
+      shown.push(noteAt(state, e.card, combat.attacker, null));
+    }
   }
+  return shown.length ? [lit(`Reveal: ${shown.join(',')}`)] : [];
 }
 
 function resolveCombat(state: State): void {
   const combat = state.combat!;
-  revealAll(state, combat);
+  combat.reveal = revealAll(state, combat).map((t) => t.own);
   const { attack, defense } = combatTotals(state, combat);
   // a tie goes to the defender
   const winner = attack > defense ? combat.attacker : combat.defender;
   const advantage = Math.abs(attack - defense);
   combat.result = { winner, attack, defense, advantage };
-  log(state, `Total: ${attack}m against ${defense}d at S${combat.target}, wins, Advantage ${advantage}`, winner);
   const savable = combat.entries.filter((e) => e.side === winner && e.mode === 'direct' && level(state, e.card) <= advantage);
   if (savable.length) {
     combat.phase = 'save';
@@ -221,10 +267,24 @@ export function combatSave(state: State, player: PlayerId, cards: string[]): voi
 
 function finishCombat(state: State, saved: string[]): void {
   const combat = state.combat!;
+  const player = combat.attacker;
+  const result = combat.result!;
   const direct = combat.entries.filter((e) => e.mode === 'direct');
-  for (const e of direct) if (!saved.includes(e.card)) damage(state, e.card);
+  const bare = (uid: string) => two(player, (sees) => bareNote(state, uid, player, sees));
+  const outcome: Two[] = [];
+  if (saved.length) outcome.push(cat(joinTwo(saved.map(bare), ','), ' saved'));
+  const damaged: Two[] = [];
+  for (const e of direct) {
+    if (saved.includes(e.card)) continue;
+    const before = bare(e.card);
+    const fac = damage(state, e.card);
+    if (fac) outcome.push(cat(before, ` -> ${fac}`));
+    else if (card(state, e.card).face === 'damaged') damaged.push(before);
+  }
+  if (damaged.length) outcome.push(cat(joinTwo(damaged, ','), ' Damaged'));
 
-  if (combat.result!.winner === combat.attacker) {
+  const moves: Two[] = [];
+  if (result.winner === combat.attacker) {
     // surviving attacking Units move to free Slots of the target, the rest stay
     const target = state.stars[combat.target];
     for (const e of direct) {
@@ -232,11 +292,19 @@ function finishCombat(state: State, saved: string[]): void {
       if (e.side !== combat.attacker || c.face === 'damaged' || !isActor(c) || !state.cards[e.card]) continue;
       if (starOf(state, e.card) === combat.target) continue;
       const index = freeSlot(target, 'units');
-      if (index >= 0) moveCard(state, e.card, { zone: 'slot', star: target.id, row: 'units', index });
+      if (index < 0) continue;
+      moveCard(state, e.card, { zone: 'slot', star: target.id, row: 'units', index });
+      moves.push(cat(bare(e.card), ` -> ${placeNote(state, locate(state, e.card), player)}`));
     }
   }
   // a Field starter depletes even when it fought, see [[Starter]]
-  for (const e of combat.entries) if (e.mode === 'support' || (e.card === combat.starter && state.cards[e.card])) deplete(state, e.card);
+  const out = depleteAll(state, combat, (e) => e.mode === 'support' || (e.card === combat.starter && !!state.cards[e.card]));
+  const lines: Two[] = (combat.reveal ?? []).map(lit);
+  if (outcome.length) lines.push(cat('Outcome: ', joinTwo(outcome, ', ')));
+  const after = [...(moves.length ? [joinTwo(moves, ', ')] : []), ...(out ? [out] : [])];
+  if (after.length) lines.push(joinTwo(after, '; '));
+  const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}`;
+  record(state, player, lit(first), lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: resultRound(combat) });
   endCombat(state);
 }
 
@@ -245,22 +313,22 @@ function endCombat(state: State): void {
   checkGoals(state);
 }
 
-/** [[Damaged]]: a Damaged card that gets Damaged again is [[Destroyed]] */
-export function damage(state: State, uid: string): void {
+/** [[Damaged]]: a Damaged card that gets Damaged again is [[Destroyed]]: the Factory pile it goes to */
+export function damage(state: State, uid: string): string | null {
   const c = card(state, uid);
-  if (locate(state, uid).zone !== 'slot') return;
-  if (c.face === 'damaged') destroy(state, uid);
-  else c.face = 'damaged';
+  if (locate(state, uid).zone !== 'slot') return null;
+  if (c.face === 'damaged') return destroy(state, uid, state.combat?.attacker ?? state.turn.player);
+  c.face = 'damaged';
+  return null;
 }
 
-/** [[Destroyed]]: to the top of the faction's Factory pile of its Type */
-export function destroy(state: State, uid: string): void {
+/** [[Destroyed]]: to the top of the faction's Factory pile of its Type, the pile as the line of `line` writes it */
+export function destroy(state: State, uid: string, line: PlayerId): string {
   const c = card(state, uid);
-  const before = noteAt(state, uid, c.owner);
   const pile = state.homes[c.owner].factory.findIndex((p) => p.type === typeOf(c));
   moveCard(state, uid, { zone: 'factory', player: c.owner, pile });
   c.face = 'front';
   c.end = 'strong';
   delete c.known;
-  log(state, `Destroy ${before} -> ${placeNote(state, locate(state, uid), c.owner)}`, c.owner);
+  return placeNote(state, locate(state, uid), line);
 }

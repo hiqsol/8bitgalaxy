@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, apply, createGame, locate, type ActionKind, type Move, type State, type SupportUse } from '../src';
+import { ACTIONS, apply, createGame, entryLines, locate, readsBack, viewFor, type ActionKind, type Move, type State, type SupportUse } from '../src';
 
 /** Tiny deterministic RNG for the fuzzer itself */
 function rng(seed: number) {
@@ -95,6 +95,13 @@ describe('fuzz', () => {
       }
       if (process.env.FUZZ_LOG) console.log(seed, applied, s.turn.number, JSON.stringify(s.winner), s.log.slice(-3).map((l) => l.text));
       expect(applied).toBeGreaterThan(10);
+      // every record reads back to the same text, as the player and as the rival see it
+      for (const v of [s, viewFor(s, 'p1'), viewFor(s, 'p2')]) {
+        for (const e of v.log) {
+          const text = entryLines(v, e).join('\n');
+          expect(readsBack(text), text).toBeNull();
+        }
+      }
     }
   }, 30_000);
 });

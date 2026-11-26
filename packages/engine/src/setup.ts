@@ -1,7 +1,8 @@
 // First duel setup, see [[Scenario]] and [[StartDraw]].
-import { log } from './board';
 import { cardDef } from './cards';
 import { check } from './errors';
+import { playerMarks } from './notation';
+import { lit, record } from './record';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
 import { FIELD_ROWS, GALAXY, HOME_STAR, HOME_STARS, HOME_WORLD, SPACE, STAR_DECK, START, VOIDS } from './scenario';
@@ -10,7 +11,8 @@ import { CARD_TYPES, type Card, type Home, type PlayerId, type State } from './t
 
 export interface GameOptions {
   seed?: number;
-  players: { name: string }[];
+  /** a mark chosen before the start, else the first letter of the name, see [[Notation]] */
+  players: { name: string; mark?: string }[];
   /** the player who moves first, else a random one */
   first?: PlayerId;
 }
@@ -20,12 +22,12 @@ export function createGame(options: GameOptions): State {
   const state: State = {
     version: 1,
     rng: (options.seed ?? Date.now()) | 0,
-    players: options.players.map((p, i) => ({ id: `p${i + 1}`, name: p.name, faction: i === 0 ? 'Human' : 'Alien', over: false })),
+    players: options.players.map((p, i) => ({ id: `p${i + 1}`, name: p.name, mark: p.mark ?? playerMarks(options.players.map((x) => x.name))[i], faction: i === 0 ? 'Human' : 'Alien', over: false })),
     cards: {},
     homes: {},
     stars: {},
     spaces: {},
-    turn: { player: 'p1', number: 1, played: 0 },
+    turn: { player: 'p1', number: 1, played: 0, line: 0 },
     combat: null,
     pending: null,
     twilight: null,
@@ -38,11 +40,13 @@ export function createGame(options: GameOptions): State {
   for (const [i, p] of state.players.entries()) setupHome(state, p.id, HOME_STARS[i]);
 
   // P27 f: the first player is random and draws a smaller Hand
+  const marks = state.players.map((p) => p.mark);
+  check(new Set(marks).size === marks.length && !marks.includes('G'), 'the players choose distinct marks, G is the Galaxy');
   if (options.first) check(state.players.some((p) => p.id === options.first), `no player ${options.first}`);
   const first = options.first ?? state.players[randomInt(state, state.players.length)].id;
   state.turn.player = first;
   for (const p of state.players) drawCards(state, p.id, p.id === first ? START.firstHand : START.handSize);
-  log(state, 'starts', first, 0);
+  record(state, first, lit('starts'), [], { play: 0 });
   return state;
 }
 

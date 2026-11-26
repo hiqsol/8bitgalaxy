@@ -1,7 +1,7 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
 import { endOf, isActor, isUnit, techsOf } from './cards';
 import { check } from './errors';
-import type { Card, Klass, Location, PlayerId, Row, Star, State } from './types';
+import type { Card, Klass, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
 export function card(state: State, uid: string): Card {
   const c = state.cards[uid];
@@ -182,9 +182,24 @@ export function starPower(state: State, star: string, player: PlayerId): { klass
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>
   state.players.find((p) => p.id !== player)!.id;
 
-/** A log entry in [[Notation]], of the current play unless `play` is 0 */
-export function log(state: State, text: string, player: PlayerId = state.turn.player, play = state.turn.played): void {
-  state.log.push(play ? { turn: state.turn.number, play, player, text } : { turn: state.turn.number, player, text });
+export interface LogOptions {
+  player?: PlayerId;
+  /** the number of the play, else the next one of the Turn; 0 starts the Turn */
+  play?: number;
+  round?: number;
+  lines?: string[];
+  seen?: LogEntry['seen'];
+}
+
+/** A record in [[Notation]], under the next play number of the Turn unless `play` is given */
+export function log(state: State, text: string, o: LogOptions = {}): LogEntry {
+  const play = o.play ?? (state.turn.line = (state.turn.line ?? state.turn.played) + 1);
+  const e: LogEntry = { turn: state.turn.number, play, player: o.player ?? state.turn.player, text };
+  if (o.round) e.round = o.round;
+  if (o.lines?.length) e.lines = o.lines;
+  if (o.seen) e.seen = o.seen;
+  state.log.push(e);
+  return e;
 }
 
 /** Name of a card for the public log: Hidden and unknown cards are not named */

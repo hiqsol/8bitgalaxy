@@ -1,9 +1,11 @@
 // [[ImmediateAction]]: show a card, get the effect at once; [[Disrupt]] makes the rival discard from Hand.
 import { deplete } from './actions';
-import { card, isActiveFor, locate, log, moveCard, opponentOf } from './board';
+import { card, isActiveFor, locate, moveCard, opponentOf } from './board';
 import { endOf, isStructure, techsOf } from './cards';
+import { combatLog } from './combat';
 import { check } from './errors';
-import { noteAt, publicNote } from './notation';
+import { bareNote, cardNote, markOf, noteAt } from './notation';
+import { lit, record } from './record';
 import type { EndName, PlayerId, State } from './types';
 
 /** Immediate actions the engine plays */
@@ -49,25 +51,26 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   check(!hand || move.end, 'name the End the Hand card is shown with');
   check(immediateTechs(state, player, move.card, move.end).includes(move.tech), `the card can't be shown for ${move.tech}`);
   const c = card(state, move.card);
-  const shown = hand ? publicNote(state, move.card, 'Hand', move.end) : noteAt(state, move.card, player);
+  const shown = hand ? cardNote(state, c, player, null, { place: 'Hand', end: move.end }) : noteAt(state, move.card, player, null);
   if (state.turn.player === player) state.turn.played++;
-  log(state, `${move.tech} ${shown}`, player);
   // the shown card Depletes at once, see [[ImmediateAction]] 4
   if (hand) moveCard(state, move.card, { zone: 'discard', player });
   else deplete(state, move.card);
   c.face = 'front';
+  const where = locate(state, move.card).zone === 'discard' ? 'Discard' : bareNote(state, move.card, player, null);
+  const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
+  const empty = !discardable(state, rival).length;
+  const first = lit(`${move.tech}: ${shown} ${where === 'Discard' ? '->' : '=>'} ${where}`);
+  const lines = empty ? [lit(`${markOf(state, rival)} has no card in Hand`)] : [];
+  // in a Combat it answers the line before, see [[Notation]] Lines 2.5
+  if (state.combat) combatLog(state, player, first, lines, false);
+  else record(state, player, first, lines);
   // the rival may answer in the Combat
   if (state.combat) state.combat.passes = 0;
-  disrupt(state, player);
-}
-
-function disrupt(state: State, player: PlayerId): void {
-  const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
-  if (!discardable(state, rival).length) {
-    log(state, 'Disrupt: the rival has no card in Hand', player);
-    return;
+  if (!empty) {
+    const e = state.log[state.log.length - 1];
+    state.pending = { kind: 'discard', player: rival, by: player, play: e.play, round: e.round };
   }
-  state.pending = { kind: 'discard', player: rival, by: player };
 }
 
 /** The rival of a [[Disrupt]] moves a card of own choice from Hand to Discard */
@@ -75,7 +78,8 @@ export function discard(state: State, player: PlayerId, uid: string): void {
   const p = state.pending;
   check(p?.kind === 'discard' && p.player === player, 'nothing to discard');
   check(discardable(state, player).includes(uid), 'discard a card from your Hand');
-  log(state, `${publicNote(state, uid, 'Hand')} -> Discard`, player);
+  // the answer shares the number of the Disrupt
+  record(state, player, lit(`Discard: ${noteAt(state, uid, player, null)} -> Discard`), [], { play: p.play ?? state.turn.line ?? state.turn.played, round: p.round });
   moveCard(state, uid, { zone: 'discard', player });
   state.pending = null;
 }

@@ -5,9 +5,9 @@ import {
   abilityLabel,
   cardDef,
   cardNote,
+  entryLines,
   controller,
   distances,
-  entryNumber,
   type EndDef,
   immediateTechs,
   isUnknown,
@@ -15,7 +15,6 @@ import {
   type Klass,
   type PlayerId,
   restorable,
-  scenario,
   type View,
 } from '@8bitgalaxy/engine';
 
@@ -45,7 +44,7 @@ export function render(v: View): string {
     if (!uid) return '.';
     const c = v.cards[uid];
     if (!isUnknown(c.def)) defs.add(c.def);
-    return `${uid}=${cardNote(c)}${c.owner === me ? '' : c.owner === scenario.GALAXY ? '(G)' : '(R)'}`;
+    return `${uid}=${cardNote(v, c, me, me)}`;
   };
 
   const homeOf = (p: PlayerId) => Object.values(v.stars).find((s) => s.home === p)?.id;
@@ -122,7 +121,7 @@ export function render(v: View): string {
   }
 
   out.push('', '## Log (last 20)');
-  for (const l of v.log.slice(-20)) out.push(`  ${entryNumber(l)} ${name(l.player)} ${l.text}`);
+  for (const l of v.log.slice(-20)) out.push(...entryLines(v, l, me).map((t) => `  ${t}`));
 
   out.push('', '## Cards: Type Level+Extra Class, Primary | Secondary of the strong End / of the weak End');
   for (const d of [...defs].sort()) out.push(`  ${spec(d)}`);

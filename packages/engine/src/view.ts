@@ -53,6 +53,15 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     }
   }
   for (const space of Object.values(v.spaces)) if (!space.revealed) space.type = 'normal';
+  // a record shows the others what they see of it: `Draw: 5 Units`
+  for (const e of v.log) {
+    if (!e.seen) continue;
+    if (e.player !== viewer) {
+      e.text = e.seen.text;
+      if (e.seen.lines) e.lines = e.seen.lines;
+    }
+    delete e.seen;
+  }
   if (v.combat) {
     for (const e of v.combat.entries) {
       if (!e.secret || e.side === viewer) continue;

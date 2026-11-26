@@ -1,45 +1,136 @@
-// [[Notation]] of cards, places and tiles, for the log and for players who read the View.
+// Writing [[Notation]]: cards, places, tiles and players as text, see meta/Notation.md; read.ts reads it back.
 import { card, locate } from './board';
-import { cardDef, isUnit, isUnknown, UNKNOWN_UNIT } from './cards';
-import type { Card, EndName, Location, LogEntry, PlayerId, State } from './types';
+import { allCardDefs, cardDef, isUnit, isUnknown, UNKNOWN_UNIT } from './cards';
+import { GALAXY } from './scenario';
+import type { Card, CardDef, EndName, Location, LogEntry, PlayerId, State } from './types';
 
 /** Card [[Type]] letters, a World is `W` */
 export const LETTER: Record<string, string> = { Ship: 'S', Hero: 'H', Base: 'B', Colony: 'C', Hyperstructure: 'HS', Tool: 'T' };
 
-/** A card as it lies, `@` the place: `S2m`, `C1c/2c@S00s2 Damaged`, `Hidden Unit` */
-export function cardNote(c: Card, place?: string, end: EndName = c.end): string {
-  const at = place ? `@${place}` : '';
-  if (isUnknown(c.def)) return `${c.def === UNKNOWN_UNIT ? 'Hidden Unit' : 'Hidden Structure'}${at}`;
-  const d = cardDef(c.def);
-  const up = d[end];
-  // a World is a Colony in the engine, see HOME_WORLD in scenario.ts
-  let s = `${d.id.startsWith('World') ? 'W' : LETTER[d.type]}${up.level}${up.klass.toLowerCase()}`;
-  if (end === 'weak') s += `/${d.strong.level}${d.strong.klass.toLowerCase()}`;
-  s += at;
-  if (c.face === 'damaged') s += ' Damaged';
-  if (c.face === 'hidden') s += ' Hidden';
-  return s;
+/** The mark of the [[Galaxy]], no player takes it */
+export const GALAXY_MARK = 'G';
+
+const isWorld = (d: CardDef) => d.id.startsWith('World');
+const letterOf = (d: CardDef) => (isWorld(d) ? 'W' : LETTER[d.type]);
+const endText = (d: CardDef, end: EndName) => `${d[end].level}${d[end].klass.toLowerCase()}`;
+const shortOf = (d: CardDef, end: EndName) => `${letterOf(d)}${endText(d, end)}`;
+
+/** How many Ends of the Deck write each short form */
+const SHORTS = new Map<string, number>();
+for (const d of allCardDefs()) for (const end of ['strong', 'weak'] as const) SHORTS.set(shortOf(d, end), (SHORTS.get(shortOf(d, end)) ?? 0) + 1);
+
+/**
+ * A card by the End that is up: short `S2m`, the normal form `S1s/2m` only when the
+ * short one names another card; a card 1/0 owns its short form, as any Strong End
+ */
+export function cardName(def: string, end: EndName = 'strong'): string {
+  if (isUnknown(def)) return def === UNKNOWN_UNIT ? 'Hidden Unit' : 'Hidden Structure';
+  const d = cardDef(def);
+  const short = shortOf(d, end);
+  if (end === 'strong' || (SHORTS.get(short) ?? 0) <= 1) return short;
+  return `${short}/${endText(d, 'strong')}`;
 }
 
-/** A card as everybody sees it: a Hidden card by its Back */
-export function publicNote(state: State, uid: string, place?: string, end?: EndName): string {
-  const c = card(state, uid);
-  if (c.face !== 'hidden') return cardNote(c, place, end);
-  return `${isUnit(c) ? 'Hidden Unit' : 'Hidden Structure'}${place ? `@${place}` : ''}`;
+/** The full name of a card for a tooltip: `Ship-2m/1s`, `Hidden Unit` */
+export function fullName(def: string): string {
+  if (isUnknown(def)) return cardName(def);
+  const d = cardDef(def);
+  return `${isWorld(d) ? 'World' : d.type}-${endText(d, 'strong')}/${endText(d, 'weak')}`;
 }
 
-/** A card where it lies now: `S2m@S00u1` */
-export const noteAt = (state: State, uid: string, player: PlayerId): string =>
-  publicNote(state, uid, placeNote(state, locate(state, uid), player));
+/** Distinct player marks, chosen before the start: the first letter of the name, more letters when it is taken or `G` */
+export function playerMarks(names: string[]): string[] {
+  const taken = new Set([GALAXY_MARK]);
+  return names.map((name, i) => {
+    const letters = name.replace(/[^A-Za-z]/g, '') || `P${i + 1}`;
+    const first = letters[0].toUpperCase();
+    const tries = [first, ...[...letters.slice(1)].map((l) => first + l.toLowerCase()), `P${i + 1}`];
+    const mark = tries.find((m) => !taken.has(m)) ?? `P${i + 1}`;
+    taken.add(mark);
+    return mark;
+  });
+}
+
+/** The mark of a player in [[Notation]], `G` for the Galaxy */
+export function markOf(state: State, player: PlayerId): string {
+  if (player === GALAXY) return GALAXY_MARK;
+  const p = state.players.find((x) => x.id === player);
+  if (p?.mark) return p.mark;
+  // a save of an older version has no marks
+  const i = state.players.findIndex((x) => x.id === player);
+  return i < 0 ? player : playerMarks(state.players.map((x) => x.name))[i];
+}
+
+export const playerOfMark = (state: State, mark: string): PlayerId | undefined =>
+  mark === GALAXY_MARK ? GALAXY : state.players.find((p) => markOf(state, p.id) === mark)?.id;
 
 const PILE = { hand: 'Hand', reserve: 'Reserve', discard: 'Discard', history: 'History' } as const;
 
-/** A place: `S00u1`, `S00s2`, `S00w`, `Hand`, `Fac2`, a rival's pile adds the player: `Bob.Hand` */
-export function placeNote(state: State, loc: Location, player: PlayerId): string {
+/** A place: `S00u1`, `S00s2`, `S00w`, `Hand`, `Fac2`; a pile of another player than the line's adds the mark: `B.Hand` */
+export function placeNote(state: State, loc: Location, line: PlayerId): string {
   if (loc.zone === 'slot') return `S${loc.star}${loc.row === 'units' ? 'u' : 's'}${loc.index + 1}`;
   if (loc.zone === 'world') return `S${loc.star}w`;
   const pile = loc.zone === 'factory' ? `Fac${loc.pile + 1}` : loc.zone === 'laboratory' ? `Lab${loc.pile + 1}` : PILE[loc.zone];
-  return loc.player === player ? pile : `${state.players.find((p) => p.id === loc.player)?.name ?? loc.player}.${pile}`;
+  return loc.player === line ? pile : `${markOf(state, loc.player)}.${pile}`;
+}
+
+/** A place inside the brackets of its Star: `u1`, `s2`, `w` */
+export function slotNote(loc: Location): string | undefined {
+  if (loc.zone === 'slot') return `${loc.row === 'units' ? 'u' : 's'}${loc.index + 1}`;
+  return loc.zone === 'world' ? 'w' : undefined;
+}
+
+export interface NoteOptions {
+  /** what the card is written for: its place `@...`, none when absent */
+  place?: string;
+  /** the End that is up, else the card's */
+  end?: EndName;
+  /** what the card gives in a play: `:1s+2e` */
+  gives?: string;
+  /** the owner mark, none when the place names the owner already */
+  mark?: boolean;
+}
+
+/** Does the viewer know the card: face up, own or known; null is everybody */
+export function knows(c: Card, sees: PlayerId | null): boolean {
+  if (isUnknown(c.def)) return false;
+  return c.face !== 'hidden' || (sees !== null && (c.owner === sees || !!c.known?.includes(sees)));
+}
+
+/**
+ * A card in a line of a player as one viewer sees it: `S2m@S21u1`,
+ * `B.S1p@S01u2 Damaged`, `Hidden Unit@S01u3`, the own Hidden card `S2m@S21u1 Hidden`
+ */
+export function cardNote(state: State, c: Card, line: PlayerId, sees: PlayerId | null, o: NoteOptions = {}): string {
+  const d = isUnknown(c.def) ? null : cardDef(c.def);
+  // Worlds and the Galaxy's own cards on the board take no mark in a duel, see [[Notation]]
+  const marked = o.mark !== false && c.owner !== line && !(d && isWorld(d));
+  const owner = marked ? `${markOf(state, c.owner)}.` : '';
+  const known = knows(c, sees);
+  const name = known ? cardName(c.def, o.end ?? c.end) : isUnit(c) ? 'Hidden Unit' : 'Hidden Structure';
+  let s = `${owner}${name}${o.place ? `@${o.place}` : ''}${o.gives ? `:${o.gives}` : ''}`;
+  if (c.face === 'damaged') s += ' Damaged';
+  if (c.face === 'hidden' && known) s += ' Hidden';
+  return s;
+}
+
+/** A card where it lies now: `S2m@S00u1`, a card in its owner's pile takes the mark on the pile: `S2m@B.Hand` */
+export function noteAt(state: State, uid: string, line: PlayerId, sees: PlayerId | null = line, o: Omit<NoteOptions, 'place'> = {}): string {
+  const c = card(state, uid);
+  const loc = locate(state, uid);
+  const pile = loc.zone !== 'slot' && loc.zone !== 'world';
+  return cardNote(state, c, line, sees, { ...o, place: placeNote(state, loc, line), mark: o.mark ?? !(pile && loc.player === c.owner) });
+}
+
+/** A card without its place, as it goes somewhere: `S2m` of `S2m -> Discard` */
+export const bareNote = (state: State, uid: string, line: PlayerId, sees: PlayerId | null = line, o: Omit<NoteOptions, 'place'> = {}): string =>
+  cardNote(state, card(state, uid), line, sees, o);
+
+/** Cards of one Star, places in brackets when several: `S01[S1p@u2 + B2p@s1]`, one card names its place: `S1p@S01u2` */
+export function groupNote(state: State, star: string, uids: string[], line: PlayerId, sees: PlayerId | null = line, gives?: (uid: string) => string | undefined): string {
+  if (uids.length === 1) return noteAt(state, uids[0], line, sees, { gives: gives?.(uids[0]) });
+  const items = uids.map((uid) => cardNote(state, card(state, uid), line, sees, { place: slotNote(locate(state, uid)), gives: gives?.(uid) }));
+  return `S${star}[${items.join(' + ')}]`;
 }
 
 /** A tile: Star `S00`, Space `S00o3` at 3 o'clock of S00 */
@@ -48,22 +139,31 @@ export function tileNote(id: string): string {
   return bearing === undefined ? `S${star}` : `S${star}o${bearing}`;
 }
 
-/** What a revealed tile is: the Star name, `Space+2r`, `Void+1r` */
+/** What a revealed tile is: a Star by its World, `Wild` without one; a Space `Space+2r`, `Void+1r` */
 export function tileSpec(state: State, id: string): string {
   const star = state.stars[id];
-  if (star) return star.def.name;
+  if (star) return star.world ? cardName(card(state, star.world).def, card(state, star.world).end) : 'Wild';
   const space = state.spaces[id];
   return `${space.type === 'void' ? 'Void' : 'Space'}+${space.length}r`;
 }
 
-/** Cards of one Star in brackets, places short: `S01[S1p@u2 + B2p@s1]` */
-export function groupNote(state: State, star: string, uids: string[]): string {
-  const at = (uid: string) => {
-    const loc = locate(state, uid);
-    return loc.zone === 'slot' ? `${loc.row === 'units' ? 'u' : 's'}${loc.index + 1}` : loc.zone === 'world' ? 'w' : undefined;
-  };
-  return `S${star}[${uids.map((uid) => publicNote(state, uid, at(uid))).join(' + ')}]`;
+/** Number of a log entry: the Turn, the play, the Combat round: `3.1`, `1.0`, `7.2.1` */
+export const entryNumber = (e: LogEntry): string => `${e.turn}.${e.play ?? 0}${e.round ? `.${e.round}` : ''}`;
+
+/** The lines of a log entry as text: the number, the mark, the first line, the others indented under it */
+export function entryLines(state: State, e: LogEntry, sees: PlayerId | null = e.player): string[] {
+  const num = entryNumber(e);
+  const open = sees === e.player || !e.seen;
+  const text = open ? e.text : e.seen!.text;
+  const lines = open ? (e.lines ?? []) : (e.seen!.lines ?? e.lines ?? []);
+  const pad = ' '.repeat(num.length + 1);
+  return [`${num} ${markOf(state, e.player)} ${text}`, ...lines.map((l) => pad + l)];
 }
 
-/** Number of a log entry: the Turn, a dot and the play inside it: `3.1`, `3` for the Turn itself */
-export const entryNumber = (e: LogEntry): string => (e.play ? `${e.turn}.${e.play}` : `${e.turn}`);
+/** Amounts in one item, the letters in order: `3r2l`, `1r1m`, `2s` */
+export function amounts(n: Partial<Record<string, number>>): string {
+  return ['r', 'l', 'm', 'c', 'p', 's', 'd', 'e', 'g']
+    .filter((k) => (n[k] ?? 0) > 0)
+    .map((k) => `${n[k]}${k}`)
+    .join('');
+}
