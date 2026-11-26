@@ -96,3 +96,36 @@ see [[Deck]]; what to watch is I:19 in [[Backlog]].
    an 8/7. New: [[Siege]], [[Boarding]], [[Defection]],
    [[DysonCollector]]; the cost of [[Defection]] is not from the
    study
+
+## Notation
+
+One canonical [[Notation]], 2026-11-26, full text in
+[[NotationQuestionnaire]]: 26 questions with variants, answered by the
+designer, on the differences between [[Notation]], `games/`, the game
+log, the bot text and the client labels.
+
+1. **One form everywhere**, human readable first, then short; one
+   engine library writes and reads it, tested by a round trip
+2. **Moves in Notation**: the bot writes `Takeoff: S2m -> S21u1`, a
+   [[Card]] is what it is and where it lies, no uids; the lines of
+   `games/` must read, the old games are not replayed
+3. **Every line is numbered** `T.n` with the player's letter: plays
+   and phases count on, `.0` starts a [[Turn]], a [[Combat round]]
+   adds a number `7.2.1`, a table move is a play of its own
+4. **The log holds the full record** of `games/`: the first line
+   shows, the rest unfolds
+5. **Cards**: the short form, the normal one only when the short names
+   another [[Card]]; [[State]]s as words, `Hidden Unit` by the
+   [[Back]], another player's [[Card]] always marked `B.S1p`, as a
+   pile `B.Hand`
+6. **A [[Hand]] [[Card]] joins a [[Combat]] face up**, only a
+   [[Hidden]] [[Card]] on the [[Field]] joins [[Hidden]], see
+   [[Stealth]]: the engine still commits [[Hand]] supporters face down
+7. **Draw** writes the drawn [[Card]]s for the player and the count
+   `5 Units` for a rival, after its own `Discard` line
+8. **Players** choose distinct marks before the start, one letter
+   preferred, never `G` of the [[Galaxy]]; a bot move is the first
+   line with its [[Participants]], the engine writes the [[Deplete]];
+   a concede is `Result: B concedes, A wins`
+9. **Applied**: [[Notation]]; to do: the engine library, the log, the
+   bot and the client on it, `games/` rewritten

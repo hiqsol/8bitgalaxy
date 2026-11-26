@@ -3,10 +3,11 @@ status: draft
 scope: playtest
 ---
 
-1. **Notation** writes [[Card]]s, places and plays as text: rules
-   examples, playtest logs and the virtual game
-2. [[Play]]s are whole words: `Takeoff`, `Create`, shorter forms come
-   later
+1. **Notation** writes [[Card]]s, places and plays as text, one form
+   everywhere: rules examples, the played games in `games/`, the game
+   log, the bot text and the client labels
+2. Human readable first, then shorter where possible
+3. [[Play]]s are whole words: `Takeoff`, `Create`
 
 ## Symbols
 
@@ -37,7 +38,7 @@ scope: playtest
 	   `S11`
 		1. [[Star]] could get negative coordinates: `S-1-1` is at
 		   `[-1,-1]`
-	2. `S00u1` - [[Unit]] [[Slot]] 1 at S00
+	2. `S00u1` - [[Unit]] [[Slot]] 1 at S00, [[Slot]]s count from 1
 	3. `S-1-1s2` - [[Structure]] [[Slot]] 2 at [[Star]] at `[-1,-1]`
 	4. `S00w` - [[World slot]] at S00
 	5. `S00o3` - [[Space]] [[Tile]] at 3 o'clock of S00
@@ -48,11 +49,19 @@ scope: playtest
 	6. `@s1` - at [[Structure]] [[Slot]]-1
 	7. `@u1` - at [[Unit]] [[Slot]]-1
 	8. `@w` - at the [[World slot]]
-4. Other:
+4. Players:
+	1. Each player chooses a mark before the start and keeps it the
+	   whole game: one letter, two or more when needed: `A` for Ann,
+	   `B` for Bob
+	2. The marks differ from each other and from `G`, the [[Galaxy]]:
+	   Gina and Greg can be `Gi` and `Gr`, or `I` and `R`
+	3. The game header names each mark: `Player A: Ann, ...`
+5. Other:
 	1. [[Home]] piles are words: `Hand`, `Reserve`, `Discard`,
 	   `History`
 		1. A pile of a row adds its number: `Fac2`, `Lab1`
-		2. A rival's pile adds the player: `B.Hand`
+		2. A pile of another player adds the player and a dot:
+		   `B.Hand`
 	2. [[Deck]]s beside the [[Field]] are words: `WorldDeck`,
 	   `AncientDeck`, `AncientDiscard`
 	3. `S1c:1c` - [[Ship]]-1c gives 1c: the `:` of a [[Card]] takes no
@@ -61,25 +70,38 @@ scope: playtest
 	4. `a << b` - a required b
 	5. `a -> b` - a moved to b
 	6. `a => b` - a turned into b
+	7. A list of [[Card]]s is joined by `,` without blanks: `S2s,S3m`
+	8. `->` and `=>` take blanks in the outcome of a play, none in a
+	   [[Deplete]] list: `S2s,S3m -> Discard`, `S2s,S3m->Discard`
 
 ## Cards
 
 1. Full [[Card]] name: [[Card]] [[Type]], then the [[End]] that is up,
    then the other [[End]]; an [[End]] is its [[Level]] and its
    [[Class]] letter: `C1s/2s` is a [[Depleted]] [[Colony]]-2s/1s
-2. [[ExtraPrice]] follows the [[Level]] as printed, 0 too:
+2. A [[Card]] is written short, its upper [[End]]: `S2m`, `C1s`; the
+   normal form, both [[End]]s, only when the short form names another
+   [[Card]]:
+	1. A [[Card]] 1/0 owns its short form: `S1s` is [[Ship]]-1s/0p
+	2. So [[Ship]]-2m/1s on its [[Weak]] [[End]] is `S1s/2m`; today
+	   only `S1c`, `S1m`, `S1p` and `S1s` need it
+	3. A [[Card]] 1/0 on its [[Weak]] [[End]] is `S0s`, no other
+	   [[Card]] has [[Level]] 0
+3. [[ExtraPrice]] follows the [[Level]] as printed, 0 too:
    `S2+1m/1+2s`, `S1+0m/0+1s`
-3. A [[State]] follows the [[Card]] as a word: `Damaged`, `Hidden`:
-   `B2p Damaged`, the [[End]] that is up shows the rest
-4. A [[Card]] nobody knows yet is written by its [[Back]]:
+4. A [[State]] follows the [[Card]] as a word: `Damaged`, `Hidden`:
+   `B2p Damaged`, `S2m@S21u1 Damaged`, the [[End]] that is up shows
+   the rest
+5. A [[Card]] nobody knows yet is written by its [[Back]]:
    `Hidden Unit`, `Hidden Structure`
-5. A [[Card]] in [[Hand]] gives one [[End]], what it gives shows
-   which: `S1s@Hand:1s` is S2m/1s on its [[Weak]] [[End]]
-6. A [[Card]] 1/0 has a [[Weak]] [[End]] of [[Level]] 0: `S1+0m/0+1s`,
-   normal `S1m/0s`, short `S1m`; on its [[Weak]] [[End]] it is `S0s`,
-   no other [[Card]] has [[Level]] 0
-7. The normal form tells apart [[Card]]s whose short forms match:
-   `S1s/2m` is S2m/1s on its [[Weak]] [[End]], `S1s` is [[Ship]]-1s/0p
+6. A [[Card]] of another player than the one of the line starts with
+   its owner and a dot, as a pile does: `B.S1p@S01u2`,
+   `B.Hidden Unit@S01u3`, `G.T1m@S12u1`
+	1. A [[Card]] in or into a pile of its owner takes no mark, the
+	   pile names the owner: `H2c@B.Hand`, `H2c->B.Discard`
+	2. [[World]]s and [[Ancient]]s take no mark
+7. A [[Card]] in [[Hand]] gives one [[End]], what it gives shows
+   which: `S1s/2m@Hand:1s` is S2m/1s on its [[Weak]] [[End]]
 8. A **spec** writes a whole [[Card]] in one line: its full name with
    the [[Strong]] [[End]] first, then `:` with a space and what each
    [[End]] gives, the [[End]]s apart by `/`, then `<<` and the
@@ -104,204 +126,255 @@ Full                 |short | normal  | alternative
 [[Hyperstructure]]-6s/5s | HS6s | HS6s/5s | HS6s5s
 [[Homeworld]]-2s/1s      | HW2s | HW2s/1s | HW2s1s
 
-## Actions
+## Lines
 
-My idea to make logs more readable, from most important info to least:
-1. One [[Action]] can take many lines
-2. Starts with [[Action]] `Name:`
-3. Then main outcome of the [[Action]]
-4. Then `<< requirements`
-5. Then [[Participants]] with provided [[Power]]s
-6. Then depletion
-7. The number is the [[Turn]], a letter numbers the plays inside it:
-   `3b. Explore: ...`
-8. [[Participants]] at one place group in brackets:
-   `Hand[S2s:Survey + S3m:3r]`, a single one names its place:
-   `S2c@S00u1`
-9. A used [[Technology]] follows the [[Action]] name after `with`, its
+1. A line starts with its number and the player: `5.2 A Explore: ...`
+2. The number is the [[Turn]], a dot and the play: `5.2` is the second
+   play of [[Turn]] 5, [[Turn]]s count through the whole game
+	1. Every line has a play number, never a bare [[Turn]] `5`
+	2. The plays count from 1 in the order they happen: [[Takeoff]]s,
+	   [[Action]]s, [[ImmediateAction]]s, table moves, then the phases
+	   `Check`, `Discard`, `Draw`, `Restore`, each when it changes
+	   something
+	3. `.0` is the start of a [[Turn]]: `1.0 A starts`,
+	   `5.0 B can not make a move`
+	4. A [[Combat round]] adds its number to the [[Attack]]'s:
+	   `7.2.1`, see [[Combat]]
+	5. An [[ImmediateAction]] in a [[Combat]] takes the number of the
+	   line it answers: `7.2.1 B Disrupt: ...`
+3. A play is a record of one or more lines, from the most important:
+	1. The play name as a label `Name:`, the outcome with where its
+	   [[Card]]s go, then `<< requirements`
+	2. Then the [[Participants]] with what they give and the total
+	3. Then the [[Deplete]]s
+	4. The lines after the first are indented and take no number; the
+	   log shows the first line, the others unfold on a click
+4. [[Participants]] at one place group in brackets, only when they are
+   several: `Hand[S2s:Survey + S3m:3r]`, `S21[S2m@u1 + H2m@u2]`; a
+   single one names its place: `S2c@S00u1`
+5. A used [[Technology]] follows the play name after `with`, its
    [[Hub]] after `at`, and shows on the [[Card]] that gives it:
    `Explore with Survey:`, `Upgrade with Grow at Academy:`,
    `Create at Shipyard:`, `S2s:Survey`
-10. A [[Boost]] follows what its [[Card]] gives, the total counts it
-    in the [[Class]] it adds to: `S1m@Hand:1m+1e = 2m`, `+1g` for
-    [[Goods]]
-11. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
-    its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`;
-    what a play requires and its total are lists apart by spaces;
-    amounts join without a sign: `<< 3r2l`, `<< 5s *2s`
-12. A [[Prerequisites]] pair is a [[Card]] pattern: `*2s` is any
-    [[Card]] of [[Level]] 2 [[Science]], each pair is listed on its
-    own: `<< 5s *2s`
-13. Remote [[Support]] [[Group]]s: each [[Group]] is its [[Star]] in
-    brackets with its own total, on its own line after `+`, a [[Hand]]
-    [[Card]] in the [[Group]] it gives [[Range]] to:
-    `+ S00[S1p@Hand:1r + C2m@s4:2m] = 1r2m`
+6. A [[Boost]] follows what its [[Card]] gives, the total counts it in
+   the [[Class]] it adds to: `S1m@Hand:1m+1e = 2m`, `+1g` for
+   [[Goods]]
+7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
+   its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`; what a play
+   requires and its total are lists apart by spaces; amounts join
+   without a sign: `<< 3r2l`, `<< 5s *2s`
+8. A [[Prerequisites]] pair is a [[Card]] pattern: `*2s` is any
+   [[Card]] of [[Level]] 2 [[Science]], each pair is listed on its
+   own: `<< 5s *2s`
+9. Remote [[Support]] [[Group]]s: each [[Group]] is its [[Star]] in
+   brackets with its own total, on its own line after `+`, a [[Hand]]
+   [[Card]] in the [[Group]] it gives [[Range]] to:
+   `+ S00[S1p@Hand:1r + C2m@s4:2m] = 1r2m`
+10. An [[ImmediateAction]] shows where its [[Card]] goes:
+    `Disrupt: S4m@Hand -> Discard`
+11. A table move, [[Card]]s moved by hand for what the engine doesn't
+    do, is a play of its own: `5.2 A Table: S1s@Hand -> Discard`
 
 ## Examples
 
 [[Takeoff]]:
 ```text
-1. Takeoff: S2m -> S21u1
+1.1 A Takeoff: S2m -> S21u1
 ```
 
 [[Move]] a [[Colony]] as [[Cargo]]:
 ```text
-2. Move: S00[C1c@s2 + S2c@u1] -> S01[C1c@s1 + S2c@u1] << 3r2l
-   S1m@Hand:1r + S2c@S00u1:2r2l = 3r2l; S1m->Discard
+2.1 A Move: S00[C1c@s2 + S2c@u1] -> S01[C1c@s1 + S2c@u1] << 3r2l
+    S1m@Hand:1r + S2c@S00u1:2r2l = 3r2l; S1m->Discard
 ```
 
 [[Explore]] [[Space]]:
 ```text
-3. Explore with Survey: S00o3 => Space+2r << 2r2s
-   Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s = 3r2s
-   S2s,S3m->Discard, C2s=>C1s
+3.1 A Explore with Survey: S00o3 => Space+2r << 2r2s
+    Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s = 3r2s
+    S2s,S3m->Discard, C2s=>C1s
+```
+
+[[Explore]] a [[Star]], it shows its [[World]], `Wild` without one:
+```text
+3.2 A Explore with Survey: S12 => W2p << 1r2s
+    Hand[S2s:Survey + S1m:1r] + C2s@S00s1:2s = 1r2s
+    S2s,S1m->Discard, C2s=>C1s
 ```
 
 [[Research]], the [[Energy]] of the [[Homeworld]] [[Boost]]s it at
 once:
 ```text
-4. Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
-   S2s@Hand:1s+2e + S21[C2s@s1:2s+*2s + HW2s@w:Archive+1e] = 5s *2s
-   S2s->Discard, C2s=>C1s, HW2s=>HW1s
+4.1 A Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
+    S2s@Hand:1s+2e + S21[C2s@s1:2s+*2s + HW2s@w:Archive+1e] = 5s *2s
+    S2s->Discard, C2s=>C1s, HW2s=>HW1s
 ```
 
 [[Upgrade]]:
 ```text
-5. Upgrade with Grow at Academy: C2s@S21s2 => C3s << 2c
-   H1c@Hand:Grow + C2c@S21s4:Academy+2c = 2c
-   H1c->Discard, C2c=>C1c, C2s->Fac3
+5.1 A Upgrade with Grow at Academy: C2s@S21s2 => C3s << 2c
+    H1c@Hand:Grow + C2c@S21s4:Academy+2c = 2c
+    H1c->Discard, C2c=>C1c, C2s->Fac3
 ```
 
 [[Settle]]:
 ```text
-6. Create with Settle: B2p@Fac2 -> S01s1 << 3p
-   S1p@Hand:1p + S6p@S01u1:Settle+3p = 4p; S1p,S6p->Discard
+6.1 A Create with Settle: B2p@Fac2 -> S01s1 << 3p
+    S1p@Hand:1p + S6p@S01u1:Settle+3p = 4p; S1p,S6p->Discard
 ```
 
-[[Manage]]:
+[[Manage]], the [[Ship]]-2m/1s turns to its [[Weak]] [[End]]:
 ```text
-7. Manage: S2m@S00u1 => S1s << 1m
-   S1m@Hand:1m = 1m; S1m->Discard
+7.1 A Manage: S2m@S00u1 => S1s/2m << 1m
+    S1m@Hand:1m = 1m; S1m->Discard
 ```
 
 [[Manage]], a swap of two [[Structure]]s, the [[Starter]] is a
 [[Ship]] 1/0 on its [[Science]] [[End]] of [[Level]] 0:
 ```text
-8. Manage: S00[C4m@s2 + C2c@s4] -> S00[C4m@s4 + C2c@s2] << 2s
-   S0s@Hand:0s + C2s@S00s1:2s = 2s; S0s->Discard, C2s=>C1s
+8.1 A Manage: S00[C4m@s2 + C2c@s4] -> S00[C4m@s4 + C2c@s2] << 2s
+    S0s@Hand:0s + C2s@S00s1:2s = 2s; S0s->Discard, C2s=>C1s
 ```
 
 [[Research]] between [[Laboratory]] piles:
 ```text
-9. Research at Archive: S4p@Lab1 -> Lab3 << 1s
-   S1s@Hand:1s + HW1s@S00w:Archive = 1s; S1s->Discard
+9.1 A Research at Archive: S4p@Lab1 -> Lab3 << 1s
+    S1s@Hand:1s + HW1s@S00w:Archive = 1s; S1s->Discard
 ```
 
 [[Create]] an [[Actor]], it goes to the [[Discard]]:
 ```text
-10. Create at Shipyard: S4m@Fac1 -> Discard << 5p
-    H2p@Hand:2p + S21[B2p@s3:Shipyard+1p + S2p@u2:1p+1e] = 5p
-    H2p,S2p->Discard, B2p=>B1p
+10.1 A Create at Shipyard: S4m@Fac1 -> Discard << 5p
+     H2p@Hand:2p + S21[B2p@s3:Shipyard+1p + S2p@u2:1p+1e] = 5p
+     H2p,S2p->Discard, B2p=>B1p
 ```
 
 [[Upgrade]] in another [[Star]], the [[Hub]] in the [[Source]]:
 ```text
-11. Upgrade with Grow at Academy: C2s@S01s1 => C3s << 2r2c
-    Hand[S1c:1r + S1p:1r] + C2c@S00s2:Academy+2c + H1c@S01u3:Grow+2c
-    = 2r4c; S1c,S1p,H1c->Discard, C2c=>C1c, C2s->Fac3
+11.1 A Upgrade with Grow at Academy: C2s@S01s1 => C3s << 2r2c
+     Hand[S1c:1r + S1p:1r] + C2c@S00s2:Academy+2c + H1c@S01u3:Grow+2c
+     = 2r4c; S1c,S1p,H1c->Discard, C2c=>C1c, C2s->Fac3
 ```
 
-[[Recover]]:
+[[Recover]] of a rival wreck, it becomes the player's:
 ```text
-12. Recover: S1m@S21u1 Damaged => S1m << 1p
-    Hand[H2p:Recover + S1p:1p] = 1p; H2p,S1p->Discard
+12.1 A Recover: B.B2c@S21s2 Damaged => B2c << 2p
+     Hand[H2p:Recover + S1p:1p + S1c:1p] = 2p; H2p,S1p,S1c->Discard
 ```
 
 [[Receive]], the [[Homeworld]] pays its [[Energy]]:
 ```text
-13. Receive: +1e
-    S2s@Hand + HW2s@S00w:+1e = +1e; S2s->Discard, HW2s=>HW1s
+13.1 A Receive: +1e
+     S2s@Hand + HW2s@S00w:+1e = +1e; S2s->Discard, HW2s=>HW1s
 ```
 
 ## Combat
 
-1. An [[Attack]] writes the defending [[Participants]] the
-   [[Attacker]] selects in the [[Destination]] brackets, its outcome
-   comes after the [[Combat]]
-2. Then one line per [[Combat round]], numbered after its
-   play, the additions and passes in [[Combat]] order:
-   `7b1. Defender adds H2c@Hand:1d; Attacker passes`
-3. Then `Reveal` the [[Hidden]] [[Card]]s, the `Total` of both sides,
-   the winner and the **Advantage**
-4. Then `Outcome`, as for any [[Action]]: saved [[Card]]s, [[Damaged]]
+1. An [[Attack]] names the direct [[Participants]] of both sides, in
+   brackets when several share a [[Star]]:
+   `Attack: S2m@S00u1 -> B.S1p@S01u2`; its outcome comes after the
+   [[Combat]]
+2. Then a line per addition or pass, in [[Combat]] order, numbered by
+   its [[Combat round]]: `7.2.1 B adds: H2c@Hand:1d`,
+   `7.2.1 A passes`
+3. A [[Card]] from [[Hand]] joins face up; only a [[Hidden]] [[Card]]
+   on the [[Field]] joins [[Hidden]], see [[Stealth]]:
+   `adds: Hidden Unit@S01u3`
+4. The result takes the next number, the player is the [[Attacker]]:
+   `Reveal` the [[Hidden]] [[Card]]s, the `Total` of both sides, the
+   winner and the **Advantage**
+5. Then `Outcome`, as for any play: saved [[Card]]s, [[Damaged]]
    [[Card]]s, moves into the [[Destination]], [[Deplete]]
-5. [[Ancient]]s come face up before the first round, the
+6. [[Ancient]]s come face up before the first round, the
    [[Destination]] names them by their [[Defense]]: `-> S01[A1,A3]`,
    they go `A1,A3->AncientDiscard`
-6. Example:
+7. Example, A's lines, B's [[Card]]s take the mark `B.`:
 
 ```text
-7b. Attack: S00 -> S01[S1p@u2:1d] << 2r
+7.2 A Attack: S00[S1m@u1 + H2m@u2] -> B.S1p@S01u2 << 2r
     S2m@Hand:1m + S00[S1m@u1:1r1m + H2m@u2:2r2m] = 3r4m
-    7b1. Defender adds H2c@Hand:1d; Attacker adds H1m@Hand:2m
-    7b2. Defender passes; Attacker passes
-    Total: 6m against 2d, attacker wins, Advantage 4
-    Outcome: S1m,H2m saved, S1p Damaged; S1m->S01u1, H2m->S01u3
-      S2m,H1m->Discard, H2c->B.Discard
+7.2.1 B adds: H2c@Hand:1d
+7.2.1 A adds: H1m@Hand:2m
+7.2.2 B passes
+7.2.2 A passes
+7.2.3 A Total: 6m against 2d, A wins, Advantage 4
+      Outcome: S1m,H2m saved, B.S1p Damaged
+      S1m -> S01u1, H2m -> S01u3; S2m,H1m->Discard, H2c->B.Discard
 ```
 
-7. Example against [[Ancient]]s:
+8. Example against [[Ancient]]s:
 
 ```text
-9c. Attack: S00 -> S01[A3] << 2r
-    Hand[S2m:1m+1e + S1m:1m] + S00[H1m@u3:1r2m + S1s@u4:1r]
-    = 2r5m
-    Total: 5m against 3d, attacker wins, Advantage 2
-    Outcome: H1m,S1s saved; H1m->S01u1, S1s->S01u2; A3->AncientDiscard
-      S2m,S1m->Discard
+9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A3] << 2r
+    Hand[S2m:1m+1e + S1m:1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r5m
+9.3.1 A Total: 5m against 3d, A wins, Advantage 2
+      Outcome: H1m,S1s saved; H1m -> S01u1, S1s -> S01u2
+      A3->AncientDiscard, S2m,S1m->Discard
 ```
 
 ## Game
 
 1. A game record starts with a header, one item per line: `Game`,
-   the [[Scenario]], then each `Player` with its [[Faction]] and home
-   [[Star]]
+   the [[Scenario]], then each `Player` with its letter, name,
+   [[Faction]] and home [[Star]]: `Player A: Ann, Human, home S00`
 	1. `Stars:` the [[Star]]s with their kind and split, as known at
 	   the end
 	2. `Setup A:` the [[Structure]]s each player starts with
-2. A [[Turn]] starts with its number, player and [[Energy]]:
-   `5. A, Energy 2`, [[Turn]]s count through the whole game
-3. Then its phases as words, `Play`, `Check`, `Draw`, `Restore`, each
-   with its plays, one per line
-	1. A phase without a change is not written
-	2. A play in `Play` adds a letter to the [[Turn]] number:
-	   `5a. Takeoff: S2m -> S00u2`
-	3. `Draw with Shuffle`: the [[Reserve]] ran out, see
+2. A [[Turn]] starts with `.0` and the player's [[Energy]]:
+   `5.0 A Energy: 2`
+3. Then the plays, then the phases, each a play with its number when
+   it changes something:
+	1. `Check: Singularity: HS8c@S00s4,HS8p@S01s1,H8s@S00u2,S8m@Hand`,
+	   see [[Singularity]]
+	2. `Discard: S2s,T1m -> Discard`: the [[Hand]] [[Card]]s not used
+	3. `Draw: S1p,S2m,T1c,T1s,S1s` as the player and the full record
+	   see it, `Draw: 5 Units` as a rival sees it;
+	   `Draw with Shuffle:` when the [[Reserve]] ran out, see
 	   [[DeckBuilding]]
-	4. `Draw: S2s,S1m -> Discard`: the [[Hand]] [[Card]]s not used
-	5. `[[Check]]: [[Singularity]]: HS8c@S00s4, HS8p@S01s1, H8s@S00u2,
-	   S8m@[[Hand]]`, see [[Singularity]]
-	6. `Restore: B1p=>B2p, C1s=>C2s`: the restored [[Structure]]s
-4. A player who can't move: `A can not make a move`, see [[Goal]]
-5. The record ends with the result: `Result: A wins by Military`,
-   `Result: draw`
+	4. `Restore: B1p@S21s5 => B2p`: the restored [[Structure]]s
+4. A player who can't move: `5.0 B can not make a move`, see [[Goal]]
+5. The record ends with the result, a play of its own:
+   `12.4 A Result: A wins by Military`, `40.5 B Result: draw`,
+   `12.4 B Result: B concedes, A wins`
 6. A comment names the ruling it follows: `# RG1-5: ...`
 7. Example:
 
 ```text
 Game: First duel
-Player A: Human, home S00
-Player B: Alien, home S21
+Player A: Ann, Human, home S00
+Player B: Bob, Alien, home S21
 
-5. A, Energy 1
-  Play:
-    5a. Takeoff: S2m -> S00u2
-    5b. Explore with Survey: S00o3 => Space+2r << 2r2s
-        Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s = 3r2s
-        S2s,S3m->Discard, C2s=>C1s
-  Draw with Shuffle
-  Restore: B1p=>B2p, C1s=>C2s
+5.0 A Energy: 1
+5.1 A Takeoff: S2m -> S00u2
+5.2 A Explore with Survey: S00o3 => Space+2r << 2r2s
+    Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s = 3r2s
+    S2s,S3m->Discard, C2s=>C1s
+5.3 A Discard: S1c -> Discard
+5.4 A Draw with Shuffle: S1p,S2m,T1c,T1s,S1s
+5.5 A Restore: C1s@S00s1 => C2s
 ```
+
+## Reading
+
+1. One engine library writes and reads **Notation**: the log, the bot
+   text, the client labels and the checks of the records use it
+2. A line it writes reads back to the same thing, the tests check the
+   round trip
+3. A move written in **Notation** is a move of the game: the bot and a
+   text client write `Takeoff: S2m -> S21u1`
+	1. A [[Card]] is named by what it is and where it lies, two `S2m`
+	   in [[Hand]] are the same choice
+	2. A move is the first line of its play with its [[Participants]]
+	   line, what each gives shows the [[End]] chosen:
+	   `S1s/2m@Hand:1s`
+	3. The [[Deplete]] line follows from them, the engine writes it
+	4. A [[Combat]] move is a line of its round: `adds: H2c@Hand:1d`,
+	   `passes`; the winner's moves into the [[Destination]] are the
+	   move after the `Total`: `S1m -> S01u1, H2m -> S01u3`
+4. Every line in `games/` and every example here must read; the old
+   games are not replayed, they were played on older rules
+5. A client label names a [[Card]] in **Notation**, a tooltip may add
+   the full name `Ship-2m/1s`
 
 ## Pseudographics
 
