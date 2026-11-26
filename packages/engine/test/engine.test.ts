@@ -65,7 +65,7 @@ describe('cards', () => {
     expect(card('Ship 1M').weak).toMatchObject({ level: 0, extraCost: 1, klass: 'C' });
     expect(card('Hyperstructure 8C').strong.primary).toEqual([{ kind: 'tech', tech: 'Heritage' }]);
     expect(card('Hyperstructure 8C').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 2 }]);
-    expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(48);
+    expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(52);
   });
 });
 
@@ -74,7 +74,7 @@ describe('setup', () => {
     const s = game(7);
     for (const p of ['p1', 'p2']) {
       const home = s.homes[p];
-      expect(home.hand.length + home.reserve.length).toBe(14);
+      expect(home.hand.length + home.reserve.length).toBe(18);
       expect(home.factory.map((f) => f.cards.length)).toEqual([0, 2, 3, 3]);
       expect(home.laboratory.map((f) => f.cards.length)).toEqual([3, 3, 3, 3]);
     }

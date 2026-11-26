@@ -28,7 +28,8 @@ aliases: [Crown, Starting cards]
    [[Class]]
 6. Every [[Class]] has one [[Level]] 8 [[Card]], its **crown**
 7. **Starting cards** are the [[Ship]]s 1/0, see [[StartDraw]]
-8. **Tools** are the [[Card]]s 1/0 of the [[Tool]] [[Type]], see
+8. **Tools** are the [[Card]]s of the [[Tool]] [[Type]], four 1/0
+   and four 2/1, one of each [[Class]] at each [[Level]], see
    [[Tool]]
 
 ```text
@@ -85,6 +86,10 @@ T1+0m/0+1m:    1m                    / 0m
 T1+0c/0+1c:    1c                    / 0c
 T1+0p/0+1p:    1p                    / 0p
 T1+0s/0+1s:    1s                    / 0s
+T2+0m/1+1m:    2m                    / 0m
+T2+0c/1+1c:    2c                    / 0c
+T2+0p/1+1p:    2p                    / 0p
+T2+0s/1+1s:    2s                    / 0s
 ```
 
 #### Notes
@@ -118,11 +123,14 @@ T1+0s/0+1s:    1s                    / 0s
 	   8/7
 	8. [[Base]] Secondary is the [[Strong]] [[Level]] − 1 and
 	   [[Colony]] Secondary equals the [[Strong]] [[Level]]
+	9. [[Tool]]s: Primary [[Power]] only, its [[Strong]] [[Level]] on
+	   the [[Strong]] [[End]], nothing on the [[Weak]] [[End]], no
+	   Secondary, both [[End]]s of one [[Class]] and the same [[Size]]
 3. Each [[Strong]] [[Level]] from 2 holds fewer [[Card]]s than the
    one below, 16, 12, 8, 4, like the Trade Deck of Star Realms above
    cost 2: big [[Card]]s are few, decisive and contested. The
-   [[Card]]s 1/0, 4 [[Ship]]s and 4 [[Tool]]s, are added for the
-   starting deck
+   [[Ship]]s 1/0 and all [[Tool]]s, 4 and 8, are out of that count,
+   added for the starting deck
 4. [[End]]s balance the [[Class]]es, not [[Strong]] [[End]]s: an
    [[Actor]] gives a [[Level]] of its [[Weak]] [[End]]'s [[Class]]
    too, for [[Prerequisites]] and [[Singularity]]

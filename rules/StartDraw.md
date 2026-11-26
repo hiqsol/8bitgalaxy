@@ -4,7 +4,7 @@ scope: duel
 tags: [topic/deck]
 ---
 
-1. [[Reserve]]: 14 [[Unit]] [[Card]]s, shuffled
+1. [[Reserve]]: 18 [[Unit]] [[Card]]s, shuffled
 	1. All [[Ship]]s and [[Tool]]s up to [[Level]] 2 and 2 [[Hero]]es
 	   2/1 of the player's choice
 2. [[Hand]]: [[DeckBuilding|Draw]] from [[Reserve]]
