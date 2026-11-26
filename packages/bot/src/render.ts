@@ -50,7 +50,7 @@ const MOVES = `## Moves: one per line, an Action with its Participants line afte
   Upgrade: C2s@S21s2 => C4s | Recover: S2m@S21u1 Damaged => S2m
   Manage: C2c@S21s1 => C1c, C4m@S21s2 -> S21s4, H4s@Lab2 -> Lab1
   Participants: S1m@Hand:1m + S21[S2m@u1 + C2c@s1:Academy+2c]   what a card gives after \`:\`, its power 1m, Range 2r, Capacity 2l,
-      a technology; a Hand card gives one; \`+2e\` adds a Boost; the total \`= 3m\` and the Depletes may follow, they are not read
+      a technology; a Hand card gives one, without \`:\` it gives nothing; \`+2e\` adds a Boost; the total \`= 3m\` and the Depletes may follow, they are not read
   adds: H2c@Hand:1d | adds: S2m@S12u1 | passes | retreats | saves: S2m,H2m
   Disrupt: S4m@Hand | Discard: S2m@Hand | Reveal: S2m@S21u1
   End | Restore: B1p@S21s5 (End restoring it) | Undo | Redo | Concede`;

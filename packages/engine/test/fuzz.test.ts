@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readsAsWritten } from './helpers';
 import { ACTIONS, apply, createGame, entryLines, locate, readsBack, viewFor, type ActionKind, type Move, type State, type SupportUse } from '../src';
 
 /** Tiny deterministic RNG for the fuzzer itself */
@@ -89,6 +90,8 @@ describe('fuzz', () => {
           continue;
         }
         failures = 0;
+        // the record of the move, read back as a move, plays the same record
+        readsAsWritten(s, player, move, res.state);
         s = res.state;
         applied++;
         for (const uid of Object.keys(s.cards)) locate(s, uid);

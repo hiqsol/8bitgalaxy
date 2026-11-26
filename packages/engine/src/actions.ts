@@ -184,8 +184,9 @@ export function depleteNote(state: State, player: PlayerId, units: Gone[], turne
   return parts.length ? joinTwo(parts, ', ') : null;
 }
 
+/** The use of a supporter; a direct participant gives all, its use is not read */
 const useOf = (decl: ActionDecl, c: Contribution): SupportUse | undefined =>
-  c.starter ? (c.mode === 'support' ? decl.starterUse : undefined) : decl.participants.find((p) => p.card === c.card)?.use;
+  c.mode !== 'support' ? undefined : c.starter ? decl.starterUse : decl.participants.find((p) => p.card === c.card)?.use;
 
 /** What a participant gives: its technologies, then its amounts, then its [[Boost]]: `Academy+2c`, `1r1m`, `1s+2e` */
 function givesOf(decl: ActionDecl, c: Contribution, boost: number): { text?: string; n: Record<string, number> } {
@@ -208,7 +209,8 @@ function boostCards(decl: ActionDecl, pool: Pool): Map<string, number> {
   const out = new Map<string, number>();
   for (const [k, n] of Object.entries(decl.boost ?? {})) {
     if (!n) continue;
-    const cs = pool.contributions;
+    // in the order the Participants line writes them
+    const cs = [...placesOf(decl, pool).values()].flat();
     const at = cs.find((c) => c.starter && c.klass === k) ?? cs.find((c) => c.klass === k) ?? cs.find((c) => c.starter)!;
     out.set(at.card, (out.get(at.card) ?? 0) + n);
   }

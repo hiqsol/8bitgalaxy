@@ -201,8 +201,9 @@ function useOf(state: State, f: Found, gives: string | undefined, from: string):
   const items = (gives ?? '').split('+').filter(Boolean);
   const boost = items.filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0);
   const rest = items.filter((i) => !/^\d+e$/.test(i)).join('+');
-  if (!rest) return { use: 'primary', boost };
   const options = USES.map((use) => ({ use, text: givesFor(state, f.uid, f.end, use, from) }));
+  // a card written without `:` gives nothing: the use that gives nothing, else its Primary
+  if (!rest) return { use: options.find((o) => !o.text)?.use ?? 'primary', boost };
   const hit = options.find((o) => o.text === rest);
   if (hit) return { use: hit.use, boost };
   const list = [...new Set(options.map((o) => o.text).filter(Boolean))].join(', ');
@@ -468,8 +469,10 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   // Manage: each clause an operation on a card or a pile
   const ops: ManageOp[] = [];
   let dest: string | undefined;
+  // a managed card may take part as well
+  const targets = new Set<string>();
   for (const c of cs) {
-    const f = findCard(state, player, c.lists[0][0], used);
+    const f = findCard(state, player, c.lists[0][0], targets);
     const loc = locate(state, f.uid);
     const to = c.lists[1]?.[0];
     if (c.arrows[0] === '=>') ops.push({ op: 'rotate', card: f.uid });

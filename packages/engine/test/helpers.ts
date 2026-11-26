@@ -55,13 +55,19 @@ export function ok(state: State, player: PlayerId, move: Move): State {
 const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal']);
 
 /** The record of a move, read back as a move, plays the same record, see [[Notation]] Reading */
-function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {
+export function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {
   if (!WRITTEN.has(move.type)) return;
   const fresh = after.log.slice(before.log.length);
   const own = fresh.find((e) => e.player === player);
   if (!own) return;
   const text = [own.text, ...(move.type === 'action' && own.lines ? [own.lines[0]] : [])].join('\n');
-  const again = apply(before, player, readMove(before, player, text));
+  let read: Move;
+  try {
+    read = readMove(before, player, text);
+  } catch (e) {
+    throw new Error(`${(e as Error).message}, reading:\n${text}`);
+  }
+  const again = apply(before, player, read);
   expect(again.ok ? null : again.error, text).toBeNull();
   if (!again.ok) return;
   const lines = (s: State) => s.log.slice(before.log.length).flatMap((e) => entryLines(s, e));
