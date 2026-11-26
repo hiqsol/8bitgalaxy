@@ -49,13 +49,13 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
       mode: c.mode,
       use: c.mode === 'support' ? (c.starter ? decl.starterUse : decl.participants.find((p) => p.card === c.card)?.use) : undefined,
       end: c.end,
-      // every Hand supporter but the starter is committed face down, see SimplificationReview S26
-      secret: c.from === 'hand' && !c.starter,
+      // a Hand card joins face up, only a Hidden Field card joins Hidden, see [[Stealth]] Note 2
+      secret: card(state, c.card).face === 'hidden',
       boost: c.starter ? pool.boost : 0,
     });
   }
   // the defending participants are all the defender's cards in the target IPS, P28 a
-  for (const c of defenders) entries.push({ card: c.uid, side: defender, mode: 'direct', end: c.end, secret: false, boost: 0 });
+  for (const c of defenders) entries.push({ card: c.uid, side: defender, mode: 'direct', end: c.end, secret: c.face === 'hidden', boost: 0 });
 
   state.homes[player].energy -= pool.boost;
   state.turn.played++;
@@ -82,7 +82,7 @@ function requireToAct(state: State, player: PlayerId, phase: Combat['phase']): C
   return combat;
 }
 
-/** Add one card: from Hand face down, or a Field card */
+/** Add one card: from Hand face up, or a Field card, a Hidden one stays Hidden */
 export function combatAdd(state: State, player: PlayerId, move: { card: string; end?: 'strong' | 'weak'; use?: CombatEntry['use']; boost?: number }): void {
   const combat = requireToAct(state, player, 'commit');
   check(!combat.entries.some((e) => e.card === move.card), 'the card takes part already');
@@ -95,17 +95,17 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
   if (loc.zone === 'hand') {
     check(move.end && move.use, 'a Hand supporter needs an End and the ability it gives');
     check(isActor(c), 'only Actors join from Hand');
-    entry = { card: move.card, side: player, mode: 'support', use: move.use, end: move.end, secret: true, boost };
+    entry = { card: move.card, side: player, mode: 'support', use: move.use, end: move.end, secret: false, boost };
   } else {
     const star = starOf(state, move.card)!;
     if (star === combat.target) {
-      entry = { card: move.card, side: player, mode: 'direct', end: c.end, secret: false, boost };
+      entry = { card: move.card, side: player, mode: 'direct', end: c.end, secret: c.face === 'hidden', boost };
     } else {
       check(move.use, 'a remote supporter needs the ability it gives');
       const d = distance(state, star, combat.target);
       const range = isActor(c) ? endOf(c).level : 0;
       check(d <= range, `${publicName(state, move.card)} can't reach ${combat.target}`);
-      entry = { card: move.card, side: player, mode: 'support', use: move.use, end: c.end, secret: false, boost };
+      entry = { card: move.card, side: player, mode: 'support', use: move.use, end: c.end, secret: c.face === 'hidden', boost };
     }
   }
   check(boost <= capacity(state, entry), 'a boost is limited by the Capacity of the card');
@@ -113,8 +113,7 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
   combat.entries.push(entry);
   combat.passes = 0;
   combat.toAct = other(combat, player);
-  // a Hand supporter is an Actor committed face down
-  log(state, `adds ${entry.secret ? 'Hidden Unit@Hand' : noteAt(state, move.card, player)}`, player);
+  log(state, `adds ${noteAt(state, move.card, player)}`, player);
 }
 
 export function combatPass(state: State, player: PlayerId): void {

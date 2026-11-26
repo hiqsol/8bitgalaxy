@@ -26,5 +26,5 @@ tags: [tech/action, class/military, on/ship, on/hero, on/colony, galaxy, topic/d
    choosing
 5. **Disrupt** is an [[Action]], so it counts as the play [[Turn]] 3
    asks for
-6. [[Card]]s committed face down to a [[Combat]] are no longer in
-   [[Hand]]: they can't be discarded
+6. [[Card]]s committed to a [[Combat]] are no longer in [[Hand]]:
+   they can't be discarded

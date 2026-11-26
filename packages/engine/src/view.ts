@@ -27,8 +27,8 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
 
   for (const [player, home] of Object.entries(v.homes)) {
     home.reserve = home.reserve.map((uid) => (drop(uid), placeholder(player, true)));
-    // cards played openly in a Combat stay in Hand until it resolves, they are seen
-    const open = new Set(v.combat?.entries.filter((e) => !e.secret).map((e) => e.card));
+    // Hand cards in a Combat stay in Hand until it resolves, they joined face up
+    const open = new Set(v.combat?.entries.map((e) => e.card));
     if (player !== viewer) home.hand = home.hand.map((uid) => (open.has(uid) ? uid : (drop(uid), placeholder(player, true))));
   }
   for (const star of Object.values(v.stars)) {
@@ -56,7 +56,7 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
   if (v.combat) {
     for (const e of v.combat.entries) {
       if (!e.secret || e.side === viewer) continue;
-      e.card = placeholder(e.side, true);
+      // the Hidden card is seen by its Back in its Slot, what it gives is not
       e.use = undefined;
       e.end = undefined;
     }

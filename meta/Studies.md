@@ -120,7 +120,7 @@ bot text and the client labels.
    pile `B.Hand`
 6. **A [[Hand]] [[Card]] joins a [[Combat]] face up**, only a
    [[Hidden]] [[Card]] on the [[Field]] joins [[Hidden]], see
-   [[Stealth]]: the engine still commits [[Hand]] supporters face down
+   [[Stealth]]
 7. **Draw** writes the drawn [[Card]]s for the player and the count
    `5 Units` for a rival, after its own `Discard` line
 8. **Players** choose distinct marks before the start, one letter

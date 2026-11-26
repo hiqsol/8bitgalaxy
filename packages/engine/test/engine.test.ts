@@ -562,9 +562,10 @@ describe('Combat', () => {
       }),
     );
     expect(s.combat).toMatchObject({ toAct: 'p2', phase: 'commit' });
-    // the rival sees only that a card was committed
+    // a Hand card joins face up, see [[Stealth]] Note 2
     const bobSees = viewFor(s, 'p2');
-    expect(bobSees.combat!.entries.find((e) => e.secret)!.card).toMatch(/^\?/);
+    expect(s.combat!.entries.some((e) => e.secret)).toBe(false);
+    expect(bobSees.cards[f.hero].def).toBe('Hero 2M');
     // the starter is played openly
     expect(bobSees.cards[f.starter].def).toBe('Ship 1M');
     expect(err(s, 'p1', { type: 'combatPass' })).toMatch(/not your move/);

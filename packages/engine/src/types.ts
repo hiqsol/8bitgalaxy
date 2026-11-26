@@ -203,7 +203,7 @@ export interface CombatEntry {
   mode: 'direct' | 'support';
   use?: SupportUse;
   end?: EndName;
-  /** committed face down from Hand, revealed at resolution */
+  /** a Hidden Field card, its use is revealed at resolution, see [[Stealth]] */
   secret: boolean;
   boost: number;
 }
