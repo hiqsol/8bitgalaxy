@@ -75,8 +75,8 @@ to fan it out, the panels show up at the top right when needed.
 - `packages/server`: Colyseus room that runs the engine
 - `packages/bot`: a seat for a player outside the browser, e.g. an
   AI: `seat.ts` joins a room and keeps the view in files,
-  `move.ts` sends moves, waits for the [[Turn]] or tries a move on the
-  view; `--first` asks to move first
+  `move.ts` sends moves written in [[Notation]], waits for the
+  [[Turn]] or tries a move on the view; `--first` asks to move first
 - `packages/engine/src/data/deck.json` is generated from
   `rules/Cards/Deck.md`: run `npm run cards` after editing the deck
 - `packages/engine/src/scenario.ts` holds the first duel setup,

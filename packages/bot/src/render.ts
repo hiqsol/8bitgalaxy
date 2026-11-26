@@ -1,20 +1,25 @@
-// A View as text for a player who reads instead of looking: Field, Homes, Combat, log.
+// A View as text in Notation for a player who reads instead of looking: Field, Homes, Combat, log, the moves.
 import {
   type Ability,
   actingPlayer,
   abilityLabel,
   cardDef,
+  cardName,
   cardNote,
-  entryLines,
   controller,
   distances,
   type EndDef,
+  entryLines,
   immediateTechs,
   isUnknown,
   LETTER,
+  locate,
   type Klass,
+  markOf,
+  placeNote,
   type PlayerId,
   restorable,
+  tileNote,
   type View,
 } from '@8bitgalaxy/engine';
 
@@ -26,35 +31,58 @@ function endSpec(e: EndDef): string {
   return `${lv}${e.klass.toLowerCase()}`;
 }
 
-/** `Ship 2S: S2+1s/1+2p: 1s Explore / 1p +1p` */
+/** A card spec in Notation: `S2+1s/1+2p: 1s Explore / 1p +1p << *2s` */
 export function spec(def: string): string {
   const d = cardDef(def);
   const pre = d.prerequisites.length ? ` << ${d.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}` : '';
   const letter = def.startsWith('World') ? 'W' : LETTER[d.type];
-  return `${def}: ${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${abilities([...d.strong.primary], d.strong.klass)} | ${abilities(d.strong.secondary, d.strong.klass)} / ${abilities(d.weak.primary, d.weak.klass)} | ${abilities(d.weak.secondary, d.weak.klass)}${pre}`;
+  const end = (e: EndDef) => `${abilities(e.primary, e.klass)}${e.secondary.length ? ` ${abilities(e.secondary, e.klass)}` : ''}`;
+  return `${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${end(d.strong)} / ${end(d.weak)}${pre}`;
 }
+
+const MOVES = `## Moves: one per line, an Action with its Participants line after it, the starter first
+  Takeoff: S2m -> S21u1          a Hand card, S1s/2m for its Weak End, \`S2m Hidden\` with Stealth, \`, T1p -> S21u2\` as Cargo
+  Move: S21[S2m@u1 + T1p@u2] -> S12     a card of the first line not in the Participants is Cargo
+  Attack: S2m@S21u1 -> B.S2s@S12u1
+  Explore: S12o3 | Explore: S12 | Explore: B.Hidden Unit@S12u1 => ?
+  Research: S4m@Lab1 -> Fac1 | -> Lab3
+  Create: H2c@Fac2 -> Discard | C2m@Fac4 -> S21s2 | Create with Settle: C2m@Fac4 -> S12s1
+  Upgrade: C2s@S21s2 => C4s | Recover: S2m@S21u1 Damaged => S2m
+  Manage: C2c@S21s1 => C1c, C4m@S21s2 -> S21s4, H4s@Lab2 -> Lab1
+  Participants: S1m@Hand:1m + S21[S2m@u1 + C2c@s1:Academy+2c]   what a card gives after \`:\`, its power 1m, Range 2r, Capacity 2l,
+      a technology; a Hand card gives one; \`+2e\` adds a Boost; the total \`= 3m\` and the Depletes may follow, they are not read
+  adds: H2c@Hand:1d | adds: S2m@S12u1 | passes | retreats | saves: S2m,H2m
+  Disrupt: S4m@Hand | Discard: S2m@Hand | Reveal: S2m@S21u1
+  End | Restore: B1p@S21s5 (End restoring it) | Undo | Redo | Concede`;
 
 export function render(v: View): string {
   const me = v.viewer as PlayerId;
   const rival = v.players.find((p) => p.id !== me)!.id;
-  const name = (p: PlayerId) => (p === me ? 'me' : 'rival');
+  const mark = (p: PlayerId) => markOf(v, p);
   const out: string[] = [];
   const defs = new Set<string>();
-  const cardText = (uid: string | null) => {
+  /** a card in Notation as I see it, its place in brackets of its Star */
+  const at = (uid: string | null, place?: string) => {
     if (!uid) return '.';
     const c = v.cards[uid];
     if (!isUnknown(c.def)) defs.add(c.def);
-    return `${uid}=${cardNote(v, c, me, me)}`;
+    return cardNote(v, c, me, me, { place });
+  };
+  const inPile = (uid: string) => {
+    const c = v.cards[uid];
+    if (!isUnknown(c.def)) defs.add(c.def);
+    return isUnknown(c.def) ? 'Hidden Unit' : cardName(c.def, c.end);
   };
 
   const homeOf = (p: PlayerId) => Object.values(v.stars).find((s) => s.home === p)?.id;
-  out.push(`# Turn ${v.turn.number}, ${name(v.turn.player)} to play, played ${v.turn.played}; I am ${me} home S${homeOf(me)}, rival ${rival} home S${homeOf(rival)}`);
-  out.push(`Energy: me ${v.homes[me].energy}, rival ${v.homes[rival].energy}`);
-  if (v.winner) out.push(`GAME OVER: ${v.winner.players.map(name).join(', ')} by ${v.winner.path}`);
-  if (v.twilight) out.push(`Twilight by ${name(v.twilight.by)}, last Turns: ${v.twilight.last.map(name).join(', ')}`);
-  for (const p of v.players) if (p.over) out.push(`${name(p.id)} is over`);
+  const who = (p: PlayerId) => `${mark(p)} (${v.players.find((x) => x.id === p)!.name})`;
+  out.push(`# Turn ${v.turn.number}, ${mark(v.turn.player)} to play, ${v.turn.played} played; I am ${who(me)} home S${homeOf(me)}, the rival ${who(rival)} home S${homeOf(rival)}`);
+  out.push(`Energy: ${mark(me)} ${v.homes[me].energy}, ${mark(rival)} ${v.homes[rival].energy}`);
+  if (v.winner) out.push(`GAME OVER: ${v.winner.players.map(mark).join(', ')} by ${v.winner.path}`);
+  if (v.twilight) out.push(`Twilight by ${mark(v.twilight.by)}, last Turns: ${v.twilight.last.map(mark).join(', ')}`);
+  for (const p of v.players) if (p.over) out.push(`${mark(p.id)} is over`);
 
-  out.push('', '## Field (u = Unit Slots, s = Structure Slots, index from 0; (R) = rival, (G) = Galaxy)');
+  out.push('', `## Field: a card of the rival is ${mark(rival)}.S2m, a Hidden card shows its Back, Slots count from 1`);
   for (const s of Object.values(v.stars).sort((a, b) => a.id.localeCompare(b.id))) {
     if (!s.revealed) {
       out.push(`S${s.id}: hidden Star, Size ${s.def.units}, Explore cost ${s.def.units + s.def.extraCost}`);
@@ -63,18 +91,20 @@ export function render(v: View): string {
     const ab = s.def.ability;
     const abText = !ab ? 'no Ability' : ab.kind === 'tech' ? ab.tech : `${ab.kind} +${ab.n}`;
     const ctl = controller(v, s.id);
+    const row = (r: 'units' | 'structures') => s[r].map((uid, i) => at(uid, uid ? `${r[0]}${i + 1}` : undefined)).join('  ');
     out.push(
-      `S${s.id}: ${s.def.name} (${s.def.klass}, ${abText})${s.home ? ` home of ${name(s.home)}` : ''}, control ${ctl ? name(ctl) : 'none'}` +
-        `\n    u: ${s.units.map(cardText).join('  ')}\n    s: ${s.structures.map(cardText).join('  ')}` +
-        (s.world ? `\n    World: ${cardText(s.world)}` : ''),
+      `S${s.id}: ${s.def.name} (${s.def.klass.toLowerCase()}, ${abText})${s.home ? `, home of ${mark(s.home)}` : ''}, control ${ctl ? mark(ctl) : 'none'}` +
+        `\n    u: ${row('units')}\n    s: ${row('structures')}` +
+        (s.world ? `\n    w: ${at(s.world, 'w')}` : ''),
     );
   }
   const spaces = Object.values(v.spaces);
+  const sides = (sp: (typeof spaces)[number]) => sp.sides.map((x) => `S${x.star}`).join('-');
   const revealed = spaces.filter((sp) => sp.revealed && sp.type !== 'void');
-  out.push(`Spaces revealed: ${revealed.map((sp) => `${sp.id}(${sp.sides.map((x) => 'S' + x.star).join('-')}, len ${sp.length})`).join(', ') || 'none'}`);
-  const open = spaces.filter((sp) => !sp.revealed).map((sp) => `${sp.id}(${sp.sides.map((x) => 'S' + x.star).join('-')})`);
+  out.push(`Spaces revealed: ${revealed.map((sp) => `${tileNote(sp.id)}=Space+${sp.length}r (${sides(sp)})`).join(', ') || 'none'}`);
+  const open = spaces.filter((sp) => !sp.revealed).map((sp) => `${tileNote(sp.id)} (${sides(sp)})`);
   out.push(`Spaces hidden, Explore cost ${spaces.find((sp) => !sp.revealed)?.cost ?? '-'}: ${open.join(', ')}`);
-  out.push(`Voids: ${spaces.filter((sp) => sp.type === 'void').map((sp) => sp.id).join(', ')}`);
+  out.push(`Voids: ${spaces.filter((sp) => sp.type === 'void').map((sp) => tileNote(sp.id)).join(', ')}`);
   for (const s of Object.values(v.stars)) {
     if (controller(v, s.id) !== me) continue;
     const d = distances(v, s.id);
@@ -84,49 +114,55 @@ export function render(v: View): string {
 
   for (const p of [me, rival]) {
     const h = v.homes[p];
-    out.push('', `## ${p === me ? 'My' : 'Rival'} Home`);
-    out.push(`Hand (${h.hand.length}): ${h.hand.map(cardText).join('  ') || '-'}`);
-    out.push(`Reserve: ${h.reserve.length} | Discard (${h.discard.length}): ${h.discard.map(cardText).join('  ') || '-'}`);
-    if (h.history?.length) out.push(`History (${h.history.length}): ${h.history.map(cardText).join('  ')}`);
-    out.push(`Factory: ${h.factory.map((pl, i) => `${i}:${pl.type}[${pl.cards.map(cardText).join(' ')}]`).join('  ')}`);
-    out.push(`Laboratory: ${h.laboratory.map((pl, i) => `${i}:${pl.type}[${pl.cards.map(cardText).join(' ')}]`).join('  ')}`);
+    const pile = (name: string) => (p === me ? name : `${mark(p)}.${name}`);
+    out.push('', `## ${p === me ? 'My' : 'Rival'} Home ${mark(p)}`);
+    out.push(`${pile('Hand')} (${h.hand.length}): ${h.hand.map(inPile).join(', ') || '-'}`);
+    out.push(`${pile('Reserve')}: ${h.reserve.length} | ${pile('Discard')} (${h.discard.length}): ${h.discard.map(inPile).join(', ') || '-'}`);
+    if (h.history?.length) out.push(`${pile('History')} (${h.history.length}): ${h.history.map(inPile).join(', ')}`);
+    out.push(`Factory, the top last: ${h.factory.map((pl, i) => `${pile(`Fac${i + 1}`)} ${pl.type}[${pl.cards.map(inPile).join(',')}]`).join('  ')}`);
+    out.push(`Laboratory, the top last: ${h.laboratory.map((pl, i) => `${pile(`Lab${i + 1}`)} ${pl.type}[${pl.cards.map(inPile).join(',')}]`).join('  ')}`);
   }
   if (v.turn.player === me && !v.combat) {
     const r = restorable(v, me);
-    if (r.length) out.push(`Restorable at End turn: ${r.map(cardText).join(' ')}`);
+    if (r.length) out.push(`Restorable at End: ${r.map((uid) => at(uid, placeNote(v, locate(v, uid), me))).join(', ')}`);
   }
 
   if (mustAct(v) && !v.pending) {
     const shows: string[] = [];
     for (const uid of Object.keys(v.cards)) {
-      for (const end of v.homes[me].hand.includes(uid) ? (['strong', 'weak'] as const) : [undefined]) {
-        for (const tech of immediateTechs(v, me, uid, end)) shows.push(JSON.stringify({ type: 'immediate', tech, card: uid, end }));
+      const hand = v.homes[me].hand.includes(uid);
+      for (const end of hand ? (['strong', 'weak'] as const) : [undefined]) {
+        for (const tech of immediateTechs(v, me, uid, end)) shows.push(`${tech}: ${cardNote(v, v.cards[uid], me, me, { place: hand ? 'Hand' : placeNote(v, locate(v, uid), me), end })}`);
       }
     }
-    if (shows.length) out.push('', `Immediate actions, the shown card Depletes: ${shows.join('  ')}`);
+    if (shows.length) out.push('', `Immediate actions, the shown card Depletes: ${shows.join(' | ')}`);
   }
 
   if (v.pending) {
     const p = v.pending;
-    const who = p.player === me ? 'I must' : 'the rival must';
-    out.push('', `## Pending: ${name(p.by)} disrupts, ${who} discard a card from Hand, nothing else goes on until then`);
-    if (p.player === me) out.push(`  Move: {"type":"discard","card":"<uid from my Hand>"}`);
+    out.push('', `## Pending: ${mark(p.by)} disrupts, ${mark(p.player)} discards a card from Hand, nothing else goes on until then`);
+    if (p.player === me) out.push('  Move: Discard: <a card>@Hand');
   }
 
   if (v.combat) {
     const c = v.combat;
-    out.push('', `## Combat at S${c.target} from S${c.source}: ${name(c.attacker)} attacks, ${name(c.toAct)} to act, phase ${c.phase}, passes ${c.passes}`);
-    for (const e of c.entries) out.push(`  ${name(e.side)} ${e.mode}${e.use ? ' ' + e.use : ''}${e.end ? ' ' + e.end : ''}${e.secret ? ' face down' : ''}${e.boost ? ' boost ' + e.boost : ''}: ${cardText(e.card)}`);
-    if (c.result) out.push(`  Result: ${name(c.result.winner)} wins, attack ${c.result.attack}, defense ${c.result.defense}, advantage ${c.result.advantage}`);
+    out.push('', `## Combat at S${c.target} from S${c.source}: ${mark(c.attacker)} attacks, ${mark(c.toAct)} to act, phase ${c.phase}, passes ${c.passes}`);
+    for (const e of c.entries) {
+      const loc = locate(v, e.card);
+      out.push(`  ${mark(e.side)} ${e.mode}${e.use ? ` ${e.use}` : ''}${e.secret ? ' Hidden' : ''}${e.boost ? ` +${e.boost}e` : ''}: ${at(e.card, placeNote(v, loc, me))}`);
+    }
+    if (c.result) out.push(`  Total: ${c.result.attack}m against ${c.result.defense}d, ${mark(c.result.winner)} wins, Advantage ${c.result.advantage}`);
   }
 
-  out.push('', '## Log (last 20)');
+  out.push('', '## Log, the last 20 records');
   for (const l of v.log.slice(-20)) out.push(...entryLines(v, l, me).map((t) => `  ${t}`));
 
-  out.push('', '## Cards: Type Level+Extra Class, Primary | Secondary of the strong End / of the weak End');
-  for (const d of [...defs].sort()) out.push(`  ${spec(d)}`);
+  out.push('', '## Cards: the name, the Strong End / the Weak End, each its Primary then Secondary abilities, << Prerequisites');
+  for (const d of [...defs].sort()) out.push(`  ${cardName(d)}: ${spec(d)}`);
+  out.push('', MOVES);
   return out.join('\n');
 }
+
 
 /** Must this player move now: a pending discard, own move in a Combat, own Turn */
 export function mustAct(v: View): boolean {

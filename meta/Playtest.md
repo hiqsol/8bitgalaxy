@@ -66,7 +66,10 @@ A person plays an AI session on the site, the engine referees:
    `packages/bot/src/move.ts --dir <dir>`:
 	1. `--wait` waits for the AI's [[Turn]] or its move in a
 	   [[Combat]], run in the background it wakes the AI
-	2. `'<Move JSON>'` plays, the engine returns the rule it breaks
+	2. `'<moves>'` plays moves in [[Notation]], one per line, an
+	   [[Action]] with its [[Participants]] line after it:
+	   `'Takeoff: S2m -> S21u1'`; the engine returns the rule a move
+	   breaks, `view.txt` lists the move forms
 	3. `--dry` tries a move on the view without playing it
 4. The server sends each player only their view; the AI's [[Hand]]
    shows in its tool output, the person doesn't open it
