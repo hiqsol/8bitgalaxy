@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { endOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardName, ENDS, endText, USES, useText } from '../format';
+import { cardName, cardTitle, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
 import { act, immediatesOf, ui, useImmediate, where } from '../ui';
 
@@ -46,7 +46,7 @@ async function save() {
       <template v-else>
         <p>Your move: add one card or pass. Click a card in your Hand (face down) or on the Field.</p>
         <div v-if="ui.combat.card" class="row">
-          <b>{{ cardName(view.cards[ui.combat.card]) }}</b>
+          <b :title="cardTitle(view.cards[ui.combat.card])">{{ cardName(view.cards[ui.combat.card]) }}</b>
           <template v-if="fromHand">
             <select v-model="ui.combat.end" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[ui.combat.card], e) }}</option></select>
           </template>

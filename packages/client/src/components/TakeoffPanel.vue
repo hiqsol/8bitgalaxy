@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { cardName, ENDS, endText } from '../format';
+import { cardName, cardTitle, ENDS, endText } from '../format';
 import { game } from '../session';
 import { confirmTakeoff, reset, takeoffError, ui } from '../ui';
 
@@ -10,7 +10,7 @@ const error = computed(() => takeoffError());
 
 <template>
   <div class="panel">
-    <h2>Take off {{ cardName(game.view!.cards[t.card]) }}</h2>
+    <h2 :title="cardTitle(game.view!.cards[t.card])">Take off {{ cardName(game.view!.cards[t.card]) }}</h2>
     <p v-if="t.star">to Star {{ t.star }}, Unit Slot {{ t.slot + 1 }}</p>
     <p v-if="t.cargo">with Cargo {{ cardName(game.view!.cards[t.cargo]) }}</p>
     <p v-else class="muted">click a Tool in Hand to take it as Cargo of a P or S Ship</p>

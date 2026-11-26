@@ -3,7 +3,10 @@ import {
   type Ability,
   type Card,
   cardDef,
-  contribution,
+  cardName as noteName,
+  fullName,
+  givesFor,
+  locate,
   type EndDef,
   type EndName,
   isPlayable,
@@ -52,31 +55,32 @@ export function levelText(e: EndDef): string {
 export const ENDS: EndName[] = ['strong', 'weak'];
 export const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 
-/** An End as a select shows it: its Level and Class, `2S` */
+/** An End as a select shows it: the card in [[Notation]] with that End up, `S2m`, `S1s/2m` */
 export function endText(card: Card | undefined, end: EndName): string {
   if (!card || isUnknown(card.def)) return end;
-  const e = cardDef(card.def)[end];
-  return `${e.level}${e.klass}`;
+  return noteName(card.def, end);
 }
 
-/** What a supporter gives with a use, as a select shows it: `1S`, `Explore`, `+1S`, `range 2`, `capacity 2` */
+/** What a supporter gives with a use, in [[Notation]] as a select shows it: `1s`, `Explore`, `2r`, `2l` */
 export function useText(state: State, uid: string, end: EndName | undefined, use: SupportUse): string {
   try {
-    const c = contribution(state, uid, 'support', 'hand', { end, use });
-    if (use === 'range') return `range ${c.range}`;
-    if (use === 'capacity') return `capacity ${c.capacity}`;
-    const power = (a: Ability) => a.kind === 'power' || (a.kind === 'plus' && a.what === 'power');
-    return c.abilities.map((a) => `${abilityText(a)}${power(a) ? c.klass : ''}`).join(' ') || `no ${use}`;
+    const loc = locate(state, uid);
+    const from = loc.zone === 'slot' ? loc.star : 'hand';
+    return givesFor(state, uid, end ?? state.cards[uid].end, use, from) || `no ${use}`;
   } catch {
     return use;
   }
 }
 
+/** A card in [[Notation]] as the player sees it: `S2m`, `S1s/2m Damaged`, `Hidden Unit` */
 export function cardName(card: Card | undefined): string {
   if (!card) return '?';
-  if (isUnknown(card.def)) return card.def === '?Unit' ? 'hidden Unit' : 'hidden Structure';
-  return card.def;
+  if (isUnknown(card.def)) return card.def === '?Unit' ? 'Hidden Unit' : 'Hidden Structure';
+  return `${noteName(card.def, card.end)}${card.face === 'damaged' ? ' Damaged' : card.face === 'hidden' ? ' Hidden' : ''}`;
 }
+
+/** The full name of a card for a tooltip: `Ship-2m/1s` */
+export const cardTitle = (card: Card | undefined): string => (card ? fullName(card.def) : '');
 
 export const defOf = (card: Card) => cardDef(card.def);
 

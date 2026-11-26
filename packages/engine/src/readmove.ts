@@ -175,8 +175,8 @@ function slotsOf(state: State, list: Term[]): (number | undefined)[] {
   return out;
 }
 
-/** What a supporter gives with each use, as the log writes it */
-function givesFor(state: State, uid: string, end: EndName, use: SupportUse, from: string): string {
+/** What a supporter gives with a use, as the log writes it: `1m`, `Explore`, `2r` */
+export function givesFor(state: State, uid: string, end: EndName, use: SupportUse, from: string): string {
   const c = contribution(state, uid, 'support', from, { end, use });
   const n: Record<string, number> = {};
   if (c.power) n[c.klass.toLowerCase()] = c.power;

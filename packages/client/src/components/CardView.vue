@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type Ability, cardDef, type EndName, isStructureType, isPlayable, isSocialType, isUnknown } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardWord } from '../format';
+import { cardWord, cardName, cardTitle } from '../format';
 import { TYPE_ICONS } from '../icons';
 import { game } from '../session';
 import { cardMarks, clickCard, ui } from '../ui';
@@ -41,8 +41,9 @@ function onClick(e: MouseEvent) {
 const title = computed(() => {
   const c = card.value;
   if (!c) return '';
-  if (!def.value) return 'hidden';
-  return `${c.def} (${c.face === 'front' ? c.end : c.face})`;
+  if (!def.value) return cardName(c);
+  // the card in [[Notation]], the full name after it: `S1s/2m Damaged: Ship-2m/1s`
+  return `${cardName(c)}: ${cardTitle(c)}`;
 });
 </script>
 

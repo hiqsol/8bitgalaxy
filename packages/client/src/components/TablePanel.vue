@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { cardName } from '../format';
+import { cardName, cardTitle } from '../format';
 import { game } from '../session';
 import { act, ui } from '../ui';
 
@@ -14,7 +14,7 @@ const view = computed(() => game.view!);
     <h2>Table mode</h2>
     <p class="muted">Free moves, everyone sees them in the log. Click a card, then a Slot or a pile. Click a hidden tile to reveal it. ◀ ▶ change Energy.</p>
     <div v-if="ui.manualCard" class="row">
-      <b>{{ cardName(view.cards[ui.manualCard]) }}</b>
+      <b :title="cardTitle(view.cards[ui.manualCard])">{{ cardName(view.cards[ui.manualCard]) }}</b>
       <button @click="act({ type: 'manual', op: { op: 'setFace', card: ui.manualCard, face: 'front' } })">enable</button>
       <button @click="act({ type: 'manual', op: { op: 'setFace', card: ui.manualCard, face: 'damaged' } })">damage</button>
       <button @click="act({ type: 'manual', op: { op: 'setFace', card: ui.manualCard, face: 'hidden' } })">hide</button>
