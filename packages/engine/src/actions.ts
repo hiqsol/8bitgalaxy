@@ -151,7 +151,7 @@ function finishAction(state: State, player: PlayerId, decl: ActionDecl, pool: Po
   state.homes[player].energy -= pool.boost;
   const gone: Gone[] = [];
   const turned: Two[] = [];
-  for (const c of pool.contributions) {
+  for (const c of [...placesOf(decl, pool).values()].flat()) {
     // a Field starter depletes even when it moved, see [[Starter]]
     if (keep.has(c.card) && !c.starter) continue;
     if (decl.kind !== 'move') revealOnField(state, c.card);
@@ -221,13 +221,8 @@ function boostCards(decl: ActionDecl, pool: Pool): Map<string, number> {
  */
 export function participantsNote(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Two {
   const boosts = boostCards(decl, pool);
-  const keys: string[] = [];
-  const byKey = new Map<string, Contribution[]>();
-  for (const c of pool.contributions) {
-    const key = c.from === 'hand' ? (c.group && c.group !== decl.source ? c.group : 'hand') : c.from;
-    if (!byKey.has(key)) keys.push(key);
-    byKey.set(key, [...(byKey.get(key) ?? []), c]);
-  }
+  const byKey = placesOf(decl, pool);
+  const keys = [...byKey.keys()];
   return two(player, (sees) => {
     const total: Record<string, number> = {};
     const give = (c: Contribution) => {
@@ -249,6 +244,16 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
     }
     return `${addends.join(' + ')} = ${amounts(total) || '0'}`;
   });
+}
+
+/** The participants by place in the order they are written: `hand`, a Star; a Hand card giving Range to a Group with it */
+function placesOf(decl: ActionDecl, pool: Pool): Map<string, Contribution[]> {
+  const byKey = new Map<string, Contribution[]>();
+  for (const c of pool.contributions) {
+    const key = c.from === 'hand' ? (c.group && c.group !== decl.source ? c.group : 'hand') : c.from;
+    byKey.set(key, [...(byKey.get(key) ?? []), c]);
+  }
+  return byKey;
 }
 
 function revealOnField(state: State, uid: string): void {

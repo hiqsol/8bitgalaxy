@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { cardName, fullName, parseLine, parseRecords, playerMarks, printLine, readsBack } from '../src';
+import { apply, cardName, fullName, parseLine, parseRecords, playerMarks, printLine, readMove, readMoves, readsBack } from '../src';
+import { clearHands, game, toHand } from './helpers';
 
 /** The ```text blocks of a Markdown page */
 export function textBlocks(path: string): string[] {
@@ -58,5 +59,28 @@ describe('Notation', () => {
   it('prints a parsed line back', () => {
     for (const text of ['5.4 A Draw: 5 Units', '12.1 A Recover: B.B2c@S21s2 Damaged => B2c << 2p', '7.2.1 B adds: H2c@Hand:1d', '3.1 A Explore: S00o3 => Space+2r << 2r2s'])
       expect(printLine(parseLine(text))).toBe(text);
+  });
+
+  it('reads moves written in Notation, one after the other', () => {
+    const s = game();
+    clearHands(s);
+    const ship = toHand(s, 'p1', 'Ship 2M');
+    toHand(s, 'p1', 'Ship 2C');
+    expect(readMove(s, 'p1', 'Takeoff: S1s/2m -> S21u2')).toEqual({ type: 'takeoff', card: ship, star: '21', slot: 1, end: 'weak' });
+    const moves = readMoves(s, 'p1', 'Takeoff: S2m -> S21\nTakeoff: S2c -> S21\nEnd');
+    expect(moves.map((m) => m.type)).toEqual(['takeoff', 'takeoff', 'endTurn']);
+    let t = s;
+    for (const m of moves) t = (apply(t, 'p1', m) as { state: typeof s }).state;
+    expect(t.turn.number).toBe(2);
+  });
+
+  it('tells what is wrong with a move', () => {
+    const s = game();
+    clearHands(s);
+    toHand(s, 'p1', 'Ship 1M');
+    expect(() => readMove(s, 'p1', 'Takeoff: S2m -> S21u1')).toThrow(/no S2m@Hand/);
+    expect(() => readMove(s, 'p1', 'Explore: S12')).toThrow(/Participants line/);
+    expect(() => readMove(s, 'p1', 'Explore: S12\nS1m@Hand:7s')).toThrow(/gives one of 1m/);
+    expect(() => readMove(s, 'p1', 'Fly: S1m')).toThrow(/no play/);
   });
 });

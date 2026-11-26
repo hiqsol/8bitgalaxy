@@ -9,6 +9,7 @@ export * from './board';
 export * from './cards';
 export * from './notation';
 export * from './read';
+export { readMove, readMoves, startsMove } from './readmove';
 export { distance, distances, neighbours, starCenter } from './field';
 export { combatTotals, attackOf, defenseOf } from './combat';
 export { culturePoints, hasLeader, restorable, topLevels } from './turn';

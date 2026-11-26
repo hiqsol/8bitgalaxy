@@ -1,0 +1,489 @@
+// A move written in [[Notation]] to an engine Move: `Takeoff: S2m -> S21u1`, see meta/Notation.md Reading.
+// A card is named by what it is and where it lies; where a play leaves a Star open, the first that works is taken.
+import { ACTIONS } from './actions';
+import { card, controller, locate, starTechs } from './board';
+import { endOf, hubTech, isUnknown, typeOf } from './cards';
+import { apply } from './engine';
+import { amounts, cardName, knows, playerOfMark } from './notation';
+import { contribution, plusOf } from './pool';
+import { NotationError, parseLine, type Term, type Tok } from './read';
+import type { ActionDecl, ActionKind, EndName, ManageOp, Move, Participant, PlayerId, State, SupportUse } from './types';
+
+/** Plays a move starts with, the move words without a play */
+const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
+const WORDS = new Set(['End', 'Undo', 'Redo', 'Concede', 'passes', 'retreats']);
+const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'saves', 'Discard', 'Reveal', 'Restore', 'Disrupt']);
+
+/** Does a line start a move, else it goes on the one before: the Participants */
+export function startsMove(line: string): boolean {
+  const text = line.trim().replace(/^\d+(\.\d+)+ [A-Z][a-z]{0,2} /, '');
+  const label = /^([A-Za-z]+)/.exec(text)?.[1] ?? '';
+  return WORDS.has(text) || (LABELS.has(label) && /^[A-Za-z ]+:/.test(text));
+}
+
+/** Moves of a text, one after the other: each its first line and the lines that go on it */
+export function readMoves(state: State, player: PlayerId, text: string): Move[] {
+  const groups: string[][] = [];
+  for (const raw of text.split('\n')) {
+    if (!raw.trim()) continue;
+    if (startsMove(raw) || !groups.length) groups.push([raw.trim()]);
+    else groups[groups.length - 1].push(raw.trim());
+  }
+  const moves: Move[] = [];
+  let s = state;
+  for (const g of groups) {
+    const move = readMove(s, player, g.join('\n'));
+    moves.push(move);
+    const res = apply(s, player, move);
+    if (!res.ok) break;
+    s = res.state;
+  }
+  return moves;
+}
+
+interface Clause {
+  lists: Term[][];
+  arrows: string[];
+}
+
+/** The outcome of a line in clauses apart by `,`, up to `<<` */
+function clauses(toks: Tok[]): Clause[] {
+  const out: Clause[] = [{ lists: [], arrows: [] }];
+  for (const tok of toks) {
+    const c = out[out.length - 1];
+    if (tok.k === 'sep') out.push({ lists: [], arrows: [] });
+    else if (tok.k === 'op') {
+      if (tok.op === '<<') break;
+      if (tok.op === '->' || tok.op === '=>') c.arrows.push(tok.op);
+    } else {
+      // an arrow between pieces without blanks joins them as well
+      tok.lists.forEach((l, i) => {
+        if (i > 0) c.arrows.push(tok.arrows[i - 1]);
+        if (c.lists.length > c.arrows.length) c.lists[c.lists.length - 1].push(...l);
+        else c.lists.push([...l]);
+      });
+    }
+  }
+  return out.filter((c) => c.lists.length);
+}
+
+const bodyOf = (text: string): { labels: string[]; toks: Tok[] } => {
+  const line = parseLine(text);
+  if (typeof line.body === 'string') throw new NotationError(`"${text}" is no move`);
+  return { labels: line.labels, toks: line.body };
+};
+
+const starId = (place: string) => /^S((?:[+-]?\d){2})/.exec(place)?.[1];
+
+/** A place to an engine location: `S21u1`, `u1` in the Star of its brackets, `Hand`, `B.Discard`, `Fac2` */
+function locOf(state: State, player: PlayerId, place: string, star?: string) {
+  const pile = /^(?:([A-Z][a-z]{0,2})\.)?(Hand|Reserve|Discard|History|Fac(\d+)|Lab(\d+))$/.exec(place);
+  if (pile) {
+    const owner = pile[1] ? playerOfMark(state, pile[1]) : player;
+    if (!owner) throw new NotationError(`no player ${pile[1]}`);
+    if (pile[3]) return { zone: 'factory' as const, player: owner, pile: Number(pile[3]) - 1 };
+    if (pile[4]) return { zone: 'laboratory' as const, player: owner, pile: Number(pile[4]) - 1 };
+    return { zone: pile[2].toLowerCase() as 'hand', player: owner };
+  }
+  const m = /^(?:S((?:[+-]?\d){2}))?(u|s|w|o)(\d*)$/.exec(place);
+  const at = m?.[1] ?? star;
+  if (!m || !at) return null;
+  if (m[2] === 'w') return { zone: 'world' as const, star: at };
+  if (m[2] === 'o') return null;
+  return { zone: 'slot' as const, star: at, row: m[2] === 'u' ? ('units' as const) : ('structures' as const), index: Number(m[3]) - 1 };
+}
+
+/** Cards a place holds: a pile, a Slot */
+function cardsAt(state: State, loc: NonNullable<ReturnType<typeof locOf>>): string[] {
+  if (loc.zone === 'slot') return [state.stars[loc.star]?.[loc.row][loc.index]].filter((u): u is string => !!u);
+  if (loc.zone === 'world') return [state.stars[loc.star]?.world].filter((u): u is string => !!u);
+  const home = state.homes[loc.player];
+  if (loc.zone === 'factory' || loc.zone === 'laboratory') return [...(home[loc.zone][loc.pile]?.cards ?? [])].reverse();
+  return [...home[loc.zone]];
+}
+
+interface Found {
+  uid: string;
+  /** the End its name shows up */
+  end: EndName;
+}
+
+/** The card a term names, by what it is and where it lies; `used` keeps two `S2m` apart */
+function findCard(state: State, player: PlayerId, term: Term, used: Set<string>, star?: string, place = term.t === 'card' ? term.at : undefined): Found {
+  if (term.t !== 'card') throw new NotationError(`"${termText(term)}" is no card`);
+  const owner = term.owner ? playerOfMark(state, term.owner) : undefined;
+  if (term.owner && !owner) throw new NotationError(`no player ${term.owner}`);
+  let uids: string[];
+  if (place) {
+    const loc = locOf(state, player, place, star);
+    if (!loc) throw new NotationError(`"${place}" is no place of a card`);
+    uids = cardsAt(state, loc);
+  } else uids = [...state.homes[player].hand, ...Object.keys(state.cards).filter((u) => !state.homes[player].hand.includes(u))];
+  for (const uid of uids) {
+    if (used.has(uid) || !state.cards[uid]) continue;
+    const c = card(state, uid);
+    if (owner && c.owner !== owner) continue;
+    const hand = locate(state, uid).zone === 'hand';
+    const ends: EndName[] = hand ? ['strong', 'weak'] : [c.end];
+    for (const end of ends) {
+      const name = knows(c, player) ? cardName(c.def, end) : c.face === 'hidden' || isUnknown(c.def) ? (typeOf(c) === 'Base' || typeOf(c) === 'Colony' || typeOf(c) === 'Hyperstructure' ? 'Hidden Structure' : 'Hidden Unit') : '';
+      if (name === term.name) {
+        used.add(uid);
+        return { uid, end };
+      }
+    }
+  }
+  throw new NotationError(`no ${termText(term)}${place && !term.at ? `@${place}` : ''} to play`);
+}
+
+const termText = (t: Term) => (t.t === 'card' ? `${t.owner ? `${t.owner}.` : ''}${t.name}${t.at ? `@${t.at}` : ''}` : t.t === 'group' ? t.at : 'text' in t ? t.text : t.t === 'place' ? t.place : t.tile);
+
+/** Cards of the terms of a list, a group by its Star */
+function cardsOf(state: State, player: PlayerId, list: Term[], used: Set<string>): { found: Found; term: Term; star?: string }[] {
+  const out: { found: Found; term: Term; star?: string }[] = [];
+  for (const t of list) {
+    if (t.t === 'group') {
+      const star = starId(t.at);
+      const pile = star ? undefined : t.at;
+      for (const item of t.items) out.push({ found: findCard(state, player, item, used, star, item.t === 'card' && item.at ? undefined : pile), term: item, star });
+    } else if (t.t === 'card') out.push({ found: findCard(state, player, t, used), term: t });
+  }
+  return out;
+}
+
+/** The Star a list goes to: `S01`, `S01u2`, `S01[S2m@u1]` */
+function starOfList(list: Term[]): string | undefined {
+  for (const t of list) {
+    if (t.t === 'place') return starId(t.place);
+    if (t.t === 'group') return starId(t.at);
+    if (t.t === 'card' && t.at) return starId(t.at);
+  }
+  return undefined;
+}
+
+/** Slots a list names for each card, in the order of the cards */
+function slotsOf(state: State, list: Term[]): (number | undefined)[] {
+  const out: (number | undefined)[] = [];
+  for (const t of list) {
+    const items = t.t === 'group' ? t.items : [t];
+    for (const item of items) {
+      const place = item.t === 'card' ? item.at : item.t === 'place' ? item.place : undefined;
+      const m = place ? /(?:u|s)(\d+)$/.exec(place) : null;
+      if (item.t === 'card' || item.t === 'place') out.push(m ? Number(m[1]) - 1 : undefined);
+    }
+  }
+  return out;
+}
+
+/** What a supporter gives with each use, as the log writes it */
+function givesFor(state: State, uid: string, end: EndName, use: SupportUse, from: string): string {
+  const c = contribution(state, uid, 'support', from, { end, use });
+  const n: Record<string, number> = {};
+  if (c.power) n[c.klass.toLowerCase()] = c.power;
+  if (use === 'range' && c.range) n.r = c.range;
+  if (use === 'capacity' && c.capacity) n.l = c.capacity;
+  const d = plusOf(c.abilities, 'defense');
+  if (d) n.d = d;
+  const techs = c.abilities.filter((a) => a.kind === 'tech').map((a) => (a as { tech: string }).tech);
+  return [...techs, amounts(n)].filter(Boolean).join('+');
+}
+
+const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
+
+/** Does the move write this line as its record */
+function sameLine(state: State, player: PlayerId, move: Move, line: string): boolean {
+  const res = apply(state, player, move);
+  return res.ok && res.state.log.slice(state.log.length).some((e) => e.text === line);
+}
+
+/** The use a supporter's `:gives` names, its boost apart: `S1s@Hand:1s+2e` */
+function useOf(state: State, f: Found, gives: string | undefined, from: string): { use?: SupportUse; boost: number } {
+  const items = (gives ?? '').split('+').filter(Boolean);
+  const boost = items.filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0);
+  const rest = items.filter((i) => !/^\d+e$/.test(i)).join('+');
+  if (!rest) return { use: 'primary', boost };
+  const options = USES.map((use) => ({ use, text: givesFor(state, f.uid, f.end, use, from) }));
+  const hit = options.find((o) => o.text === rest);
+  if (hit) return { use: hit.use, boost };
+  const list = [...new Set(options.map((o) => o.text).filter(Boolean))].join(', ');
+  throw new NotationError(`${cardName(card(state, f.uid).def, f.end)} gives one of ${list || 'nothing'}, not ${rest}`);
+}
+
+/** The Participants line: the starter first, then the others with what they give */
+function participantsOf(state: State, player: PlayerId, text: string | undefined, used: Set<string>) {
+  if (!text) throw new NotationError('an Action needs its Participants line, the starter first: `S1m@Hand:1m + S2m@S21u1`');
+  const { toks } = bodyOf(`    ${text}`);
+  const terms: Term[] = [];
+  for (const tok of toks) {
+    if (tok.k === 'sep' && tok.sep === ';') break;
+    if (tok.k === 'op' && tok.op === '=') break;
+    if (tok.k === 'chain') terms.push(...tok.lists.flat());
+  }
+  const out: { found: Found; term: Term; group?: string; hand: boolean; from: string }[] = [];
+  for (const t of terms) {
+    const items = t.t === 'group' ? t.items : [t];
+    const star = t.t === 'group' ? starId(t.at) : undefined;
+    for (const item of items) {
+      if (item.t !== 'card') throw new NotationError(`"${termText(item)}" is no card`);
+      const place = item.at ?? (t.t === 'group' && !star ? t.at : undefined);
+      const found = findCard(state, player, item, used, star, place);
+      const loc = locate(state, found.uid);
+      const hand = loc.zone === 'hand';
+      out.push({ found, term: item, group: hand && star ? star : undefined, hand, from: hand ? 'hand' : loc.zone === 'slot' ? loc.star : '' });
+    }
+  }
+  if (!out.length) throw new NotationError('no Participants');
+  return out;
+}
+
+/** Fill the starter, the participants and the boost of an Action from its Participants line */
+function declare(state: State, player: PlayerId, kind: ActionKind, parts: ReturnType<typeof participantsOf>): ActionDecl {
+  const [first, ...rest] = parts;
+  const decl: ActionDecl = { kind, starter: first.found.uid, starterEnd: first.found.end, starterUse: 'primary', source: '', destination: '', participants: [] };
+  const boost: Partial<Record<string, number>> = {};
+  const addBoost = (p: (typeof parts)[number], n: number) => {
+    if (!n) return;
+    const k = endOf(card(state, p.found.uid), p.found.end).klass;
+    boost[k] = (boost[k] ?? 0) + n;
+  };
+  if (first.hand) {
+    const u = useOf(state, first.found, first.term.t === 'card' ? first.term.gives : undefined, 'hand');
+    decl.starterUse = u.use ?? 'primary';
+    addBoost(first, u.boost);
+  } else {
+    addBoost(first, useOf(state, first.found, undefined, first.from).boost);
+  }
+  for (const p of rest) {
+    const gives = p.term.t === 'card' ? p.term.gives : undefined;
+    const part: Participant = { card: p.found.uid };
+    if (p.hand) {
+      const u = useOf(state, p.found, gives, 'hand');
+      part.use = u.use;
+      part.end = p.found.end;
+      if (p.group) part.group = p.group;
+      addBoost(p, u.boost);
+    } else {
+      // a remote supporter names its use, a direct one gives all
+      try {
+        part.use = useOf(state, p.found, gives, p.from).use;
+      } catch {
+        part.use = undefined;
+      }
+      addBoost(p, (gives ?? '').split('+').filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0));
+    }
+    decl.participants.push(part);
+  }
+  if (Object.keys(boost).length) decl.boost = boost;
+  return decl;
+}
+
+/** Try the Stars a play leaves open, the first that works wins; else the first, applying it tells the rule it breaks */
+function firstThatWorks(state: State, player: PlayerId, decls: ActionDecl[]): Move {
+  if (!decls.length) throw new NotationError('no Star to play it from');
+  const action = decls.find((d) => apply(state, player, { type: 'action', action: d }).ok) ?? decls[0];
+  return { type: 'action', action };
+}
+
+const controlled = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => controller(state, s) === player);
+const hubStars = (state: State, player: PlayerId, tech: string) => controlled(state, player).filter((s) => starTechs(state, s, player).includes(tech));
+
+/** Sources to try: the Star of a Field starter, the Stars of the Field participants, then any controlled */
+function sources(state: State, player: PlayerId, parts: ReturnType<typeof participantsOf>, prefer: string[] = []): string[] {
+  const field = parts.filter((p) => !p.hand).map((p) => p.from);
+  const first = parts[0].hand ? [] : [parts[0].from];
+  return [...new Set([...first, ...prefer, ...field, ...controlled(state, player)])].filter((s) => controller(state, s) === player);
+}
+
+/** One move in [[Notation]] for the player: its first line, and the Participants line for an Action */
+export function readMove(state: State, player: PlayerId, text: string): Move {
+  const [head, ...more] = text.split('\n').map((l) => l.trim()).filter(Boolean);
+  const plain = head.replace(/^\d+(\.\d+)+ [A-Z][a-z]{0,2} /, '');
+  if (plain === 'End') return { type: 'endTurn' };
+  if (plain === 'Undo') return { type: 'undo' };
+  if (plain === 'Redo') return { type: 'redo' };
+  if (plain === 'Concede') return { type: 'concede' };
+  if (plain === 'passes') return { type: 'combatPass' };
+  if (plain === 'retreats') return { type: 'combatRetreat' };
+  const { labels, toks } = bodyOf(plain);
+  const label = labels[0];
+  if (!label) throw new NotationError(`"${head}" is no move: start with a play, as \`Takeoff: S2m -> S21u1\``);
+  const words = label.split(' ');
+  const name = words[0];
+  const cs = clauses(toks);
+  const used = new Set<string>();
+
+  if (name === 'Takeoff') {
+    const [main, cargo] = cs;
+    if (!main || main.lists.length !== 2) throw new NotationError('Takeoff: a card from Hand -> a Star or its Slot, `S2m -> S21u1`');
+    const [ship] = main.lists[0];
+    const f = findCard(state, player, ship, used, undefined, 'Hand');
+    const to = main.lists[1][0];
+    const place = to.t === 'place' ? to.place : '';
+    const star = starId(place);
+    if (!star) throw new NotationError(`Takeoff goes to a Star, not "${termText(to)}"`);
+    const slot = /u(\d+)$/.exec(place);
+    const move: Extract<Move, { type: 'takeoff' }> = { type: 'takeoff', card: f.uid, star, end: f.end };
+    if (slot) move.slot = Number(slot[1]) - 1;
+    if (ship.t === 'card' && ship.state === 'Hidden') move.hidden = true;
+    if (cargo) {
+      const t = findCard(state, player, cargo.lists[0][0], used, undefined, 'Hand');
+      const p = cargo.lists[1]?.[0];
+      const s = p?.t === 'place' ? /u(\d+)$/.exec(p.place) : null;
+      move.cargo = { card: t.uid, end: t.end, ...(s ? { slot: Number(s[1]) - 1 } : {}) };
+    }
+    return move;
+  }
+  if (name === 'adds') {
+    const [t] = cs[0]?.lists[0] ?? [];
+    if (!t) throw new NotationError('adds: a card, `adds: H2c@Hand:1d`');
+    const f = findCard(state, player, t, used);
+    const items = ((t.t === 'card' && t.gives) || '').split('+');
+    const boost = items.filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0);
+    const loc = locate(state, f.uid);
+    const move: Extract<Move, { type: 'combatAdd' }> = { type: 'combatAdd', card: f.uid };
+    if (boost) move.boost = boost;
+    const remote = state.combat && loc.zone === 'slot' && loc.star !== state.combat.target;
+    if (loc.zone !== 'hand' && !remote) return move;
+    if (loc.zone === 'hand') move.end = f.end;
+    // the use whose record writes the same line: `adds: H2c@Hand:1d`
+    const tries = USES.map((use) => ({ ...move, use }));
+    return tries.find((m) => sameLine(state, player, m, plain)) ?? tries.find((m) => apply(state, player, m).ok) ?? tries[0];
+  }
+  if (name === 'saves') return { type: 'combatSave', cards: cs.flatMap((c) => cardsOf(state, player, c.lists[0], used).map((x) => x.found.uid)) };
+  if (name === 'Discard') return { type: 'discard', card: findCard(state, player, cs[0].lists[0][0], used, undefined, 'Hand').uid };
+  if (name === 'Reveal') return { type: 'reveal', card: findCard(state, player, cs[0].lists[0][0], used).uid };
+  if (name === 'Restore') return { type: 'endTurn', restore: findCard(state, player, cs[0].lists[0][0], used).uid };
+  if (name === 'Disrupt') {
+    const f = findCard(state, player, cs[0].lists[0][0], used);
+    return { type: 'immediate', tech: 'Disrupt', card: f.uid, ...(locate(state, f.uid).zone === 'hand' ? { end: f.end } : {}) };
+  }
+
+  const kind = KINDS[name];
+  if (!kind) throw new NotationError(`"${name}" is no play`);
+  const main = cs[0];
+  if (!main) throw new NotationError(`${name}: what it plays on`);
+  // the Field cards of the first line are found before the Participants take them
+  const firstCards = kind === 'move' || kind === 'attack' ? cardsOf(state, player, main.lists[0], new Set()) : [];
+  const parts = participantsOf(state, player, more.join(' '), used);
+  const decl = declare(state, player, kind, parts);
+  const settle = words.includes('Settle');
+  const withStars = (srcs: string[], dests: string[], fill: (d: ActionDecl) => void = () => {}) =>
+    firstThatWorks(
+      state,
+      player,
+      srcs.flatMap((source) => dests.map((destination) => ({ ...structuredClone(decl), source, destination }))).map((d) => (fill(d), d)),
+    );
+
+  if (kind === 'move' || kind === 'attack') {
+    const from = starOfList(main.lists[0]);
+    const to = starOfList(main.lists[1] ?? []);
+    if (!from || !to) throw new NotationError(`${name}: Star -> Star, as \`${name}: S2m@S21u1 -> S12\``);
+    const inPlay = new Set([decl.starter, ...decl.participants.map((p) => p.card)]);
+    if (kind === 'move') {
+      // cards of the first line that give nothing are Cargo
+      const cargo = firstCards.map((c) => c.found.uid).filter((u) => !inPlay.has(u));
+      if (cargo.length) decl.cargo = cargo;
+      const slots = slotsOf(state, main.lists[1] ?? []);
+      const order = firstCards.map((c) => c.found.uid);
+      const map: Record<string, number> = {};
+      order.forEach((u, i) => slots[i] !== undefined && (map[u] = slots[i]!));
+      if (Object.keys(map).length) decl.slots = map;
+    }
+    return withStars([from], [to]);
+  }
+  if (kind === 'explore') {
+    const t = main.lists[0][0];
+    if (t.t === 'place' || t.t === 'tile') {
+      const tile = t.t === 'place' ? t.place : t.tile;
+      const m = /^S((?:[+-]?\d){2})(?:o(\d+))?$/.exec(tile);
+      if (!m) throw new NotationError(`Explore: a tile, \`S12\` or \`S00o3\`, not "${tile}"`);
+      const id = m[2] ? `${m[1]}.${m[2]}` : m[1];
+      const ids = m[2] ? [id, ...Object.keys(state.spaces).filter((sp) => state.spaces[sp].sides.some((x) => `${x.star}.${x.bearing}` === id))] : [id];
+      const real = ids.find((x) => state.spaces[x] || state.stars[x]);
+      if (!real) throw new NotationError(`no tile ${tile}`);
+      decl.target = { kind: 'tile', id: real };
+      return withStars(sources(state, player, parts), [real]);
+    }
+    const f = findCard(state, player, t, new Set());
+    decl.target = { kind: 'card', card: f.uid, reveal: main.arrows[0] === '=>' };
+    const star = locate(state, f.uid);
+    return withStars(sources(state, player, parts), [star.zone === 'slot' ? star.star : '']);
+  }
+  const outcome = cardsOf(state, player, main.lists[0], new Set());
+  const target = outcome[0]?.found.uid;
+  if (!target) throw new NotationError(`${name}: the card it plays on first`);
+  const targetLoc = locate(state, target);
+  const right = main.lists[1]?.[0];
+  const rightPlace = right?.t === 'place' ? right.place : right?.t === 'card' ? right.at : undefined;
+  const stars = controlled(state, player);
+  if (kind === 'research') {
+    if (targetLoc.zone !== 'laboratory') throw new NotationError('Research: a card of a Laboratory pile, `S4m@Lab1 -> Fac1`');
+    const lab = rightPlace ? /^Lab(\d+)$/.exec(rightPlace) : null;
+    decl.research = { pile: targetLoc.pile, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}) };
+    const hub = hubTech(typeOf(card(state, target)));
+    return withStars(sources(state, player, parts), [...hubStars(state, player, hub), ...stars]);
+  }
+  if (kind === 'create') {
+    if (targetLoc.zone !== 'factory') throw new NotationError('Create: a card of a Factory pile, `S4m@Fac1 -> Discard`');
+    const piles = outcome.map((o) => locate(state, o.found.uid)).map((l) => (l.zone === 'factory' ? l.pile : -1));
+    decl.create = { piles: [piles[0]] };
+    // more cards of one Create: `C2m@Fac4 -> S21s2, C2s@Fac4 -> S21s3`
+    const extra = cs.slice(1).filter((c) => c.lists[0][0]?.t === 'card' && /^Fac\d+$/.test((c.lists[0][0] as { at?: string }).at ?? ''));
+    for (const c of extra) {
+      const l = locate(state, findCard(state, player, c.lists[0][0], used).uid);
+      if (l.zone === 'factory') decl.create.piles.push(l.pile);
+    }
+    const slot = rightPlace ? /^S((?:[+-]?\d){2})s(\d+)$/.exec(rightPlace) : null;
+    if (slot) decl.slots = { [target]: Number(slot[2]) - 1 };
+    if (settle) {
+      const ship = parts.find((p) => !p.hand && typeOf(card(state, p.found.uid)) === 'Ship' && p.term.t === 'card' && (p.term.gives ?? '').includes('Settle'));
+      const settler = ship?.found.uid ?? parts.find((p) => !p.hand)?.found.uid;
+      if (!settler) throw new NotationError('Create with Settle: the Ship with Settle is a participant');
+      decl.create.settler = settler;
+      const at = locate(state, settler);
+      return withStars(sources(state, player, parts), [at.zone === 'slot' ? at.star : '']);
+    }
+    const hub = hubTech(typeOf(card(state, target)));
+    const dests = slot ? [slot[1]] : [...hubStars(state, player, hub), ...stars];
+    return withStars([...hubStars(state, player, hub), ...sources(state, player, parts)], dests);
+  }
+  if (kind === 'upgrade') {
+    const fresh = right?.t === 'card' ? right : undefined;
+    if (!fresh) throw new NotationError('Upgrade: the old card => the new one of a Factory pile, `C2s@S21s2 => C3s`');
+    const pile = state.homes[player].factory.findIndex((p) => p.cards.length && cardName(card(state, p.cards[p.cards.length - 1]).def) === fresh.name);
+    if (pile < 0) throw new NotationError(`no ${fresh.name} on top of a Factory pile`);
+    const back = cs[1]?.lists[1]?.[0];
+    const oldTo = back?.t === 'place' ? /^Fac(\d+)$/.exec(back.place) : null;
+    decl.upgrade = { old: target, pile, ...(oldTo ? { oldTo: Number(oldTo[1]) - 1 } : {}) };
+    const hub = hubTech(typeOf(card(state, target)));
+    if (targetLoc.zone === 'slot') return withStars([...hubStars(state, player, hub), ...stars], [targetLoc.star]);
+    return withStars(sources(state, player, parts), [...hubStars(state, player, hub), ...stars]);
+  }
+  if (kind === 'recover') {
+    if (targetLoc.zone !== 'slot') throw new NotationError('Recover: a Damaged card on the Field');
+    decl.recover = { card: target };
+    const hub = hubTech(typeOf(card(state, target)));
+    return withStars([...hubStars(state, player, hub), ...stars], [targetLoc.star]);
+  }
+  // Manage: each clause an operation on a card or a pile
+  const ops: ManageOp[] = [];
+  let dest: string | undefined;
+  for (const c of cs) {
+    const f = findCard(state, player, c.lists[0][0], used);
+    const loc = locate(state, f.uid);
+    const to = c.lists[1]?.[0];
+    if (c.arrows[0] === '=>') ops.push({ op: 'rotate', card: f.uid });
+    else if (to?.t === 'place' && loc.zone === 'slot') {
+      const s = /s(\d+)$/.exec(to.place);
+      if (!s) throw new NotationError('Manage: a Structure shifts to a Structure Slot, `C4m@S00s2 -> S00s4`');
+      ops.push({ op: 'shift', card: f.uid, slot: Number(s[1]) - 1 });
+    } else if (to?.t === 'place' && (loc.zone === 'laboratory' || loc.zone === 'factory')) {
+      const p = /^(?:Lab|Fac)(\d+)$/.exec(to.place);
+      if (!p) throw new NotationError('Manage: a pile goes to another pile, `H4s@Lab2 -> Lab1`');
+      ops.push({ op: loc.zone === 'laboratory' ? 'labShift' : 'factoryShift', from: loc.pile, to: Number(p[1]) - 1 });
+    } else throw new NotationError('Manage: `X@place => X turned`, `X@S00s2 -> S00s4` or `X@Lab2 -> Lab1`');
+    if (loc.zone === 'slot') dest ??= loc.star;
+  }
+  decl.manage = ops;
+  return withStars(sources(state, player, parts), dest ? [dest] : [...hubStars(state, player, 'Academy'), ...hubStars(state, player, 'Shipyard'), ...stars]);
+}
