@@ -99,10 +99,10 @@ see [[Deck]]; what to watch is I:19 in [[Backlog]].
 
 ## Notation
 
-One canonical [[Notation]], 2026-11-26, full text in
-[[NotationQuestionnaire]]: 26 questions with variants, answered by the
-designer, on the differences between [[Notation]], `games/`, the game
-log, the bot text and the client labels.
+One canonical [[Notation]], 2026-11-26, full text in 5026981e: a
+questionnaire of 26 questions with variants, answered by the designer,
+on the differences between [[Notation]], `games/`, the game log, the
+bot text and the client labels.
 
 1. **One form everywhere**, human readable first, then short; one
    engine library writes and reads it, tested by a round trip
