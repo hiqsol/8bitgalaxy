@@ -16,6 +16,7 @@ import {
   starOf,
   starTechs,
 } from './board';
+import { boostLetter, boostNote, builds, checkTokens, spendTokens, tokensOf } from './boost';
 import { carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
 import { startCombat } from './combat';
 import { check } from './errors';
@@ -97,8 +98,8 @@ export function prepareAction(state: State, player: PlayerId, decl: ActionDecl):
   check(controller(state, decl.source) === player, 'the source must be a Star you control');
   check(state.stars[decl.destination] || state.spaces[decl.destination], 'unknown destination');
   const pool = buildPool(state, player, decl);
-  check(pool.boost <= state.homes[player].energy, 'not enough Energy to boost');
-  check(pool.boost <= pool.capacity, 'a boost is limited by the Capacity of the participants');
+  // Goods pay at the Source or the Destination, the Attacker's at its Source, see [[Goods]] 5
+  checkTokens(state, player, pool.spend, decl.kind === 'attack' ? [decl.source] : [decl.source, decl.destination]);
   return pool;
 }
 
@@ -124,12 +125,19 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   state.turn.played++;
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
+  state.homes[player].energy += energyGain(pool);
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, res.outcome, res.req ? ` << ${res.req}` : '');
   record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined));
 }
 
 const navigation = (state: State, decl: ActionDecl, pool: Pool) =>
   hasTech(pool, 'Navigation') && decl.source !== decl.destination && state.stars[decl.destination] ? ' with Navigation' : '';
+
+/**
+ * [[Energy]] the participants' Pluses give, after the Action succeeds, see [[Energy]] 3;
+ * a Resource Plus works only in an Action of its card's Class, see [[Plus]] 4
+ */
+export const energyGain = (pool: Pool) => pool.contributions.reduce((n, c) => n + (c.klass === pool.klass ? plusOf(c.abilities, 'energy') : 0), 0);
 
 type Resolver = (state: State, player: PlayerId, decl: ActionDecl, pool: Pool) => Resolved;
 
@@ -143,9 +151,9 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   manage: resolveManage,
 };
 
-/** Spend the boost, reveal Hidden participants, deplete all but `keep`: the Deplete line */
+/** Spend the boosts, reveal Hidden participants, deplete all but `keep`: the Deplete line */
 function finishAction(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, keep: Set<string>): Two | null {
-  state.homes[player].energy -= pool.boost;
+  spendTokens(state, player, pool.spend);
   const gone: Gone[] = [];
   const turned: Two[] = [];
   for (const c of [...placesOf(decl, pool).values()].flat()) {
@@ -185,8 +193,8 @@ export function depleteNote(state: State, player: PlayerId, units: Gone[], turne
 const useOf = (decl: ActionDecl, c: Contribution): SupportUse | undefined =>
   c.mode !== 'support' ? undefined : c.starter ? decl.starterUse : decl.participants.find((p) => p.card === c.card)?.use;
 
-/** What a participant gives: its technologies, then its amounts, then its [[Boost]]: `Academy+2c`, `1r1m`, `1s+2e` */
-function givesOf(decl: ActionDecl, c: Contribution, boost: number): { text?: string; n: Record<string, number> } {
+/** What a participant gives: its technologies, its amounts, its Energy, then its [[Boost]]: `Academy+1e`, `1r1m`, `2s+e2s` */
+function givesOf(decl: ActionDecl, c: Contribution): { text?: string; n: Record<string, number> } {
   const use = useOf(decl, c);
   const n: Record<string, number> = {};
   if (c.power) n[c.klass.toLowerCase()] = c.power;
@@ -196,36 +204,31 @@ function givesOf(decl: ActionDecl, c: Contribution, boost: number): { text?: str
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech' && isPlayable(a)).map((a) => (a as { tech: string }).tech);
-  const items = [...techs, amounts(n), boost ? `${boost}e` : ''].filter(Boolean);
-  if (boost) n[c.klass.toLowerCase()] = (n[c.klass.toLowerCase()] ?? 0) + boost;
-  return { text: items.length ? items.join('+') : undefined, n };
+  const text = [...techs, amounts(n)].filter(Boolean).join('+') + energyNote(c.abilities) + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, c.klass)) : '');
+  if (c.boost) {
+    const k = boostLetter(c.boost.to, c.klass);
+    n[k] = (n[k] ?? 0) + tokensOf(c.boost.tokens);
+  }
+  return { text: text || undefined, n };
 }
 
-/** The [[Boost]] of each Class goes on its starter, else on the first card of the Class, else on the starter */
-function boostCards(decl: ActionDecl, pool: Pool): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const [k, n] of Object.entries(decl.boost ?? {})) {
-    if (!n) continue;
-    // in the order the Participants line writes them
-    const cs = [...placesOf(decl, pool).values()].flat();
-    const at = cs.find((c) => c.starter && c.klass === k) ?? cs.find((c) => c.klass === k) ?? cs.find((c) => c.starter)!;
-    out.set(at.card, (out.get(at.card) ?? 0) + n);
-  }
-  return out;
-}
+/** The Energy a card gives, it comes after the Action: `+1e`, see [[Notation]] */
+export const energyNote = (abilities: Contribution['abilities']) => {
+  const e = plusOf(abilities, 'energy');
+  return e ? `+${e}e` : '';
+};
 
 /**
  * The [[Participants]] line: the starter's place first, a place in brackets when it has
  * several cards, a Hand card that gives Range to a Group in that Group, the total
  */
 export function participantsNote(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Two {
-  const boosts = boostCards(decl, pool);
   const byKey = placesOf(decl, pool);
   const keys = [...byKey.keys()];
   return two(player, (sees) => {
     const total: Record<string, number> = {};
     const give = (c: Contribution) => {
-      const g = givesOf(decl, c, boosts.get(c.card) ?? 0);
+      const g = givesOf(decl, c);
       for (const [k, n] of Object.entries(g.n)) total[k] = (total[k] ?? 0) + n;
       return g.text;
     };
@@ -302,20 +305,15 @@ function requirePower(pool: Pool, klass: Klass, cost: number, what: string): voi
   check(pool.power[klass] >= cost, `${what} costs ${cost} ${klass} power, the participants give ${pool.power[klass]}`);
 }
 
-/** The Classes that pay a build action on a card, Military never builds, see [[Class]] 6 */
-const builders = (type: CardType) => HANDLES[type].filter((k) => k !== 'M');
-
+/** A build pays in the Action's Class, one that handles the card, never Military, see [[Class]] 6 */
 function requireBuildPower(pool: Pool, type: CardType, cost: number, what: string): void {
-  const klasses = builders(type);
-  const given = klasses.reduce((n, k) => n + pool.power[k], 0);
-  check(given >= cost, `${what} costs ${cost} ${klasses.join(' or ')} power, the participants give ${given}`);
+  const k = pool.klass;
+  check(k && builds(k, type), `${what} of a ${type} needs a Hub or a Technology of a Class that handles it, not Military`);
+  requirePower(pool, k, cost, what);
 }
 
-/** A cost in the Class that pays the most of it: `5p` */
-function buildReq(pool: Pool, type: CardType, cost: number): string {
-  const k = builders(type).reduce((a, b) => (pool.power[b] > pool.power[a] ? b : a));
-  return `${cost}${k.toLowerCase()}`;
-}
+/** A cost in the Action's Class: `5p` */
+const buildReq = (pool: Pool, cost: number) => `${cost}${pool.klass!.toLowerCase()}`;
 
 const withRange = (state: State, pool: Pool, decl: ActionDecl, rules: RouteRules, rest = '') => {
   const r = decl.source === decl.destination ? 0 : rangeNeeded(state, pool, decl.destination, rules);
@@ -343,7 +341,12 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     size += sizeOf(c);
     check(ships.some((s) => carries(card(state, s.card), s.klass, c)), `no Ship in the group carries ${publicName(state, uid)}`);
   }
-  const capacity = movers.reduce((n, m) => n + m.capacity, 0) + pool.contributions.filter((c) => c.mode === 'support').reduce((n, c) => n + c.capacity, 0);
+  // the movers and the supporters carry, a Capacity boost adds to their own, see [[Boost]] 2.3
+  const carriers = [...movers, ...pool.contributions.filter((c) => c.mode === 'support')];
+  const loose = pool.contributions.find((c) => c.boost?.to === 'capacity' && !carriers.includes(c));
+  check(!loose, `only a moving card or a supporter adds Capacity: ${loose && publicName(state, loose.card)} doesn't`);
+  check(cargo.length || !pool.contributions.some((c) => c.boost?.to === 'capacity'), 'a Capacity boost needs Cargo');
+  const capacity = carriers.reduce((n, c) => n + c.capacity + (c.boost?.to === 'capacity' ? tokensOf(c.boost.tokens) : 0), 0);
   check(size <= capacity, `cargo Size ${size} is over the group Capacity ${capacity}`);
   const rules = routeRules(state, player, pool, true);
   if (decl.source !== decl.destination) checkGroups(state, pool, decl.destination, rules);
@@ -401,9 +404,9 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     range = rangeNeeded(state, pool, star, rules);
   }
   const cost = exploreCost(state, decl);
-  const classes = pool.techs.get('Explore')!;
-  const k = classes.reduce((a, b) => (pool.power[b] > pool.power[a] ? b : a));
-  check(pool.power[k] >= cost, `Explore costs ${cost} ${classes.join('/')} power, the participants give ${pool.power[k]}`);
+  // the Class of the End that gives Explore, see [[PerformAction]] 1.2
+  const k = pool.klass!;
+  check(pool.power[k] >= cost, `Explore costs ${cost} ${k} power, the participants give ${pool.power[k]}`);
   const req = `${range ? `${range}r` : ''}${cost}${k.toLowerCase()}`;
 
   if (t.kind === 'tile') {
@@ -461,7 +464,7 @@ export function canSettle(state: State, player: PlayerId, uid: string): boolean 
   return contribution(state, uid, 'direct', starOf(state, uid)!).techs.includes('Settle');
 }
 
-/** [[Settle]]: the Ship turns into a Colony, paid in Culture, or a Base, paid in Production, from the Factory in its Star, no Hub, the Ship goes to the Factory */
+/** [[Settle]]: the Ship turns into a Colony or a Base its Class handles, paid in its Class, from the Factory in its Star, no Hub, the Ship goes to the Factory */
 function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, settler: string): Resolved {
   check(canSettle(state, player, settler), 'Settle needs your enabled Ship with Settle on the Field');
   check(pool.contributions.some((c) => c.card === settler && c.mode === 'direct'), 'the settling Ship is a direct participant');
@@ -494,7 +497,7 @@ function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: P
   moveCard(state, settler, { zone: 'factory', player, pile: to });
   ship.end = 'strong';
   const outcome = lit(`${from} -> ${placeNote(state, locate(state, colony.uid), player)}, ${settlerFrom} -> Fac${to + 1}`);
-  return { keep: new Set([settler]), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, type, costOf(defOf(colony)))), label: ' with Settle' };
+  return { keep: new Set([settler]), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, costOf(defOf(colony)))), label: ' with Settle' };
 }
 
 function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
@@ -547,7 +550,7 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     }
     created.push(`${from} -> ${placeNote(state, locate(state, c.uid), player)}`);
   }
-  return { keep: new Set(), outcome: lit(created.join(', ')), req: withRange(state, pool, decl, rules, buildReq(pool, typeOf(cards[0]), cost)), label: ` at ${hub}` };
+  return { keep: new Set(), outcome: lit(created.join(', ')), req: withRange(state, pool, decl, rules, buildReq(pool, cost)), label: ` at ${hub}` };
 }
 
 // --- Upgrade
@@ -591,7 +594,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   old.face = 'front';
   old.end = 'strong';
   const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bareNote(state, old.uid, player)} -> Fac${oldTo + 1}`);
-  return { keep: new Set(), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, typeOf(old), diff)), label: ` at ${hub}` };
+  return { keep: new Set(), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, diff)), label: ` at ${hub}` };
 }
 
 // --- Recover
@@ -610,7 +613,7 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   requireBuildPower(pool, typeOf(target), endOf(target).level, 'Recover');
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, decl.destination, rules);
-  const req = withRange(state, pool, decl, rules, buildReq(pool, typeOf(target), endOf(target).level));
+  const req = withRange(state, pool, decl, rules, buildReq(pool, endOf(target).level));
   const before = noteAt(state, uid, player);
   target.face = 'front';
   // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[Recover]] 5
@@ -629,7 +632,7 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
 function resolveManage(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const ops = decl.manage ?? [];
   check(ops.length, 'select what to manage');
-  const klass = pool.contributions.find((c) => c.starter)!.klass;
+  const klass = pool.klass!;
   // a rival card needs [[Hijack]] and costs its Level, see [[Manage]] 6
   const hijack = hasTech(pool, 'Hijack');
   let hijacked = false;

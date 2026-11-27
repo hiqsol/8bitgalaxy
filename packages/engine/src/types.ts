@@ -101,6 +101,8 @@ export interface Star {
   structures: (string | null)[];
   /** the card in the [[World slot]], see [[Star]] 4; null for a [[Wild]] Star */
   world: string | null;
+  /** [[Goods]] in the Star, within its [[Star Capacity]]; absent in older saves */
+  goods?: number;
 }
 
 export type SpaceType = 'normal' | 'void';
@@ -141,8 +143,25 @@ export type ActionKind =
   | 'upgrade'
   | 'recover';
 
+/** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
+export type BoostTo = 'power' | 'range' | 'capacity';
+
+/** Tokens that pay a [[Boost]]: Energy from Hand, or the Goods of a Star */
+export interface Tokens {
+  n: number;
+  /** the Star whose Goods pay, Energy from Hand when absent */
+  goods?: string;
+}
+
+/** A participant's [[Boost]]: the Ability it adds to and the tokens that pay it, see [[Boost]] 2 */
+export interface Boost {
+  to: BoostTo;
+  tokens: Tokens[];
+}
+
 export interface Participant {
   card: string;
+  boost?: Boost;
   /** for a supporter: the one ability it gives */
   use?: SupportUse;
   /** for a supporter from Hand: the End it is used with */
@@ -167,8 +186,9 @@ export interface ActionDecl {
   starterUse: SupportUse;
   source: string;
   destination: string;
+  /** the starter's [[Boost]] */
+  starterBoost?: Boost;
   participants: Participant[];
-  boost?: Partial<Record<Klass, number>>;
   /** move: cards carried as cargo */
   cargo?: string[];
   /** move, create: destination slot per card, else the first free */
@@ -195,7 +215,10 @@ export interface CombatEntry {
   end?: EndName;
   /** a Hidden Field card, its use is revealed at resolution, see [[Stealth]] */
   secret: boolean;
+  /** the [[Boost]] to its Combat power, all the tokens */
   boost: number;
+  /** the part of the boost the Goods of the side's Star pay: the Defender's at the target, the Attacker's at its Source */
+  goods?: number;
 }
 
 /** [[Combat]] in progress, see RulesReview P28 */
@@ -246,9 +269,22 @@ export interface TakeoffCargo {
 export type Snapshot = Omit<State, 'undo' | 'redo'>;
 
 export type Move =
-  | { type: 'takeoff'; card: string; star: string; slot?: number; end: EndName; hidden?: boolean; cargo?: TakeoffCargo }
+  | {
+      type: 'takeoff';
+      card: string;
+      star: string;
+      slot?: number;
+      end: EndName;
+      hidden?: boolean;
+      cargo?: TakeoffCargo;
+      /** Energy from Hand carried into Goods of the Star, see [[Goods]] 7 */
+      energy?: number;
+      /** a [[Boost]] of the Capacity, see [[Takeoff]] 4 */
+      boost?: Tokens[];
+    }
   | { type: 'action'; action: ActionDecl }
-  | { type: 'combatAdd'; card: string; end?: EndName; use?: SupportUse; boost?: number }
+  /** `boost` is Energy from Hand, `goods` the Goods of the side's Star */
+  | { type: 'combatAdd'; card: string; end?: EndName; use?: SupportUse; boost?: number; goods?: number }
   | { type: 'combatPass' }
   | { type: 'combatRetreat' }
   | { type: 'combatSave'; cards: string[] }

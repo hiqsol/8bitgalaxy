@@ -152,11 +152,6 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
       <div class="muted">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles</div>
     </template>
 
-    <h3>boost with Energy (⚡ {{ view.homes[game.seat!].energy }})</h3>
-    <div class="field-row">
-      <label v-for="k in KLASSES" :key="k" :class="`k-${k}`">{{ k }} <input v-model.number="d.boost![k]" type="number" min="0" /></label>
-    </div>
-
     <div v-if="preview" class="preview">
       <div>
         power

@@ -11,7 +11,8 @@ import {
   publicName,
   starOf,
 } from './board';
-import { capacityOf, endOf, isActor, isStructure, typeOf } from './cards';
+import { boostNote, checkTokens, spendTokens, tokensOf } from './boost';
+import { endOf, isActor, isStructure, typeOf } from './cards';
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, groupNote, markOf, noteAt, placeNote } from './notation';
@@ -41,6 +42,9 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
 
   const entries: CombatEntry[] = [];
   for (const c of pool.contributions) {
+    // a Power boost adds to the Combat power, the Goods of the Source pay a part, see [[Combat]] 6
+    const power = c.boost?.to === 'power' ? c.boost.tokens : [];
+    const goods = tokensOf(power.filter((t) => t.goods !== undefined));
     entries.push({
       card: c.card,
       side: player,
@@ -49,13 +53,14 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
       end: c.end,
       // a Hand card joins face up, only a Hidden Field card joins Hidden, see [[Stealth]] Note 2
       secret: card(state, c.card).face === 'hidden',
-      boost: c.starter ? pool.boost : 0,
+      boost: tokensOf(power),
+      ...(goods ? { goods } : {}),
     });
   }
   // the defending participants are all the defender's cards in the target IPS, P28 a
   for (const c of defenders) entries.push({ card: c.uid, side: defender, mode: 'direct', end: c.end, secret: c.face === 'hidden', boost: 0 });
 
-  state.homes[player].energy -= pool.boost;
+  spendTokens(state, player, pool.spend);
   state.turn.played++;
   const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
   const from = two(player, (sees) => groupNote(state, decl.source, attackers, player, sees));
@@ -88,10 +93,22 @@ export function combatLog(state: State, player: PlayerId, first: Two, lines: Two
 /** The round after the last one, for the result */
 const resultRound = (combat: Combat) => Math.ceil((combat.lines ?? 0) / 2) + 1;
 
-/** What a Combat card gives: `2m` to the attack, `1d` to the defense, its [[Boost]] */
+/** The Star whose Goods a side spends in a Combat: the Defender's at the target, the Attacker's at its Source, see [[Goods]] 5.2 */
+const goodsStar = (combat: Combat, side: PlayerId) => (side === combat.attacker ? combat.source : combat.target);
+
+/** What a Combat card gives: `2m` to the attack, `1d` to the defense, its [[Boost]]: `1d+e1d`, `2m+g1m@S00` */
 function entryGives(state: State, combat: Combat, e: CombatEntry): string {
-  const n = e.side === combat.attacker ? { m: attackOf(state, e) } : { d: defenseOf(state, e) };
-  return [amounts(n), e.boost ? `${e.boost}e` : ''].filter(Boolean).join('+');
+  const attacks = e.side === combat.attacker;
+  const n = attacks ? { m: attackOf(state, e) } : { d: defenseOf(state, e) };
+  const goods = e.goods ?? 0;
+  const tokens = [...(e.boost > goods ? [{ n: e.boost - goods }] : []), ...(goods ? [{ n: goods, goods: goodsStar(combat, e.side) }] : [])];
+  return amounts(n) + boostNote(tokens, attacks ? 'm' : 'd');
+}
+
+/** A card boosts not more than its own Combat power, a Hidden one up to 1, see [[Combat]] 6.2 */
+export function combatBoostLimit(state: State, combat: Combat, e: CombatEntry): number {
+  if (e.secret) return 1;
+  return e.side === combat.attacker ? attackOf(state, e) : defenseOf(state, e);
 }
 
 function requireToAct(state: State, player: PlayerId, phase: Combat['phase']): Combat {
@@ -103,14 +120,19 @@ function requireToAct(state: State, player: PlayerId, phase: Combat['phase']): C
 }
 
 /** Add one card: from Hand face up, or a Field card, a Hidden one stays Hidden */
-export function combatAdd(state: State, player: PlayerId, move: { card: string; end?: 'strong' | 'weak'; use?: CombatEntry['use']; boost?: number }): void {
+export function combatAdd(state: State, player: PlayerId, move: { card: string; end?: 'strong' | 'weak'; use?: CombatEntry['use']; boost?: number; goods?: number }): void {
   const combat = requireToAct(state, player, 'commit');
   check(!combat.entries.some((e) => e.card === move.card), 'the card takes part already');
   check(isActiveFor(state, move.card, player), 'the card is not active for you');
   const c = card(state, move.card);
   const loc = locate(state, move.card);
-  const boost = move.boost ?? 0;
-  check(boost >= 0 && boost <= state.homes[player].energy, 'not enough Energy to boost');
+  const energy = move.boost ?? 0;
+  const goods = move.goods ?? 0;
+  check(Number.isInteger(energy) && energy >= 0 && Number.isInteger(goods) && goods >= 0, 'a boost is a whole number of tokens');
+  const star = goodsStar(combat, player);
+  const spend = { energy, goods: goods ? { [star]: goods } : {} };
+  checkTokens(state, player, spend, [star]);
+  const boost = energy + goods;
   let entry: CombatEntry;
   if (loc.zone === 'hand') {
     check(move.end && move.use, 'a Hand supporter needs an End and the ability it gives');
@@ -128,8 +150,10 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
       entry = { card: move.card, side: player, mode: 'support', use: move.use, end: c.end, secret: c.face === 'hidden', boost };
     }
   }
-  check(boost <= capacity(state, entry), 'a boost is limited by the Capacity of the card');
-  state.homes[player].energy -= boost;
+  if (goods) entry.goods = goods;
+  const limit = combatBoostLimit(state, combat, entry);
+  check(boost <= limit, `${publicName(state, move.card)} boosts by up to its Combat power ${limit}, not ${boost}`);
+  spendTokens(state, player, spend);
   combat.entries.push(entry);
   combat.passes = 0;
   combat.toAct = other(combat, player);
@@ -182,12 +206,6 @@ const other = (combat: Combat, player: PlayerId) => (player === combat.attacker 
 
 function abilitiesFor(state: State, e: CombatEntry) {
   return abilitiesInUse(state, e.card, e.end ?? card(state, e.card).end, e.mode, e.use);
-}
-
-function capacity(state: State, e: CombatEntry): number {
-  const c = card(state, e.card);
-  // the owner knows the card: a Hidden one has its own Capacity, a Tool none
-  return capacityOf({ ...c, face: 'front' }, e.end ?? c.end);
 }
 
 /** [[AttackPower]] of an entry: power of its Military abilities in use */
@@ -260,6 +278,8 @@ function finishCombat(state: State, saved: string[]): void {
   const combat = state.combat!;
   const player = combat.attacker;
   const result = combat.result!;
+  // a won Attack pays the Energy of the Attacker's Military participants, see [[Energy]] 3, [[Plus]] 4
+  if (result.winner === player) state.homes[player].energy += energyOfAttack(state, combat);
   const direct = combat.entries.filter((e) => e.mode === 'direct');
   const bare = (uid: string) => two(player, (sees) => bareNote(state, uid, player, sees));
   const outcome: Two[] = [];
@@ -297,6 +317,12 @@ function finishCombat(state: State, saved: string[]): void {
   const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}`;
   record(state, player, lit(first), lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: resultRound(combat) });
   endCombat(state);
+}
+
+function energyOfAttack(state: State, combat: Combat): number {
+  return combat.entries
+    .filter((e) => e.side === combat.attacker && state.cards[e.card] && endOf(card(state, e.card), e.end ?? card(state, e.card).end).klass === 'M')
+    .reduce((n, e) => n + plusOf(abilitiesFor(state, e), 'energy'), 0);
 }
 
 function endCombat(state: State): void {

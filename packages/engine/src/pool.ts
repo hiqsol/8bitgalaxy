@@ -1,8 +1,9 @@
 // What the participants of an action provide, see [[PerformAction]] and [[Support]].
 import { card, isActiveFor, isOverlapped, locate, starOf } from './board';
+import { actionClass, addTokens, checkBoost, noSpend, type Spend, tokensOf } from './boost';
 import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
 import { RuleError } from './errors';
-import { type Ability, type ActionDecl, type EndName, KLASSES, type Klass, type PlayerId, type State, type SupportUse } from './types';
+import type { Ability, ActionDecl, Boost, EndName, Klass, PlayerId, State, SupportUse } from './types';
 
 export interface Contribution {
   card: string;
@@ -22,6 +23,8 @@ export interface Contribution {
   group?: string;
   starter?: boolean;
   hidden: boolean;
+  /** its [[Boost]], checked against what it gives */
+  boost?: Boost;
 }
 
 export interface Group {
@@ -38,7 +41,10 @@ export interface Pool {
   /** groups of participants outside the destination, see [[PerformAction]] 4 */
   groups: Group[];
   capacity: number;
-  boost: number;
+  /** the [[Action]]'s one [[Class]], null for a Move, see [[PerformAction]] 1.2 */
+  klass: Klass | null;
+  /** the tokens the boosts spend */
+  spend: Spend;
 }
 
 const zero = (): Record<Klass, number> => ({ M: 0, C: 0, P: 0, S: 0 });
@@ -131,13 +137,14 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
       ...contribution(state, decl.starter, 'support', 'hand', { end: decl.starterEnd, use: decl.starterUse }),
       starter: true,
       group: decl.starterUse === 'range' ? decl.source : undefined,
+      boost: decl.starterBoost,
     });
   } else {
     // a Field starter is a direct participant in its own Star, the source, see [[Starter]]
     if (!isFieldStarter(state, player, decl.starter)) throw new RuleError('the starter must be an Actor from your Hand or a ready Field card with Starter');
     const star = starOf(state, decl.starter)!;
     if (star !== decl.source) throw new RuleError("a Field starter's source is its own Star");
-    contributions.push({ ...contribution(state, decl.starter, 'direct', star, { moving }), starter: true });
+    contributions.push({ ...contribution(state, decl.starter, 'direct', star, { moving }), starter: true, boost: decl.starterBoost });
   }
   seen.add(decl.starter);
 
@@ -151,12 +158,13 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
       contributions.push({
         ...contribution(state, p.card, 'support', 'hand', { end: p.end, use: p.use }),
         group: p.use === 'range' ? (p.group ?? decl.source) : undefined,
+        boost: p.boost,
       });
     } else if (star === decl.source || star === destStar) {
-      contributions.push(contribution(state, p.card, 'direct', star, { moving }));
+      contributions.push({ ...contribution(state, p.card, 'direct', star, { moving }), boost: p.boost });
     } else {
       if (!p.use) throw new RuleError('a remote supporter needs the ability it gives');
-      contributions.push(contribution(state, p.card, 'support', star, { use: p.use, moving }));
+      contributions.push({ ...contribution(state, p.card, 'support', star, { use: p.use, moving }), boost: p.boost });
     }
   }
 
@@ -167,22 +175,30 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
     for (const t of c.techs) techs.set(t, [...(techs.get(t) ?? []), c.klass]);
   }
 
-  const boost = Object.values(decl.boost ?? {}).reduce((a, b) => a + (b ?? 0), 0);
-  for (const k of KLASSES) {
-    const n = decl.boost?.[k] ?? 0;
-    if (n < 0 || !Number.isInteger(n)) throw new RuleError('boost must be a whole number');
-    power[k] += n;
+  // the Action's one Class, then each boost by what its card gives, see [[Boost]] 2
+  const settler = decl.create?.settler ? contributions.find((c) => c.card === decl.create!.settler)?.klass : undefined;
+  const klass = actionClass(state, player, decl, { starter: contributions[0].klass, settler, techs, power: { ...power } });
+  const spend = noSpend();
+  const groupOf = (c: Contribution) => (c.from === 'hand' ? c.group : c.from);
+  for (const c of contributions) {
+    if (!c.boost) continue;
+    const star = groupOf(c);
+    const g = { card: c.card, klass: c.klass, power: c.power, range: c.range, capacity: c.capacity, hidden: c.hidden, grouped: !!star && star !== destStar };
+    const n = checkBoost(state, decl, klass, g, c.boost);
+    addTokens(spend, c.boost.tokens);
+    if (c.boost.to === 'power') power[klass!] += n;
   }
+  const boosted = (c: Contribution, to: Boost['to']) => (c.boost?.to === to ? tokensOf(c.boost.tokens) : 0);
 
   // groups: participants from one IPS other than the destination
   const groups = new Map<string, Group>();
   for (const c of contributions) {
-    const star = c.from === 'hand' ? c.group : c.from;
+    const star = groupOf(c);
     if (!star || star === destStar) continue;
     if (!groups.has(star)) groups.set(star, { star, range: 0, cards: [] });
     const g = groups.get(star)!;
     if (c.from !== 'hand') g.cards.push(c.card);
-    g.range += c.from === 'hand' ? c.range : rangeOf(c.hidden && moving ? card(state, c.card) : { ...card(state, c.card), face: 'front' }, c.end) + plusOf(c.abilities, 'range');
+    g.range += c.from === 'hand' ? c.range : rangeOf(c.hidden && moving ? card(state, c.card) : { ...card(state, c.card), face: 'front' }, c.end) + plusOf(c.abilities, 'range') + boosted(c, 'range');
   }
 
   return {
@@ -190,8 +206,9 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
     power,
     techs,
     groups: [...groups.values()],
-    capacity: contributions.reduce((n, c) => n + c.capacity, 0),
-    boost,
+    capacity: contributions.reduce((n, c) => n + c.capacity + boosted(c, 'capacity'), 0),
+    klass,
+    spend,
   };
 }
 

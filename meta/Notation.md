@@ -200,6 +200,12 @@ Full                 |short | normal  | alternative
 1.1 A Takeoff: S2m -> S21u1
 ```
 
+[[Takeoff]] with [[Energy]] carried into [[Goods]], the [[Goods]]
+there [[Boost]] the [[Capacity]]:
+```text
+1.2 A Takeoff: S2p:2l+g1l@S21 -> S21u1, 3e -> S21
+```
+
 [[Move]] a [[Colony]] as [[Cargo]]:
 ```text
 2.1 A Move: S00[C1c@s2 + S2c@u1] -> S01[C1c@s1 + S2c@u1] << 3r2l

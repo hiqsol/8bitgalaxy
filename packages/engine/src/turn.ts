@@ -10,6 +10,7 @@ import {
   remove,
   starTechs,
 } from './board';
+import { addTokens, boostNote, checkTokens, goodsAt, noSpend, spendTokens, starCapacity, tokensOf } from './boost';
 import { capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
 import { check } from './errors';
 import { bareNote, cardName, markOf, noteAt, placeNote } from './notation';
@@ -18,7 +19,7 @@ import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
 import { show, showFor } from './tech';
-import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Winner } from './types';
+import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
 
 /** [[Energy]] the [[Plus]]es of an Ability list give */
 const energyOf = (list: Ability[]) => list.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'energy' ? a.n : 0), 0);
@@ -57,7 +58,7 @@ export function drawCards(state: State, player: PlayerId, n: number): { cards: s
 export function takeoff(
   state: State,
   player: PlayerId,
-  move: { card: string; star: string; slot?: number; end: EndName; hidden?: boolean; cargo?: TakeoffCargo },
+  move: { card: string; star: string; slot?: number; end: EndName; hidden?: boolean; cargo?: TakeoffCargo; energy?: number; boost?: Tokens[] },
 ): void {
   check(!state.winner, 'the game is over');
   check(!state.combat, 'finish the Combat first');
@@ -76,18 +77,43 @@ export function takeoff(
     // the Hidden End needs Stealth from the card itself or an own Enabled card there
     check(printsTech(cardDef(c.def), 'Stealth') || starTechs(state, move.star, player).includes('Stealth'), 'the Hidden End needs Stealth');
   }
+  // the Capacity carries a Tool and Energy, a boost adds to it, see [[Takeoff]] 4
+  const capacity = capacityOf({ ...c, face: move.hidden ? 'hidden' : 'front' }, move.end);
+  const carried = move.energy ?? 0;
+  check(Number.isInteger(carried) && carried >= 0, 'carry a whole number of Energy');
+  const boost = move.boost ?? [];
+  const spend = noSpend();
+  addTokens(spend, boost);
+  check(tokensOf(boost) <= capacity, `${cardName(c.def, move.end)} boosts its Capacity by up to ${capacity}, not ${tokensOf(boost)}`);
+  // Goods at the Star the card goes to pay, Energy carried comes from Hand too, see [[Goods]] 5.3, 7
+  checkTokens(state, player, spend, [move.star], state.homes[player].energy - carried);
+  check(carried <= state.homes[player].energy, `not enough Energy to carry: ${carried} of ${state.homes[player].energy}`);
+  const room = capacity + tokensOf(boost);
+  const goods = goodsAt(state, move.star) - (spend.goods[move.star] ?? 0) + carried;
+  check(goods <= starCapacity(state, move.star), `S${move.star} holds ${starCapacity(state, move.star)} Goods, not ${goods}: its Star Capacity`);
+  check(carried || move.cargo || !boost.length, 'a Capacity boost needs Cargo: a Tool or Energy');
   remove(state, move.card);
   place(state, move.card, { zone: 'slot', star: move.star, row: 'units', index });
   c.end = move.end;
   c.face = move.hidden ? 'hidden' : 'front';
-  if (move.cargo) takeoffCargo(state, player, move.card, move.star, move.cargo);
+  const size = move.cargo ? takeoffCargo(state, player, move.card, move.star, move.cargo) : 0;
+  check(size + carried <= room, carried ? `Cargo ${size + carried} is over the Capacity ${room}: ${size ? 'the Tool and ' : ''}${carried} Energy` : `Tool Size ${size} is over the Ship Capacity ${room}`);
+  spendTokens(state, player, spend);
+  if (carried) {
+    state.homes[player].energy -= carried;
+    state.stars[move.star].goods = goods;
+  }
   state.turn.played++;
+  // a boost follows the Capacity the card gives: `S2p:2l+e1l`
+  const gives = boost.length ? `${capacity}l${boostNote(boost, 'l')}` : undefined;
+  const ship = two(player, (sees) => `${bareNote(state, move.card, player, sees, { gives })} -> ${placeNote(state, locate(state, move.card), player)}`);
   const goes = (uid: string) => two(player, (sees) => `${bareNote(state, uid, player, sees)} -> ${placeNote(state, locate(state, uid), player)}`);
-  record(state, player, cat('Takeoff: ', joinTwo([goes(move.card), ...(move.cargo ? [goes(move.cargo.card)] : [])], ', ')));
+  const energy = carried ? [lit(`${carried}e -> S${move.star}`)] : [];
+  record(state, player, cat('Takeoff: ', joinTwo([ship, ...(move.cargo ? [goes(move.cargo.card)] : []), ...energy], ', ')));
 }
 
-/** A Ship takes off with a Tool from Hand as its [[Cargo]], see [[Takeoff]] 4 */
-function takeoffCargo(state: State, player: PlayerId, ship: string, star: string, cargo: TakeoffCargo): void {
+/** A Ship takes off with a Tool from Hand as its [[Cargo]], see [[Tool]] 4: the Tool's Size */
+function takeoffCargo(state: State, player: PlayerId, ship: string, star: string, cargo: TakeoffCargo): number {
   const s = card(state, ship);
   check(state.homes[player].hand.includes(cargo.card), 'the Cargo comes from your Hand');
   const t = card(state, cargo.card);
@@ -95,12 +121,12 @@ function takeoffCargo(state: State, player: PlayerId, ship: string, star: string
   check(typeOf(s) === 'Ship', 'only a Ship takes off with Cargo');
   check(carries(s, endOf(s).klass, t), `${s.face === 'hidden' ? 'a Hidden Ship' : `a ${endOf(s).klass} Ship`} doesn't carry a Tool`);
   t.end = cargo.end;
-  check(sizeOf(t) <= capacityOf(s), `Tool Size ${sizeOf(t)} is over the Ship Capacity ${capacityOf(s)}`);
   const index = freeSlot(state.stars[star], 'units', cargo.slot);
   check(index >= 0, `no free Unit Slot at ${star} for the Tool`);
   remove(state, cargo.card);
   place(state, cargo.card, { zone: 'slot', star, row: 'units', index });
   t.face = 'front';
+  return sizeOf(t);
 }
 
 /** A player reveals own Hidden card on the Field at any time of own Turn */

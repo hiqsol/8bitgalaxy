@@ -14,14 +14,20 @@ import {
   entryNumber,
   locate,
   offeredActions,
+  place,
+  readMove,
   restorable,
   viewFor,
+  type ActionDecl,
+  type Boost,
+  type Move,
   type State,
+  type Tokens,
 } from '../src';
 import deck from '../src/data/deck.json';
 import { parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { spaceAt } from '../src/field';
-import { action, clearHands, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
+import { action, clearHands, energy, err, game, goods, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 const docs = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 const aliases = parseAliases(
@@ -347,6 +353,7 @@ describe('Research, Create, Upgrade', () => {
     const cul = toHand(s, 'p1', 'Ship 2C');
     const base = uid(s, 'p1', 'Base 2P');
     const colony = uid(s, 'p1', 'Colony 2C');
+    const sage = toSlot(s, 'p1', 'Hero 2S', '21');
     // the Reserve shows as well: out of the way into a Laboratory pile
     s.homes.p1.laboratory[3].cards.unshift(...s.homes.p1.reserve.splice(0));
     s.homes.p1.energy = 3;
@@ -356,12 +363,13 @@ describe('Research, Create, Upgrade', () => {
       source: '21',
       destination: '21',
       research: { pile: 0 },
-      boost: { S: 3 },
+      starterBoost: energy(1),
       participants: [
-        { card: sci, use: 'primary', end: 'strong' },
+        { card: sci, use: 'primary', end: 'strong', boost: energy(1) },
         { card: cul, use: 'primary', end: 'strong' },
         { card: base },
         { card: colony },
+        { card: sage },
       ],
     });
     expect(err(s, 'p1', decl)).toMatch(/Ship 4M needs \*2m \*1c: a separate card for each to show/);
@@ -385,7 +393,7 @@ describe('Research, Create, Upgrade', () => {
     s.homes.p1.energy = 1;
     expect(offeredActions(s, 'p1', [{ card: ship }])).toContain('create');
     const settle = (piles: number[]) =>
-      action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles, settler: ship }, boost: { C: 1 } });
+      action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles, settler: ship }, starterBoost: energy(1) });
     put(s, 'p1', 'Ship 4M', { zone: 'factory', player: 'p1', pile: 0 });
     expect(err(s, 'p1', settle([0]))).toMatch(/Settle creates a Colony or a Base/);
     s = ok(s, 'p1', settle([3]));
@@ -396,14 +404,15 @@ describe('Research, Create, Upgrade', () => {
     expect(s.homes.p1.discard).toContain(starter);
   });
 
-  it('settles a Ship into a Base, paid in Production or Science, not in Culture', () => {
+  it('settles a Ship into a Base in its own Class: Production pays, Culture and Science do not', () => {
     let s = duel();
     const ship = toSlot(s, 'p1', 'Ship 4P', '12');
     put(s, 'p1', 'Base 2M', { zone: 'factory', player: 'p1', pile: 0 });
     const settle = (starter: string) =>
       action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles: [0], settler: ship } });
-    expect(err(s, 'p1', settle(toHand(s, 'p1', 'Ship 1C')))).toMatch(/Settle costs 3 P or S power, the participants give 2/);
-    ok(s, 'p1', settle(toHand(s, 'p1', 'Ship 1S')));
+    expect(err(s, 'p1', settle(toHand(s, 'p1', 'Ship 1C')))).toMatch(/Settle costs 3 P power, the participants give 2/);
+    // Science pays only through a Science Hub or Technology, see [[Class]] 6
+    expect(err(s, 'p1', settle(toHand(s, 'p1', 'Ship 1S')))).toMatch(/Settle costs 3 P power, the participants give 2/);
     s = ok(s, 'p1', settle(toHand(s, 'p1', 'Ship 1P')));
     expect(locate(s, uid(s, 'p1', 'Base 2M'))).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
     expect(s.homes.p1.factory.find((p) => p.type === 'Ship')!.cards.at(-1)).toBe(ship);
@@ -599,6 +608,162 @@ describe('Combat', () => {
   });
 });
 
+describe('Boost, see ADR 0003', () => {
+  /** A Ship 2M on top of the Ship pile, a Create at the Shipyard of 21 costs 3 P */
+  function yard() {
+    const s = duel();
+    put(s, 'p1', 'Ship 2M', { zone: 'factory', player: 'p1', pile: 0 });
+    const starter = toHand(s, 'p1', 'Ship 1P');
+    const base = uid(s, 'p1', 'Base 2P'); // Shipyard+1p
+    const create = (a: Partial<ActionDecl> = {}) =>
+      action({ kind: 'create', starter, source: '21', destination: '21', participants: [{ card: base }], create: { piles: [0] }, ...a });
+    return { s, starter, base, create };
+  }
+
+  it('a participant boosts the Power it gives, of the Action Class, by up to its amount', () => {
+    const { s, base, create } = yard();
+    s.homes.p1.energy = 3;
+    expect(err(s, 'p1', create())).toMatch(/Create costs 3 P power, the participants give 2/);
+    expect(err(s, 'p1', create({ starterBoost: energy(2) }))).toMatch(/Ship 1P boosts P power by up to 1, not 2/);
+    // Science doesn't pay a build at a Production Hub, nor boosts it, see [[Class]] 6
+    const sci = toHand(s, 'p1', 'Ship 1S');
+    const withSci = (boost?: Boost) => create({ participants: [{ card: base }, { card: sci, use: 'primary', end: 'strong', boost }] });
+    expect(err(s, 'p1', withSci())).toMatch(/Create costs 3 P power, the participants give 2/);
+    expect(err(s, 'p1', withSci(energy(1)))).toMatch(/Ship 1S gives no P power to this P Action/);
+    expect(err(s, 'p1', create({ starterBoost: energy(1, 'capacity') }))).toMatch(/only a Move carries Cargo/);
+    const after = ok(s, 'p1', create({ starterBoost: energy(1) }));
+    expect(after.homes.p1.energy).toBe(2);
+    expect(after.log.at(-1)!.lines![0]).toBe('S1p@Hand:1p+e1p + B2p@S21s5:Shipyard+1p = 3p; S1p->Discard, B2p=>B1p');
+  });
+
+  it('Goods pay at the Source or the Destination of a Star the player controls, the excess over the Star Capacity is lost', () => {
+    const { s, create } = yard();
+    s.stars['21'].goods = 4;
+    s.stars['12'].goods = 1;
+    expect(err(s, 'p1', create({ starterBoost: goods(1, '12') }))).toMatch(/the Goods of S12 don't pay this play: only Goods at S21/);
+    expect(err(s, 'p1', create({ starterBoost: goods(2, '21') }))).toMatch(/by up to 1, not 2/);
+    let after = ok(s, 'p1', create({ starterBoost: goods(1, '21') }));
+    expect(after.log.at(-1)!.lines![0]).toBe('S1p@Hand:1p+g1p@S21 + B2p@S21s5:Shipyard+1p = 3p');
+    // 3 left; the Base turned to its Weak End: Capacity 2 + 1
+    expect(after.stars['21'].goods).toBe(3);
+    // with Energy the Goods stay, the Depleted Base drops the Star Capacity to 3: one is lost, see [[Goods]] 6.2
+    s.homes.p1.energy = 1;
+    after = ok(s, 'p1', create({ starterBoost: energy(1) }));
+    expect(after.stars['21'].goods).toBe(3);
+  });
+
+  it('a Range boost adds to the Group, a Capacity boost to the Cargo total of a Move', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.homes.p1.energy = 2;
+    const scout = toSlot(s, 'p1', 'Ship 1M', '21'); // Range 1, the distance to 12 is 2
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    const move = (boost?: Boost) => action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: scout, boost }] });
+    expect(err(s, 'p1', move())).toMatch(/can't reach 12/);
+    expect(err(s, 'p1', move(energy(1)))).toMatch(/a Move needs no Power/);
+    expect(err(s, 'p1', move(energy(2, 'range')))).toMatch(/boosts Range by up to 1, not 2/);
+    s.stars['12'].goods = 1;
+    expect(err(s, 'p1', move({ to: 'range', tokens: [{ n: 1, goods: '12' }] }))).toMatch(/S12 is not yours/);
+    let after = ok(s, 'p1', move(energy(1, 'range')));
+    expect(locate(after, scout)).toMatchObject({ star: '12' });
+    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + S1m@S21u1:1r1m+e1r = 2r1m1c; S1c->Discard');
+    // the Base weighs 3, the freighter carries 2 and 1 more by a boost
+    const freighter = toSlot(s, 'p1', 'Ship 2P', '21');
+    const base = uid(s, 'p1', 'Base 2P');
+    const carry = (boost?: Boost) =>
+      action({ kind: 'move', starter, starterUse: 'range', source: '21', destination: '12', participants: [{ card: freighter, boost }], cargo: [base] });
+    expect(err(s, 'p1', carry())).toMatch(/cargo Size 3 is over the group Capacity 2/);
+    after = ok(s, 'p1', carry(energy(1, 'capacity')));
+    expect(after.stars['12'].structures[0]).toBe(base);
+    expect(after.homes.p1.energy).toBe(1);
+  });
+
+  it('Energy of a Plus comes after the Action succeeds, only in an Action of its Class', () => {
+    let s = duel();
+    s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6C', owner: 'p1', end: 'strong', face: 'front' };
+    place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
+    const colony = uid(s, 'p1', 'Colony 2C');
+    const manage = (starter: string, a: Partial<ActionDecl> = {}) =>
+      action({ kind: 'manage', starter, source: '21', destination: '21', participants: [{ card: 'hs' }], manage: [{ op: 'rotate', card: colony }], ...a });
+    const cul = toHand(s, 'p1', 'Ship 1C');
+    // the Energy the Hyperstructure gives can't boost the same Action
+    expect(err(s, 'p1', manage(cul, { starterBoost: energy(1) }))).toMatch(/not enough Energy to boost: 1 of 0/);
+    const after = ok(s, 'p1', manage(cul));
+    expect(after.homes.p1.energy).toBe(1);
+    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2:+1e = 1c; S1c->Discard, HS6c=>HS5c');
+    // a Production Manage of a Base: no Energy from a Culture card, see [[Plus]] 4
+    const pro = toHand(s, 'p1', 'Ship 1P');
+    s = ok(s, 'p1', manage(pro, { manage: [{ op: 'rotate', card: uid(s, 'p1', 'Base 2P') }] }));
+    expect(s.homes.p1.energy).toBe(0);
+  });
+
+  it('Takeoff carries Energy into Goods within the Star Capacity, a Capacity boost carries more', () => {
+    let s = duel();
+    const ship = toHand(s, 'p1', 'Ship 2P');
+    s.homes.p1.energy = 4;
+    const takeoff = (energy: number, boost?: Tokens[]): Move => ({ type: 'takeoff', card: ship, star: '21', end: 'strong', energy, ...(boost ? { boost } : {}) });
+    expect(err(s, 'p1', takeoff(3))).toMatch(/Cargo 3 is over the Capacity 2: 3 Energy/);
+    expect(err(s, 'p1', takeoff(2, [{ n: 3 }]))).toMatch(/boosts its Capacity by up to 2, not 3/);
+    expect(err(s, 'p1', takeoff(4, [{ n: 1 }]))).toMatch(/not enough Energy to boost: 1 of 0/);
+    s.stars['21'].goods = 2;
+    // the Colony and the Base hold 4
+    expect(err(s, 'p1', takeoff(3, [{ n: 1 }]))).toMatch(/S21 holds 4 Goods, not 5/);
+    s.stars['21'].goods = 1;
+    s = ok(s, 'p1', takeoff(3, [{ n: 1, goods: '21' }]));
+    expect(s.stars['21'].goods).toBe(3);
+    expect(s.homes.p1.energy).toBe(1);
+    expect(s.log.at(-1)!.text).toBe('Takeoff: S2p:2l+g1l@S21 -> S21u1, 3e -> S21');
+  });
+
+  it('a Combat boost is up to the Combat power, a Hidden card up to 1, the Defender pays with Goods at the target', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const spy = toSlot(s, 'p1', 'Hero 2M', '21');
+    s.cards[spy].face = 'hidden';
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    toSlot(s, 'p2', 'Base 2C', '12');
+    s.stars['12'].goods = 1;
+    s.homes.p1.energy = 2;
+    const starter = toHand(s, 'p1', 'Ship 1M');
+    const attack = (boost: Boost) => action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: spy, boost }] });
+    expect(err(s, 'p1', attack(energy(2)))).toMatch(/a hidden card boosts M power by up to 1, not 2/);
+    s = ok(s, 'p1', attack(energy(1)));
+    expect(s.combat!.entries.find((e) => e.card === spy)!.boost).toBe(1);
+    const guard = toHand(s, 'p2', 'Hero 2C');
+    expect(err(s, 'p2', { type: 'combatAdd', card: guard, end: 'strong', use: 'primary', goods: 2 })).toMatch(/not enough Goods at S12: 2 of 1/);
+    s = ok(s, 'p2', { type: 'combatAdd', card: guard, end: 'strong', use: 'primary', goods: 1 });
+    expect(s.stars['12'].goods).toBeUndefined();
+    expect(s.log.at(-1)!.text).toBe('adds: H2c@Hand:1d+g1d@S12');
+    // a non-Military card attacks with 0: it can't boost
+    const freighter = toHand(s, 'p1', 'Ship 1C');
+    expect(err(s, 'p1', { type: 'combatAdd', card: freighter, end: 'strong', use: 'primary', boost: 1 })).toMatch(/boosts by up to its Combat power 0, not 1/);
+  });
+
+  it('a won Attack pays the Energy of the Military participants', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6M', owner: 'p1', end: 'strong', face: 'front' };
+    place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    const starter = toHand(s, 'p1', 'Ship 1M');
+    s = ok(s, 'p1', action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: 'hs' }] }));
+    s = ok(s, 'p2', { type: 'combatPass' });
+    s = ok(s, 'p1', { type: 'combatPass' });
+    if (s.combat) s = ok(s, 'p1', { type: 'combatSave', cards: [] });
+    expect(s.log.at(-1)!.text).toMatch(/A wins/);
+    expect(s.homes.p1.energy).toBe(1);
+  });
+
+  it('reads the old boost of the played games: `+1e` after what a card gives', () => {
+    const { s, starter } = yard();
+    s.homes.p1.energy = 1;
+    const move = readMove(s, 'p1', 'Create at Shipyard: S2m@Fac1 -> Discard << 3p\n    S1p@Hand:1p+1e + B2p@S21s5:Shipyard+1p = 3p');
+    expect(move).toMatchObject({ type: 'action', action: { starter, starterBoost: energy(1) } });
+  });
+});
+
 describe('view', () => {
   it('hides the rival Hand and every Reserve', () => {
     const s = game();
@@ -645,7 +810,7 @@ describe('more rules', () => {
     const starter = toHand(s, 'p1', 'Hero 2P'); // strong: Recover
     const yard = uid(s, 'p1', 'Base 2P'); // Shipyard, +1 P
     const decl = action({ kind: 'recover', starter, starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: yard }], recover: { card: ship } });
-    expect(err(s, 'p1', decl)).toMatch(/Recover costs 2 P or S power, the participants give 1/);
+    expect(err(s, 'p1', decl)).toMatch(/Recover costs 2 P power, the participants give 1/);
     const p = toHand(s, 'p1', 'Ship 1P');
     if (decl.type === 'action') decl.action.participants.push({ card: p, use: 'primary', end: 'strong' });
     s = ok(s, 'p1', decl);
@@ -780,7 +945,7 @@ describe('more rules', () => {
     const scout = uid(s, 'p1', 'Ship 2S');
     const starter = toHand(s, 'p1', 'Ship 1S');
     s.homes.p1.energy = 1;
-    s = ok(s, 'p1', action({ kind: 'explore', starter, source: '01', destination: '00', participants: [{ card: scout }, { card: sage }], target: { kind: 'card', card: hero, reveal: true }, boost: { S: 1 } }));
+    s = ok(s, 'p1', action({ kind: 'explore', starter, source: '01', destination: '00', participants: [{ card: scout }, { card: sage }], target: { kind: 'card', card: hero, reveal: true }, starterBoost: energy(1) }));
     expect(s.cards[hero].face).toBe('front');
   });
 

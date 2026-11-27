@@ -1,13 +1,14 @@
 // A move written in [[Notation]] to an engine Move: `Takeoff: S2m -> S21u1`, see meta/Notation.md Reading.
 // A card is named by what it is and where it lies; where a play leaves a Star open, the first that works is taken.
-import { ACTIONS } from './actions';
+import { ACTIONS, energyNote } from './actions';
+import { boostTo, readBoostItem } from './boost';
 import { card, controller, locate, starTechs } from './board';
-import { endOf, hubTech, isUnknown, typeOf } from './cards';
+import { hubTech, isUnknown, typeOf } from './cards';
 import { apply } from './engine';
 import { amounts, cardName, knows, playerOfMark } from './notation';
 import { contribution, plusOf } from './pool';
 import { NotationError, parseLine, type Term, type Tok } from './read';
-import type { ActionDecl, ActionKind, EndName, ManageOp, Move, Participant, PlayerId, State, SupportUse } from './types';
+import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participant, PlayerId, State, SupportUse, Tokens } from './types';
 
 /** Plays a move starts with, the move words without a play */
 const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
@@ -185,8 +186,33 @@ export function givesFor(state: State, uid: string, end: EndName, use: SupportUs
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech').map((a) => (a as { tech: string }).tech);
-  return [...techs, amounts(n)].filter(Boolean).join('+');
+  return ([...techs, amounts(n)].filter(Boolean).join('+') + energyNote(c.abilities)).replace(/^\+/, '');
 }
+
+/** The boost items of a `:gives` text apart from the rest: `1s+e1s` gives `1s` and a Power boost */
+function splitBoost(gives: string | undefined): { rest: string[]; boost?: Boost } {
+  const items = (gives ?? '').split('+').filter(Boolean);
+  const tokens: Tokens[] = [];
+  let letter = '';
+  const rest: string[] = [];
+  for (const i of items) {
+    const b = readBoostItem(i);
+    if (!b) rest.push(i);
+    else {
+      if (letter && b.letter !== letter) throw new NotationError(`a card boosts one Ability: ${gives}`);
+      letter = b.letter;
+      tokens.push(b.tokens);
+    }
+  }
+  return { rest, boost: tokens.length ? { to: boostTo(letter), tokens } : undefined };
+}
+
+/** The old boost of the played games: `+2e` after what a card gives, Energy to its Power, see [[Notation]] Reading 4 */
+const OLD_BOOST = /^\d+e$/;
+const oldBoost = (items: string[]): Boost | undefined => {
+  const n = items.filter((i) => OLD_BOOST.test(i)).reduce((a, i) => a + Number(i.slice(0, -1)), 0);
+  return n ? { to: 'power', tokens: [{ n }] } : undefined;
+};
 
 const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 
@@ -196,18 +222,30 @@ function sameLine(state: State, player: PlayerId, move: Move, line: string): boo
   return res.ok && res.state.log.slice(state.log.length).some((e) => e.text === line);
 }
 
-/** The use a supporter's `:gives` names, its boost apart: `S1s@Hand:1s+2e` */
-function useOf(state: State, f: Found, gives: string | undefined, from: string): { use?: SupportUse; boost: number } {
-  const items = (gives ?? '').split('+').filter(Boolean);
-  const boost = items.filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0);
-  const rest = items.filter((i) => !/^\d+e$/.test(i)).join('+');
+/** The use a supporter's `:gives` names, its boost apart: `S1s@Hand:1s+e1s`, the old `S1s@Hand:1s+2e` */
+function useOf(state: State, f: Found, gives: string | undefined, from: string): { use?: SupportUse; boost?: Boost } {
+  const { rest: items, boost } = splitBoost(gives);
   const options = USES.map((use) => ({ use, text: givesFor(state, f.uid, f.end, use, from) }));
   // a card written without `:` gives nothing: the use that gives nothing, else its Primary
-  if (!rest) return { use: options.find((o) => !o.text)?.use ?? 'primary', boost };
-  const hit = options.find((o) => o.text === rest);
+  if (!items.length) return { use: options.find((o) => !o.text)?.use ?? 'primary', boost };
+  const hit = options.find((o) => o.text === items.join('+'));
   if (hit) return { use: hit.use, boost };
+  // `+1e` the card doesn't give is the old boost
+  const old = items.filter((i) => !OLD_BOOST.test(i)).join('+');
+  const was = oldBoost(items);
+  const again = was && !boost ? options.find((o) => o.text === old) : undefined;
+  if (again) return { use: again.use, boost: was };
+  if (was && !boost && !old) return { use: options.find((o) => !o.text)?.use ?? 'primary', boost: was };
   const list = [...new Set(options.map((o) => o.text).filter(Boolean))].join(', ');
-  throw new NotationError(`${cardName(card(state, f.uid).def, f.end)} gives one of ${list || 'nothing'}, not ${rest}`);
+  throw new NotationError(`${cardName(card(state, f.uid).def, f.end)} gives one of ${list || 'nothing'}, not ${items.join('+')}`);
+}
+
+/** The boost of a direct participant, it gives all: `S2m@u1:1r2m+e1r`; an old `+1e` it doesn't give is a boost */
+function directBoost(state: State, f: Found, gives: string | undefined, from: string): Boost | undefined {
+  const { rest, boost } = splitBoost(gives);
+  if (boost) return boost;
+  const own = plusOf(contribution(state, f.uid, 'direct', from).abilities, 'energy');
+  return own ? undefined : oldBoost(rest);
 }
 
 /** The Participants line: the starter first, then the others with what they give */
@@ -241,18 +279,14 @@ function participantsOf(state: State, player: PlayerId, text: string | undefined
 function declare(state: State, player: PlayerId, kind: ActionKind, parts: ReturnType<typeof participantsOf>): ActionDecl {
   const [first, ...rest] = parts;
   const decl: ActionDecl = { kind, starter: first.found.uid, starterEnd: first.found.end, starterUse: 'primary', source: '', destination: '', participants: [] };
-  const boost: Partial<Record<string, number>> = {};
-  const addBoost = (p: (typeof parts)[number], n: number) => {
-    if (!n) return;
-    const k = endOf(card(state, p.found.uid), p.found.end).klass;
-    boost[k] = (boost[k] ?? 0) + n;
-  };
+  const firstGives = first.term.t === 'card' ? first.term.gives : undefined;
   if (first.hand) {
-    const u = useOf(state, first.found, first.term.t === 'card' ? first.term.gives : undefined, 'hand');
+    const u = useOf(state, first.found, firstGives, 'hand');
     decl.starterUse = u.use ?? 'primary';
-    addBoost(first, u.boost);
+    if (u.boost) decl.starterBoost = u.boost;
   } else {
-    addBoost(first, useOf(state, first.found, undefined, first.from).boost);
+    const b = directBoost(state, first.found, firstGives, first.from);
+    if (b) decl.starterBoost = b;
   }
   for (const p of rest) {
     const gives = p.term.t === 'card' ? p.term.gives : undefined;
@@ -262,7 +296,7 @@ function declare(state: State, player: PlayerId, kind: ActionKind, parts: Return
       part.use = u.use;
       part.end = p.found.end;
       if (p.group) part.group = p.group;
-      addBoost(p, u.boost);
+      if (u.boost) part.boost = u.boost;
     } else {
       // a remote supporter names its use, a direct one gives all
       try {
@@ -270,11 +304,11 @@ function declare(state: State, player: PlayerId, kind: ActionKind, parts: Return
       } catch {
         part.use = undefined;
       }
-      addBoost(p, (gives ?? '').split('+').filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0));
+      const b = directBoost(state, p.found, gives, p.from);
+      if (b) part.boost = b;
     }
     decl.participants.push(part);
   }
-  if (Object.keys(boost).length) decl.boost = boost;
   return decl;
 }
 
@@ -314,7 +348,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const used = new Set<string>();
 
   if (name === 'Takeoff') {
-    const [main, cargo] = cs;
+    const [main] = cs;
     if (!main || main.lists.length !== 2) throw new NotationError('Takeoff: a card from Hand -> a Star or its Slot, `S2m -> S21u1`');
     const [ship] = main.lists[0];
     const f = findCard(state, player, ship, used, undefined, 'Hand');
@@ -326,9 +360,17 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const move: Extract<Move, { type: 'takeoff' }> = { type: 'takeoff', card: f.uid, star, end: f.end };
     if (slot) move.slot = Number(slot[1]) - 1;
     if (ship.t === 'card' && ship.state === 'Hidden') move.hidden = true;
-    if (cargo) {
-      const t = findCard(state, player, cargo.lists[0][0], used, undefined, 'Hand');
-      const p = cargo.lists[1]?.[0];
+    const boost = splitBoost(ship.t === 'card' ? ship.gives : undefined).boost;
+    if (boost) move.boost = boost.tokens;
+    // then a Tool and the Energy carried into Goods: `T1p -> S21u2, 2e -> S21`
+    for (const c of cs.slice(1)) {
+      const what = c.lists[0][0];
+      if (what?.t === 'amount' && /^\d+e$/.test(what.text)) {
+        move.energy = Number(what.text.slice(0, -1));
+        continue;
+      }
+      const t = findCard(state, player, what, used, undefined, 'Hand');
+      const p = c.lists[1]?.[0];
       const s = p?.t === 'place' ? /u(\d+)$/.exec(p.place) : null;
       move.cargo = { card: t.uid, end: t.end, ...(s ? { slot: Number(s[1]) - 1 } : {}) };
     }
@@ -338,11 +380,14 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const [t] = cs[0]?.lists[0] ?? [];
     if (!t) throw new NotationError('adds: a card, `adds: H2c@Hand:1d`');
     const f = findCard(state, player, t, used);
-    const items = ((t.t === 'card' && t.gives) || '').split('+');
-    const boost = items.filter((i) => /^\d+e$/.test(i)).reduce((n, i) => n + Number(i.slice(0, -1)), 0);
+    const { rest, boost } = splitBoost(t.t === 'card' ? t.gives : undefined);
+    const tokens = boost?.tokens ?? oldBoost(rest)?.tokens ?? [];
+    const energy = tokens.filter((x) => x.goods === undefined).reduce((n, x) => n + x.n, 0);
+    const goods = tokens.filter((x) => x.goods !== undefined).reduce((n, x) => n + x.n, 0);
     const loc = locate(state, f.uid);
     const move: Extract<Move, { type: 'combatAdd' }> = { type: 'combatAdd', card: f.uid };
-    if (boost) move.boost = boost;
+    if (energy) move.boost = energy;
+    if (goods) move.goods = goods;
     const remote = state.combat && loc.zone === 'slot' && loc.star !== state.combat.target;
     if (loc.zone !== 'hand' && !remote) return move;
     if (loc.zone === 'hand') move.end = f.end;

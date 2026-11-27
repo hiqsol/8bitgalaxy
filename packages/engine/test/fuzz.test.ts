@@ -40,7 +40,8 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
   if (roll < 0.2) return { player, move: shown(player) };
   if (roll < 0.35) return { player, move: { type: 'takeoff', card: pick(home.hand), star: pick(stars), end: pick(['strong', 'weak']) } };
   const kind = pick(Object.keys(ACTIONS) as ActionKind[]);
-  const participants = [...field.filter(() => r() < 0.5).map((c) => ({ card: c.uid, use: pick(USES) }))];
+  const boost = () => (r() < 0.2 ? { boost: { to: pick(['power', 'range', 'capacity'] as const), tokens: [r() < 0.5 ? { n: 1 } : { n: 1, goods: pick(stars) }] } } : {});
+  const participants = [...field.filter(() => r() < 0.5).map((c) => ({ card: c.uid, use: pick(USES), ...boost() }))];
   const supporters = home.hand.filter(() => r() < 0.4).map((card) => ({ card, use: pick(USES), end: pick(['strong', 'weak'] as const) }));
   const destination = kind === 'explore' ? pick(tiles) : pick(stars);
   return {
@@ -60,7 +61,7 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
         create: { piles: [Math.floor(r() * 4)] },
         cargo: field.filter(() => r() < 0.2).map((c) => c.uid),
         manage: field.length ? [{ op: 'rotate', card: pick(field).uid }] : [],
-        boost: { [pick(['M', 'C', 'P', 'S'])]: Math.floor(r() * 2) },
+        ...(r() < 0.3 ? { starterBoost: { to: 'power' as const, tokens: [{ n: Math.floor(r() * 2) + 1 }] } } : {}),
       },
     },
   };

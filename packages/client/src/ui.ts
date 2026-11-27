@@ -213,7 +213,6 @@ export function startAction(kind: ActionKind): void {
     source,
     destination: source,
     participants: [],
-    boost: {},
     cargo: [],
     research: kind === 'research' ? { pile: 0 } : undefined,
     create: kind === 'create' ? { piles: [] } : undefined,

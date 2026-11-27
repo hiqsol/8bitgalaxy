@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { apply, createGame, entryLines, moveCard, readMove, type ActionDecl, type Location, type Move, type PlayerId, type State } from '../src';
+import { apply, createGame, entryLines, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type State } from '../src';
 import { spaceAt } from '../src/field';
 
 export function game(seed = 1): State {
@@ -84,3 +84,9 @@ export const action = (a: Partial<ActionDecl> & Pick<ActionDecl, 'kind' | 'start
   type: 'action',
   action: { starterEnd: 'strong', starterUse: 'primary', participants: [], ...a },
 });
+
+/** A [[Boost]] paid by Energy from Hand, to the Power of the Action's Class unless named */
+export const energy = (n: number, to: Boost['to'] = 'power'): Boost => ({ to, tokens: [{ n }] });
+
+/** A [[Boost]] paid by the Goods of a Star */
+export const goods = (n: number, star: string, to: Boost['to'] = 'power'): Boost => ({ to, tokens: [{ n, goods: star }] });

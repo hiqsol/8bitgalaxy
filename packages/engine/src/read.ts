@@ -47,7 +47,9 @@ const SLOT = String.raw`(?:u\d+|s\d+|w|o\d+)`;
 const PILE = String.raw`(?:Hand|Reserve|Discard|History|Fac\d*|Lab\d*)`;
 const DECK = '(?:WorldDeck|AncientDeck|AncientDiscard)';
 const PLACE = `(?:${STAR}${SLOT}?|${SLOT}|(?:${MARK}\\.)?${PILE}|${DECK})`;
-const ITEM = String.raw`(?:[A-Z][A-Za-z]*|\*?\d+[a-z*](?:\d+[a-z*])*)`;
+/** a boost names its origin, the amount and what it boosts: `e1r`, `g2l@S21`, see [[Notation]] Lines 6 */
+const BOOST = String.raw`[eg]\d+[a-z](?:@${STAR})?`;
+const ITEM = String.raw`(?:[A-Z][A-Za-z]*|\*?\d+[a-z*](?:\d+[a-z*])*|${BOOST})`;
 const GIVES = String.raw`\+?${ITEM}(?:\+${ITEM})*`;
 const SPEC = String.raw`[A-Z][A-Za-z]*\+\d+r`;
 

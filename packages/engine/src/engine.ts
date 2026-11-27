@@ -1,5 +1,6 @@
 // The only entry point that changes a game: apply(state, player, move).
 import { performAction } from './actions';
+import { dropExcessGoods } from './boost';
 import { combatAdd, combatPass, combatRetreat, combatSave } from './combat';
 import { check, RuleError } from './errors';
 import { discard, immediate } from './immediate';
@@ -72,6 +73,7 @@ export function apply(state: State, player: PlayerId, move: Move): Result {
     }
     const next = structuredClone(state);
     dispatch(next, player, move);
+    dropExcessGoods(next);
     if (undoable(move)) next.undo.push(snapshot(state));
     else next.undo = [];
     // a new move drops what was undone
