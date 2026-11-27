@@ -3,13 +3,13 @@ import { culturePoints, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
-import { act, actionLabel, immediatesOf, inMyHand, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
-import { ACTION_KINDS } from './actions';
+import { act, endTurn, inMyHand, menu, onKey, reset, startManual, ui } from '../ui';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
 import FieldView from './FieldView.vue';
 import HomeRow from './HomeRow.vue';
 import Inspector from './Inspector.vue';
+import KeysHelp from './KeysHelp.vue';
 import PendingPanel from './PendingPanel.vue';
 import LogPanel from './LogPanel.vue';
 import PilesView from './PilesView.vue';
@@ -34,7 +34,6 @@ const me = computed(() => game.seat!);
 const rival = computed(() => view.value.players.find((p) => p.id !== me.value)!.id);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
 const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
-const restore = ref('');
 const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.value) : []));
 
 const zoom = ref(0.3);
@@ -50,13 +49,6 @@ onBeforeUnmount(() => {
   removeEventListener('resize', fit);
   removeEventListener('keydown', onKey);
 });
-
-async function endTurn() {
-  if (await act({ type: 'endTurn', restore: restore.value || undefined })) {
-    restore.value = '';
-    reset();
-  }
-}
 
 function concede() {
   if (confirm('Concede the game?')) void act({ type: 'concede' });
@@ -85,11 +77,11 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <div v-if="game.kind === 'local'" class="seat">you see as <b :class="`p-${me}`">{{ name(me) }}</b></div>
       <div v-if="view.twilight" class="error">Twilight: last turns</div>
       <template v-if="myTurn">
-        <select v-if="restoreOptions.length" v-model="restore" title="Structure to restore at the end of Turn">
+        <select v-if="restoreOptions.length" v-model="ui.restore" title="Structure to restore at the end of Turn">
           <option value="">restore: best</option>
           <option v-for="uid in restoreOptions" :key="uid" :value="uid">restore {{ cardName(view.cards[uid]) }}</option>
         </select>
-        <button class="primary" @click="endTurn">End turn</button>
+        <button class="primary" title="Ctrl-Enter" @click="endTurn">End turn</button>
       </template>
       <button :disabled="!view.undoable" title="Ctrl-Z" @click="act({ type: 'undo' })">Undo</button>
       <button :disabled="!view.redoable" title="Ctrl-Y" @click="act({ type: 'redo' })">Redo</button>
@@ -99,6 +91,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <button v-if="game.kind === 'local'" @click="downloadLocal">Export</button>
       <button :disabled="!!view.winner" @click="concede">Concede</button>
       <button @click="leave">Leave</button>
+      <button title="?" @click.stop="ui.help = !ui.help">Keys</button>
       <div v-if="game.kind === 'online' && game.roomId" class="share">
         room {{ game.roomId }}<br /><a :href="shareLink">invite link</a>
         <div v-if="game.status" class="error">{{ game.status }}</div>
@@ -115,20 +108,19 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <div v-else-if="ui.selected.length && !inMyHand(ui.selected.at(-1)!)" class="panel">
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
-          <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
-          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ actionLabel(kind, ACTION_KINDS[kind]) }}</button>
-          <button v-for="x in immediatesOf(ui.selected)" :key="x.card + x.tech" @click="useImmediate(x)">{{ x.tech }}</button>
-          <button @click="reset">Clear</button>
+          <button v-for="(m, i) in menu()" :key="i" :title="m.title" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
+          <button title="Esc" @click="reset">Clear</button>
         </div>
-        <p v-if="!takeoffCard() && !offered().length && !immediatesOf(ui.selected).length" class="muted">no action: select more cards</p>
+        <p v-if="!menu().length" class="muted">no action: select more cards</p>
       </div>
       <div v-else-if="myTurn" class="panel muted">
         Your turn: click a card in your Hand to take it off or start an action. Play at least one card, then end the turn.
       </div>
-      <LogPanel />
+      <LogPanel v-if="ui.log" />
       <Inspector class="inspector" />
     </aside>
 
+    <KeysHelp />
     <div v-if="view.winner" class="panel winner" @click.stop>
       <h1>
         {{ view.winner.players.map(name).join(' and ') }} {{ view.winner.players.length > 1 ? 'draw' : 'wins' }} by

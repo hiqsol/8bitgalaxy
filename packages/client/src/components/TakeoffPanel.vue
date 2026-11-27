@@ -21,7 +21,7 @@ const error = computed(() => takeoffError());
     <div class="status" :class="error ? 'error' : 'ok'">{{ error ?? 'ready' }}</div>
     <div class="row">
       <button class="primary" :disabled="!!error" title="Enter" @click="confirmTakeoff">Take off</button>
-      <button @click="reset">Cancel</button>
+      <button title="Esc" @click="reset">Cancel</button>
     </div>
   </div>
 </template>

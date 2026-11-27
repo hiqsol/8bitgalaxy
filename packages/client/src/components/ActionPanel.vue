@@ -166,7 +166,7 @@ const fmtD = (n: number) => (n === Infinity ? '∞' : n);
     <div class="status" :class="error ? 'error' : 'ok'">{{ error ?? 'ready' }}</div>
     <div class="row">
       <button class="primary" :disabled="!!error" title="Enter" @click="submitAction">Perform</button>
-      <button @click="reset">Cancel</button>
+      <button title="Esc" @click="reset">Cancel</button>
     </div>
   </div>
 </template>

@@ -2,8 +2,7 @@
 import { isActor, type PlayerId } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { game } from '../session';
-import { act, actionLabel, clickPile, immediatesOf, offered, startAction, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
-import { ACTION_KINDS } from './actions';
+import { act, clickPile, menu, ui } from '../ui';
 import CardView from './CardView.vue';
 
 // A Home's row along the Field: name and Energy, Reserve, Discard and Hand, as the legacy Home piles.
@@ -68,9 +67,7 @@ function onDiscard() {
       <div v-for="(uid, i) in home.hand" :key="uid" class="hand-card" :style="{ left: `${handX[i]}px`, zIndex: ui.selected.at(-1) === uid ? 30 : i }">
         <CardView :uid="uid" look="hand" />
         <div v-if="ui.mode === 'idle' && ui.selected.at(-1) === uid" class="hand-menu" @click.stop>
-          <button v-if="takeoffCard()" @click="startTakeoff(takeoffCard()!)">Take off</button>
-          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ actionLabel(kind, ACTION_KINDS[kind]) }}</button>
-          <button v-for="x in immediatesOf([uid])" :key="x.tech" @click="useImmediate(x)">{{ x.tech }}</button>
+          <button v-for="(m, i) in menu()" :key="i" :title="m.title" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@ import { endOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, cardTitle, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
-import { act, immediatesOf, ui, useImmediate, where } from '../ui';
+import { act, combatAdd, immediatesOf, ui, useImmediate, where } from '../ui';
 
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
@@ -20,11 +20,6 @@ function entryText(e: (typeof combat.value.entries)[number]): string {
   if (e.secret && e.side !== game.seat) return 'a card face down';
   const how = e.mode === 'direct' ? 'direct' : `${e.use ?? ''}${e.secret ? ', face down' : ''}`;
   return `${cardName(card)} (${how})${e.boost ? ` +${e.boost}⚡` : ''}`;
-}
-
-async function add() {
-  const c = ui.combat;
-  if (await act({ type: 'combatAdd', card: c.card, end: c.end, use: c.use, boost: c.boost })) ui.combat.card = '';
 }
 
 async function save() {
@@ -54,11 +49,11 @@ async function save() {
             <option v-for="u in USES" :key="u" :value="u">{{ useText(view, ui.combat.card, fromHand ? ui.combat.end : undefined, u) }}</option>
           </select>
           <label>⚡<input v-model.number="ui.combat.boost" type="number" min="0" /></label>
-          <button class="primary" @click="add">Add</button>
+          <button class="primary" title="Space" @click="combatAdd">Add</button>
           <button v-for="x in immediates" :key="x.tech" title="show the card: it Depletes" @click="useImmediate(x)">{{ x.tech }}</button>
         </div>
         <div class="row">
-          <button @click="act({ type: 'combatPass' })">Pass</button>
+          <button title="Ctrl-P" @click="act({ type: 'combatPass' })">Pass</button>
           <button @click="act({ type: 'combatRetreat' })">Retreat</button>
         </div>
       </template>

@@ -22,6 +22,9 @@ import {
   validate,
 } from '@8bitgalaxy/engine';
 import { reactive } from 'vue';
+import { ACTION_KINDS } from './components/actions';
+import { cardName } from './format';
+import { PP } from './look';
 import { game, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
@@ -47,6 +50,12 @@ export const ui = reactive({
   discard: '',
   /** Hand cards turned to their weak End by a shift-click: the End they play with */
   handEnds: {} as Record<string, EndName>,
+  /** the Structure to restore at the end of Turn, '' for the best */
+  restore: '',
+  /** the Log is shown, by default in the new look, Ctrl-L toggles it */
+  log: !PP,
+  /** the key list is shown, ? toggles it */
+  help: false,
 });
 
 const view = () => game.view as View;
@@ -126,6 +135,10 @@ const canStart = (uid: string) => handActor(uid) || isFieldStarter(view(), seat(
 /** The selected Hand Actor a click on a free Unit Slot takes off, the last selected one */
 export const takeoffCard = (): string | undefined => ui.selected.findLast(handActor);
 
+/** A click on a free Unit Slot moves the selected Field Actors there, when they can Move */
+const moverSelected = (): boolean =>
+  ui.selected.some((uid) => where(uid)?.zone === 'slot' && isActor(view().cards[uid])) && offered().includes('move');
+
 /** The menu name of an offered action: a Move of Tools alone is their Cargo */
 export const actionLabel = (kind: ActionKind, label: string): string =>
   kind === 'move' && ui.selected.length && ui.selected.every(fieldTool) ? 'Cargo' : label;
@@ -151,6 +164,26 @@ export function immediatesOf(cards: string[], end = (uid: string): EndName => tu
     const e = inMyHand(card) ? end(card) : undefined;
     return immediateTechs(view(), seat(), card, e).map((tech) => ({ tech, card, end: e }));
   });
+}
+
+export interface MenuItem {
+  label: string;
+  title?: string;
+  run(): void;
+}
+
+/** The selection menu: Takeoff, the offered actions, the Immediate actions; keys 1-9 run them */
+export function menu(): MenuItem[] {
+  const card = takeoffCard();
+  return [
+    ...(card ? [{ label: 'Take off', title: 'or click a free Unit Slot', run: () => startTakeoff(card) }] : []),
+    ...offered().map((kind) => ({ label: actionLabel(kind, ACTION_KINDS[kind]), run: () => startAction(kind) })),
+    ...immediatesOf(ui.selected).map((x) => ({
+      label: x.tech,
+      title: `show ${cardName(view().cards[x.card])}: it Depletes`,
+      run: () => void useImmediate(x),
+    })),
+  ];
 }
 
 export async function useImmediate(x: Immediate): Promise<void> {
@@ -187,6 +220,59 @@ export const takeoffMove = (): Move => {
   const cargo = { card: t.cargo, end: turnedEnd(t.cargo), ...(tool !== undefined ? { slot: tool } : {}) };
   return { type: 'takeoff', card: t.card, star: t.star, slot: ship, end: t.end, hidden: t.hidden, cargo };
 };
+
+/** Is it the seat's Turn with nothing else to answer first */
+export const myTurn = (): boolean => {
+  const v = view();
+  return v.turn.player === seat() && !v.combat && !v.pending && !v.winner;
+};
+
+export async function endTurn(): Promise<void> {
+  if (!myTurn()) return;
+  if (await act({ type: 'endTurn', restore: ui.restore || undefined })) {
+    ui.restore = '';
+    reset();
+  }
+}
+
+/** Does the seat add a card or pass in Combat now */
+const myCombatMove = (): boolean => view().combat?.phase === 'commit' && view().combat?.toAct === seat();
+
+export async function combatAdd(): Promise<void> {
+  const c = ui.combat;
+  if (c.card && (await act({ type: 'combatAdd', card: c.card, end: c.end, use: c.use, boost: c.boost }))) ui.combat.card = '';
+}
+
+/** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
+function picks(kind: ActionKind): Pick[] {
+  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], manage: ['rotate', 'shift'] };
+  return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
+}
+
+function cyclePick(back: boolean): void {
+  const list = picks(ui.draft!.kind);
+  const i = list.indexOf(ui.pick);
+  ui.pick = list[(i + (back ? -1 : 1) + list.length) % list.length];
+}
+
+/** Backspace takes back the last pick of the action: as the click picks, else a participant, a Cargo, a Manage step, a Factory pile */
+function takeBack(): boolean {
+  if (ui.mode === 'takeoff' && ui.takeoff.cargo) {
+    ui.takeoff.cargo = '';
+    return true;
+  }
+  const d = ui.draft;
+  if (ui.mode !== 'action' || !d) return false;
+  if (ui.pick === 'shift' && ui.shiftCard) ui.shiftCard = '';
+  else if (ui.pick === 'cargo' && d.cargo?.length) d.cargo.pop();
+  else if ((ui.pick === 'rotate' || ui.pick === 'shift') && d.manage?.length) d.manage.pop();
+  else if (d.participants.length) d.participants.pop();
+  else if (d.cargo?.length) d.cargo.pop();
+  else if (d.manage?.length) d.manage.pop();
+  else if (d.create?.piles.length) d.create.piles.pop();
+  else return false;
+  return true;
+}
 
 export async function confirmTakeoff(): Promise<void> {
   if (await act(takeoffMove())) reset();
@@ -359,6 +445,8 @@ export async function clickSlot(star: string, row: Row, index: number): Promise<
     ui.takeoff.slot = index;
     return;
   }
+  // a free Unit Slot clicked with Ships selected starts their Move to it
+  if (row === 'units' && ui.mode === 'idle' && view().stars[star]?.units[index] === null && moverSelected()) startAction('move');
   if (ui.mode === 'manual' && ui.manualCard) {
     if (await act({ type: 'manual', op: { op: 'moveCard', card: ui.manualCard, to: { zone: 'slot', star, row, index } } })) ui.manualCard = '';
     return;
@@ -371,8 +459,10 @@ export async function clickSlot(star: string, row: Row, index: number): Promise<
       return;
     }
     if (ui.draft.kind === 'move' || ui.draft.kind === 'create') {
-      // a click on a free Slot places the last selected traveller there
-      const last = ui.draft.kind === 'create' ? null : ui.draft.participants.at(-1)?.card;
+      // a click on a free Slot places the last selected traveller there, the starter when it moves alone
+      const d = ui.draft;
+      const fieldStarter = where(d.starter)?.zone === 'slot' ? d.starter : null;
+      const last = d.kind === 'create' ? null : (d.participants.at(-1)?.card ?? fieldStarter);
       if (last) ui.draft.slots = { ...ui.draft.slots, [last]: index };
       ui.draft.destination = star;
     }
@@ -481,25 +571,92 @@ export const actionError = (): string | null =>
 export const takeoffError = (): string | null =>
   ui.takeoff.star ? validate(view(), seat(), takeoffMove()) : 'click a free Unit Slot in a Star you control';
 
-/** Keys: Enter performs a ready action or Takeoff, Ctrl-Z undoes, Ctrl-Y and Ctrl-Shift-Z redo */
+/** Esc steps back: closes the key list, cancels the action, Takeoff or Table mode, else clears the picks, the error, the inspected card */
+function escape(): boolean {
+  if (ui.help) ui.help = false;
+  else if (ui.mode !== 'idle') reset();
+  else if (ui.selected.length || ui.combat.card || ui.saved.length || ui.discard) {
+    ui.selected = [];
+    ui.combat.card = '';
+    ui.saved = [];
+    ui.discard = '';
+  } else if (game.error) game.error = '';
+  else if (ui.inspect) ui.inspect = null;
+  else return false;
+  return true;
+}
+
+/** The keys, as the ? list shows them */
+export const KEYS: [string, string][] = [
+  ['Enter', 'perform the action, Takeoff or discard; pass the hot-seat cover'],
+  ['Esc', 'cancel the action, Takeoff or Table mode; clear the selection'],
+  ['1-9', 'run the action of the selection menu by its number'],
+  // only the pixel perfect look shows a Hand card turned
+  ...(PP ? [['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'] as [string, string]] : []),
+  ['Tab, Shift-Tab', 'switch what a click picks in the action'],
+  ['Backspace', 'take back the last participant, Cargo or Manage step'],
+  ['Space', 'add the picked card in Combat; pass the hot-seat cover'],
+  ['Ctrl-P', 'pass in Combat'],
+  ['Ctrl-Enter', 'end the Turn'],
+  ['Ctrl-Z', 'undo'],
+  ['Ctrl-Y, Ctrl-Shift-Z', 'redo'],
+  ['Ctrl-L', 'show or hide the Log'],
+  ['?', 'show or hide this list'],
+];
+
+/** Runs the key, true when it did something; nothing but passing works under the hot-seat cover */
+function runKey(e: KeyboardEvent, v: View): boolean {
+  if (game.cover) {
+    if (e.key !== 'Enter' && e.key !== ' ') return false;
+    game.cover = false;
+    return true;
+  }
+  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (e.ctrlKey) {
+    if (key === 'Enter') return myTurn() && (void endTurn(), true);
+    if (key === 'l') return ((ui.log = !ui.log), true);
+    if (key === 'p') return myCombatMove() && (void act({ type: 'combatPass' }), true);
+    const move = key === 'z' && !e.shiftKey ? 'undo' : key === 'y' || (key === 'z' && e.shiftKey) ? 'redo' : null;
+    if (!move) return false;
+    if (move === 'undo' ? v.undoable : v.redoable) void act({ type: move }).then((done) => done && reset());
+    return true;
+  }
+  switch (key) {
+    case 'Escape':
+      return escape();
+    case '?':
+      return ((ui.help = !ui.help), true);
+    case 'Enter':
+      if (v.pending && mustDiscard() && ui.discard) void confirmDiscard();
+      else if (ui.mode === 'action' && !actionError()) void submitAction();
+      else if (ui.mode === 'takeoff' && !takeoffError()) void confirmTakeoff();
+      else return false;
+      return true;
+    case ' ':
+      return myCombatMove() && !!ui.combat.card && (void combatAdd(), true);
+    case 'Tab':
+      return ui.mode === 'action' && !!ui.draft && (cyclePick(e.shiftKey), true);
+    case 'Backspace':
+      return takeBack();
+    case 'r':
+      return PP && !!ui.inspect && rotateHand(ui.inspect);
+  }
+  if (/^[1-9]$/.test(key) && ui.mode === 'idle' && ui.selected.length) {
+    const item = menu()[Number(key) - 1];
+    item?.run();
+    return !!item;
+  }
+  return false;
+}
+
+/** The game keys, see KEYS; none while typing text, only Enter, Esc and Ctrl ones in a number field */
 export function onKey(e: KeyboardEvent): void {
   const v = game.view;
   if (!v || e.altKey || e.metaKey) return;
-  const typing = (e.target as HTMLElement | null)?.matches?.('textarea, input[type=text], input:not([type])');
-  if (e.key === 'Enter' && !e.ctrlKey && !typing) {
-    if (v.pending && mustDiscard() && ui.discard) void confirmDiscard();
-    else if (ui.mode === 'action' && !actionError()) void submitAction();
-    else if (ui.mode === 'takeoff' && !takeoffError()) void confirmTakeoff();
-    else return;
-    e.preventDefault();
-    return;
-  }
-  if (!e.ctrlKey || typing) return;
-  const key = e.key.toLowerCase();
-  const move = key === 'z' && !e.shiftKey ? 'undo' : key === 'y' || (key === 'z' && e.shiftKey) ? 'redo' : null;
-  if (!move) return;
-  e.preventDefault();
-  if (move === 'undo' ? v.undoable : v.redoable) void act({ type: move }).then((done) => done && reset());
+  const target = e.target as HTMLElement | null;
+  if (target?.matches?.('textarea, input[type=text], input:not([type])')) return;
+  if (target?.matches?.('input[type=number]') && !e.ctrlKey && e.key !== 'Enter' && e.key !== 'Escape') return;
+  if (runKey(e, v)) e.preventDefault();
 }
 
 export async function submitAction(): Promise<void> {

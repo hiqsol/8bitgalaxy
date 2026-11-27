@@ -72,3 +72,6 @@ input[type='number'] { width: 3.2em; }
 .ok { color: var(--ok); }
 .k-M { color: var(--M); } .k-C { color: var(--C); } .k-P { color: var(--P); } .k-S { color: var(--S); }
 .p-p1 { color: var(--p1); } .p-p2 { color: var(--p2); }
+
+/* the key of a menu button */
+.kbd { opacity: 0.6; font-size: 0.8em; }

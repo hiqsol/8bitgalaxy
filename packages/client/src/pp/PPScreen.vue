@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { culturePoints, isUnknown, restorable } from '@8bitgalaxy/engine';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
-import { ACTION_KINDS } from '../components/actions';
 import CombatPanel from '../components/CombatPanel.vue';
+import KeysHelp from '../components/KeysHelp.vue';
 import PendingPanel from '../components/PendingPanel.vue';
 import LogPanel from '../components/LogPanel.vue';
 import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
-import { act, actionLabel, immediatesOf, offered, onKey, reset, startAction, startManual, startTakeoff, takeoffCard, ui, useImmediate } from '../ui';
+import { act, endTurn, menu, onKey, reset, startManual, ui } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPHome from './PPHome.vue';
@@ -22,21 +22,11 @@ const me = computed(() => game.seat!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
 const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
 const local = computed(() => game.kind === 'local');
-const restore = ref('');
 const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.value) : []));
-const showLog = ref(false);
 const shown = computed(() => {
   const c = ui.inspect ? view.value.cards[ui.inspect] : undefined;
   return c && !isUnknown(c.def) ? ui.inspect : null;
 });
-
-async function endTurn() {
-  if (!myTurn.value) return;
-  if (await act({ type: 'endTurn', restore: restore.value || undefined })) {
-    restore.value = '';
-    reset();
-  }
-}
 
 async function importFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
@@ -73,15 +63,16 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <div id="Show" @click="ui.inspect = null">
           <PPCard v-if="shown" :uid="shown" show :style="{ left: '0px', bottom: '0px' }" />
         </div>
-        <label :class="{ 'pp-off': !myTurn }" title="Play at least one card, then end the turn" @click="endTurn">End turn</label>
-        <select v-if="restoreOptions.length" v-model="restore" class="pp-restore" title="Structure to restore at the end of Turn">
+        <label :class="{ 'pp-off': !myTurn }" title="Play at least one card, then end the turn: Ctrl-Enter" @click="endTurn">End turn</label>
+        <select v-if="restoreOptions.length" v-model="ui.restore" class="pp-restore" title="Structure to restore at the end of Turn">
           <option value="">restore: best</option>
           <option v-for="uid in restoreOptions" :key="uid" :value="uid">{{ cardName(view.cards[uid]) }}</option>
         </select>
         <label :class="{ 'pp-on': ui.mode === 'manual' }" title="Free table moves for what the engine doesn't handle, logged" @click="ui.mode === 'manual' ? reset() : startManual()">Table</label>
-        <label :class="{ 'pp-on': showLog }" @click="showLog = !showLog">Log</label>
+        <label :class="{ 'pp-on': ui.log }" title="Ctrl-L" @click="ui.log = !ui.log">Log</label>
         <label :class="{ 'pp-off': !!view.winner }" @click="!view.winner && concede()">Concede</label>
         <label @click="leave">Leave</label>
+        <label :class="{ 'pp-on': ui.help }" title="?" @click.stop="ui.help = !ui.help">Keys</label>
         <div class="pp-status">
           Turn {{ view.turn.number }} <span :class="`pp-${view.players.find((p) => p.id === view.turn.player)?.faction.toLowerCase()}`">{{ name(view.turn.player) }}</span>
           <template v-if="local"><br />you see as {{ name(me) }}</template>
@@ -104,23 +95,15 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <div v-else-if="ui.selected.length" class="panel">
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
-          <button v-if="takeoffCard()" title="or click a free Unit Slot" @click="startTakeoff(takeoffCard()!)">Take off</button>
-          <button v-for="kind in offered()" :key="kind" @click="startAction(kind)">{{ actionLabel(kind, ACTION_KINDS[kind]) }}</button>
-          <button
-            v-for="x in immediatesOf(ui.selected)"
-            :key="x.card + x.tech"
-            :title="`show ${cardName(view.cards[x.card])}: it Depletes`"
-            @click="useImmediate(x)"
-          >
-            {{ x.tech }}
-          </button>
-          <button @click="reset">Clear</button>
+          <button v-for="(m, i) in menu()" :key="i" :title="m.title" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
+          <button title="Esc" @click="reset">Clear</button>
         </div>
-        <p v-if="!takeoffCard() && !offered().length && !immediatesOf(ui.selected).length" class="muted">no action: select more cards</p>
+        <p v-if="!menu().length" class="muted">no action: select more cards</p>
       </div>
-      <LogPanel v-if="showLog" />
+      <LogPanel v-if="ui.log" />
     </aside>
 
+    <div class="pp-ui"><KeysHelp /></div>
     <div v-if="view.winner" class="pp-ui panel pp-winner" @click.stop>
       <h1>
         {{ view.winner.players.map(name).join(' and ') }} {{ view.winner.players.length > 1 ? 'draw' : 'wins' }} by

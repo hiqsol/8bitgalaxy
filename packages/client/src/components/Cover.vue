@@ -11,7 +11,7 @@ const why = computed(() => (game.view?.combat ? 'to answer in Combat' : 'for the
     <div class="panel">
       <h1 :class="`p-${game.seat}`">{{ name }}</h1>
       <p>Pass the screen to {{ name }} {{ why }}.</p>
-      <button class="primary">I am {{ name }}</button>
+      <button class="primary" title="Enter">I am {{ name }}</button>
     </div>
   </div>
 </template>
