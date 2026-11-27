@@ -2,6 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   actingPlayer,
+  actionNeed,
+  boostRoom,
   apply,
   discardable,
   capacityOf,
@@ -634,6 +636,19 @@ describe('Boost, see ADR 0003', () => {
     const after = ok(s, 'p1', create({ starterBoost: energy(1) }));
     expect(after.homes.p1.energy).toBe(2);
     expect(after.log.at(-1)!.lines![0]).toBe('S1p@Hand:1p+e1p + B2p@S21s5:Shipyard+1p = 3p; S1p->Discard, B2p=>B1p');
+  });
+
+  it('the action panel reads what a card can still boost and what the Action costs', () => {
+    const { s, starter, base, create } = yard();
+    const decl = (a: Partial<ActionDecl> = {}) => (create(a) as { action: ActionDecl }).action;
+    const room = boostRoom(s, 'p1', decl({ starterBoost: energy(1) }), starter);
+    expect(room.power).toBe(0);
+    expect(room.capacity).toMatch(/only a Move carries Cargo/);
+    expect(boostRoom(s, 'p1', decl(), base).power).toBe(1);
+    expect(actionNeed(s, 'p1', decl())).toEqual({ klass: 'P', cost: 3 });
+    // enough Power: the cost still shows
+    s.homes.p1.energy = 1;
+    expect(actionNeed(s, 'p1', decl({ starterBoost: energy(1) }))).toEqual({ klass: 'P', cost: 3 });
   });
 
   it('Goods pay at the Source or the Destination of a Star the player controls, the excess over the Star Capacity is lost', () => {

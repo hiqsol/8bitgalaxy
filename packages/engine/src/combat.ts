@@ -94,7 +94,8 @@ export function combatLog(state: State, player: PlayerId, first: Two, lines: Two
 const resultRound = (combat: Combat) => Math.ceil((combat.lines ?? 0) / 2) + 1;
 
 /** The Star whose Goods a side spends in a Combat: the Defender's at the target, the Attacker's at its Source, see [[Goods]] 5.2 */
-const goodsStar = (combat: Combat, side: PlayerId) => (side === combat.attacker ? combat.source : combat.target);
+/** The Star whose Goods pay a side's boost: the Defender's at the target, the Attacker's at its Source, see [[Goods]] 5.2 */
+export const goodsStar = (combat: Combat, side: PlayerId) => (side === combat.attacker ? combat.source : combat.target);
 
 /** What a Combat card gives: `2m` to the attack, `1d` to the defense, its [[Boost]]: `1d+e1d`, `2m+g1m@S00` */
 function entryGives(state: State, combat: Combat, e: CombatEntry): string {

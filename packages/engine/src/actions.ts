@@ -19,7 +19,7 @@ import {
 import { boostLetter, boostNote, builds, checkTokens, spendTokens, tokensOf } from './boost';
 import { carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
 import { startCombat } from './combat';
-import { check } from './errors';
+import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, tileNote, tileSpec } from './notation';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
@@ -98,9 +98,28 @@ export function prepareAction(state: State, player: PlayerId, decl: ActionDecl):
   check(controller(state, decl.source) === player, 'the source must be a Star you control');
   check(state.stars[decl.destination] || state.spaces[decl.destination], 'unknown destination');
   const pool = buildPool(state, player, decl);
-  // Goods pay at the Source or the Destination, the Attacker's at its Source, see [[Goods]] 5
-  checkTokens(state, player, pool.spend, decl.kind === 'attack' ? [decl.source] : [decl.source, decl.destination]);
+  checkTokens(state, player, pool.spend, payingStars(decl));
   return pool;
+}
+
+/** Goods pay at the Source or the Destination, the Attacker's at its Source, see [[Goods]] 5 */
+export const payingStars = (decl: ActionDecl): string[] => (decl.kind === 'attack' ? [decl.source] : [...new Set([decl.source, decl.destination])]);
+
+/**
+ * The Power the drafted Action costs, for the action panel: its resolver runs on a copy with no
+ * Power and unlimited Range, the first Power it asks for; null before the draft tells the cost
+ */
+export function actionNeed(state: State, player: PlayerId, decl: ActionDecl): { klass: Klass; cost: number } | null {
+  if (decl.kind === 'attack') return null;
+  const copy = structuredClone(state);
+  try {
+    const pool = prepareAction(copy, player, decl);
+    const probe: Pool = { ...pool, power: { M: 0, C: 0, P: 0, S: 0 }, groups: pool.groups.map((g) => ({ ...g, range: Infinity })) };
+    RESOLVERS[decl.kind](copy, player, decl, probe);
+  } catch (e) {
+    if (e instanceof PowerError) return { klass: e.klass, cost: e.cost };
+  }
+  return null;
 }
 
 /** What a resolver did: the cards that don't Deplete, the outcome and the requirements of the first line */
@@ -302,7 +321,7 @@ function requireHub(state: State, star: string, player: PlayerId, tech: string):
 }
 
 function requirePower(pool: Pool, klass: Klass, cost: number, what: string): void {
-  check(pool.power[klass] >= cost, `${what} costs ${cost} ${klass} power, the participants give ${pool.power[klass]}`);
+  if (pool.power[klass] < cost) throw new PowerError(`${what} costs ${cost} ${klass} power, the participants give ${pool.power[klass]}`, klass, cost);
 }
 
 /** A build pays in the Action's Class, one that handles the card, never Military, see [[Class]] 6 */
@@ -406,7 +425,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const cost = exploreCost(state, decl);
   // the Class of the End that gives Explore, see [[PerformAction]] 1.2
   const k = pool.klass!;
-  check(pool.power[k] >= cost, `Explore costs ${cost} ${k} power, the participants give ${pool.power[k]}`);
+  requirePower(pool, k, cost, 'Explore');
   const req = `${range ? `${range}r` : ''}${cost}${k.toLowerCase()}`;
 
   if (t.kind === 'tile') {

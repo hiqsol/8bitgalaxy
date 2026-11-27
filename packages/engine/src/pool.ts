@@ -1,9 +1,9 @@
 // What the participants of an action provide, see [[PerformAction]] and [[Support]].
 import { card, isActiveFor, isOverlapped, locate, starOf } from './board';
-import { actionClass, addTokens, checkBoost, noSpend, type Spend, tokensOf } from './boost';
+import { actionClass, addTokens, boostLimit, checkBoost, type Gives, noSpend, type Spend, tokensOf } from './boost';
 import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
 import { RuleError } from './errors';
-import type { Ability, ActionDecl, Boost, EndName, Klass, PlayerId, State, SupportUse } from './types';
+import type { Ability, ActionDecl, Boost, BoostTo, EndName, Klass, PlayerId, State, SupportUse } from './types';
 
 export interface Contribution {
   card: string;
@@ -179,12 +179,9 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   const settler = decl.create?.settler ? contributions.find((c) => c.card === decl.create!.settler)?.klass : undefined;
   const klass = actionClass(state, player, decl, { starter: contributions[0].klass, settler, techs, power: { ...power } });
   const spend = noSpend();
-  const groupOf = (c: Contribution) => (c.from === 'hand' ? c.group : c.from);
   for (const c of contributions) {
     if (!c.boost) continue;
-    const star = groupOf(c);
-    const g = { card: c.card, klass: c.klass, power: c.power, range: c.range, capacity: c.capacity, hidden: c.hidden, grouped: !!star && star !== destStar };
-    const n = checkBoost(state, decl, klass, g, c.boost);
+    const n = checkBoost(state, decl, klass, givesOf(state, decl, c), c.boost);
     addTokens(spend, c.boost.tokens);
     if (c.boost.to === 'power') power[klass!] += n;
   }
@@ -210,6 +207,32 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
     klass,
     spend,
   };
+}
+
+/** The Star of a participant's Group: a Hand supporter's group, a Field card's Star */
+const groupOf = (c: Contribution) => (c.from === 'hand' ? c.group : c.from);
+
+/** What a participant gives that a boost can add to, see [[Boost]] 2 */
+function givesOf(state: State, decl: ActionDecl, c: Contribution): Gives {
+  const star = groupOf(c);
+  const destStar = state.stars[decl.destination] ? decl.destination : null;
+  return { card: c.card, klass: c.klass, power: c.power, range: c.range, capacity: c.capacity, hidden: c.hidden, grouped: !!star && star !== destStar };
+}
+
+/**
+ * How much more the card boosts each Ability in the drafted Action, for the action panel: the
+ * amount it gives less its boost there, or why it can't; a RuleError when the draft has no such participant yet
+ */
+export function boostRoom(state: State, player: PlayerId, decl: ActionDecl, uid: string): Record<BoostTo, number | string> {
+  const pool = buildPool(state, player, decl);
+  const c = pool.contributions.find((x) => x.card === uid);
+  if (!c) throw new RuleError(`${uid} doesn't take part in the Action`);
+  const g = givesOf(state, decl, c);
+  const room = (to: BoostTo) => {
+    const limit = boostLimit(state, decl, pool.klass, g, to);
+    return typeof limit === 'number' ? limit - (c.boost?.to === to ? tokensOf(c.boost.tokens) : 0) : limit;
+  };
+  return { power: room('power'), range: room('range'), capacity: room('capacity') };
 }
 
 export const hasTech = (pool: Pool, tech: string) => pool.techs.has(tech);
