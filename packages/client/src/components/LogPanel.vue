@@ -37,7 +37,7 @@ const toggle = (i: number) => (open.has(i) ? open.delete(i) : open.add(i));
 <style scoped>
 .log { max-height: 260px; overflow-y: auto; }
 .entry { display: flex; gap: 6px; }
-.num { min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.num { min-width: 2em; font-variant-numeric: tabular-nums; }
 .more { cursor: pointer; }
-.lines { padding-left: 4.5em; opacity: 0.85; font-size: 0.92em; }
+.lines { padding-left: 3.3em; opacity: 0.85; font-size: 0.92em; }
 </style>
