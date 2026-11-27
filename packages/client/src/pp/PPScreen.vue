@@ -3,6 +3,7 @@ import { culturePoints, isUnknown, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
 import CombatPanel from '../components/CombatPanel.vue';
+import CubeHand from '../components/CubeHand.vue';
 import KeysHelp from '../components/KeysHelp.vue';
 import PendingPanel from '../components/PendingPanel.vue';
 import LogPanel from '../components/LogPanel.vue';
@@ -103,7 +104,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <LogPanel v-if="ui.log" />
     </aside>
 
-    <div class="pp-ui"><KeysHelp /></div>
+    <div class="pp-ui"><KeysHelp /><CubeHand /></div>
     <div v-if="view.winner" class="pp-ui panel pp-winner" @click.stop>
       <h1>
         {{ view.winner.players.map(name).join(' and ') }} {{ view.winner.players.length > 1 ? 'draw' : 'wins' }} by

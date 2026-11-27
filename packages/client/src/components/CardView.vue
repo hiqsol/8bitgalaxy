@@ -5,6 +5,7 @@ import { cardWord, cardName, cardTitle } from '../format';
 import { TYPE_ICONS } from '../icons';
 import { game } from '../session';
 import { cardMarks, clickCard, ui } from '../ui';
+import CardCubes from './CardCubes.vue';
 
 // Sizes are in board pixels of the legacy version (a Unit is 250x350), the board zooms them.
 const props = withDefaults(
@@ -87,6 +88,7 @@ const title = computed(() => {
         <div v-for="(p, i) in def!.prerequisites" :key="i" class="req" :class="`rq-${p.klass}`">{{ p.level }}</div>
       </div>
     </template>
+    <CardCubes v-if="!passive" :uid="uid" class="cubes-on" />
   </div>
 </template>
 
@@ -185,6 +187,9 @@ const title = computed(() => {
 .target { outline: 12px solid var(--warn); outline-offset: 10px; }
 .saved { outline: 12px solid var(--S); outline-offset: 10px; }
 .manual, .selected { outline: 12px dashed #fff; outline-offset: 10px; }
+/* a cube can go on the card */
+.takes { outline: 12px solid #fff; outline-offset: 10px; box-shadow: 0 0 0 8px var(--pc, #000), 0 0 60px 30px rgba(255, 255, 255, 0.7); }
+.cubes-on { top: 6px; right: 14px; font-size: 52px; }
 .fighting::after {
   content: '⚔';
   position: absolute;

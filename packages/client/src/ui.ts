@@ -18,11 +18,13 @@ import {
   type PlayerId,
   type Row,
   type SupportUse,
+  type Tokens,
   type View,
   validate,
 } from '@8bitgalaxy/engine';
 import { reactive } from 'vue';
 import { ACTION_KINDS } from './components/actions';
+import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes';
 import { cardName } from './format';
 import { PP } from './look';
 import { game, send } from './session';
@@ -37,14 +39,15 @@ export const ui = reactive({
   selected: [] as string[],
   mode: 'idle' as 'idle' | 'takeoff' | 'action' | 'manual',
   /** the Unit Slot is picked by a click, the Takeoff waits for a confirm; a Ship may take a Hand Tool as Cargo */
-  takeoff: { card: '', end: 'strong' as EndName, hidden: false, star: '', slot: -1, cargo: '' },
+  takeoff: { card: '', end: 'strong' as EndName, hidden: false, star: '', slot: -1, cargo: '', energy: 0, boost: [] as Tokens[] },
   draft: null as ActionDecl | null,
   pick: 'participant' as Pick,
   /** Manage Shift: the Structure waiting for its new Slot */
   shiftCard: '',
   /** table mode: the card to put somewhere */
   manualCard: '',
-  combat: { card: '', end: 'strong' as EndName, use: 'primary' as SupportUse, boost: 0 },
+  /** the card being added in Combat, its boost by Energy and by the Goods of the side's Star */
+  combat: { card: '', end: 'strong' as EndName, use: 'primary' as SupportUse, boost: 0, goods: 0 },
   saved: [] as string[],
   /** a pending [[Disrupt]]: the Hand card picked to discard */
   discard: '',
@@ -71,6 +74,8 @@ export function reset(): void {
   ui.combat.card = '';
   ui.saved = [];
   ui.discard = '';
+  drop();
+  cubes.error = '';
 }
 
 export function where(uid: string): Location | null {
@@ -202,7 +207,7 @@ export function startTakeoff(card: string): void {
   const cargo = ui.selected.find(handTool) ?? '';
   reset();
   ui.mode = 'takeoff';
-  ui.takeoff = { card, end: turnedEnd(card), hidden: false, star: '', slot: -1, cargo };
+  ui.takeoff = { card, end: turnedEnd(card), hidden: false, star: '', slot: -1, cargo, energy: 0, boost: [] };
 }
 
 /** Is the Slot the one the Takeoff goes to */
@@ -210,15 +215,17 @@ export const slotPicked = (star: string, row: Row, index: number) =>
   ui.mode === 'takeoff' && row === 'units' && ui.takeoff.star === star && ui.takeoff.slot === index;
 
 /** The Tool goes first, into the picked Slot, the Ship into the next free one: a Tool after the Ship would overlap it, see [[Slot]] 5 */
-export const takeoffMove = (): Move => {
+export const takeoffMove = (): Extract<Move, { type: 'takeoff' }> => {
   const t = ui.takeoff;
-  if (!t.cargo) return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden };
+  // Energy carried into Goods and the Capacity boost, see [[Takeoff]] 4
+  const tokens = { ...(t.energy ? { energy: t.energy } : {}), ...(t.boost.length ? { boost: t.boost.map((x) => ({ ...x })) } : {}) };
+  if (!t.cargo) return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden, ...tokens };
   const units = view().stars[t.star]?.units ?? [];
   const after = units.findIndex((u, i) => i > t.slot && u === null);
   const before = units.findLastIndex((u, i) => i < t.slot && u === null);
   const [ship, tool] = after >= 0 ? [after, t.slot] : [t.slot, before >= 0 ? before : undefined];
   const cargo = { card: t.cargo, end: turnedEnd(t.cargo), ...(tool !== undefined ? { slot: tool } : {}) };
-  return { type: 'takeoff', card: t.card, star: t.star, slot: ship, end: t.end, hidden: t.hidden, cargo };
+  return { type: 'takeoff', card: t.card, star: t.star, slot: ship, end: t.end, hidden: t.hidden, cargo, ...tokens };
 };
 
 /** Is it the seat's Turn with nothing else to answer first */
@@ -240,7 +247,7 @@ const myCombatMove = (): boolean => view().combat?.phase === 'commit' && view().
 
 export async function combatAdd(): Promise<void> {
   const c = ui.combat;
-  if (c.card && (await act({ type: 'combatAdd', card: c.card, end: c.end, use: c.use, boost: c.boost }))) ui.combat.card = '';
+  if (c.card && (await fadeThen(() => act({ type: 'combatAdd', card: c.card, end: c.end, use: c.use, boost: c.boost, goods: c.goods })))) ui.combat.card = '';
 }
 
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
@@ -275,7 +282,7 @@ function takeBack(): boolean {
 }
 
 export async function confirmTakeoff(): Promise<void> {
-  if (await act(takeoffMove())) reset();
+  if (await fadeThen(() => act(takeoffMove()))) reset();
 }
 
 /**
@@ -373,6 +380,8 @@ function toggle(list: string[], uid: string): void {
 export function clickCard(uid: string): void {
   const v = view();
   ui.inspect = uid;
+  // a pile armed by a click: the cube goes on the card
+  if (clickWithCube(uid)) return;
   if (ui.mode === 'manual') {
     ui.manualCard = ui.manualCard === uid ? '' : uid;
     return;
@@ -389,7 +398,8 @@ export function clickCard(uid: string): void {
     }
     const loc = where(uid);
     if (loc && (inMyHand(uid) || (loc.zone === 'slot' && v.cards[uid]?.owner === seat()))) {
-      ui.combat = { card: uid, end: inMyHand(uid) ? turnedEnd(uid) : 'strong', use: 'primary', boost: 0 };
+      // another card picked: its cubes go back
+      if (ui.combat.card !== uid) ui.combat = { card: uid, end: inMyHand(uid) ? turnedEnd(uid) : 'strong', use: 'primary', boost: 0, goods: 0 };
     }
     return;
   }
@@ -554,12 +564,14 @@ export function cardMarks(uid: string): string[] {
   if (ui.saved.includes(uid)) m.push('saved');
   if (ui.discard === uid) m.push('target');
   if (game.view?.combat?.entries.some((e) => e.card === uid)) m.push('fighting');
+  if (takes(uid) || takesMoved(uid)) m.push('takes');
   return m;
 }
 
 /** Send a move, true when it is applied */
 export async function act(move: Move): Promise<boolean> {
   const error = await send(move);
+  if (error === null) cubes.error = '';
   return error === null;
 }
 
@@ -574,6 +586,7 @@ export const takeoffError = (): string | null =>
 /** Esc steps back: closes the key list, cancels the action, Takeoff or Table mode, else clears the picks, the error, the inspected card */
 function escape(): boolean {
   if (ui.help) ui.help = false;
+  else if (cubes.origin) drop();
   else if (ui.mode !== 'idle') reset();
   else if (ui.selected.length || ui.combat.card || ui.saved.length || ui.discard) {
     ui.selected = [];
@@ -589,7 +602,7 @@ function escape(): boolean {
 /** The keys, as the ? list shows them */
 export const KEYS: [string, string][] = [
   ['Enter', 'perform the action, Takeoff or discard; pass the hot-seat cover'],
-  ['Esc', 'cancel the action, Takeoff or Table mode; clear the selection'],
+  ['Esc', 'put back a cube a pile click took; cancel the action, Takeoff or Table mode; clear the selection'],
   ['1-9', 'run the action of the selection menu by its number'],
   // only the pixel perfect look shows a Hand card turned
   ...(PP ? [['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'] as [string, string]] : []),
@@ -660,7 +673,8 @@ export function onKey(e: KeyboardEvent): void {
 }
 
 export async function submitAction(): Promise<void> {
-  if (ui.draft && (await act({ type: 'action', action: JSON.parse(JSON.stringify(ui.draft)) }))) reset();
+  const action = ui.draft && JSON.parse(JSON.stringify(ui.draft));
+  if (action && (await fadeThen(() => act({ type: 'action', action })))) reset();
 }
 
 export const isUnitCard = (v: View, uid: string) => isActor(v.cards[uid]);

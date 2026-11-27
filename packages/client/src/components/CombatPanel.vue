@@ -3,7 +3,9 @@ import { endOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, cardTitle, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
+import { cubes, ENERGY, takeCube, tintOf, tokensOn } from '../cubes';
 import { act, combatAdd, immediatesOf, ui, useImmediate, where } from '../ui';
+import CubePile from './CubePile.vue';
 
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
@@ -19,7 +21,9 @@ function entryText(e: (typeof combat.value.entries)[number]): string {
   const card = view.value.cards[e.card];
   if (e.secret && e.side !== game.seat) return 'a card face down';
   const how = e.mode === 'direct' ? 'direct' : `${e.use ?? ''}${e.secret ? ', face down' : ''}`;
-  return `${cardName(card)} (${how})${e.boost ? ` +${e.boost}⚡` : ''}`;
+  const goods = e.goods ?? 0;
+  const boost = [...(e.boost > goods ? [`+e${e.boost - goods}`] : []), ...(goods ? [`+g${goods}`] : [])].join('');
+  return `${cardName(card)} (${how})${boost ? ` ${boost}` : ''}`;
 }
 
 async function save() {
@@ -48,10 +52,16 @@ async function save() {
           <select v-model="ui.combat.use" title="what it gives">
             <option v-for="u in USES" :key="u" :value="u">{{ useText(view, ui.combat.card, fromHand ? ui.combat.end : undefined, u) }}</option>
           </select>
-          <label>⚡<input v-model.number="ui.combat.boost" type="number" min="0" /></label>
+          <span class="boost" :data-boost="ui.combat.card" title="drag cubes here or onto the card: up to its Combat power, a Hidden card 1">
+            <span v-for="t in tokensOn(ui.combat.card)" :key="t.goods ?? 'e'" class="bpile" title="click to take a cube back" @click.stop="takeCube(ui.combat.card)">
+              <CubePile :n="t.n" :tint="tintOf(t.goods ?? ENERGY)" letter="M" />
+            </span>
+            <span v-if="!tokensOn(ui.combat.card).length" class="muted">boost: drag cubes</span>
+          </span>
           <button class="primary" title="Space" @click="combatAdd">Add</button>
           <button v-for="x in immediates" :key="x.tech" title="show the card: it Depletes" @click="useImmediate(x)">{{ x.tech }}</button>
         </div>
+        <div v-if="cubes.error" class="error">{{ cubes.error }}</div>
         <div class="row">
           <button title="Ctrl-P" @click="act({ type: 'combatPass' })">Pass</button>
           <button @click="act({ type: 'combatRetreat' })">Retreat</button>
@@ -79,4 +89,6 @@ async function save() {
 .combat { border-color: var(--M); }
 .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 p { margin: 6px 0; }
+.boost { display: inline-flex; gap: 4px; align-items: center; padding: 0 4px; border: 1px dashed var(--line); }
+.bpile { cursor: pointer; font-size: 20px; }
 </style>

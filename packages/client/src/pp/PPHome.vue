@@ -4,6 +4,8 @@ import { computed } from 'vue';
 import { game } from '../session';
 import { act, clickPile, type PileZone, pickPile, pilePicked, ui } from '../ui';
 import { HOMES, homeLayout, px } from './legacy';
+import TokenPile from '../components/TokenPile.vue';
+import { ENERGY } from '../cubes';
 import PPCard from './PPCard.vue';
 import PPPile from './PPPile.vue';
 
@@ -42,7 +44,8 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
   <div class="Home" :class="legacy.dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px(legacy.at)">
     <div class="Counter" :class="layout.counter.dir" :style="px(layout.counter)" title="Energy">
       <b class="Minus" @click.stop="energy(-1)">◀</b>
-      <b class="Count" :class="{ nonzero: home.energy }">{{ home.energy }}</b>
+      <!-- Energy tokens as cubes instead of the number, AP21 of adr/0002-appearance.md -->
+      <TokenPile class="Count pp-energy" :origin="ENERGY" :n="home.energy" :own="player === game.seat" />
       <b class="Plus" @click.stop="energy(1)">▶</b>
     </div>
     <div class="Slots" :class="layout.hand.dir" :style="px(layout.hand)" @click.stop="onPile('hand')">

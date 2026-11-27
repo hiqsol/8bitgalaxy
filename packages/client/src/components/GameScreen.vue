@@ -6,6 +6,7 @@ import { downloadLocal, game, leave } from '../session';
 import { act, endTurn, inMyHand, menu, onKey, reset, startManual, ui } from '../ui';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
+import CubeHand from './CubeHand.vue';
 import FieldView from './FieldView.vue';
 import HomeRow from './HomeRow.vue';
 import Inspector from './Inspector.vue';
@@ -121,6 +122,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
     </aside>
 
     <KeysHelp />
+    <CubeHand />
     <div v-if="view.winner" class="panel winner" @click.stop>
       <h1>
         {{ view.winner.players.map(name).join(' and ') }} {{ view.winner.players.length > 1 ? 'draw' : 'wins' }} by

@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { cardWord } from '../format';
 import { game } from '../session';
 import { cardMarks, clickCard, handEnd, inMyHand, rotateHand, ui } from '../ui';
+import CardCubes from '../components/CardCubes.vue';
 import { KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, TYPE_IMAGES } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
@@ -161,5 +162,6 @@ function onLeave() {
         </template>
       </div>
     </template>
+    <CardCubes v-if="!show" :uid="uid" class="pp-cubes" />
   </div>
 </template>

@@ -1,182 +1,328 @@
 <script setup lang="ts">
-import { canSettle, distance, KLASSES, prepareAction } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, distance, type EndName, prepareAction, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardName, ENDS, endText, USES, useText } from '../format';
+import { boostable, cubes, ENERGY, setBoostTo, takeCube, tintOf, tokensOn } from '../cubes';
+import { cardName, ENDS, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
 import { actionError, isRemote, reset, setSettler, submitAction, ui, where } from '../ui';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
+import CubePile from './CubePile.vue';
 
+// The Action panel of adr/0003-boost.md: the route, what the Action needs against what it is
+// given, what the boosts spend, a row a participant with its boost; cubes are dragged onto them.
 const view = computed(() => game.view!);
+const seat = computed(() => game.seat!);
 const d = computed(() => ui.draft!);
 const name = (uid: string) => cardName(view.value.cards[uid]);
 const plain = () => JSON.parse(JSON.stringify(d.value));
 
-const preview = computed(() => {
-  try {
-    const pool = prepareAction(view.value, game.seat!, plain());
-    return {
-      pool,
-      groups: pool.groups.map((g) => ({ ...g, distance: distance(view.value, g.star, d.value.destination) })),
-    };
-  } catch {
-    return null;
+/** What the participants give, also when the boosts don't pay yet */
+const pool = computed(() => {
+  for (const f of [prepareAction, buildPool]) {
+    try {
+      return f(view.value, seat.value, plain());
+    } catch {
+      // the next one, or nothing yet
+    }
   }
+  return null;
+});
+const need = computed(() => actionNeed(view.value, seat.value, plain()));
+const klass = computed(() => pool.value?.klass ?? null);
+
+const fmtD = (n: number) => (n === Infinity ? '∞' : n);
+const mark = (ok: boolean) => (ok ? '✓' : '✗');
+
+/** The requirements of the Action, needed against given: Power of its Class, Range of each Group, Capacity for Cargo */
+const needs = computed(() => {
+  const p = pool.value;
+  if (!p) return [];
+  const list: { text: string; ok: boolean; klass?: string }[] = [];
+  const n = need.value;
+  if (n) list.push({ text: `${n.klass} ${p.power[n.klass]} / ${n.cost}`, ok: p.power[n.klass] >= n.cost, klass: n.klass });
+  if (d.value.source !== d.value.destination)
+    for (const g of p.groups) {
+      const dist = distance(view.value, g.star, d.value.destination);
+      list.push({ text: `range ${g.range} / ${fmtD(dist)}${p.groups.length > 1 ? ` at ${g.star}` : ''}`, ok: dist <= g.range });
+    }
+  const cargo = d.value.kind === 'move' ? (d.value.cargo ?? []) : [];
+  if (cargo.length) {
+    const size = cargo.reduce((s, uid) => s + sizeOf(view.value.cards[uid]), 0);
+    list.push({ text: `capacity ${p.capacity} / ${size}`, ok: p.capacity >= size });
+  }
+  return list;
+});
+
+/** What the boosts spend: `⚡2 ▣1 S21` */
+const spends = computed(() => {
+  const s = pool.value?.spend;
+  if (!s) return [];
+  return [...(s.energy ? [{ o: ENERGY, n: s.energy, text: '' }] : []), ...Object.entries(s.goods).map(([star, n]) => ({ o: star, n, text: `S${star}` }))];
 });
 
 const error = computed(() => actionError());
 
 /** participants that can Settle into their Star */
-const settlers = computed(() => d.value.participants.map((p) => p.card).filter((uid) => canSettle(view.value, game.seat!, uid)));
-
+const settlers = computed(() => d.value.participants.map((p) => p.card).filter((uid) => canSettle(view.value, seat.value, uid)));
 const handStars = computed(() => [d.value.source, ...Object.keys(view.value.stars).filter((s) => s !== d.value.source)]);
 
-function locText(uid: string): string {
-  const loc = where(uid);
-  if (!loc) return '';
-  return loc.zone === 'slot' ? `at ${loc.star}` : `in ${loc.zone}`;
+interface RowView {
+  uid: string;
+  starter: boolean;
+  /** `hand` or the Star */
+  from: string;
+  /** a Hand card: End and use in one select */
+  hand: boolean;
+  remote: boolean;
+  hidden: boolean;
+  end?: EndName;
+  use?: SupportUse;
 }
 
-function removeParticipant(i: number) {
-  d.value.participants.splice(i, 1);
+const rows = computed<RowView[]>(() => {
+  const r = d.value;
+  const row = (uid: string, starter: boolean, end?: EndName, use?: SupportUse): RowView => {
+    const loc = where(uid);
+    const hand = loc?.zone === 'hand';
+    return {
+      uid,
+      starter,
+      from: hand ? 'hand' : loc?.zone === 'slot' ? loc.star : '',
+      hand,
+      remote: !starter && !hand && isRemote({ card: uid }),
+      hidden: view.value.cards[uid]?.face === 'hidden',
+      end,
+      use,
+    };
+  };
+  return [
+    ...(r.starter ? [row(r.starter, true, r.starterEnd, r.starterUse)] : []),
+    ...r.participants.map((p) => row(p.card, false, p.end, p.use)),
+  ];
+});
+
+/** The End and use of a Hand card in one select: `Strong·2p` */
+const handOptions = (uid: string) =>
+  ENDS.flatMap((end) => USES.map((use) => ({ value: `${end}|${use}`, text: `${end === 'strong' ? 'Strong' : 'Weak'}·${useText(view.value, uid, end, use)}` }))).filter(
+    (o) => !o.text.includes('·no '),
+  );
+
+function setHand(row: RowView, value: string) {
+  const [end, use] = value.split('|') as [EndName, SupportUse];
+  if (row.starter) {
+    d.value.starterEnd = end;
+    d.value.starterUse = use;
+    return;
+  }
+  const p = d.value.participants.find((x) => x.card === row.uid);
+  if (p) Object.assign(p, { end, use });
 }
 
-const fmtD = (n: number) => (n === Infinity ? '∞' : n);
+function setUse(uid: string, use: SupportUse) {
+  const p = d.value.participants.find((x) => x.card === uid);
+  if (p) p.use = use;
+}
+
+const participant = (uid: string) => d.value.participants.find((x) => x.card === uid);
+
+function removeRow(row: RowView) {
+  if (row.starter) {
+    d.value.starter = '';
+    d.value.starterBoost = undefined;
+    return;
+  }
+  const i = d.value.participants.findIndex((p) => p.card === row.uid);
+  if (i >= 0) d.value.participants.splice(i, 1);
+}
+
+const boostOf = (uid: string) => (d.value.starter === uid ? d.value.starterBoost : participant(uid)?.boost);
+const TO_TEXT: Record<BoostTo, string> = { power: 'power', range: 'range', capacity: 'capacity' };
+const toText = (to: BoostTo) => (to === 'power' ? (klass.value ?? 'power') : TO_TEXT[to]);
+const boostColor = (uid: string) => (boostOf(uid)?.to === 'power' || !boostOf(uid) ? (klass.value ?? undefined) : undefined);
+
+function onBoostTo(uid: string, e: Event) {
+  setBoostTo(uid, (e.target as HTMLSelectElement).value as BoostTo);
+}
+
+const status = computed(() => cubes.error || error.value);
+
+const KIND_TITLES: Partial<Record<string, string>> = {
+  move: 'Cargo',
+  explore: 'Target',
+  research: 'Laboratory',
+  create: 'Factory',
+  upgrade: 'Upgrade',
+  recover: 'Recover',
+  manage: 'Operations',
+};
 </script>
 
 <template>
   <div class="panel action-panel">
-    <h2>{{ ACTION_KINDS[d.kind] }}</h2>
+    <div class="title">
+      <h2>{{ ACTION_KINDS[d.kind].toUpperCase() }}<template v-if="klass"> · <span :class="`k-${klass}`">{{ KLASS_NAMES[klass] }}</span></template></h2>
+      <button class="close" title="Esc" @click="reset">✕</button>
+    </div>
     <p class="hint muted">{{ ACTION_HINTS[d.kind] }}</p>
 
-    <div class="field-row">
-      <span>starter</span>
-      <b v-if="d.starter">{{ name(d.starter) }}</b>
-      <span v-else class="muted">click an Actor in your Hand or a Field card with Starter</span>
-      <span v-if="d.starter && where(d.starter)?.zone === 'slot'" class="muted">direct, by Starter</span>
-      <template v-else-if="d.starter">
-        <select v-model="d.starterEnd" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[d.starter], e) }}</option></select>
-        <select v-model="d.starterUse" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, d.starter, d.starterEnd, u) }}</option></select>
+    <div class="route">
+      <button :class="{ on: ui.pick === 'source' }" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
+      <span>━━▶</span>
+      <button :class="{ on: ui.pick === 'destination' }" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
+    </div>
+    <div class="needs">
+      <span v-for="(n, i) in needs" :key="i" :class="n.ok ? 'ok' : 'error'">
+        <span :class="n.klass ? `k-${n.klass}` : ''">{{ n.text }}</span> {{ mark(n.ok) }}
+      </span>
+      <span v-if="!needs.length" class="muted">needs: pick the starter and the target</span>
+    </div>
+    <div v-if="spends.length" class="spends">
+      spends
+      <span v-for="s in spends" :key="s.o" class="spend"><CubePile :n="s.n" :tint="tintOf(s.o)" /> {{ s.text }}</span>
+    </div>
+
+    <div class="rows" :class="{ pick: ui.pick === 'participant' }" title="click your cards on the Field or in Hand to add them" @click="ui.pick = 'participant'">
+      <div v-for="r in rows" :key="r.uid" class="prow" :data-boost="r.uid">
+        <span class="star-mark">{{ r.starter ? '★' : '' }}</span>
+        <span class="pname">{{ name(r.uid) }}</span>
+        <span class="from muted">{{ r.from }}</span>
+        <span class="gives">
+          <select v-if="r.hand" :value="`${r.end}|${r.use}`" title="End and what it gives" @click.stop @change="setHand(r, ($event.target as HTMLSelectElement).value)">
+            <option v-for="o in handOptions(r.uid)" :key="o.value" :value="o.value">{{ o.text }}</option>
+          </select>
+          <select v-else-if="r.remote" :value="participant(r.uid)?.use" title="what it gives" @click.stop @change="setUse(r.uid, ($event.target as HTMLSelectElement).value as SupportUse)">
+            <option v-for="u in USES" :key="u" :value="u">{{ useText(view, r.uid, undefined, u) }}</option>
+          </select>
+          <span v-else class="muted">{{ r.hidden ? 'hidden' : 'direct' }}</span>
+          <select v-if="!r.starter && r.hand && participant(r.uid)?.use === 'range'" v-model="participant(r.uid)!.group" title="the group it adds Range to" @click.stop>
+            <option :value="undefined">group at {{ d.source }}</option>
+            <option v-for="s in handStars.slice(1)" :key="s" :value="s">group at {{ s }}</option>
+          </select>
+        </span>
+        <span class="boost">
+          <span v-for="t in tokensOn(r.uid)" :key="t.goods ?? 'e'" class="bpile" title="click to take a cube back" @click.stop="takeCube(r.uid)">
+            <CubePile :n="t.n" :tint="tintOf(t.goods ?? ENERGY)" :letter="boostColor(r.uid)" />
+          </span>
+          <select v-if="boostable(r.uid).length > 1" :value="boostOf(r.uid)?.to ?? boostable(r.uid)[0]" title="what the cubes boost" @click.stop @change="onBoostTo(r.uid, $event)">
+            <option v-for="to in boostable(r.uid)" :key="to" :value="to">{{ toText(to) }}</option>
+          </select>
+          <span v-else-if="tokensOn(r.uid).length" class="muted">{{ toText(boostOf(r.uid)!.to) }}</span>
+          <span v-else class="muted">·</span>
+        </span>
+        <button class="x" title="take it out of the Action" @click.stop="removeRow(r)">✕</button>
+      </div>
+      <div v-if="!d.starter" class="muted">click an Actor in your Hand or a Field card with Starter</div>
+      <div v-else-if="!d.participants.length" class="muted">click your cards on the Field or in Hand to add them</div>
+    </div>
+
+    <div v-if="KIND_TITLES[d.kind]" class="section">
+      <div class="stitle">{{ KIND_TITLES[d.kind] }}</div>
+
+      <template v-if="d.kind === 'move'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'cargo' }" @click="ui.pick = 'cargo'">pick</button>
+          <span class="muted">{{ d.cargo?.map(name).join(', ') || 'no Cargo' }}</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'explore'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick a hidden card</button>
+          <span v-if="d.target?.kind === 'tile'">tile {{ d.target.id }}</span>
+          <template v-else-if="d.target?.kind === 'card'">
+            {{ name(d.target.card) }}
+            <label><input v-model="d.target.reveal" type="checkbox" /> reveal to all</label>
+          </template>
+          <span v-else class="muted">or click a hidden tile</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'research' && d.research">
+        <div class="field-row">
+          pile {{ d.research.pile + 1 }}
+          <select v-model="d.research.toLab">
+            <option :value="undefined">to the Factory</option>
+            <option v-for="(pile, i) in view.homes[seat].laboratory" :key="i" :value="i">to Laboratory {{ pile.type }}</option>
+          </select>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'create' && d.create">
+        <div v-if="settlers.length || d.create.settler" class="field-row">
+          <select :value="d.create.settler ?? ''" title="a Ship with Settle turns into a Colony or a Base in its Star, no Hub" @change="setSettler(($event.target as HTMLSelectElement).value || undefined)">
+            <option value="">at a Hub</option>
+            <option v-for="uid in settlers" :key="uid" :value="uid">Settle {{ name(uid) }}</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <span v-for="(p, i) in d.create.piles" :key="i">{{ view.homes[seat].factory[p].type }} <button @click="d.create.piles.splice(i, 1)">✕</button></span>
+          <span v-if="!d.create.piles.length" class="muted">click Factory piles</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'upgrade'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'old' }" @click="ui.pick = 'old'">pick</button>
+          <span>{{ d.upgrade?.old ? name(d.upgrade.old) : 'the old card in Discard or on the Field' }}</span>
+          <span v-if="d.upgrade">→ Factory {{ view.homes[seat].factory[d.upgrade.pile]?.type }}</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'recover'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'recover' }" @click="ui.pick = 'recover'">pick</button>
+          <span>{{ d.recover ? name(d.recover.card) : 'a Damaged card' }}</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'manage'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'rotate' }" @click="ui.pick = 'rotate'">rotate</button>
+          <button :class="{ on: ui.pick === 'shift' }" @click="ui.pick = 'shift'">shift</button>
+        </div>
+        <div v-for="(op, i) in d.manage" :key="i" class="field-row">
+          <span v-if="op.op === 'rotate'">rotate {{ name(op.card) }}</span>
+          <span v-else-if="op.op === 'shift'">shift {{ name(op.card) }} to slot {{ op.slot + 1 }}</span>
+          <span v-else>{{ op.op === 'labShift' ? 'Laboratory' : 'Factory' }} pile {{ op.from + 1 }} → {{ op.to < 0 ? '(click a pile)' : op.to + 1 }}</span>
+          <button @click="d.manage!.splice(i, 1)">✕</button>
+        </div>
+        <div class="muted">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles</div>
       </template>
     </div>
-    <div class="field-row">
-      <span>from</span>
-      <b>{{ d.source }}</b>
-      <button :class="{ on: ui.pick === 'source' }" @click="ui.pick = 'source'">pick</button>
-      <span>to</span>
-      <b>{{ d.destination }}</b>
-      <button :class="{ on: ui.pick === 'destination' }" @click="ui.pick = 'destination'">pick</button>
-    </div>
 
-    <h3>participants <button :class="{ on: ui.pick === 'participant' }" @click="ui.pick = 'participant'">select</button></h3>
-    <div v-if="!d.participants.length" class="muted">click your cards on the Field or in Hand</div>
-    <div v-for="(p, i) in d.participants" :key="p.card" class="field-row">
-      <span>{{ name(p.card) }} <span class="muted">{{ locText(p.card) }}</span></span>
-      <template v-if="where(p.card)?.zone === 'hand'">
-        <select v-model="p.end" title="End"><option v-for="e in ENDS" :key="e" :value="e">{{ endText(view.cards[p.card], e) }}</option></select>
-        <select v-model="p.use" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, p.card, p.end, u) }}</option></select>
-        <select v-if="p.use === 'range'" v-model="p.group" title="the group it adds Range to">
-          <option :value="undefined">source group</option>
-          <option v-for="s in handStars" :key="s" :value="s">group at {{ s }}</option>
-        </select>
-      </template>
-      <select v-else-if="isRemote(p)" v-model="p.use" title="what it gives"><option v-for="u in USES" :key="u" :value="u">{{ useText(view, p.card, undefined, u) }}</option></select>
-      <span v-else class="muted">direct</span>
-      <button @click="removeParticipant(i)">✕</button>
-    </div>
-
-    <template v-if="d.kind === 'move'">
-      <h3>cargo <button :class="{ on: ui.pick === 'cargo' }" @click="ui.pick = 'cargo'">select</button></h3>
-      <div class="muted">{{ d.cargo?.map(name).join(', ') || 'none' }}</div>
-    </template>
-
-    <template v-if="d.kind === 'explore'">
-      <h3>target <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick a hidden card</button></h3>
-      <div v-if="d.target?.kind === 'tile'">tile {{ d.target.id }}</div>
-      <div v-else-if="d.target?.kind === 'card'" class="field-row">
-        {{ name(d.target.card) }}
-        <label><input v-model="d.target.reveal" type="checkbox" /> reveal to all</label>
-      </div>
-      <div v-else class="muted">click a hidden tile</div>
-    </template>
-
-    <template v-if="d.kind === 'research' && d.research">
-      <h3>Laboratory pile {{ d.research.pile + 1 }}</h3>
-      <div class="field-row">
-        <select v-model="d.research.toLab">
-          <option :value="undefined">to the Factory</option>
-          <option v-for="(pile, i) in view.homes[game.seat!].laboratory" :key="i" :value="i">to Laboratory {{ pile.type }}</option>
-        </select>
-      </div>
-    </template>
-
-    <template v-if="d.kind === 'create' && d.create">
-      <div v-if="settlers.length || d.create.settler" class="field-row">
-        <span>Settle</span>
-        <select :value="d.create.settler ?? ''" title="a Ship with Settle turns into a Colony or a Base in its Star, no Hub" @change="setSettler(($event.target as HTMLSelectElement).value || undefined)">
-          <option value="">no, create at a Hub</option>
-          <option v-for="uid in settlers" :key="uid" :value="uid">{{ name(uid) }} into a Colony or Base</option>
-        </select>
-      </div>
-      <h3>Factory piles</h3>
-      <div class="field-row">
-        <span v-for="(p, i) in d.create.piles" :key="i">{{ view.homes[game.seat!].factory[p].type }} <button @click="d.create.piles.splice(i, 1)">✕</button></span>
-        <span v-if="!d.create.piles.length" class="muted">click Factory piles</span>
-      </div>
-    </template>
-
-    <template v-if="d.kind === 'upgrade'">
-      <h3>old card <button :class="{ on: ui.pick === 'old' }" @click="ui.pick = 'old'">pick</button></h3>
-      <div class="field-row">
-        <span>{{ d.upgrade?.old ? name(d.upgrade.old) : 'pick in Discard or on the Field' }}</span>
-        <span v-if="d.upgrade">→ Factory {{ view.homes[game.seat!].factory[d.upgrade.pile]?.type }}</span>
-      </div>
-    </template>
-
-    <template v-if="d.kind === 'recover'">
-      <h3>damaged card <button :class="{ on: ui.pick === 'recover' }" @click="ui.pick = 'recover'">pick</button></h3>
-      <div>{{ d.recover ? name(d.recover.card) : '' }}</div>
-    </template>
-
-    <template v-if="d.kind === 'manage'">
-      <h3>
-        operations
-        <button :class="{ on: ui.pick === 'rotate' }" @click="ui.pick = 'rotate'">rotate</button>
-        <button :class="{ on: ui.pick === 'shift' }" @click="ui.pick = 'shift'">shift</button>
-      </h3>
-      <div v-for="(op, i) in d.manage" :key="i" class="field-row">
-        <span v-if="op.op === 'rotate'">rotate {{ name(op.card) }}</span>
-        <span v-else-if="op.op === 'shift'">shift {{ name(op.card) }} to slot {{ op.slot + 1 }}</span>
-        <span v-else>{{ op.op === 'labShift' ? 'Laboratory' : 'Factory' }} pile {{ op.from + 1 }} → {{ op.to < 0 ? '(click a pile)' : op.to + 1 }}</span>
-        <button @click="d.manage!.splice(i, 1)">✕</button>
-      </div>
-      <div class="muted">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles</div>
-    </template>
-
-    <div v-if="preview" class="preview">
-      <div>
-        power
-        <span v-for="k in KLASSES" :key="k" :class="`k-${k}`">{{ k }}{{ preview.pool.power[k] }} </span>
-        · capacity {{ preview.pool.capacity }}
-      </div>
-      <div v-if="preview.pool.techs.size">tech {{ [...preview.pool.techs.keys()].join(', ') }}</div>
-      <div v-for="g in preview.groups" :key="g.star" :class="g.distance <= g.range ? 'ok' : 'error'">
-        group at {{ g.star }}: range {{ g.range }}, distance {{ fmtD(g.distance) }}
-      </div>
-    </div>
-    <div class="status" :class="error ? 'error' : 'ok'">{{ error ?? 'ready' }}</div>
-    <div class="row">
-      <button class="primary" :disabled="!!error" title="Enter" @click="submitAction">Perform</button>
-      <button title="Esc" @click="reset">Cancel</button>
+    <div class="footer">
+      <span class="status" :class="status ? 'error' : 'ok'">{{ status ? `✗ ${status}` : '✓ ready' }}</span>
+      <button class="primary" :disabled="!!error" title="Enter" @click="submitAction">Perform ⏎</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.action-panel { display: flex; flex-direction: column; gap: 4px; }
-.hint { margin: 0 0 4px; font-size: 16px; }
+.action-panel { position: relative; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 16px; }
+/* the title breaks the top border */
+.title { position: absolute; left: 10px; right: 10px; top: -10px; line-height: 20px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.title > * { pointer-events: auto; background: var(--bg, #000); padding: 0 6px; }
+.title h2 { margin: 0; font-size: 14px; line-height: 20px; }
+.close { padding: 0 6px; }
+.hint { margin: 0; font-size: 15px; }
+.route { display: flex; gap: 6px; align-items: center; }
+.route button { min-width: 3em; }
+.needs { display: flex; gap: 14px; flex-wrap: wrap; font-size: 1.1em; }
+.spends { display: flex; gap: 8px; align-items: center; font-size: 20px; }
+.spend { display: inline-flex; gap: 4px; align-items: center; font-size: 16px; }
+.spends :deep(.cube-pile) { font-size: 22px; }
+.rows { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; display: flex; flex-direction: column; gap: 3px; }
+.rows.pick { box-shadow: inset 2px 0 0 var(--ok); }
+.prow { display: grid; grid-template-columns: 1em minmax(4em, auto) 2.6em 1fr auto auto; gap: 4px; align-items: center; border-radius: 3px; }
+.prow:hover { background: rgba(255, 255, 255, 0.05); }
+.from { font-size: 0.9em; }
+.gives { display: flex; gap: 4px; flex-wrap: wrap; }
+.boost { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
+.bpile { cursor: pointer; font-size: 20px; }
+.x { padding: 0 4px; }
+.section { position: relative; border-bottom: 1px solid var(--line); padding: 10px 0 6px; display: flex; flex-direction: column; gap: 4px; }
+.stitle { position: absolute; top: -0.7em; left: 10px; background: var(--bg, #000); padding: 0 6px; color: var(--muted); }
 .field-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-h3 { margin: 6px 0 2px; display: flex; gap: 6px; align-items: center; }
-h3 button { font-size: 15px; padding: 0 6px; }
-.preview { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .status { min-height: 1.2em; }
 </style>

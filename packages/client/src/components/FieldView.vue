@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, slotPicked, ui } from '../ui';
 import CardView from './CardView.vue';
+import TokenPile from './TokenPile.vue';
 
 // Board pixels of the legacy version: a Star is 775 wide, Space tiles run along its edges.
 const R = 447.5;
@@ -129,6 +130,17 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
         <text v-if="t.sp.length !== 1" y="11" class="tile-text">{{ t.sp.length }}</text>
       </g>
     </svg>
+    <!-- Goods at the top of a Star, see adr/0003-boost.md -->
+    <template v-for="star in view.stars" :key="`g${star.id}`">
+      <TokenPile
+        v-if="star.goods"
+        class="goods"
+        :origin="star.id"
+        :n="star.goods"
+        :own="controller(view, star.id) === game.seat"
+        :style="{ left: `${centers[star.id].x}px`, top: `${centers[star.id].y - R * 0.86}px` }"
+      />
+    </template>
     <template v-for="star in view.stars" :key="star.id">
       <template v-for="row in ['units', 'structures'] as const" :key="row">
         <div
@@ -172,6 +184,7 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
 .tile:hover polygon { stroke: #fff; filter: drop-shadow(0 0 20px #fff); }
 .tile-text { text-anchor: middle; fill: #fff; font-family: var(--font-title); font-size: 30px; pointer-events: none; }
 
+.goods { position: absolute; z-index: 30; transform: translateX(-50%); font-size: 64px; }
 .slot { position: absolute; border-radius: 20px; }
 .slot.units { width: 250px; height: 250px; }
 .slot.structures { width: 350px; height: 150px; }

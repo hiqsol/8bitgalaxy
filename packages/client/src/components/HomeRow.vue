@@ -3,7 +3,9 @@ import { isActor, type PlayerId } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { game } from '../session';
 import { act, clickPile, menu, ui } from '../ui';
+import { ENERGY } from '../cubes';
 import CardView from './CardView.vue';
+import TokenPile from './TokenPile.vue';
 
 // A Home's row along the Field: name and Energy, Reserve, Discard and Hand, as the legacy Home piles.
 const props = defineProps<{ player: PlayerId; width: number; top?: boolean }>();
@@ -21,8 +23,8 @@ const widthOf = (uid: string) => (isActor(view.value.cards[uid]) ? 250 : 350);
 /** Hand cards overlap when the row is short */
 const handX = computed(() => {
   const cards = home.value.hand;
-  // the row width without name, Reserve and Discard
-  const room = props.width - 1030;
+  // the row width without name, Reserve, Discard and Energy
+  const room = props.width - 1240;
   const total = cards.reduce((s, uid) => s + widthOf(uid) + GAP, 0);
   const squeeze = total > room && cards.length > 1 ? (room - widthOf(cards.at(-1)!)) / (total - widthOf(cards.at(-1)!) - GAP) : 1;
   let x = 0;
@@ -44,11 +46,6 @@ function onDiscard() {
     <div class="who">
       <div class="name" :class="`p-${player}`">{{ name }}</div>
       <div v-if="turn" class="badge">turn</div>
-      <div class="counter" title="Energy tokens">
-        <b :class="{ live: ui.mode === 'manual' }" @click.stop="ui.mode === 'manual' && act({ type: 'manual', op: { op: 'energy', player, delta: -1 } })">◀</b>
-        <b class="count" :class="{ nonzero: home.energy }">{{ home.energy }}</b>
-        <b :class="{ live: ui.mode === 'manual' }" @click.stop="ui.mode === 'manual' && act({ type: 'manual', op: { op: 'energy', player, delta: 1 } })">▶</b>
-      </div>
     </div>
     <div class="pile" data-zone="reserve" :class="{ drop: manual }" @click.stop="manual && clickPile({ zone: 'reserve', player })">
       <div class="label">Reserve {{ home.reserve.length }}</div>
@@ -60,6 +57,14 @@ function onDiscard() {
       <CardView v-if="home.discard.length" :uid="home.discard.at(-1)!" passive />
       <div v-else class="empty">Discard</div>
       <div v-if="home.history?.length" class="label">History {{ home.history.length }}</div>
+    </div>
+    <!-- the Energy tokens by the Discard pile, see adr/0003-boost.md -->
+    <div class="energy" title="Energy tokens" @click.stop>
+      <TokenPile :origin="ENERGY" :n="home.energy" :own="player === game.seat" />
+      <div v-if="ui.mode === 'manual'">
+        <b class="live" @click.stop="act({ type: 'manual', op: { op: 'energy', player, delta: -1 } })">◀</b>
+        <b class="live" @click.stop="act({ type: 'manual', op: { op: 'energy', player, delta: 1 } })">▶</b>
+      </div>
     </div>
     <div class="hand" data-zone="hand" :class="{ drop: manual }" @click.stop="manual && clickPile({ zone: 'hand', player })">
       <div class="label">Hand {{ home.hand.length }}</div>
@@ -86,12 +91,10 @@ function onDiscard() {
 .who { width: 330px; display: flex; flex-direction: column; gap: 20px; padding-top: 40px; }
 .name { font-family: var(--font-title); font-size: 44px; }
 .badge { align-self: flex-start; font-family: var(--font-title); font-size: 28px; background: var(--ok); color: #000; padding: 8px 12px; }
-.counter { display: flex; align-items: center; font-family: var(--font-title); font-size: 50px; color: #555; }
-.counter .count { font-size: 60px; padding: 10px 10px 15px 20px; }
-.counter .count.nonzero { color: #fff; }
-.counter .live { cursor: pointer; color: #aaa; }
-.counter .live:hover { color: #fff; }
 .pile { width: 250px; }
+.energy { width: 170px; padding-top: 80px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: var(--font-title); font-size: 56px; color: #aaa; z-index: 3; }
+.energy .live { cursor: pointer; font-size: 40px; }
+.energy .live:hover { color: #fff; }
 .drop { cursor: copy; }
 .drop:hover .empty, .drop:hover :deep(.card) { box-shadow: 0 0 0 8px #fff; }
 .empty {

@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import type { Row, Space, Star } from '@8bitgalaxy/engine';
+import { controller, type Row, type Space, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, slotPicked, ui } from '../ui';
 import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
+import TokenPile from '../components/TokenPile.vue';
 import PPCard from './PPCard.vue';
 
 // The legacy Field of FieldDrawer and StarDrawer: a Star has no image, its Space tiles draw
@@ -68,6 +69,15 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hid
     </svg>
     <div v-for="star in stars" :key="star.id" class="Star" :style="px(at(star))">
       <div class="Id">{{ star.id }}</div>
+      <!-- Goods at the top of a Star, see adr/0003-boost.md -->
+      <TokenPile
+        v-if="star.goods"
+        class="pp-goods"
+        :origin="star.id"
+        :n="star.goods"
+        :own="controller(view, star.id) === game.seat"
+        :style="{ left: `${STAR_CENTER.x}px`, top: `${STAR_CENTER.y - STAR_R * 0.84}px` }"
+      />
       <div
         v-for="t in tiles[star.id]"
         :key="t.sp.id"
