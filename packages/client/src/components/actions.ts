@@ -24,7 +24,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   upgrade: 'Pick the old card (Discard or Field) and click a Factory pile with the new one. Needs Upgrade and the hub.',
   recover: 'Pick a Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level. A rival card becomes yours: a Structure in place, an Actor into your History.',
   extract:
-    'Pick the Star of the Deposits: your Homeworld, or a Star you control with a card that prints +e. Needs Extract and Power of its Class: each 1 takes 1 Energy, up to the Deposits.',
+    'Pick the Star of the Deposits: your Homeworld, or a Star you control with a card that prints +e; a click on a Deposit at rest starts it there. Needs Extract and Power of its Class: each 1 takes 1 Energy, up to the Deposits.',
   recycle:
     'Pick a card on the Field: your own, your wreck or a rival wreck in a Star you control. Needs Recycle and Power of its Class, P or S, equal to its Level. The card is Destroyed, its Level turns into Goods in its Star, up to the Star Capacity.',
   manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each; a rival card needs Hijack and costs its Level.",

@@ -5,6 +5,7 @@ import {
   canSettle,
   cardDef,
   controller,
+  energyDeposits,
   type EndName,
   immediateTechs,
   isActiveFor,
@@ -481,7 +482,33 @@ export function clickCard(uid: string): void {
     if (handTool(uid)) ui.takeoff.cargo = ui.takeoff.cargo === uid ? '' : uid;
     return;
   }
+  if (ui.mode === 'idle' && extractable(uid)) {
+    startExtract(uid);
+    return;
+  }
   if (ui.mode === 'idle' && selectable(uid)) toggle(ui.selected, uid);
+}
+
+/** The Star of a Field card or a World */
+const starAt = (uid: string): string | undefined => {
+  const loc = where(uid);
+  return loc && 'star' in loc ? loc.star : undefined;
+};
+
+/**
+ * Does a click at rest on the card start an Extract from it: an own Energy [[Deposit]] in the own Turn,
+ * the World always, a Field card when the selection offers Extract, else the click selects it
+ */
+function extractable(uid: string): boolean {
+  const star = starAt(uid);
+  if (!star || !myTurn() || !energyDeposits(view(), seat(), star).some((x) => x.uid === uid)) return false;
+  return !selectable(uid) || (!ui.selected.includes(uid) && offered().includes('extract'));
+}
+
+/** An Extract of the selected cards from the Star of the Deposit */
+function startExtract(uid: string): void {
+  startAction('extract');
+  ui.draft!.destination = starAt(uid)!;
 }
 
 export async function clickSlot(star: string, row: Row, index: number): Promise<void> {

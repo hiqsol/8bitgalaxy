@@ -98,7 +98,9 @@ scope: meta
 
 ### Client
 
-1. Extract in the Action menu, its Destination picked on the Field
+1. Extract in the Action menu, its Destination picked on the Field; a
+   click on an own Energy Deposit at rest starts it there: the World
+   always, a Field card when the selection offers Extract
 2. The panel shows the Deposits and the gain: `⚡ +1 of 1`
 3. Recycle in the Action menu, its card picked on the Field; the
    panel shows the card, its cost and the Goods: `▣ +2 of 2 at S21`
