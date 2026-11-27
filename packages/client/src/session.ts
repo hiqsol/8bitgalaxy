@@ -2,9 +2,11 @@
 // Components read `game.view` and call `send(move)`, the same for both.
 import { actingPlayer, apply, createGame, type Move, type PlayerId, type State, type View, viewFor } from '@8bitgalaxy/engine';
 import { markRaw, reactive } from 'vue';
-import { connectOnline, type Online } from './online';
+import { connectOnline, type Online, reconnectRoom } from './online';
 
 const SAVE = '8bitgalaxy.local';
+/** this tab plays the saved local game: a reload resumes it, Leave forgets it */
+const PLAYING = '8bitgalaxy.playing';
 
 export const game = reactive({
   kind: null as null | 'local' | 'online',
@@ -53,6 +55,11 @@ function openLocal(openHands: boolean): void {
   game.error = '';
   refresh();
   save();
+  try {
+    sessionStorage.setItem(PLAYING, 'local');
+  } catch {
+    // storage may be blocked, a reload shows the lobby
+  }
 }
 
 export function savedLocal(): boolean {
@@ -107,7 +114,7 @@ export async function send(move: Move): Promise<string | null> {
   return null;
 }
 
-export async function startOnline(name: string, roomId?: string): Promise<void> {
+export async function startOnline(name: string, roomId?: string, rejoin = false): Promise<void> {
   game.error = '';
   game.status = 'connecting...';
   online = await connectOnline(name, roomId, {
@@ -119,10 +126,26 @@ export async function startOnline(name: string, roomId?: string): Promise<void> 
     error: (error) => (game.error = error),
     status: (status) => (game.status = status),
     room: (id) => (game.roomId = id),
-  });
+  }, rejoin);
+}
+
+/** After a reload: back to the game this tab was playing, the local one or the online room */
+export function resumeSession(): void {
+  try {
+    const room = reconnectRoom();
+    if (room) void startOnline(localStorage.getItem('8bitgalaxy.name') ?? 'Player', room, true).catch(() => undefined);
+    else if (sessionStorage.getItem(PLAYING) === 'local' && savedLocal()) resumeLocal();
+  } catch {
+    // storage blocked or the save unreadable: the lobby
+  }
 }
 
 export function leave(): void {
+  try {
+    sessionStorage.removeItem(PLAYING);
+  } catch {
+    // storage may be blocked
+  }
   online?.leave();
   online = null;
   game.kind = null;

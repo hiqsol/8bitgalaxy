@@ -26,7 +26,13 @@ export function serverUrl(): string {
   return `${proto}://${location.hostname}:2567`;
 }
 
-export async function connectOnline(name: string, roomId: string | undefined, on: OnlineHandlers): Promise<Online> {
+/** The room this tab was playing in, if it may reconnect: the token starts with the room id */
+export function reconnectRoom(): string {
+  return sessionStorage.getItem(TOKEN)?.split(':')[0] ?? '';
+}
+
+/** Reconnects to the room by the saved token, else joins it or creates one; `rejoin` only reconnects */
+export async function connectOnline(name: string, roomId: string | undefined, on: OnlineHandlers, rejoin = false): Promise<Online> {
   const client = new Client(serverUrl());
   let room: Room | null = null;
   const saved = sessionStorage.getItem(TOKEN);
@@ -36,6 +42,11 @@ export async function connectOnline(name: string, roomId: string | undefined, on
     } catch {
       room = null;
     }
+  }
+  if (!room && rejoin) {
+    sessionStorage.removeItem(TOKEN);
+    on.status('');
+    throw new Error('the game is gone');
   }
   try {
     room ??= roomId ? await client.joinById(roomId, { name }) : await client.create('duel', { name });
