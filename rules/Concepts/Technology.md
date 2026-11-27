@@ -121,8 +121,8 @@ scope: core
     [[Trade]] over a [[Card]]: its [[Price]] turns into [[Goods]], the
     [[Card]] is Destroyed
 35. [[Assimilate]]: 6c - [[Action]] - [[Hero]] - Player - advanced
-    Replaces a rival [[Colony]] in a [[Star]] the player controls with
-    an own one
+    Replaces a rival [[Colony]] in a [[Star]] [[ControlledBy]] own
+    [[Faction]] with an own one
 36. [[Contact]]: 4c - [[Action]] - [[Colony]] - Player - advanced
     Conquers a [[Wild]] [[Star]] without [[Ancient]]s, for twice the
     [[World]]'s [[Price]]

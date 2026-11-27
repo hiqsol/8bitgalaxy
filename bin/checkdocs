@@ -6,7 +6,7 @@
 """Check the docs wiki rules uwiki does not know: numbered rules, technology catalog, page templates,
 that the uwiki.toml schema allows the status, scope and tags values meta/Docs.md and rules/index.md document,
 that a technology has the tags of its kind, class and catalog entry,
-that the folder of every page allows its scope, and that no open Backlog or Guidance item cites a stable page and no issue cites a polish page.
+that the folder of every page allows its scope, that no rule says a Faction state of the player, and that no open Backlog or Guidance item cites a stable page and no issue cites a polish page.
 
 Usage: bin/checkdocs  (exits 1 on problems, uv installs dependencies), make check runs uwiki check first
 """
@@ -63,6 +63,9 @@ CLASS_TECH = re.compile(r'\[\[(%s)\]\] (?:technolog|\[\[Technology\]\])|(?:techn
 CARD_TYPES = {'S': 'Ship', 'H': 'Hero', 'B': 'Base', 'C': 'Colony', 'HS': 'Hyperstructure', 'T': 'Tool'}
 DECK_LINE = re.compile(r'(?:\d+× )?(?P<type>HS|[SHBCT])(?P<level>\d+)[+-]\d+(?P<cls>[mcps])/\d+[+-]\d+(?P<wcls>[mcps]):'
                        r' +(?P<strong>.*?) +/ +(?P<weak>.*?)(?: +<<.*)?$')
+# a Faction state, ControlledBy, ActiveFor, Prerequisites or a win, said of the player instead of its Faction
+PLAYER_STATE = re.compile(r"\[\[(?:ControlledBy|ActiveFor)(?:\|[^\]]*)?\]\]\s+(?:for\s+)?(?:the\s+)?player\b(?!'s)"
+                          r"|\bplayers?\s+(?:controls?|meets?|wins?|achieves?)\b", re.I)
 WIKILINK = re.compile(r'\[\[([^\]|#]*)(#[^\]|]*)?(?:\\?\|([^\]]*))?\]\]')
 
 problems = []
@@ -210,6 +213,9 @@ def check_cited(metas):
 def check_page(page):
     if page.meta.get('scope') not in ('meta', 'playtest') and page.meta.get('status') != 'stub' and page.tree.find('ol') is None:
         report(page.path, 'no numbered rules')
+    if page.path.parts[len(ROOT.parts)] == 'rules':
+        for m in PLAYER_STATE.finditer(page.text):
+            report(page.path, f'a Faction state said of the player, see [[Faction#5]]: {" ".join(m.group().split())}')
 
 
 def deck_assignments(deck, pages):

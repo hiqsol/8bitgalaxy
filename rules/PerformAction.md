@@ -14,12 +14,12 @@ aliases: [Action, Direction, Source, Destination, Participants, Direct participa
 	3. **Direction**: where the **Action** goes, from the **source**,
 	   where it starts, to the **destination**, where it finishes; its
 	   length is the [[Distance]] between them:
-		1. **Source**: any [[Star]] [[ActiveFor]] the player
+		1. **Source**: any [[Star]] [[ActiveFor]] own [[Faction]]
 		2. **Destination**: a [[Star]] or a [[Space]]; an **Action**
 		   directed to a [[Card]], e.g. to a [[Hub]], is directed to
 		   the [[Star]] the [[Card]] is in
-	4. **Participants**: [[Card]]s [[ActiveFor]] the player that give
-	   their [[Ability|Abilities]], [[Technology]] included:
+	4. **Participants**: [[Card]]s [[ActiveFor]] own [[Faction]] that
+	   give their [[Ability|Abilities]], [[Technology]] included:
 		1. **Direct participants**: selected [[Card]]s in the
 		   **Source** or the **Destination** [[Star]]
 		2. **Supporters**: the [[Starter]] from [[Hand]], selected

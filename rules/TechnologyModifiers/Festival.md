@@ -6,9 +6,9 @@ tags: [tech/modifier, class/culture, on/hyperstructure, planned]
 
 1. **Festival** is [[Culture]] [[TechnologyModifier]]
 2. At the **Restore** phase of own [[Turn]] every [[Structure]]
-   [[ControlledBy]] the player becomes [[Ready]] in the [[Star]] of a
-   face-up [[Card]] with **Festival** that the player controls,
-   beyond the 3 [[Restore]]s
+   [[ControlledBy]] own [[Faction]] becomes [[Ready]] in the [[Star]]
+   of a face-up [[Card]] with **Festival** [[ControlledBy]] it, beyond
+   the 3 [[Restore]]s
 
 #### Notes
 

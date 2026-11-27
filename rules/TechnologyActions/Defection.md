@@ -10,13 +10,13 @@ tags: [tech/action, class/military, on/hero, topic/capture, topic/hero]
 3. **Direction**: [[Source]] [[Star]] to the [[Star]] of the rival
    [[Hero]]
 4. **Requirements**:
-	1. The target [[Star]] is [[ControlledBy]] the player
+	1. The target [[Star]] is [[ControlledBy]] own [[Faction]]
 	2. The rival [[Hero]] is [[Damaged]], it is the target, not a
 	   participant
 	3. The player's own copy of that [[Hero]] is anywhere in the
 	   player's [[Factory]] or [[Laboratory]] piles, unlike the top
 	   [[Card]] rule of the piles
-	4. The player is below its [[Hero limit]], see [[Hero#5]]
+	4. Own [[Faction]] is below its [[Hero limit]], see [[Hero#5]]
 5. **Cost**: the rival [[Hero]]'s current [[Level]]
 6. **Outcome**:
 	1. The rival [[Hero]] is [[Destroy]]ed: it goes to its

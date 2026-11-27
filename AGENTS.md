@@ -17,7 +17,9 @@ defines the `scope` and `status` values.
    general page doesn't mention it: [[Distance]] doesn't mention
    [[Void]], a `core` page doesn't depend on a `duel` one
 4. A capitalized word is a defined term, a page name or an alias, and
-   is linked; a lowercase one is plain English
+   is linked; a lowercase one is plain English. A [[Faction]] holds
+   the states, a player acts: "[[ControlledBy]] own [[Faction]]",
+   "the player shows", see [[Faction#5]], checkdocs flags the mix
 5. Cite a rule by item link: `[[Upgrade#7.2]]`,
    `[[Upgrade#Notes#2]]`; fix them when rules renumber
 6. Open items live in [[Backlog]] and [[Guidance]], they set the

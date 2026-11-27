@@ -8,9 +8,9 @@ tags: [topic/capture]
 2. [[Star]] is **wild** when its [[World slot]] is empty, see [[Star]]
 3. An [[Attack]] on a **wild** [[Star]] conquers it:
 	1. The [[Attacker]] draws [[Card]]s from the
-	   [[WorldDeck|World deck]] until they meet the [[Prerequisites]]
-	   of one, the others go under the [[WorldDeck|World deck]]. If
-	   none is met, there is no conquest
+	   [[WorldDeck|World deck]] until the [[Attacker]]'s [[Faction]]
+	   meets the [[Prerequisites]] of one, the others go under the
+	   [[WorldDeck|World deck]]. If none is met, there is no conquest
 	2. [[Ancient]]s defend the [[Star]], as many as the [[Price]] of
 	   the [[World]], see [[Ancient]]
 	3. If the [[Attacker]] wins, the [[World]] goes into the [[Star]]:

@@ -5,8 +5,8 @@ tags: [tech/action, class/production, class/science, on/hero, on/base, topic/eco
 ---
 
 1. **Recycle** is [[Production]] and [[Science]] [[TechnologyAction]]
-2. **Recycle** converts a selected [[Card]] [[ControlledBy]] the
-   player to [[Goods]]
+2. **Recycle** converts a selected [[Card]] [[ControlledBy]] own
+   [[Faction]] to [[Goods]]
 3. **Direction**: [[Source]] [[Star]] to the [[Star]] of the selected
    [[Card]]
 4. **Outcome**:

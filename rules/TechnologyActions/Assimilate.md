@@ -10,7 +10,7 @@ tags: [tech/action, class/culture, on/hero, planned, topic/capture]
 3. **Direction**: [[Source]] [[Star]] to the [[Star]] of the rival
    [[Colony]]
 4. **Requirements**:
-	1. The target [[Star]] is [[ControlledBy]] the player
+	1. The target [[Star]] is [[ControlledBy]] own [[Faction]]
 	2. The rival [[Colony]] is face up, it is the target, not a
 	   participant
 	3. An own [[Colony]] with an [[End]] of the rival [[Colony]]'s

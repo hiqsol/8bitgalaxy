@@ -16,8 +16,8 @@ aliases: [Play, Check]
 4. **Check**: the [[Goal]] is checked
 5. **Draw**: unused [[Card]]s from [[Hand]] go to [[Discard]], then
    player [[DeckBuilding|Draw]]s a full [[Hand]]
-6. **Restore**: [[Restore]] 3 [[Structure]]s [[ControlledBy]] the
-   player
+6. **Restore**: [[Restore]] 3 [[Structure]]s [[ControlledBy]] own
+   [[Faction]]
 
 #### Notes
 

@@ -46,7 +46,7 @@ W6+1s/5+1s:    +1e          / -   << *4s
 
 1. A better [[World]] is rarer, costs more and so more [[Ancient]]s
    guard it: 3, 5 or 7
-2. A conquest draws until the [[Attacker]] meets a
+2. A conquest draws until the [[Attacker]]'s [[Faction]] meets a
    [[World]]'s [[Prerequisites]], see [[Wild]]: early conquests find
    the weak [[World]]s, the strong ones wait for developed
    [[Faction]]s

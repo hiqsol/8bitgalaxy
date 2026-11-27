@@ -16,7 +16,9 @@ tags: [topic/capture]
    highest **Control** in it, a tie makes it [[Disputed]]
 4. A [[Card]] is **controlled by** its [[Faction]], but a
    [[Structure]] or a [[Damaged]] [[Card]] in a [[Star]] **Controlled
-   by** another [[Faction]] is **Controlled by** that [[Faction]]
+   by** another [[Faction]] is **Controlled by** that [[Faction]], and
+   a [[Card]] in a player's [[Home]] is **controlled by** that
+   player's [[Faction]], a stolen rival one in [[History]] too
 
 #### Notes
 
