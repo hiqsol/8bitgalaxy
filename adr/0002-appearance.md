@@ -130,7 +130,8 @@ AP1 to AP14 are in the new look already, AP15 to AP21 are new.
 	  follow
 - AP21 **Energy tokens**
 	- a) Energy as token images in the Hand area instead of `◀N▶`, the
-	  rules call them tokens
+	  rules call them tokens, as cubes, see
+	  [ADR 0003](0003-boost.md)
 
 ## Alternatives
 
