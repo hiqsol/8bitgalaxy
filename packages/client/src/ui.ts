@@ -176,10 +176,16 @@ export function startTakeoff(card: string): void {
 export const slotPicked = (star: string, row: Row, index: number) =>
   ui.mode === 'takeoff' && row === 'units' && ui.takeoff.star === star && ui.takeoff.slot === index;
 
+/** The Tool goes first, into the picked Slot, the Ship into the next free one: a Tool after the Ship would overlap it, see [[Slot]] 5 */
 export const takeoffMove = (): Move => {
   const t = ui.takeoff;
-  const cargo = t.cargo ? { card: t.cargo, end: turnedEnd(t.cargo) } : undefined;
-  return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden, cargo };
+  if (!t.cargo) return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden };
+  const units = view().stars[t.star]?.units ?? [];
+  const after = units.findIndex((u, i) => i > t.slot && u === null);
+  const before = units.findLastIndex((u, i) => i < t.slot && u === null);
+  const [ship, tool] = after >= 0 ? [after, t.slot] : [t.slot, before >= 0 ? before : undefined];
+  const cargo = { card: t.cargo, end: turnedEnd(t.cargo), ...(tool !== undefined ? { slot: tool } : {}) };
+  return { type: 'takeoff', card: t.card, star: t.star, slot: ship, end: t.end, hidden: t.hidden, cargo };
 };
 
 export async function confirmTakeoff(): Promise<void> {

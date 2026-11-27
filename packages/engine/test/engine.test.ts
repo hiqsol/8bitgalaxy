@@ -8,6 +8,7 @@ import {
   createGame,
   controller,
   distance,
+  isOverlapped,
   entryLines,
   entryNumber,
   locate,
@@ -156,8 +157,9 @@ describe('turn', () => {
     expect(err(s, 'p1', { type: 'takeoff', card: warship, star: '21', end: 'strong', cargo })).toMatch(/M Ship doesn't carry a Tool/);
     expect(err(s, 'p1', { type: 'takeoff', card: hero, star: '21', end: 'strong', cargo })).toMatch(/only a Ship/);
     s = ok(s, 'p1', { type: 'takeoff', card: freighter, star: '21', end: 'strong', cargo });
-    expect(locate(s, freighter)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 0 });
-    expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 1 });
+    // the Tool goes first: after the Ship it would overlap it
+    expect(locate(s, freighter)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 1 });
+    expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 0 });
     expect(s.turn.played).toBe(1);
   });
 
@@ -286,7 +288,11 @@ describe('Move', () => {
     expect(err(s, 'p1', alone)).toMatch(/select a Ship in the source to carry the Cargo/);
     const freighter = toSlot(s, 'p1', 'Ship 2P', '21');
     s = ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: freighter }], cargo: [tool] }));
+    // the Cargo goes first: after the Ship it would overlap it
+    const at = (uid: string) => (locate(s, uid) as { index: number }).index;
     expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '12', row: 'units' });
+    expect(at(tool)).toBeLessThan(at(freighter));
+    expect(isOverlapped(s, freighter)).toBe(false);
   });
 
   it('moves a group within Range with cargo carried by the right Ship', () => {
@@ -705,7 +711,7 @@ describe('more rules', () => {
     expect(err(s, 'p1', move)).toMatch(/no Ship in the group carries Hero 2M/);
     const warship = toSlot(s, 'p1', 'Ship 2M', '21');
     s = ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [hero] }));
-    expect(s.stars['12'].units.filter(Boolean)).toEqual([warship, hero]);
+    expect(s.stars['12'].units.filter(Boolean)).toEqual([hero, warship]);
   });
 
   it('A Hidden card is never cargo: its Size is unknown', () => {

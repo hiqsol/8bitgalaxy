@@ -353,9 +353,14 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   const from = two(player, (sees) => groupNote(state, decl.source, travellers, player, sees));
   // the move works on a copy of the state: a failed check leaves nothing half done
   for (const uid of travellers) remove(state, uid);
-  for (const uid of travellers) {
+  // picked Slots first, then the Cargo, then the movers: a Cargo after a mover would overlap it, see [[Slot]] 5
+  const picked = (uid: string) => decl.slots?.[uid] !== undefined;
+  const placing = [...travellers.filter(picked), ...cargo.filter((u) => !picked(u)), ...movers.map((m) => m.card).filter((u) => !picked(u))];
+  const isMover = (uid: string | null) => uid !== null && movers.some((m) => m.card === uid);
+  for (const uid of placing) {
     const row = rowFor(card(state, uid));
-    const index = freeSlot(dest, row, decl.slots?.[uid]);
+    const free = dest[row].findIndex((u, i) => u === null && !isMover(dest[row][i - 1] ?? null));
+    const index = picked(uid) ? freeSlot(dest, row, decl.slots![uid]) : cargo.includes(uid) && free >= 0 ? free : freeSlot(dest, row);
     check(index >= 0, `no free ${row === 'units' ? 'Unit' : 'Structure'} Slot at ${dest.id} for ${publicName(state, uid)}`);
     place(state, uid, { zone: 'slot', star: dest.id, row, index });
   }

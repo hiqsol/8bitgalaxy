@@ -67,8 +67,11 @@ export function takeoff(
   check(isActor(c), isTool(c) ? 'a Tool takes off only as Cargo of a Ship' : 'only Actors take off');
   const star = state.stars[move.star];
   check(star && controller(state, move.star) === player, 'Takeoff goes to a Star you control');
-  const index = freeSlot(star, 'units', move.slot);
+  // with no Slots picked the Tool goes first: after the Ship it would overlap it, see [[Slot]] 5
+  const toolFirst = move.cargo && move.slot === undefined && move.cargo.slot === undefined ? freeSlot(star, 'units') : -1;
+  const index = toolFirst >= 0 ? star.units.findIndex((u, i) => i > toolFirst && u === null) : freeSlot(star, 'units', move.slot);
   check(index >= 0, `no free Unit Slot at ${move.star}`);
+  if (toolFirst >= 0) move = { ...move, cargo: { ...move.cargo!, slot: toolFirst } };
   if (move.hidden) {
     // the Hidden End needs Stealth from the card itself or an own Enabled card there
     check(printsTech(cardDef(c.def), 'Stealth') || starTechs(state, move.star, player).includes('Stealth'), 'the Hidden End needs Stealth');
