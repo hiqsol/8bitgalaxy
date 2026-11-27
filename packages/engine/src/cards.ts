@@ -81,10 +81,10 @@ export function rangeOf(card: Card, end: EndName = card.end): number {
   return isActor(card) ? endOf(card, end).level : 0;
 }
 
-/** [[Capacity]]: current Level, 1 for Hidden */
+/** [[Capacity]]: current Level, 0 for a Tool, see [[Card]], 1 for Hidden */
 export function capacityOf(card: Card, end: EndName = card.end): number {
   if (card.face === 'hidden') return 1;
-  return endOf(card, end).level;
+  return isTool(card) ? 0 : endOf(card, end).level;
 }
 
 /**

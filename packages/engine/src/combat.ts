@@ -11,7 +11,7 @@ import {
   publicName,
   starOf,
 } from './board';
-import { endOf, isActor, isStructure, typeOf } from './cards';
+import { capacityOf, endOf, isActor, isStructure, typeOf } from './cards';
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, groupNote, markOf, noteAt, placeNote } from './notation';
@@ -186,7 +186,8 @@ function abilitiesFor(state: State, e: CombatEntry) {
 
 function capacity(state: State, e: CombatEntry): number {
   const c = card(state, e.card);
-  return endOf(c, e.end ?? c.end).level;
+  // the owner knows the card: a Hidden one has its own Capacity, a Tool none
+  return capacityOf({ ...c, face: 'front' }, e.end ?? c.end);
 }
 
 /** [[AttackPower]] of an entry: power of its Military abilities in use */

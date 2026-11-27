@@ -4,6 +4,7 @@ import {
   actingPlayer,
   apply,
   discardable,
+  capacityOf,
   cardController,
   createGame,
   controller,
@@ -283,6 +284,9 @@ describe('Move', () => {
     expect(offeredActions(s, 'p1', [{ card: tool }])).toEqual(['move']);
     expect(offeredActions(s, 'p1', [{ card: inHand, end: 'strong' }])).toEqual([]);
     expect(offeredActions(s, 'p1', [{ card: tool, end: 'strong' }, { card: inHand, end: 'strong' }])).toEqual(['move']);
+    // a Tool carries nothing: Capacity 0, see [[Card]]
+    expect(capacityOf(s.cards[tool])).toBe(0);
+    expect(capacityOf(s.cards[inHand])).toBe(0);
     const starter = toHand(s, 'p1', 'Ship 1C');
     const alone = action({ kind: 'move', starter, source: '21', destination: '12', cargo: [tool] });
     expect(err(s, 'p1', alone)).toMatch(/select a Ship in the source to carry the Cargo/);
