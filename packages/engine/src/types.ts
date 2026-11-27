@@ -258,9 +258,7 @@ export type ManualOp =
   | { op: 'setFace'; card: string; face: Face }
   | { op: 'setEnd'; card: string; end: EndName }
   | { op: 'revealTile'; id: string }
-  | { op: 'energy'; player: PlayerId; delta: number }
-  /** the Turn player found no legal play, see Decisions S19 */
-  | { op: 'pass' };
+  | { op: 'energy'; player: PlayerId; delta: number };
 
 /** A Tool from Hand a Ship takes off with, see [[Takeoff]] */
 export interface TakeoffCargo {

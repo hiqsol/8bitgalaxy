@@ -20,11 +20,9 @@ tags: [tech/action, class/military, on/ship, on/hero, on/colony, galaxy, topic/d
 2. Like Star Realms: the rival's [[Hand]] is drawn at the end of
    its [[Turn]], so it waits to be hit
 3. An empty [[Hand]] at the start of own [[Turn]] leaves only a
-   [[Field]] [[Starter]] to make a move, see [[Goal]]: **Disrupt**
-   makes it a real risk
+   [[Field]] [[Starter]] to act: **Disrupt** can cost the rival a
+   [[Turn]]
 4. Waiting keeps the rival from seeing the rest of the [[Turn]] before
    choosing
-5. **Disrupt** is an [[Action]], so it counts as the play [[Turn]] 3
-   asks for
-6. [[Card]]s committed to a [[Combat]] are no longer in [[Hand]]:
+5. [[Card]]s committed to a [[Combat]] are no longer in [[Hand]]:
    they can't be discarded

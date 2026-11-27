@@ -92,6 +92,12 @@ Reopen one only with evidence from a played game, not from a review.
     [[Card]]s a player shows, achieved: the [[Field]], [[Hand]],
     [[Discard]], [[Reserve]] and [[History]], nothing spent (I:108),
     see [[TechLevel|Tech level]]
+38. **Pass**: a player may end **Play** with no [[Takeoff]] and no
+    [[Action]], the unused [[Hand]] still goes to [[Discard]] (I:109),
+    see [[Turn]]; nothing to play is no fall, only no [[Star]] or no
+    leader, see [[PaxGalactica|Pax Galactica]]; keeping [[Card]]s in
+    [[Hand]] at a pass rejected: discard at will, see [[Discard]], and
+    [[Standby]]'s job
 
 ## Next step
 
@@ -135,9 +141,6 @@ games.
   ruled the limit counts what stays in [[Hand]] (RG4-9, RG6-5).
 - [ ] **I:107. Upgrade from a Production End** only [[Enhance]]s, from
   a [[Culture]] [[End]] only [[Grow]]s (RG5-7).
-- [ ] **I:109. A full home can't pass**: the empty Receive of RG6-7
-  is gone with Receive, see ADR 0004; does "can't pass" stay once no
-  [[Takeoff]] is possible?
 - [ ] **I:110. Social Create of a Hyperstructure**: [[Create#3]]
   allows only a [[Weak]] [[End]] of [[Level]] 1, ruled
   [[Hyperstructure#4.1]] overrides it (RG4-8).
@@ -281,6 +284,7 @@ by their numbers so the refs to them resolve.
 - [x] **I:81. Combat damage, to brainstorm.**
 - [x] **I:95. Culture finish.**
 - [x] **I:108. A Supporter's Level for Prerequisites.**
+- [x] **I:109. A full home can't pass.**
 - [x] **P:24. Space type behaviors.**
 - [x] **P:25. Core technologies on cards.**
 - [x] **P:27. First duel setup.**

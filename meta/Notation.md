@@ -144,7 +144,7 @@ Full                 |short | normal  | alternative
 	   `Check`, `Discard`, `Draw`, `Restore`, each when it changes
 	   something
 	3. `.0` is the start of a [[Turn]]: `1.0 A starts`,
-	   `5.0 B can not make a move`
+	   `5.0 B has no Star`
 	4. A [[Combat round]] adds its number to the [[Attack]]'s:
 	   `7.2.1`, see [[Combat]]
 	5. An [[ImmediateAction]] in a [[Combat]] takes the number of the
@@ -357,13 +357,17 @@ there [[Boost]] the [[Capacity]]:
 	   `Draw with Shuffle:` when the [[Reserve]] ran out, see
 	   [[DeckBuilding]]
 	4. `Restore: B1p@S21s5 => B2p`: the restored [[Structure]]s
-4. A player who can't move: `5.0 B can not make a move`, see [[Goal]]
-5. The record ends with the result, a play of its own:
+4. A player with no [[Star]] falls: `5.0 B has no Star`, see
+   [[PaxGalactica|Pax Galactica]]; the played games still write the
+   old `5.0 B can not make a move`
+5. A pass has no play of its own: the phases follow `.0`,
+   `6.1 A Discard: S2s,T1m,S1p -> Discard`, see [[Turn]]
+6. The record ends with the result, a play of its own:
    `12.4 A Result: A wins by Military`, `40.5 B Result: draw`,
    `12.4 B Result: B concedes, A wins`
-6. A comment names the ruling it follows: `# RG1-5: ...`; the header
+7. A comment names the ruling it follows: `# RG1-5: ...`; the header
    lines take no number, every line after them does or is a comment
-7. Example:
+8. Example:
 
 ```text
 Game: First duel

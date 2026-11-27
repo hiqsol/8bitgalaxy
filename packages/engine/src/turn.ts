@@ -3,8 +3,10 @@ import {
   card,
   cardController,
   cardsIn,
+  controlLevel,
   controller,
   freeSlot,
+  isDisputed,
   locate,
   place,
   remove,
@@ -15,7 +17,6 @@ import { capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTo
 import { check } from './errors';
 import { bareNote, cardName, markOf, noteAt, placeNote } from './notation';
 import { cat, joinTwo, lit, record, two } from './record';
-import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
 import { show, showFor } from './tech';
@@ -152,7 +153,7 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   check(!state.combat, 'finish the Combat first');
   check(state.turn.player === player, 'not your Turn');
   const home = state.homes[player];
-  check(state.turn.played > 0 || home.hand.length === 0, "a player can't pass: play at least one card");
+  // a player may pass: end Play with no Takeoff and no Action, see [[Turn]] 3
 
   const candidates = restorable(state, player);
   if (restore) check(candidates.includes(restore), 'restore a Depleted Structure you control');
@@ -200,10 +201,10 @@ function nextTurn(state: State): void {
     state.turn = { player: p.id, number: state.turn.number + 1, played: 0, line: 0 };
     state.undo = [];
     state.redo = [];
-    // Start of turn: a player who can make neither a Takeoff nor an Action is over
-    if (!canMove(state, p.id)) {
+    // Start of turn: a player with no Star is over, nothing to play only passes, see [[PaxGalactica]] 3.1
+    if (!hasStar(state, p.id)) {
       p.over = true;
-      record(state, p.id, lit('can not make a move'), [], { play: 0 });
+      record(state, p.id, lit('has no Star'), [], { play: 0 });
       if (checkGoals(state)) return;
       continue;
     }
@@ -212,11 +213,14 @@ function nextTurn(state: State): void {
   }
 }
 
-/** Approximation of [[Goal]] 4.1: controls a Star and has a card in Hand */
-function canMove(state: State, player: PlayerId): boolean {
-  const controls = Object.keys(state.stars).some((s) => controller(state, s) === player);
-  // a Field Starter acts with an empty Hand, see [[Starter]]
-  return controls && (state.homes[player].hand.length > 0 || Object.keys(state.cards).some((uid) => isFieldStarter(state, player, uid)));
+/** A Star [[ActiveFor]] the player: one it controls, or a [[Disputed]] one where it is among the tied, see [[PaxGalactica]] 3.1 */
+function hasStar(state: State, player: PlayerId): boolean {
+  return Object.keys(state.stars).some((star) => {
+    if (controller(state, star) === player) return true;
+    if (!isDisputed(state, star)) return false;
+    const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));
+    return controlLevel(state, star, player) === top;
+  });
 }
 
 /** Has an Enabled Hero on the Field, in Hand, Reserve or Discard */
@@ -297,7 +301,7 @@ export function win(state: State, winner: Winner): void {
   result(state, text);
 }
 
-/** The result, a play of its own of the Turn player, see [[Notation]] Game 5 */
+/** The result, a play of its own of the Turn player, see [[Notation]] Game 6 */
 function result(state: State, text: string): void {
   record(state, state.turn.player, lit(`Result: ${text}`));
 }

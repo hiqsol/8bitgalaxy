@@ -29,6 +29,7 @@ import {
 import deck from '../src/data/deck.json';
 import { parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { spaceAt } from '../src/field';
+import { isDisputed } from '../src/board';
 import { action, clearHands, energy, err, game, goods, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 const docs = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
@@ -187,20 +188,40 @@ describe('turn', () => {
     expect(entries[4]).toBe('1.4 Restore: B1p@S21s5 => B2p');
     // the rival sees the count of the Draw only
     expect(viewFor(s, 'p2').log.find((l) => l.text.startsWith('Draw'))!.text).toBe('Draw: 5 Units');
-    // Bob's Hand is empty: his Turn starts with .0 and the result is a play of its own
-    expect(s.log.slice(-2).map((l) => entryLines(s, l)[0])).toEqual(['2.0 B can not make a move', '2.1 B Result: A wins by Military']);
+    // Bob's Hand is empty, nothing to play is no fall: his Turn starts with .0, he passes, see [[Turn]] 3
+    expect(entryLines(s, s.log[s.log.length - 1])[0]).toBe('2.0 B Energy: 0');
+    expect(s.winner).toBeNull();
     expect(entryLines(s, s.log[1])).toEqual(['1.1 A Takeoff: S2m -> S21u1']);
   });
 
-  it("a player can't pass, the end of Turn restores, discards and draws, it pays no income", () => {
+  it('a player with no Star is over at the start of own Turn, a Disputed Star still counts', () => {
+    const fall = (dispute: boolean) => {
+      let s = game();
+      for (const c of Object.values(s.cards)) if (c.owner === 'p2' && locate(s, c.uid).zone === 'slot') c.face = 'damaged';
+      if (dispute) {
+        toSlot(s, 'p1', 'Ship 1C', '21', 2);
+        toSlot(s, 'p2', 'Ship 1M', '21', 3);
+        expect(isDisputed(s, '21')).toBe(true);
+      }
+      s = ok(s, 'p1', { type: 'endTurn' });
+      return s;
+    };
+    const s = fall(false);
+    expect(s.log.slice(-2).map((l) => entryLines(s, l)[0])).toEqual(['2.0 B has no Star', '2.1 B Result: A wins by Military']);
+    expect(fall(true).winner).toBeNull();
+  });
+
+  it('a player may pass, the end of Turn restores, discards and draws, it pays no income', () => {
     let s = game();
-    expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/play at least one card/);
     const base = uid(s, 'p1', 'Base 2P');
     s.cards[base].end = 'weak';
     expect(restorable(s, 'p1')).toEqual([base]);
-    const hand = s.homes.p1.hand[0];
-    s = ok(s, 'p1', { type: 'takeoff', card: hand, star: '21', end: 'strong' });
+    const hand = [...s.homes.p1.hand];
+    // no Takeoff and no Action: the Turn goes on with Check, Draw and Restore, see [[Turn]] 3
     s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.homes.p1.discard).toEqual(hand);
+    // a pass has no play of its own: the phases follow `.0`, see [[Notation]] Game 5
+    expect(entryNumber(s.log.find((l) => l.text.startsWith('Discard'))!)).toBe('1.1');
     expect(s.cards[base].end).toBe('strong');
     // the home World's `+1e` is a Deposit: nothing comes by itself, see [[Deposit]] 4
     expect(s.homes.p1.energy).toBe(0);
@@ -975,7 +996,6 @@ describe('more rules', () => {
     for (const [i, def] of ['Ship 4M', 'Hero 4C', 'Ship 4P'].entries()) toSlot(s, 'p1', def, '21', i);
     const stolen = put(s, 'p2', 'Ship 4S', { zone: 'history', player: 'p1' });
     s.cards[stolen].owner = 'p1'; // taken by Recover, see [[Recover]] 5
-    s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
   });
@@ -985,7 +1005,6 @@ describe('more rules', () => {
     for (const [i, def] of ['Ship 4M', 'Hero 4C', 'Ship 4P'].entries()) toSlot(s, 'p1', def, '21', i);
     const captured = toSlot(s, 'p2', 'Base 4S', '21'); // p1 controls 21: the Base serves p1
     expect(cardController(s, captured)).toBe('p1');
-    s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
   });
@@ -997,7 +1016,6 @@ describe('more rules', () => {
     put(s, 'p1', 'Ship 4P', { zone: 'reserve', player: 'p1' });
     const hidden = toSlot(s, 'p1', 'Ship 4S', '21', 1);
     s.cards[hidden].face = 'hidden';
-    s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
     expect(s.cards[hidden].face).toBe('front');
@@ -1007,12 +1025,10 @@ describe('more rules', () => {
   it('Twilight: an empty Laboratory gives every rival one last Turn, then Culture decides', () => {
     let s = duel();
     s.homes.p1.laboratory.forEach((pile, i) => s.homes.p1.factory[i].cards.push(...pile.cards.splice(0)));
-    toHand(s, 'p2', 'Ship 1M'); // an empty Hand at the start of a Turn is over
-    const play = (st: State, p: string) => ok(st, p, { type: 'manual', op: { op: 'pass' } });
-    s = ok(play(s, 'p1'), 'p1', { type: 'endTurn' });
+    s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
     expect(s.winner).toBeNull();
-    s = ok(play(s, 'p2'), 'p2', { type: 'endTurn' });
+    s = ok(s, 'p2', { type: 'endTurn' });
     // both have Colony 2C at home: Level 2 each, a draw
     expect(s.winner).toEqual({ players: ['p1', 'p2'], path: 'culture' });
   });

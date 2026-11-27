@@ -105,7 +105,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />
-      <TablePanel v-else-if="ui.mode === 'manual'" :my-turn="myTurn" />
+      <TablePanel v-else-if="ui.mode === 'manual'" />
       <div v-else-if="ui.selected.length && !inMyHand(ui.selected.at(-1)!)" class="panel">
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
@@ -115,7 +115,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <p v-if="!menu().length" class="muted">no action: select more cards</p>
       </div>
       <div v-else-if="myTurn" class="panel muted">
-        Your turn: click a card in your Hand to take it off or start an action. Play at least one card, then end the turn.
+        Your turn: click a card in your Hand to take it off or start an action. Play cards, then end the turn: ending with no play passes.
       </div>
       <LogPanel v-if="ui.log" />
       <Inspector class="inspector" />

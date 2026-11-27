@@ -34,11 +34,6 @@ export function manual(state: State, player: PlayerId, op: ManualOp): void {
       table(`${tileNote(op.id)} => ${tileSpec(state, op.id)}`);
       return;
     }
-    case 'pass':
-      check(state.turn.player === player, 'pass at your own Turn');
-      state.turn.played++;
-      record(state, player, lit('Pass: no legal play'));
-      return;
     case 'energy': {
       const home = state.homes[op.player];
       check(home && home.energy + op.delta >= 0, 'Energy can not be negative');

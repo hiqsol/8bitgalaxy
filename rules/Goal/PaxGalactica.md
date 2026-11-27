@@ -9,15 +9,15 @@ tags: [topic/hero]
 2. A [[Faction]] has **Pax Galactica** when every rival is **Fallen**
    at once, and wins immediately
 3. A [[Faction]] becomes **Fallen** when one of:
-	1. **Can not make a move**: at the start of own [[Turn]], see
-	   [[Turn]]
+	1. **Has no Star**: at the start of own [[Turn]] no [[Star]] is
+	   [[ActiveFor]] own [[Faction]]
 	2. **Has no leader**: at **Check** of own [[Turn]] every [[Hero]]
 	   of its [[Faction]] deck is [[Damaged]], in its [[Factory]] or
 	   in its [[Laboratory]]
 4. A **Fallen** [[Faction]] stays in the game: its [[Card]]s stay
    where they are and it keeps its [[Turn]]s
 5. At the start of own [[Turn]] a **Fallen** [[Faction]] stands again
-   when it can make a move and has a leader, then plays the [[Turn]]
+   when it has a [[Star]] and a leader, then plays the [[Turn]]
 6. Otherwise it skips **Play** and **Check**, then does **Draw** and
    **Restore**
 7. A **Fallen** [[Faction]] has no achievement and can't win at
@@ -42,15 +42,13 @@ tags: [topic/hero]
    [[Source]] for an [[Action]] from [[Hand]]. Losing [[Control]] is
    not enough: a [[Disputed]] [[Star]] is not lost, the [[Faction]]
    takes off and acts there
-6. Not an empty [[Hand]] but no move makes a [[Faction]] **Fallen**:
-   the [[Attacker]] draws a full [[Hand]] at the end of own [[Turn]],
-   see [[Turn]], while a [[Defender]] who spends the whole [[Hand]] in
-   [[Combat]] may start own [[Turn]] with no move, like an unexpected
-   checkmate
+6. Nothing to play is no fall: a [[Hand]] of [[Tool]]s, or one a
+   [[Defender]] spent in [[Combat]], passes and draws a full [[Hand]],
+   see [[Turn]]
 7. In a [[Duel]] the first fall ends the game. With more rivals a
-   **Fallen** [[Faction]] can come back: no move costs a
-   [[Turn]], a lost [[Star]] comes back when its remaining [[Card]]s
-   regain one, a lost leader when its [[Hero]] is face up again
+   **Fallen** [[Faction]] can come back: a lost [[Star]] comes back
+   when its remaining [[Card]]s regain one, a lost leader when its
+   [[Hero]] is face up again
 8. A **Fallen** [[Faction]] can't bring back its own leaders: it skips
    **Play**. A rival does, to keep a third [[Faction]] from
    **Pax Galactica**, or an ally in a cooperative game

@@ -4,8 +4,6 @@ import { cardName, cardTitle } from '../format';
 import { game } from '../session';
 import { act, ui } from '../ui';
 
-defineProps<{ myTurn: boolean }>();
-
 const view = computed(() => game.view!);
 </script>
 
@@ -19,9 +17,6 @@ const view = computed(() => game.view!);
       <button @click="act({ type: 'manual', op: { op: 'setFace', card: ui.manualCard, face: 'damaged' } })">damage</button>
       <button @click="act({ type: 'manual', op: { op: 'setFace', card: ui.manualCard, face: 'hidden' } })">hide</button>
       <button @click="act({ type: 'manual', op: { op: 'setEnd', card: ui.manualCard, end: view.cards[ui.manualCard].end === 'strong' ? 'weak' : 'strong' } })">rotate</button>
-    </div>
-    <div v-if="myTurn" class="row">
-      <button title="Counts as a played card: for a Turn with no legal play" @click="act({ type: 'manual', op: { op: 'pass' } })">No legal play: pass</button>
     </div>
   </div>
 </template>

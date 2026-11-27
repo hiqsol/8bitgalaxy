@@ -61,7 +61,7 @@ to fan it out, the panels show up at the top right when needed.
    control, or start an action
 2. The action panel shows what is missing: pick the destination,
    click participants on the [[Field]] or in [[Hand]], then `Perform`
-3. [[Play]] at least one card, then `End turn`
+3. [[Play]] cards, then `End turn`; ending with no play passes
 4. `Undo` takes back moves of the current turn that revealed nothing
 5. `Table` mode makes free moves for what the engine doesn't
    handle yet, every one is logged for both players

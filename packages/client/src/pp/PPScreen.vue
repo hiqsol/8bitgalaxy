@@ -64,7 +64,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <div id="Show" @click="ui.inspect = null">
           <PPCard v-if="shown" :uid="shown" show :style="{ left: '0px', bottom: '0px' }" />
         </div>
-        <label :class="{ 'pp-off': !myTurn }" title="Play at least one card, then end the turn: Ctrl-Enter" @click="endTurn">End turn</label>
+        <label :class="{ 'pp-off': !myTurn }" title="End the turn, with no play it passes: Ctrl-Enter" @click="endTurn">End turn</label>
         <select v-if="restoreOptions.length" v-model="ui.restore" class="pp-restore" title="Structure to restore at the end of Turn">
           <option value="">restore: best</option>
           <option v-for="uid in restoreOptions" :key="uid" :value="uid">{{ cardName(view.cards[uid]) }}</option>
@@ -92,7 +92,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />
-      <TablePanel v-else-if="ui.mode === 'manual'" :my-turn="myTurn" />
+      <TablePanel v-else-if="ui.mode === 'manual'" />
       <div v-else-if="ui.selected.length" class="panel">
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">

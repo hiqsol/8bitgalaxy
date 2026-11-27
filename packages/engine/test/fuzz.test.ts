@@ -76,13 +76,10 @@ describe('fuzz', () => {
       let failures = 0;
       for (let i = 0; i < 600 && !s.winner; i++) {
         let { player, move } = randomMove(s, r);
-        // stuck with no legal play: drop the Hand by a table move, then end the Turn
+        // stuck with no legal play: pass, see [[Turn]] 3
         if (failures > 30 && !s.combat && !s.pending) {
-          const hand = s.homes[s.turn.player].hand;
           player = s.turn.player;
-          move = hand.length
-            ? { type: 'manual', op: { op: 'moveCard', card: hand[0], to: { zone: 'discard', player } } }
-            : { type: 'endTurn' };
+          move = { type: 'endTurn' };
         }
         const res = apply(s, player, move);
         if (!res.ok) {
