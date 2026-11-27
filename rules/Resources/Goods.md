@@ -10,9 +10,14 @@ tags: [topic/economy]
    [[Hand]] is [[Energy]], see [[Component]]
 3. Carried as [[Cargo]] of a [[Move]] by any [[Ship]], a [[Token]]
    weighs 1
-4. Can be used to [[Boost]] [[Action]]
-5. Spent only from its [[Star]]: added to an [[Action]] starting or
-   finishing there
+4. Can be used to [[Boost]] an [[Action]] or a [[Takeoff]]
+5. Spent only from its [[Star]]:
+	1. In an [[Action]] starting or finishing there: at its
+	   [[Source]] or its [[Destination]]
+	2. In a [[Combat]]: the [[Defender]]'s **goods** at the target
+	   [[Star]], the [[Attacker]]'s at its [[Source]]
+	3. At [[Takeoff]]: at the [[Star]] the [[Card]] goes to
+	4. Never at a [[Disputed]] [[Star]]
 6. **Star Capacity** is the sum of the [[Capacity|Capacities]] of the
    [[Structure]]s in the [[Star]]:
 	1. A [[Star]] can't hold more **goods** than its [[Capacity]]

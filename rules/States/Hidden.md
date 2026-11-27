@@ -11,7 +11,8 @@ tags: [topic/hidden]
 3. **Hidden** [[Card]] on [[Field]]:
 	1. Gives [[Control]] by its [[Role]]
 	2. [[Move]]s as a minimal [[Ship]]: [[Range]] 1, [[Capacity]] 1,
-	   no [[Class]]: it carries no [[Cargo]] alone, see [[Move#5]]
+	   no [[Class]]: it carries no [[Cargo]] alone, see [[Move#5]],
+	   and [[Boost]]s one of them by up to 1
 	3. A **Hidden** [[Structure]] doesn't move
 	4. Has no known [[Size]]: it is never [[Cargo]]
 	5. Can be attacked

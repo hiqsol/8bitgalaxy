@@ -169,9 +169,14 @@ Full                 |short | normal  | alternative
    [[Hub]] after `at`, and shows on the [[Card]] that gives it:
    `Explore with Survey:`, `Upgrade with Grow at Academy:`,
    `Create at Shipyard:`, `S2s:Survey`
-6. A [[Boost]] follows what its [[Card]] gives, the total counts it in
-   the [[Class]] it adds to: `S1m@Hand:1m+1e = 2m`, `+1g` for
-   [[Goods]]; the total counts a [[Star]] [[Ability]] too
+6. A [[Boost]] follows what its [[Card]] gives: `+`, where it comes
+   from, `e` for [[Energy]], `g` for [[Goods]] with their [[Star]],
+   then the amount and what it boosts: `S1s@s1:1s1r+e1r`,
+   `S2p@u1:2l+g2l@S21`; the total counts it in what it boosts:
+   `S1m@Hand:1m+e1m = 2m`, a [[Star]] [[Ability]] too
+	1. `+1e` is [[Energy]] the [[Card]] gives, it comes after the
+	   [[Action]]: `HW2s@S00w:+1e`, see [[Energy#3]]
+	2. A [[Combat]] [[Boost]] is written the same way: `+e1m`, `+e1d`
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
    its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`; what a play
    requires and its total are lists apart by spaces; amounts join
@@ -208,11 +213,12 @@ Full                 |short | normal  | alternative
     S2s,S3m->Discard, C2s=>C1s
 ```
 
-[[Research]], the [[Energy]] of the [[Homeworld]] [[Boost]]s it at
-once, a participant is shown too:
+[[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
+[[Hand]], the [[Energy]] of the [[Homeworld]] comes after it, a
+participant is shown too:
 ```text
 4.1 A Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
-    S2s@Hand:1s+2e + S21[C2s@s1:2s + HW2s@w:Archive+1e] = 5s
+    S2s@Hand:1s + S21[C2s@s1:2s+e2s + HW2s@w:Archive+1e] = 5s
     Shown: C2s@S21s1:*2s
     S2s->Discard, C2s=>C1s, HW2s=>HW1s
 ```
@@ -252,7 +258,7 @@ once, a participant is shown too:
 [[Create]] an [[Actor]], it goes to the [[Discard]]:
 ```text
 10.1 A Create at Shipyard: S4m@Fac1 -> Discard << 5p
-     H2p@Hand:2p + S21[B2p@s3:Shipyard+1p + S2p@u2:1p+1e] = 5p
+     H2p@Hand:2p + S21[B2p@s3:Shipyard+1p + S2p@u2:1p+e1p] = 5p
      H2p,S2p->Discard, B2p=>B1p
 ```
 
@@ -313,7 +319,7 @@ once, a participant is shown too:
 
 ```text
 9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A3] << 2r
-    Hand[S2m:1m+1e + S1m:1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r5m
+    Hand[S2m:1m+e1m + S1m:1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r5m
 9.3.1 A Total: 5m against 3d, A wins, Advantage 2
       Outcome: H1m,S1s saved; H1m -> S01u1, S1s -> S01u2
       A3->AncientDiscard, S2m,S1m->Discard
@@ -393,7 +399,8 @@ Player B: Bob, Alien, home S21
 	   the [[Turn]] restoring that [[Structure]], `Undo`, `Redo`,
 	   `Concede`
 4. Every line in `games/` and every example here must read; the old
-   games are not replayed, they were played on older rules
+   games are not replayed, they were played on older rules: their
+   `+2e` after what a [[Card]] gives is a [[Boost]] from [[Energy]]
 5. A client label names a [[Card]] in **Notation**, a tooltip may add
    the full name `Ship-2m/1s`
 

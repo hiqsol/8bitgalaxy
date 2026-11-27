@@ -9,6 +9,9 @@ tags: [topic/deck]
 2. Player chooses the [[End]] the [[Card]] is placed with
 3. **Takeoff** has no [[Cost]] and is not an [[Action]]: the [[Card]]
    can act in the same [[Turn]]
+4. **Takeoff** can be [[Boost]]ed, [[Capacity]] only: more [[Tool]]s,
+   see [[Tool#4]], or more [[Energy]] carried into [[Goods]], 2
+   [[Energy]] for 1 [[Goods]], see [[Goods#7]]
 
 #### Notes
 

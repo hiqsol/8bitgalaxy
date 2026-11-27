@@ -9,8 +9,11 @@ aliases: [Action, Direction, Source, Destination, Participants, Direct participa
 	   one
 	2. **Action**: a [[BasicAction]] or a [[TechnologyAction]], it
 	   sets the **requirements**: [[Power]], [[Range]], [[Capacity]];
-	   an **Action** is of the [[Class]] its page names, of several
-	   [[Class]]es of the one its [[Cost]] is paid in
+	   an **Action** has one [[Class]]: at a [[Hub]] the [[Hub]]'s,
+	   e.g. an [[Upgrade]] at [[Academy]] is [[Culture]]; else of the
+	   [[End]] that gives its [[Technology]], e.g. [[Explore]] by
+	   `H2m` is [[Military]], by `C2s` [[Science]]; else the one its
+	   page names
 	3. **Direction**: where the **Action** goes, from the **source**,
 	   where it starts, to the **destination**, where it finishes; its
 	   length is the [[Distance]] between them:
@@ -32,8 +35,8 @@ aliases: [Action, Direction, Source, Destination, Participants, Direct participa
 3. Total **Requirements** of the **Action**, used
    [[Technology|Technologies]] included, must be satisfied with
    [[Ability|Abilities]] provided by **Participants**. Else the
-   **Action** **fails**: it yields no result and all its
-   **Participants** [[Deplete]]
+   **Action** **fails**: it yields no result, pays no [[Plus]], loses
+   its [[Boost]] and all its **Participants** [[Deplete]]
 4. [[Range]] is always a requirement, building included:
 	1. The selected **Participants** from one [[Star]] other than the
 	   **Destination** form a **group**: the **Source** **Group** and

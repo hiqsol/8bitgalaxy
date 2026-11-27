@@ -5,10 +5,9 @@ tags: [tech/modifier, class/culture, class/production, on/ship, topic/build]
 ---
 
 1. **Settle** is [[Culture]] and [[Production]] [[TechnologyModifier]]
-2. A [[Ship]] with **Settle** can [[Create]] one [[Colony]], paid in
-   [[Culture]] or [[Science]], or one [[Base]], paid in [[Production]]
-   or [[Science]], into its [[Star]] without a [[Hub]], see
-   [[Class#6]]
+2. A [[Ship]] with **Settle** can [[Create]] one [[Colony]] or
+   [[Base]] its [[Class]] handles, paid in its [[Class]]'s [[Power]],
+   into its [[Star]] without a [[Hub]], see [[Class#6]]
 3. Then the [[Ship]] goes to the [[Factory]] instead of
    [[Deplete|Depleting]]
 

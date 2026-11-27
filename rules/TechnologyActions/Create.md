@@ -19,8 +19,8 @@ tags: [tech/action, class/culture, class/production, topic/build]
 	   own [[Faction]]: [[ControlledBy]] it or [[Disputed]] with it
 	3. A [[Hero]] is created only below the [[Hero limit]], see
 	   [[Hero#5]]
-7. **Cost**: [[Card]]'s [[Price]], in the [[Power]] of a [[Class]]
-   that handles it, not [[Military]], see [[Class#6]]
+7. **Cost**: [[Card]]'s [[Price]], in the [[Power]] of the
+   [[Action]]'s [[Class]], see [[Class#6]]
 8. **Outcome**:
 	1. [[Actor]] - goes to [[Discard]]
 	2. [[Structure]] - goes into the [[Star]]

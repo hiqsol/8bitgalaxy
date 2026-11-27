@@ -7,9 +7,9 @@ tags: [topic/economy]
 1. **Energy** is stockable [[Resource]]
 2. **Energy** is a [[Token]] in [[Hand]], the same [[Token]] in a
    [[Star]] is [[Goods]], see [[Component]]
-3. Obtained from an **Energy** [[Plus]], e.g. `+1e`, at once when its
-   [[Card]] joins an [[Action]]: it can [[Boost]] that [[Action]] or
-   stay in [[Hand]]
+3. Obtained from an **Energy** [[Plus]], e.g. `+1e`, of a [[Card]]
+   that joins an [[Action]]: it comes to [[Hand]] after the
+   [[Action]] succeeds, it can't [[Boost]] that [[Action]]
 4. Spent globally from [[Hand]]: any participant can [[Boost]] any
    [[Action]] with it
 5. [[Token]]s are not [[Card]]s: they don't count to the [[Hand]] size

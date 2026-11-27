@@ -8,10 +8,10 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/build]
 1. **Upgrade** is [[Culture]] and [[Production]] [[TechnologyAction]]
    of [[Hub]]
 2. **Upgrade** comes in two flavours:
-	1. **Grow**: only for [[Social]] [[Card]]s, paid in [[Culture]] or
-	   [[Science]]
-	2. **Enhance**: only for [[Industrial]] [[Card]]s, paid in
-	   [[Production]] or [[Science]], see [[Class#6]]
+	1. **Grow**: only for [[Social]] [[Card]]s, at a [[Culture]] or
+	   [[Science]] [[Hub]]
+	2. **Enhance**: only for [[Industrial]] [[Card]]s, at a
+	   [[Production]] or [[Science]] [[Hub]], see [[Class#6]]
 3. **Upgrade** replaces a [[Card]] on the [[Field]] with another
    [[Card]] of the same [[Type]], the player selects the **paid End**
    of the new [[Card]], see [[End]]

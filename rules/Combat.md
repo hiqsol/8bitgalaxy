@@ -28,8 +28,8 @@ tags: [topic/combat, topic/damage]
 6. Parties can [[Boost]] with [[Card]]s at the moment when they add
    the [[Card]], not later:
 	1. **Boost** adds to the **Combat power** of either side
-	2. A [[Card]] boosts not more than its own **Combat power**,
-	   instead of its [[Capacity]]
+	2. A [[Card]] boosts not more than its own **Combat power**, a
+	   [[Hidden]] [[Card]] up to 1, see [[Boost#2]]
 7. **Combat** resolves when every party passes in one **Combat Round**
 8. Then reveal [[Hidden]] [[Card]]s, count each side's **Combat
    power** and determine winner:
@@ -72,8 +72,8 @@ tags: [topic/combat, topic/damage]
    stay or move in
 3. Both sides can add any [[Card]]s, but a non-[[Military]] [[Card]]
    has no [[Military power]]: it attacks with 0 and can't [[Boost]],
-   and defends with 1 in a [[Star]], with 0 from [[Hand]], see
-   [[Defense]]. It joins an [[Attack]] for its
+   defends with 1 in a [[Star]] and boosts up to 1, with 0 from
+   [[Hand]], see [[Defense]]. It joins an [[Attack]] for its
    [[Technology|Technologies]], [[Range]] and [[Capacity]], or to
    move in, and falls with its side
 4. Every [[Card]] added is a bet: a [[Card]] with **Combat power** 0

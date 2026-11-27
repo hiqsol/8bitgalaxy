@@ -20,12 +20,11 @@ scope: core
 	3. [[Production]] - [[Industrial]] [[Card]]s
 	4. [[Science]] - any [[Card]]
 6. The build actions [[Create]], [[Upgrade]], [[Recover]] and
-   [[Settle]] pay their [[Cost]] in the [[Power]] of the **classes**
-   that handle the [[Card]], except [[Military]]: [[Culture]] or
-   [[Science]] for a [[Social]] [[Card]], [[Production]] or
-   [[Science]] for an [[Industrial]] one. The [[Hub]] and the
-   [[Technology]] are needed as usual: [[Science]] pays, it doesn't
-   replace them
+   [[Settle]] pay their [[Cost]] in the [[Power]] of the [[Action]]'s
+   **class**, see [[PerformAction#1.2]], a **class** that handles the
+   [[Card]], not [[Military]]: [[Science]] pays only through a
+   [[Science]] [[Hub]] or [[Technology]], e.g. a [[Science]]
+   [[Recover]], and then for any [[Card]]
 
 #### Notes
 
@@ -35,3 +34,6 @@ scope: core
    is convoyed by a warship or carried by [[Culture]] or [[Science]],
    not by a freighter. A [[Tool]] doesn't move on its own: only
    [[Production]] and [[Science]] carry it
+3. By rule 6 a build is one-**class**: a [[Culture]] [[Hub]] builds in
+   [[Culture power]], the participants of other **classes** give it
+   [[Range]] and [[Capacity]], not [[Power]], see [[Boost]]

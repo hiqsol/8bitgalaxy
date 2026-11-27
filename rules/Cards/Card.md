@@ -6,7 +6,7 @@ scope: core
 1. **Card** [[Type]]s and their [[Property|Properties]] are in the
    table below, `L` is the current [[Level]], `X` the [[ExtraPrice]]
 2. A **Card** with [[Range]] 0 doesn't [[Move]] on its own, with
-   [[Capacity]] 0 it carries no [[Cargo]] and doesn't [[Boost]]
+   [[Capacity]] 0 it carries no [[Cargo]]
 3. A [[Ship]] carries [[Cargo]] when its [[Class]] handles the
    **Card**, see [[Class#5]]
 4. Every **Card** has a [[Class]] and a [[Level]]: a [[Deck]]

@@ -12,8 +12,8 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/damage]
 3. **Direction**: from the [[Card]] that provides **Recover** to the
    target [[Card]]
 4. **Cost**: half the [[Price]] of the target [[Card]], rounded up,
-   +1 for the [[Strong]] [[End]], in the [[Power]] of a [[Class]] that
-   handles it, not [[Military]], see [[Class#6]]
+   +1 for the [[Strong]] [[End]], in the [[Power]] of the [[Action]]'s
+   [[Class]], see [[Class#6]]
 5. **Outcome**: an own [[Card]] stays where it is; a rival [[Card]]
    joins the player's [[Faction]] for the rest of the game:
 	1. A [[Structure]] stays in its [[Slot]] and serves the player
