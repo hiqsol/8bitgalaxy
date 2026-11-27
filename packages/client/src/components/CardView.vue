@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { type Ability, cardDef, type EndName, isStructureType, isPlayable, isSocialType, isUnknown } from '@8bitgalaxy/engine';
+import { type Ability, cardDef, type EndName, type Klass, isStructureType, isPlayable, isSocialType, isUnknown } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardWord, cardName, cardTitle } from '../format';
 import { TYPE_ICONS } from '../icons';
@@ -31,8 +31,8 @@ const marks = computed(() => cardMarks(props.uid));
 /** Shrinks a word to fit the width, the font is monospace */
 const fit = (text: string, size: number, width: number) => ({ fontSize: `${Math.min(size, width / Math.max(text.length, 1))}px` });
 // Energy has no Class: it prints neutral, not in its End's color
-const words = (list: Ability[]) =>
-  list.map((a) => ({ text: cardWord(a), blank: a.kind === 'tech' && !isPlayable(a), neutral: a.kind === 'plus' && a.what === 'energy' }));
+const words = (list: Ability[], klass: Klass) =>
+  list.map((a) => ({ text: cardWord(a, klass), blank: a.kind === 'tech' && !isPlayable(a), neutral: a.kind === 'plus' && a.what === 'energy' }));
 const width = computed(() => (unit.value ? 240 : 340));
 
 function onClick(e: MouseEvent) {
@@ -80,10 +80,10 @@ const title = computed(() => {
         <div class="level" :class="`lv-${def![end].klass}`">{{ def![end].level }}</div>
         <div v-if="def![end].extraCost" class="extra">{{ def![end].extraCost > 0 ? '+' : '' }}{{ def![end].extraCost }}</div>
         <div class="primary" :class="`kc-${def![end].klass}`">
-          <span v-for="(w, i) in words(def![end].primary)" :key="i" :class="{ blank: w.blank, neutral: w.neutral }" :style="fit(w.text, 44, width - 110)">{{ w.text }}</span>
+          <span v-for="(w, i) in words(def![end].primary, def![end].klass)" :key="i" :class="{ blank: w.blank, neutral: w.neutral }" :style="fit(w.text, 44, width - 110)">{{ w.text }}</span>
         </div>
         <div class="secondary" :class="`kc-${def![end].klass}`">
-          <span v-for="(w, i) in words(def![end].secondary)" :key="i" :class="{ blank: w.blank, neutral: w.neutral }" :style="fit(w.text, 30, width)">{{ w.text }}</span>
+          <span v-for="(w, i) in words(def![end].secondary, def![end].klass)" :key="i" :class="{ blank: w.blank, neutral: w.neutral }" :style="fit(w.text, 30, width)">{{ w.text }}</span>
         </div>
       </div>
       <div class="reqs">
@@ -109,6 +109,8 @@ const title = computed(() => {
 }
 .owner-p1 { --pc: var(--p1); background: var(--tint-p1); }
 .owner-p2 { --pc: var(--p2); background: var(--tint-p2); }
+.owner-galaxy { --pc: var(--galaxy); background: var(--tint-galaxy); }
+.owner-galaxy .image { fill: rgba(130, 120, 100, 0.45); }
 .card:hover { filter: brightness(108%); z-index: 20 !important; }
 
 .unit.look-hand { width: 250px; height: 350px; }

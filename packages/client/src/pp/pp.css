@@ -1,7 +1,8 @@
 /* The pixel perfect look: the legacy styles as they are, then only what the legacy version has
-   no counterpart for. Nothing below changes the board at rest. */
+   no counterpart for. Nothing below changes the board at rest but the World tint. */
 @import '../../../../legacy/src/legacy/styles/8bitfont.css';
 @import '../base.css';
+@import './card.css';
 
 /* the legacy canvas only sizes the page */
 #myCanvas { pointer-events: none; }

@@ -1,0 +1,9 @@
+/* Card tints of both looks and the Deck viewer: a change here shows in all three */
+:root {
+  /* the two players, from the legacy version */
+  --tint-p1: #ffb;
+  --tint-p2: #cec;
+  /* a World is nobody's: bare stone, a dim ring */
+  --tint-galaxy: #c4beb1;
+  --galaxy: #8a857a;
+}

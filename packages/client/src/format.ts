@@ -97,9 +97,13 @@ const TECH_WORDS: Record<string, string> = {
   PlusHero: '+hero',
 };
 
-/** One Ability as printed on the card: `2+1`, `+1`, `+1rng`, `academy` */
-export function cardWord(a: Ability): string {
+/** A Technology by the name its End prints: Explore on a Military End is Recon, see [[Deck]] Notes 9 */
+export const printedTech = (tech: string, klass?: Klass) => (tech === 'Explore' && klass === 'M' ? 'Recon' : tech);
+
+/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1rng`, `academy` */
+export function cardWord(a: Ability, klass?: Klass): string {
   if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${a.what === 'range' ? 'rng' : a.what.slice(0, 3)}`;
-  return TECH_WORDS[a.tech] ?? a.tech.toLowerCase().slice(0, 7);
+  const tech = printedTech(a.tech, klass);
+  return TECH_WORDS[tech] ?? tech.toLowerCase().slice(0, 7);
 }

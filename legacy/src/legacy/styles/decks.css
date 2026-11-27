@@ -1,6 +1,6 @@
 /* The two basic decks, as the Deck gallery draws them: Human on white, the legacy look on white;
    Alien on black, its colors made for black.
-   The legacy app, the pixel perfect look and bin/deckview all load this file. */
+   The legacy app, the pixel perfect look and the Deck gallery all load this file. */
 .Card.Human {
     background-color: #fff;
 }

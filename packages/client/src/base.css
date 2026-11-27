@@ -1,4 +1,6 @@
 /* Tokens and controls of both looks, the page itself is styled by the look */
+@import './tints.css';
+
 :root {
   --bg: #07080f;
   --panel: #10131f;
@@ -12,9 +14,6 @@
   --S: #4a8ff0;
   --p1: #39d0d8;
   --p2: #e05fd6;
-  /* card tints of the two players, from the legacy version */
-  --tint-p1: #ffb;
-  --tint-p2: #cec;
   --void: #000;
   --hidden: #2c3147;
   --warn: #ff8c5a;

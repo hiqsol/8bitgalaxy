@@ -10,9 +10,11 @@ const TYPES: Record<string, CardType> = {
   C: 'Colony',
   HS: 'Hyperstructure',
   T: 'Tool',
+  // a World is a Colony of no Faction, see [[WorldDeck]]
+  W: 'Colony',
 };
 /** [[Plus]] letters besides a Class letter: power of that Class */
-const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy' };
+const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw' };
 const SCOPES: TechScope[] = ['core', 'duel', 'advanced', 'events', 'objectives', 'politics'];
 /** a value still to design, prints nothing yet */
 const TBD = 'TBD';
@@ -23,7 +25,7 @@ const klassOf = (letter: string): Klass => {
 };
 
 /** Lines of the first ```text block after the heading-less rules: the Deck listing */
-function deckLines(md: string): string[] {
+export function deckLines(md: string): string[] {
   const m = md.match(/```text\n([\s\S]*?)```/);
   if (!m) throw new Error('no text block with the Deck');
   return m[1].split('\n').filter((l) => l.trim() !== '');
@@ -31,13 +33,14 @@ function deckLines(md: string): string[] {
 
 /** One printed item: `2m` Power, `+1m` Plus, `+1d` Defense, a Technology; `A+B` combines them */
 export function parseAbility(token: string, klass: Klass, aliases: Aliases = {}): Ability[] {
-  if (token === TBD) return [];
+  // `-` gives nothing, see [[WorldDeck]] 3
+  if (token === TBD || token === '-') return [];
   const power = token.match(/^(\d+)([mcps])$/);
   if (power) {
     if (klassOf(power[2]) !== klass) throw new Error(`power ${token} of another class than ${klass}`);
     return [{ kind: 'power', base: Number(power[1]), field: 0 }];
   }
-  const plus = token.match(/^\+(\d+)([a-z])$/);
+  const plus = token.match(/^\+(\d+)([a-z]|Draw)$/);
   if (plus) {
     const n = Number(plus[1]);
     if (PLUS_KINDS[plus[2]]) return [{ kind: 'plus', what: PLUS_KINDS[plus[2]], n }];
@@ -77,7 +80,7 @@ export function parseAliases(pages: Record<string, string>): Aliases {
   return aliases;
 }
 
-/** Card definitions from rules/Cards/Deck.md, a line per card in [[Notation]] */
+/** Card definitions from rules/Cards/Deck.md or rules/Galaxy/WorldDeck.md, a line per card in [[Notation]] */
 export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
   return deckLines(md).map((line) => {
     const m = line.match(/^(?:(\d+)× )?([A-Z]+)(\d+)([+-]\d+)([mcps])\/(\d+)([+-]\d+)([mcps]):\s+(.*?)\s*\/\s*(.*?)\s*(?:<<\s*(.*))?$/);
@@ -88,7 +91,7 @@ export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
     const strong = { level: Number(sLevel), extraCost: Number(sExtra), klass: klassOf(sKlass) };
     const weak = { level: Number(wLevel), extraCost: Number(wExtra), klass: klassOf(wKlass) };
     const def: CardDef = {
-      id: `${type} ${strong.level}${strong.klass}`,
+      id: `${letter === 'W' ? 'World' : type} ${strong.level}${strong.klass}`,
       type,
       strong: parseGives(sGives, strong, aliases),
       weak: parseGives(wGives, weak, aliases),

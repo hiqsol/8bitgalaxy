@@ -16,14 +16,9 @@ description = "build and open the rules page"
 depends = ["docs"]
 run = '{{vars.open}} build/8bitgalaxy.html'
 
-[tasks.deck]
-description = "the Deck gallery: build/deck.html, copied to dist/deck.html for the site"
-run = ["bin/deckview -o build/deck.html", "mkdir -p dist && cp build/deck.html dist/deck.html"]
-
 [tasks.deckview]
-description = "build and open the Deck gallery"
-depends = ["deck"]
-run = '{{vars.open}} build/deck.html'
+description = "the Deck gallery, a page of the client: served with live reload and opened"
+run = "npm run dev -w @8bitgalaxy/client -- --open /deck.html"
 
 [tasks.serve]
 description = "the rules page, rebuilt on every change and reloaded in the browser"
@@ -42,8 +37,8 @@ run = [
 ]
 
 [tasks.html]
-description = "the rules as one page and the Deck gallery: dist/docs.html, dist/deck.html"
-run = ["uwiki build . -o dist/docs.html", "bin/deckview -o dist/deck.html"]
+description = "the rules as one page: dist/docs.html; the Deck gallery dist/deck.html comes with the client build"
+run = "uwiki build . -o dist/docs.html"
 
 [tasks.stats]
 description = "pages, words and links by folder, status and scope"

@@ -1,10 +1,11 @@
-import type { CardType } from '@8bitgalaxy/engine';
+import type { CardDef, CardType } from '@8bitgalaxy/engine';
 import heroImage from '$images/types/astronaut-helmet.svg?raw';
 import baseImage from '$images/types/defense-satellite.svg?raw';
 import shipImage from '$images/types/jet-fighter.svg?raw';
 import colonyImage from '$images/types/moon-orbit.svg?raw';
 import hyperstructureImage from '$images/types/portal.svg?raw';
 import toolImage from '$images/types/cog.svg?raw';
+import worldImage from '$images/types/ringed-planet.svg?raw';
 // Positions of the legacy drawers (legacy/src/legacy/js/DivDrawer), in their unit of 50 board
 // pixels, the legacy CSS zooms the board to 0.3. Computed as the drawers do, so they match.
 
@@ -130,6 +131,8 @@ export const TYPE_IMAGES: Record<CardType, string> = {
   Hyperstructure: hyperstructureImage,
   Tool: toolImage,
 };
+/** a World is a Colony with an image of its own */
+export const typeImage = (def: CardDef) => (def.id.startsWith('World') ? worldImage : TYPE_IMAGES[def.type]);
 
 /** The width of the Power and Cooperation Values (specs.css) and their font size in the 8bit font */
 export const SPEC_WIDTH = { Unit: 245, Structure: 345 } as const;
