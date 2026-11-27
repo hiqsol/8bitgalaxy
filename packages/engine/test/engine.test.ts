@@ -330,14 +330,15 @@ describe('Move', () => {
 });
 
 describe('Research, Create, Upgrade', () => {
-  it('researches a Laboratory card with its Prerequisites to the Factory', () => {
+  it('researches a Laboratory card to the Factory, the player shows its Prerequisites', () => {
     let s = duel();
     const starter = toHand(s, 'p1', 'Ship 1S');
     const sci = toHand(s, 'p1', 'Ship 2S');
-    const mil = toHand(s, 'p1', 'Ship 2M');
     const cul = toHand(s, 'p1', 'Ship 2C');
     const base = uid(s, 'p1', 'Base 2P');
     const colony = uid(s, 'p1', 'Colony 2C');
+    // the Reserve shows as well: out of the way into a Laboratory pile
+    s.homes.p1.laboratory[3].cards.unshift(...s.homes.p1.reserve.splice(0));
     s.homes.p1.energy = 3;
     const decl = action({
       kind: 'research',
@@ -353,9 +354,13 @@ describe('Research, Create, Upgrade', () => {
         { card: colony },
       ],
     });
-    expect(err(s, 'p1', decl)).toMatch(/Ship 4M needs 2M, 1C/);
-    if (decl.type === 'action') decl.action.participants.push({ card: mil, use: 'primary', end: 'strong' });
+    expect(err(s, 'p1', decl)).toMatch(/Ship 4M needs \*2m \*1c: a separate card for each to show/);
+    // a card in Hand shows without taking part: it stays in Hand
+    const mil = toHand(s, 'p1', 'Ship 2M');
     s = ok(s, 'p1', decl);
+    expect(s.homes.p1.hand).toContain(mil);
+    // the known card first: the Colony on the Field, then the Hand card
+    expect(s.log.at(-1)!.lines).toContain('Shown: S2m@Hand:*2m,C2c@S21s1:*1c');
     const ship4m = uid(s, 'p1', 'Ship 4M');
     expect(locate(s, ship4m)).toEqual({ zone: 'factory', player: 'p1', pile: 0 });
     // direct Structures deplete to the weak End
@@ -798,6 +803,20 @@ describe('more rules', () => {
     s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+  });
+
+  it('Singularity is achieved, not held: a used Actor in Discard and a Reserve card count, a Hidden one is revealed', () => {
+    let s = duel();
+    toSlot(s, 'p1', 'Ship 4M', '21', 0);
+    put(s, 'p1', 'Hero 4C', { zone: 'discard', player: 'p1' });
+    put(s, 'p1', 'Ship 4P', { zone: 'reserve', player: 'p1' });
+    const hidden = toSlot(s, 'p1', 'Ship 4S', '21', 1);
+    s.cards[hidden].face = 'hidden';
+    s = ok(s, 'p1', { type: 'manual', op: { op: 'pass' } });
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+    expect(s.cards[hidden].face).toBe('front');
+    expect(s.log.some((e) => /^Check: Singularity: .*H4c@Discard:\*4c/.test(e.text))).toBe(true);
   });
 
   it('Twilight: an empty Laboratory gives every rival one last Turn, then Culture decides', () => {

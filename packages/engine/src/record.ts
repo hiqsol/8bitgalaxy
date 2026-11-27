@@ -30,8 +30,9 @@ export function record(state: State, player: PlayerId, first: Two, lines: Two[] 
   return log(state, first.own, { ...o, player, lines: own, seen: differs ? { text: first.pub, ...(pub.length ? { lines: pub } : {}) } : undefined });
 }
 
-/** The lines of a play after the first: the Participants, then the Depletes, on one line when short */
-export function playLines(parts: Two | null, deplete: Two | null): Two[] {
+/** The lines of a play after the first: the Participants, the cards Shown, then the Depletes, on one line when short */
+export function playLines(parts: Two | null, deplete: Two | null, shown?: Two): Two[] {
+  if (shown) return [parts, shown, deplete?.own ? deplete : null].filter((l): l is Two => !!l);
   if (!parts) return deplete ? [deplete] : [];
   if (!deplete || !deplete.own) return [parts];
   return parts.own.length + deplete.own.length < 68 ? [cat(parts, '; ', deplete)] : [parts, deplete];

@@ -5,7 +5,6 @@ import {
   cardsIn,
   controller,
   freeSlot,
-  isActiveFor,
   locate,
   place,
   remove,
@@ -18,6 +17,7 @@ import { cat, joinTwo, lit, record, two } from './record';
 import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
+import { show, showFor } from './tech';
 import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Winner } from './types';
 
 /** [[Energy]] the [[Plus]]es of an Ability list give */
@@ -136,10 +136,13 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
     if (star.world) home.energy += energyOf(endOf(card(state, star.world)).primary);
   }
   // Check: the Goal, see [[Turn]] 4
-  if (!hasLeader(state, player)) {
+  const leader = hasLeader(state, player);
+  const crowns = leader ? singularity(state, player) : null;
+  if (!leader) {
     state.players.find((p) => p.id === player)!.over = true;
     record(state, player, lit(`Check: ${markOf(state, player)} has no leader and is over`));
-  } else if (reachesSingularity(state, player)) {
+  } else if (crowns) {
+    record(state, player, lit(`Check: Singularity: ${show(state, player, crowns)}`));
     win(state, { players: [player], path: 'singularity' });
     return;
   }
@@ -212,33 +215,10 @@ export function topLevels(): Record<Klass, number> {
   return top;
 }
 
-/** For every Class an active card provides it at the top Level, one card per Class */
-export function reachesSingularity(state: State, player: PlayerId): boolean {
+/** The Crowns a player shows: every Class at its top Level, a separate card each, see [[Singularity]] */
+export function singularity(state: State, player: PlayerId) {
   const top = topLevels();
-  const options: Klass[][] = [];
-  for (const c of Object.values(state.cards)) {
-    const loc = locate(state, c.uid);
-    // a History card is active too, a stolen one as well, see [[History]] 4;
-    // on the Field a captured rival Structure is active for the captor, see [[ControlledBy]] 4
-    const history = loc.zone === 'history' && loc.player === player;
-    if (!history && !isActiveFor(state, c.uid, player)) continue;
-    // a Hand or History card has no End in use: it provides one End of the two, see [[Level]] 4
-    const ends: EndName[] = loc.zone === 'hand' || history ? ['strong', 'weak'] : [c.end];
-    const provides = ends.map((e) => endOf(c, e)).filter((e) => e.level >= top[e.klass]).map((e) => e.klass);
-    if (provides.length) options.push(provides);
-  }
-  const used = new Set<number>();
-  const assign = (k: number): boolean => {
-    if (k === KLASSES.length) return true;
-    for (let i = 0; i < options.length; i++) {
-      if (used.has(i) || !options[i].includes(KLASSES[k])) continue;
-      used.add(i);
-      if (assign(k + 1)) return true;
-      used.delete(i);
-    }
-    return false;
-  };
-  return assign(0);
+  return showFor(state, player, KLASSES.map((klass) => ({ klass, level: top[klass] })));
 }
 
 /** Culture points: current Levels of controlled Colonies plus printed points of active cards */

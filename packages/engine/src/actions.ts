@@ -23,7 +23,8 @@ import { distance, distances, isRevealed, neighbours, type RouteRules } from './
 import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, tileNote, tileSpec } from './notation';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
-import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Prerequisite, State, SupportUse } from './types';
+import { show, showFor } from './tech';
+import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, State, SupportUse } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -108,6 +109,8 @@ export interface Resolved {
   req?: string;
   /** `with Settle`, `at Shipyard` */
   label?: string;
+  /** the cards shown for the [[Prerequisites]]: `C2s@S21s1:*2s` */
+  shown?: string;
 }
 
 export function performAction(state: State, player: PlayerId, decl: ActionDecl): void {
@@ -122,7 +125,7 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, res.outcome, res.req ? ` << ${res.req}` : '');
-  record(state, player, first, playLines(parts, deplete));
+  record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined));
 }
 
 const navigation = (state: State, decl: ActionDecl, pool: Pool) =>
@@ -414,23 +417,6 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
 
 // --- Research
 
-/** Each Prerequisite pair is provided by a separate participant, see [[Prerequisites]] */
-export function matchPrerequisites(reqs: Prerequisite[], providers: Contribution[]): boolean {
-  const used = new Set<number>();
-  const assign = (i: number): boolean => {
-    if (i === reqs.length) return true;
-    for (let j = 0; j < providers.length; j++) {
-      const p = providers[j];
-      if (used.has(j) || p.klass !== reqs[i].klass || p.level < reqs[i].level) continue;
-      used.add(j);
-      if (assign(i + 1)) return true;
-      used.delete(j);
-    }
-    return false;
-  };
-  return assign(0);
-}
-
 function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const r = decl.research;
   check(r, 'select a Laboratory pile');
@@ -450,12 +436,15 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
     moveCard(state, uid, { zone: 'laboratory', player, pile: r.toLab });
     return { keep: new Set(), outcome: cat(from, ` -> Lab${r.toLab + 1}`), req: withRange(state, pool, decl, rules, '1s'), label: ` at ${hub}` };
   }
-  check(matchPrerequisites(def.prerequisites, pool.contributions), `${def.id} needs ${def.prerequisites.map((p) => p.level + p.klass).join(', ')} from separate participants`);
+  // the player shows the Tech level, the Participants give the power only, see [[Research]] 4
+  const shown = showFor(state, player, def.prerequisites);
+  check(shown, `${def.id} needs ${def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}: a separate card for each to show, on the Field, in Hand, Discard, Reserve or History`);
   requirePower(pool, 'S', costOf(def), `Research of ${def.id}`);
   const to = home.factory.findIndex((p) => p.type === def.type);
   moveCard(state, uid, { zone: 'factory', player, pile: to });
   const pre = def.prerequisites.map((p) => ` *${p.level}${p.klass.toLowerCase()}`).join('');
-  return { keep: new Set(), outcome: cat(from, ` -> Fac${to + 1}`), req: withRange(state, pool, decl, rules, `${costOf(def)}s${pre}`), label: ` at ${hub}` };
+  const note = shown.length ? show(state, player, shown) : undefined;
+  return { keep: new Set(), outcome: cat(from, ` -> Fac${to + 1}`), req: withRange(state, pool, decl, rules, `${costOf(def)}s${pre}`), label: ` at ${hub}`, shown: note };
 }
 
 // --- Create

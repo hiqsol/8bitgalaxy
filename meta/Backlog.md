@@ -88,6 +88,10 @@ Reopen one only with evidence from a played game, not from a review.
 36. **Rejected simplifications**: S:61 [[Attack]] as a [[Move]] that
     must win, S:62 [[Move]] within a [[Star]] for every [[Card]], S:74
     the bigger cuts, S:47 one [[Home]] pile table
+37. **Tech level**: [[Prerequisites]] and [[Singularity]] check the
+    [[Card]]s a player shows, achieved: the [[Field]], [[Hand]],
+    [[Discard]], [[Reserve]] and [[History]], nothing spent (I:108),
+    see [[TechLevel|Tech level]]
 
 ## Next step
 
@@ -130,8 +134,6 @@ games.
   ruled the limit counts what stays in [[Hand]] (RG4-9, RG6-5).
 - [ ] **I:107. Upgrade from a Production End** only [[Enhance]]s, from
   a [[Culture]] [[End]] only [[Grow]]s (RG5-7).
-- [ ] **I:108. A Supporter's Level** for one [[Prerequisites]] pair as
-  its one [[Ability]] (RG5-8).
 - [ ] **I:109. A full home can't pass**: an empty [[Receive]] made
   legal (RG6-7); does "can't pass" stay once no [[Takeoff]] is
   possible?
@@ -277,6 +279,7 @@ by their numbers so the refs to them resolve.
 - [x] **I:78. Production path.**
 - [x] **I:81. Combat damage, to brainstorm.**
 - [x] **I:95. Culture finish.**
+- [x] **I:108. A Supporter's Level for Prerequisites.**
 - [x] **P:24. Space type behaviors.**
 - [x] **P:25. Core technologies on cards.**
 - [x] **P:27. First duel setup.**

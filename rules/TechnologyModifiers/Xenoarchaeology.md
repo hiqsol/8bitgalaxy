@@ -7,9 +7,9 @@ tags: [tech/modifier, class/science, on/colony, planned, galaxy, topic/capture]
 1. **Xenoarchaeology** is [[Science]] [[TechnologyModifier]]
 2. With **Xenoarchaeology** a conquest of a [[Wild]] [[Star]] looks at
    the top 3 [[Card]]s of the [[WorldDeck|World deck]] and takes one
-   whose [[Prerequisites]] the [[Participants]] satisfy, the others go
-   under the [[WorldDeck|World deck]]; if none does, the draw goes on
-   as usual
+   whose [[Prerequisites]] the [[Attacker]] meets, the
+   others go under the [[WorldDeck|World deck]]; if none is met, the
+   draw goes on as usual
 
 #### Notes
 

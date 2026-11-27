@@ -8,7 +8,7 @@ tags: [tech/modifier, class/science, on/hero, topic/build]
 2. A [[Card]] with **Unified Theory** also provides its current
    [[Level]] in one more [[Class]] of the player's choice
 3. It counts for [[Prerequisites]] only, still one pair per
-   participant, not for [[Singularity]]
+   [[Card]], not for [[Singularity]]
 
 #### Notes
 

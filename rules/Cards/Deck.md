@@ -116,7 +116,8 @@ T2+0s/1+1s:    2s                    / 0s
 	   [[Weak]] [[End]]'s [[Class]]; for a [[Level]] 6 [[Card]]
 	   [[Level]] 4 of its [[Strong]] [[End]]'s [[Class]] only
 	6. A **Crown** needs [[Level]] 6 of its [[Class]] and [[Level]] 4
-	   of two other [[Class]]es: three [[Participants]]
+	   of two other [[Class]]es: three [[Card]]s shown, see
+	   [[TechLevel|Tech level]]
 	7. [[Price]] of a [[Card]] is its [[Strong]] [[Level]] + 1: 3, 5,
 	   7, 9; a [[Card]] 1/0 costs 1; a [[Hyperstructure]] has
 	   [[ExtraPrice]] 0, both [[Create]]s cost 11 for a 6/5, 15 for an
@@ -132,8 +133,9 @@ T2+0s/1+1s:    2s                    / 0s
    [[Ship]]s 1/0 and all [[Tool]]s, 4 and 8, are out of that count,
    added for the starting deck
 4. [[End]]s balance the [[Class]]es, not [[Strong]] [[End]]s: an
-   [[Actor]] gives a [[Level]] of its [[Weak]] [[End]]'s [[Class]]
-   too, for [[Prerequisites]] and [[Singularity]]
+   [[Actor]]'s [[Weak]] [[End]] is of another [[Class]], a [[Card]]
+   shows either [[End]], one in each check, see
+   [[TechLevel|Tech level]]
 5. [[Ship]] and [[Hero]] climb to [[Level]] 8 by [[Upgrade]]. [[Base]]
    and [[Colony]] [[End]] at [[Level]] 4; the six [[Structure]]
    [[Card]]s at [[Level]]s 6 and 8 are [[Hyperstructure]]s built by

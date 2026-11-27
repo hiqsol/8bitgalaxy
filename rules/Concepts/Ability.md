@@ -8,8 +8,7 @@ scope: core
 2. **Ability** is a [[Plus]] or a [[Technology]]
 3. **Abilities** come from:
 	1. [[Card]] print: [[PrimaryAbility]], [[SecondaryAbility]]
-	2. [[Card]] [[Level]]: [[Range]], [[Capacity]] and [[Level]] with
-	   [[Class]] for [[Prerequisites]]
+	2. [[Card]] [[Level]]: [[Range]] and [[Capacity]]
 	3. [[Space]]: given by its [[Type]]
 4. A combined print, several items in one [[PrimaryAbility]] or
    [[SecondaryAbility]], is one **Ability**, e.g. a [[Technology]]

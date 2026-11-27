@@ -155,8 +155,12 @@ Full                 |short | normal  | alternative
 	1. The play name as a label `Name:`, the outcome with where its
 	   [[Card]]s go, then `<< requirements`
 	2. Then the [[Participants]] with what they give and the total
-	3. Then the [[Deplete]]s
-	4. The lines after the first are indented and take no number; the
+	3. Then `Shown:` the [[Card]]s shown for the [[Prerequisites]],
+	   each with the pair it meets:
+	   `Shown: C2s@S21s1:*2s,S2p@Hand:*2p`, see
+	   [[TechLevel|Tech level]]
+	4. Then the [[Deplete]]s
+	5. The lines after the first are indented and take no number; the
 	   log shows the first line, the others unfold on a click
 4. [[Participants]] at one place group in brackets, only when they are
    several: `Hand[S2s:Survey + S3m:3r]`, `S21[S2m@u1 + H2m@u2]`; a
@@ -205,10 +209,11 @@ Full                 |short | normal  | alternative
 ```
 
 [[Research]], the [[Energy]] of the [[Homeworld]] [[Boost]]s it at
-once:
+once, a participant is shown too:
 ```text
 4.1 A Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
-    S2s@Hand:1s+2e + S21[C2s@s1:2s+*2s + HW2s@w:Archive+1e] = 5s *2s
+    S2s@Hand:1s+2e + S21[C2s@s1:2s + HW2s@w:Archive+1e] = 5s
+    Shown: C2s@S21s1:*2s
     S2s->Discard, C2s=>C1s, HW2s=>HW1s
 ```
 
@@ -370,7 +375,9 @@ Player B: Bob, Alien, home S21
 	2. A move is the first line of its play with its [[Participants]]
 	   line, what each gives shows the [[End]] chosen:
 	   `S1s/2m@Hand:1s`
-	3. The [[Deplete]] line follows from them, the engine writes it
+	3. The `Shown:` and the [[Deplete]] lines follow from them, the
+	   engine writes them: it shows the [[Card]]s the rivals know
+	   first
 	4. A [[Combat]] move is a line of its round: `adds: H2c@Hand:1d`,
 	   `passes`, `retreats`; the winner names the [[Card]]s it saves:
 	   `saves: S1m,H2m`, the engine moves the others into the free

@@ -129,5 +129,5 @@ bot text and the client labels.
    a concede is `Result: B concedes, A wins`
 9. **Applied**: [[Notation]]; the engine library writes and reads it,
    the log, the bot and the client use it, `games/` are rewritten and
-   read back; the end of a [[Turn]] follows [[Turn]]: Check, Draw,
-   then [[Restore]]
+   read back; the end of a [[Turn]] follows [[Turn]]: [[Check]],
+   [[Draw]], then [[Restore]]

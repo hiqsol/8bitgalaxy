@@ -10,7 +10,7 @@ scope: duel
    stay [[ActiveFor|Active]]
 4. A **History** [[Card]] provides the [[Class]] and [[Level]] of one
    [[End]], like a [[Card]] in [[Hand]], a stolen rival [[Card]] too,
-   e.g. for [[Singularity]], see [[Level#4]]
+   e.g. for the [[TechLevel|Tech level]], see [[Level#4]]
 5. A [[Hero]] in **History** is not a [[Leader]] and not an active
    [[Hero]], see [[PaxGalactica|Pax Galactica]] and [[Hero#3]]
 
