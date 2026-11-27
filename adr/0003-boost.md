@@ -5,7 +5,7 @@ scope: meta
 
 # ADR 0003: Boost by participant, Energy and Goods as cubes
 
-- Status: proposed
+- Status: implemented
 - Date: 2026-11-27
 
 ## Context
