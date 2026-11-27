@@ -4,7 +4,7 @@ import baseImage from '$images/types/defense-satellite.svg?raw';
 import shipImage from '$images/types/jet-fighter.svg?raw';
 import colonyImage from '$images/types/moon-orbit.svg?raw';
 import hyperstructureImage from '$images/types/portal.svg?raw';
-import toolImage from '$images/types/spanner.svg?raw';
+import toolImage from '$images/types/cog.svg?raw';
 // Positions of the legacy drawers (legacy/src/legacy/js/DivDrawer), in their unit of 50 board
 // pixels, the legacy CSS zooms the board to 0.3. Computed as the drawers do, so they match.
 

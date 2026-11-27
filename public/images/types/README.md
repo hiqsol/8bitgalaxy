@@ -11,6 +11,6 @@ background is removed and the glyph is filled with `currentColor`.
 | Base | `defense-satellite.svg` | [defense-satellite](https://game-icons.net/1x1/delapouite/defense-satellite.html) | Delapouite |
 | Colony | `moon-orbit.svg` | [moon-orbit](https://game-icons.net/1x1/delapouite/moon-orbit.html) | Delapouite |
 | Hyperstructure | `portal.svg` | [portal](https://game-icons.net/1x1/lorc/portal.html) | Lorc |
-| Tool | `spanner.svg` | [spanner](https://game-icons.net/1x1/lorc/spanner.html) | Lorc |
+| Tool | `cog.svg` | [cog](https://game-icons.net/1x1/lorc/cog.html) | Lorc |
 | Event | `spiky-explosion.svg` | [spiky-explosion](https://game-icons.net/1x1/lorc/spiky-explosion.html) | Lorc |
 | World | `ringed-planet.svg` | [ringed-planet](https://game-icons.net/1x1/lorc/ringed-planet.html) | Lorc |

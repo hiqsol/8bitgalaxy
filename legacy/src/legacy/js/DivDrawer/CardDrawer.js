@@ -8,7 +8,7 @@ import baseImage from '$images/types/defense-satellite.svg?raw';
 import colonyImage from '$images/types/moon-orbit.svg?raw';
 import hyperstructureImage from '$images/types/portal.svg?raw';
 import eventImage from '$images/types/spiky-explosion.svg?raw';
-import toolImage from '$images/types/spanner.svg?raw';
+import toolImage from '$images/types/cog.svg?raw';
 
 class CardDrawer extends aDrawer {
   constructor(drawer) {
