@@ -42,14 +42,20 @@
   position: fixed;
   top: 8px;
   right: 8px;
-  width: 340px;
+  width: 476px;
   max-height: calc(100vh - 16px);
   z-index: 50;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   overflow-y: auto;
+  /* the panels are narrower than the column: the board takes the clicks beside them */
+  pointer-events: none;
 }
+.pp-side > * { width: 340px; pointer-events: auto; }
+/* the log is 40% wider than the other panels */
+.pp-side > .log { width: 476px; }
 .pp-side .error { cursor: pointer; }
 .pp-winner {
   position: fixed;
