@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, distance, type EndName, prepareAction, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, distance, type EndName, energyDeposits, prepareAction, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, takeCube, tintOf, tokensOn } from '../cubes';
 import { cardName, ENDS, KLASS_NAMES, USES, useText } from '../format';
@@ -153,8 +153,14 @@ const KIND_TITLES: Partial<Record<string, string>> = {
   create: 'Factory',
   upgrade: 'Upgrade',
   recover: 'Recover',
+  extract: 'Deposits',
   manage: 'Operations',
 };
+
+/** The Energy Deposits at the Destination and the gain: the Power of the Action's Class, up to them */
+const deposits = computed(() => energyDeposits(view.value, seat.value, d.value.destination));
+const depositTotal = computed(() => deposits.value.reduce((n, x) => n + x.n, 0));
+const gain = computed(() => Math.min(depositTotal.value, pool.value && klass.value ? pool.value.power[klass.value] : 0));
 </script>
 
 <template>
@@ -273,6 +279,14 @@ const KIND_TITLES: Partial<Record<string, string>> = {
           <button :class="{ on: ui.pick === 'recover' }" @click="ui.pick = 'recover'">pick</button>
           <span>{{ d.recover ? name(d.recover.card) : 'a Damaged card' }}</span>
         </div>
+      </template>
+
+      <template v-if="d.kind === 'extract'">
+        <div class="field-row">
+          <span v-for="x in deposits" :key="x.uid">{{ name(x.uid) }} +{{ x.n }}e</span>
+          <span v-if="!deposits.length" class="muted">no Energy Deposit of yours at the Destination</span>
+        </div>
+        <div v-if="deposits.length" class="field-row">⚡ +{{ gain }} of {{ depositTotal }}</div>
       </template>
 
       <template v-if="d.kind === 'manage'">

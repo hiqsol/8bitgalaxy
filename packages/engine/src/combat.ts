@@ -280,7 +280,6 @@ function finishCombat(state: State, saved: string[]): void {
   const player = combat.attacker;
   const result = combat.result!;
   // a won Attack pays the Energy of the Attacker's Military participants, see [[Energy]] 3, [[Plus]] 4
-  if (result.winner === player) state.homes[player].energy += energyOfAttack(state, combat);
   const direct = combat.entries.filter((e) => e.mode === 'direct');
   const bare = (uid: string) => two(player, (sees) => bareNote(state, uid, player, sees));
   const outcome: Two[] = [];
@@ -318,12 +317,6 @@ function finishCombat(state: State, saved: string[]): void {
   const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}`;
   record(state, player, lit(first), lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: resultRound(combat) });
   endCombat(state);
-}
-
-function energyOfAttack(state: State, combat: Combat): number {
-  return combat.entries
-    .filter((e) => e.side === combat.attacker && state.cards[e.card] && endOf(card(state, e.card), e.end ?? card(state, e.card).end).klass === 'M')
-    .reduce((n, e) => n + plusOf(abilitiesFor(state, e), 'energy'), 0);
 }
 
 function endCombat(state: State): void {

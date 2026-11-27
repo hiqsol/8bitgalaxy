@@ -141,7 +141,8 @@ export type ActionKind =
   | 'manage'
   | 'create'
   | 'upgrade'
-  | 'recover';
+  | 'recover'
+  | 'extract';
 
 /** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
 export type BoostTo = 'power' | 'range' | 'capacity';

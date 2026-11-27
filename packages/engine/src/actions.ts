@@ -36,6 +36,7 @@ export const ACTIONS = {
   create: 'Create',
   upgrade: 'Upgrade',
   recover: 'Recover',
+  extract: 'Extract',
 } as const;
 
 export { HANDLES };
@@ -81,6 +82,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     create: hub || settle,
     upgrade: hub && techs.has('Upgrade'),
     recover: hub && techs.has('Recover'),
+    extract: techs.has('Extract'),
     manage: Object.values(power).some((n) => n > 0),
   };
   if (!others) return tools ? ['move'] : [];
@@ -131,6 +133,8 @@ export interface Resolved {
   label?: string;
   /** the cards shown for the [[Prerequisites]]: `C2s@S21s1:*2s` */
   shown?: string;
+  /** [[Energy]] taken from a [[Deposit]]: it comes after the Action, see [[Energy]] 3 */
+  energy?: number;
 }
 
 export function performAction(state: State, player: PlayerId, decl: ActionDecl): void {
@@ -144,19 +148,13 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   state.turn.played++;
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
-  state.homes[player].energy += energyGain(pool);
+  state.homes[player].energy += res.energy ?? 0;
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, res.outcome, res.req ? ` << ${res.req}` : '');
   record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined));
 }
 
 const navigation = (state: State, decl: ActionDecl, pool: Pool) =>
   hasTech(pool, 'Navigation') && decl.source !== decl.destination && state.stars[decl.destination] ? ' with Navigation' : '';
-
-/**
- * [[Energy]] the participants' Pluses give, after the Action succeeds, see [[Energy]] 3;
- * a Resource Plus works only in an Action of its card's Class, see [[Plus]] 4
- */
-export const energyGain = (pool: Pool) => pool.contributions.reduce((n, c) => n + (c.klass === pool.klass ? plusOf(c.abilities, 'energy') : 0), 0);
 
 type Resolver = (state: State, player: PlayerId, decl: ActionDecl, pool: Pool) => Resolved;
 
@@ -167,6 +165,7 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   create: resolveCreate,
   upgrade: resolveUpgrade,
   recover: resolveRecover,
+  extract: resolveExtract,
   manage: resolveManage,
 };
 
@@ -212,7 +211,7 @@ export function depleteNote(state: State, player: PlayerId, units: Gone[], turne
 const useOf = (decl: ActionDecl, c: Contribution): SupportUse | undefined =>
   c.mode !== 'support' ? undefined : c.starter ? decl.starterUse : decl.participants.find((p) => p.card === c.card)?.use;
 
-/** What a participant gives: its technologies, its amounts, its Energy, then its [[Boost]]: `Academy+1e`, `1r1m`, `2s+e2s` */
+/** What a participant gives: its technologies, its amounts, then its [[Boost]]: `Academy`, `1r1m`, `2s+e2s` */
 function givesOf(decl: ActionDecl, c: Contribution): { text?: string; n: Record<string, number> } {
   const use = useOf(decl, c);
   const n: Record<string, number> = {};
@@ -223,19 +222,13 @@ function givesOf(decl: ActionDecl, c: Contribution): { text?: string; n: Record<
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech' && isPlayable(a)).map((a) => (a as { tech: string }).tech);
-  const text = [...techs, amounts(n)].filter(Boolean).join('+') + energyNote(c.abilities) + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, c.klass)) : '');
+  const text = [...techs, amounts(n)].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, c.klass)) : '');
   if (c.boost) {
     const k = boostLetter(c.boost.to, c.klass);
     n[k] = (n[k] ?? 0) + tokensOf(c.boost.tokens);
   }
   return { text: text || undefined, n };
 }
-
-/** The Energy a card gives, it comes after the Action: `+1e`, see [[Notation]] */
-export const energyNote = (abilities: Contribution['abilities']) => {
-  const e = plusOf(abilities, 'energy');
-  return e ? `+${e}e` : '';
-};
 
 /**
  * The [[Participants]] line: the starter's place first, a place in brackets when it has
@@ -644,6 +637,44 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
     }
   }
   return { keep: new Set(), outcome: lit(`${before} => ${bareNote(state, uid, player)}`), req, label: ` at ${hub}` };
+}
+
+// --- Extract
+
+/**
+ * The [[Energy]] [[Deposit]]s of the player in a Star: the World of a Star it controls, see [[World]] 6,
+ * and its face up Field cards, by the Energy Plus of their End up, see [[Deposit]] 2-3
+ */
+export function energyDeposits(state: State, player: PlayerId, starId: string): { uid: string; n: number }[] {
+  const star = state.stars[starId];
+  if (!star) return [];
+  const energy = (uid: string) => {
+    const e = endOf(card(state, uid));
+    return plusOf([...e.primary, ...e.secondary], 'energy');
+  };
+  const out: { uid: string; n: number }[] = [];
+  if (star.world && controller(state, starId) === player) out.push({ uid: star.world, n: energy(star.world) });
+  for (const uid of [...star.units, ...star.structures]) {
+    if (uid && card(state, uid).face === 'front' && cardController(state, uid) === player) out.push({ uid, n: energy(uid) });
+  }
+  return out.filter((d) => d.n > 0);
+}
+
+/** [[Extract]]: Power converts into Energy one to one, up to the Deposits at the Destination */
+function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  check(hasTech(pool, 'Extract'), 'Extract needs a participant with Extract');
+  // ASSUMPTION: no Space holds [[Asteroids]] yet, so no Goods Deposit
+  check(state.stars[decl.destination], 'Extract from a Star: no Space holds Asteroids yet');
+  const deposits = energyDeposits(state, player, decl.destination);
+  const total = deposits.reduce((n, d) => n + d.n, 0);
+  check(total > 0, `no Energy Deposit of yours at ${decl.destination}`);
+  const klass = pool.klass!;
+  requirePower(pool, klass, 1, 'Extract');
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, decl.destination, rules);
+  const gain = Math.min(pool.power[klass], total);
+  const from = deposits.map((d) => noteAt(state, d.uid, player)).join(',');
+  return { keep: new Set(), outcome: lit(`+${gain}e from ${from}`), req: withRange(state, pool, decl, rules, `${gain}${klass.toLowerCase()}`), energy: gain };
 }
 
 // --- Manage

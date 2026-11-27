@@ -119,7 +119,7 @@ games.
   [[Explore#5]].
 - [ ] **I:102. Class of the Starter**: [[Deck]] note 13 reads as if a
   [[Starter]] matched its [[Action]]'s [[Class]]; ruled any [[Actor]]
-  starts any [[Action]], only [[Manage]] and [[Receive]] take its
+  starts any [[Action]], only [[Manage]] takes its
   [[Class]] (RG4-6, RG5-10).
 - [ ] **I:103. Research details**: the target [[Factory]] pile
   (RG4-4), the [[Hub]] a participant or only the [[Destination]]
@@ -134,9 +134,9 @@ games.
   ruled the limit counts what stays in [[Hand]] (RG4-9, RG6-5).
 - [ ] **I:107. Upgrade from a Production End** only [[Enhance]]s, from
   a [[Culture]] [[End]] only [[Grow]]s (RG5-7).
-- [ ] **I:109. A full home can't pass**: an empty [[Receive]] made
-  legal (RG6-7); does "can't pass" stay once no [[Takeoff]] is
-  possible?
+- [ ] **I:109. A full home can't pass**: the empty Receive of RG6-7
+  is gone with Receive, see ADR 0004; does "can't pass" stay once no
+  [[Takeoff]] is possible?
 - [ ] **I:110. Social Create of a Hyperstructure**: [[Create#3]]
   allows only a [[Weak]] [[End]] of [[Level]] 1, ruled
   [[Hyperstructure#4.1]] overrides it (RG4-8).

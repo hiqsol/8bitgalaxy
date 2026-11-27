@@ -50,7 +50,7 @@ S8+1m/7+2s:    4m Decapitation       / 4s Barrier         << *4c *4s *6m
 
 H2+1m/1+1c:    2m Recon              / 2c Upgrade
 H2+1c/1+1p:    2c Fix                / 2p Upgrade
-H2+1p/1+1s:    2p Fix                / 2s Recycle
+H2+1p/1+1s:    2p Fix                / 2s Extract
 H2+1s/1+1m:    2s Recycle            / 2m Stealth
 H4+1m/3+1p:    3m Stealth            / 3p Fix+Upgrade     << *2m *1p
 H4+1c/3+1s:    3c Fix+Upgrade        / 3s Navigation      << *2c *1s

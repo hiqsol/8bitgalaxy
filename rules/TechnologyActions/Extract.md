@@ -1,10 +1,10 @@
 ---
 status: draft
 scope: duel
-tags: [tech/action, class/production, on/ship, on/colony, topic/economy]
+tags: [tech/action, class/production, class/science, on/ship, on/hero, on/colony, topic/economy]
 ---
 
-1. **Extract** is [[Production]] [[TechnologyAction]]
+1. **Extract** is [[Production]] and [[Science]] [[TechnologyAction]]
 2. **Extract** takes a [[Resource]] from the [[Deposit]]s at its
    [[Destination]]
 3. **Direction**: [[Source]] [[Star]] to the [[Star]] or [[Space]] of

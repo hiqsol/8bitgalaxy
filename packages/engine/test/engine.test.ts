@@ -192,7 +192,7 @@ describe('turn', () => {
     expect(entryLines(s, s.log[1])).toEqual(['1.1 A Takeoff: S2m -> S21u1']);
   });
 
-  it("a player can't pass, the end of Turn restores, earns, discards and draws", () => {
+  it("a player can't pass, the end of Turn restores, discards and draws, it pays no income", () => {
     let s = game();
     expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/play at least one card/);
     const base = uid(s, 'p1', 'Base 2P');
@@ -202,7 +202,8 @@ describe('turn', () => {
     s = ok(s, 'p1', { type: 'takeoff', card: hand, star: '21', end: 'strong' });
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.cards[base].end).toBe('strong');
-    expect(s.homes.p1.energy).toBe(1);
+    // the home World's `+1e` is a Deposit: nothing comes by itself, see [[Deposit]] 4
+    expect(s.homes.p1.energy).toBe(0);
     expect(s.homes.p1.hand).toHaveLength(5);
     expect(s.turn).toMatchObject({ player: 'p2', number: 2, played: 0 });
   });
@@ -693,23 +694,17 @@ describe('Boost, see ADR 0003', () => {
     expect(after.homes.p1.energy).toBe(1);
   });
 
-  it('Energy of a Plus comes after the Action succeeds, only in an Action of its Class', () => {
-    let s = duel();
+  it('a Plus pays nothing for taking part, see ADR 0004', () => {
+    const s = duel();
     s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6C', owner: 'p1', end: 'strong', face: 'front' };
     place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
     const colony = uid(s, 'p1', 'Colony 2C');
     const manage = (starter: string, a: Partial<ActionDecl> = {}) =>
       action({ kind: 'manage', starter, source: '21', destination: '21', participants: [{ card: 'hs' }], manage: [{ op: 'rotate', card: colony }], ...a });
     const cul = toHand(s, 'p1', 'Ship 1C');
-    // the Energy the Hyperstructure gives can't boost the same Action
-    expect(err(s, 'p1', manage(cul, { starterBoost: energy(1) }))).toMatch(/not enough Energy to boost: 1 of 0/);
     const after = ok(s, 'p1', manage(cul));
-    expect(after.homes.p1.energy).toBe(1);
-    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2:+1e = 1c; S1c->Discard, HS6c=>HS5c');
-    // a Production Manage of a Base: no Energy from a Culture card, see [[Plus]] 4
-    const pro = toHand(s, 'p1', 'Ship 1P');
-    s = ok(s, 'p1', manage(pro, { manage: [{ op: 'rotate', card: uid(s, 'p1', 'Base 2P') }] }));
-    expect(s.homes.p1.energy).toBe(0);
+    expect(after.homes.p1.energy).toBe(0);
+    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2 = 1c; S1c->Discard, HS6c=>HS5c');
   });
 
   it('Takeoff carries Energy into Goods within the Star Capacity, a Capacity boost carries more', () => {
@@ -755,7 +750,7 @@ describe('Boost, see ADR 0003', () => {
     expect(err(s, 'p1', { type: 'combatAdd', card: freighter, end: 'strong', use: 'primary', boost: 1 })).toMatch(/boosts by up to its Combat power 0, not 1/);
   });
 
-  it('a won Attack pays the Energy of the Military participants', () => {
+  it('a won Attack pays no Energy of its participants', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
     s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6M', owner: 'p1', end: 'strong', face: 'front' };
@@ -768,7 +763,7 @@ describe('Boost, see ADR 0003', () => {
     s = ok(s, 'p1', { type: 'combatPass' });
     if (s.combat) s = ok(s, 'p1', { type: 'combatSave', cards: [] });
     expect(s.log.at(-1)!.text).toMatch(/A wins/);
-    expect(s.homes.p1.energy).toBe(1);
+    expect(s.homes.p1.energy).toBe(0);
   });
 
   it('reads the old boost of the played games: `+1e` after what a card gives', () => {
@@ -1020,5 +1015,60 @@ describe('more rules', () => {
     s = ok(play(s, 'p2'), 'p2', { type: 'endTurn' });
     // both have Colony 2C at home: Level 2 each, a draw
     expect(s.winner).toEqual({ players: ['p1', 'p2'], path: 'culture' });
+  });
+});
+
+describe('Extract, see ADR 0004', () => {
+  /** a Hand card gives one Ability: the Extract card gives Extract, a `S1p` the Power */
+  const extract = (s: State, a: Partial<ActionDecl> = {}, power = ['Ship 1P']) =>
+    action({
+      kind: 'extract',
+      starter: toHand(s, 'p1', 'Ship 2P'),
+      starterUse: 'secondary',
+      source: '21',
+      destination: '21',
+      participants: power.map((def) => ({ card: toHand(s, 'p1', def), use: 'primary' as const, end: 'strong' as const })),
+      ...a,
+    });
+
+  it('takes Energy from the Deposits of a controlled Star, up to the Power', () => {
+    let s = duel();
+    const ship = toHand(s, 'p1', 'Ship 2P');
+    expect(offeredActions(s, 'p1', [{ card: ship, end: 'strong' }])).toContain('extract');
+    s = ok(s, 'p1', extract(s));
+    expect(s.homes.p1.energy).toBe(1);
+    expect(s.log.at(-1)!.text).toBe('Extract: +1e from W2s@S21w << 1p');
+    expect(s.log.at(-1)!.lines![0]).toBe('Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard');
+    // the World isn't used up: a second Extract takes again, see [[Deposit]] 5
+    s = ok(s, 'p1', extract(s));
+    expect(s.homes.p1.energy).toBe(2);
+  });
+
+  it('a Deposit caps the gain, own Field cards with an Energy Plus add to it', () => {
+    const s = duel();
+    // 2 Power, the World gives up to 1
+    expect(ok(s, 'p1', extract(s, {}, ['Ship 4P'])).homes.p1.energy).toBe(1);
+    s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6C', owner: 'p1', end: 'strong', face: 'front' };
+    place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
+    const after = ok(s, 'p1', extract(s, {}, ['Ship 4P']));
+    expect(after.homes.p1.energy).toBe(2);
+    expect(after.log.at(-1)!.text).toBe('Extract: +2e from W2s@S21w,HS6c@S21s2 << 2p');
+  });
+
+  it('needs Extract, Power, a Deposit of the player and a Star', () => {
+    const s = duel();
+    expect(err(s, 'p1', extract(s, { starterUse: 'primary' }))).toMatch(/Extract needs a participant with Extract/);
+    expect(err(s, 'p1', extract(s, {}, []))).toMatch(/Extract costs 1 P power, the participants give 0/);
+    // the rival's home World works for the rival, see [[World]] 6
+    expect(err(s, 'p1', extract(s, { destination: '00' }))).toMatch(/no Energy Deposit of yours at 00/);
+    expect(err(s, 'p1', extract(s, { destination: spaceAt(s, '21', 1)! }))).toMatch(/no Space holds Asteroids yet/);
+  });
+
+  it('reads the notation it writes', () => {
+    const s = duel();
+    toHand(s, 'p1', 'Ship 2P');
+    toHand(s, 'p1', 'Ship 1P');
+    const after = ok(s, 'p1', readMove(s, 'p1', 'Extract: +1e from W2s@S21w\n    S2p@Hand:Extract + S1p@Hand:1p'));
+    expect(after.homes.p1.energy).toBe(1);
   });
 });

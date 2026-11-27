@@ -107,6 +107,8 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
       return of('Explore');
     case 'recover':
       return of('Recover', true);
+    case 'extract':
+      return of('Extract');
     case 'create':
       if (decl.create?.settler) return x.settler ?? null;
       return type ? of(hubTech(type), true) : null;

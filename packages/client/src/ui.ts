@@ -3,6 +3,7 @@ import {
   type ActionDecl,
   type ActionKind,
   canSettle,
+  cardDef,
   controller,
   type EndName,
   immediateTechs,
@@ -20,6 +21,7 @@ import {
   type SupportUse,
   type Tokens,
   type View,
+  isUnknown,
   validate,
 } from '@8bitgalaxy/engine';
 import { reactive } from 'vue';
@@ -89,6 +91,15 @@ export function where(uid: string): Location | null {
 export const inMyHand = (uid: string) => !!view().homes[seat()]?.hand.includes(uid);
 
 const turnedEnd = (uid: string): EndName => ui.handEnds[uid] ?? 'strong';
+
+/** The use of a Hand card that gives a Technology: a Hand card gives one Ability, see [[Support]] */
+function techUse(uid: string, end: EndName, tech: string): SupportUse | undefined {
+  const c = view().cards[uid];
+  if (!c || isUnknown(c.def)) return undefined;
+  const e = cardDef(c.def)[end];
+  const has = (list: typeof e.primary) => list.some((a) => a.kind === 'tech' && a.tech === tech);
+  return has(e.primary) ? 'primary' : has(e.secondary) ? 'secondary' : undefined;
+}
 
 /** The End a Hand card plays with: as its role in the draft, takeoff or Combat sets it, else as turned */
 export function handEnd(uid: string): EndName {
@@ -302,7 +313,7 @@ export function startAction(kind: ActionKind): void {
     kind,
     starter,
     starterEnd: starter ? turnedEnd(starter) : 'strong',
-    starterUse: 'primary',
+    starterUse: (kind === 'extract' && starter && techUse(starter, turnedEnd(starter), 'Extract')) || 'primary',
     source,
     destination: source,
     participants: [],

@@ -1,6 +1,6 @@
 // A move written in [[Notation]] to an engine Move: `Takeoff: S2m -> S21u1`, see meta/Notation.md Reading.
 // A card is named by what it is and where it lies; where a play leaves a Star open, the first that works is taken.
-import { ACTIONS, energyNote } from './actions';
+import { ACTIONS } from './actions';
 import { boostTo, readBoostItem } from './boost';
 import { card, controller, locate, starTechs } from './board';
 import { hubTech, isUnknown, typeOf } from './cards';
@@ -186,7 +186,7 @@ export function givesFor(state: State, uid: string, end: EndName, use: SupportUs
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech').map((a) => (a as { tech: string }).tech);
-  return ([...techs, amounts(n)].filter(Boolean).join('+') + energyNote(c.abilities)).replace(/^\+/, '');
+  return [...techs, amounts(n)].filter(Boolean).join('+');
 }
 
 /** The boost items of a `:gives` text apart from the rest: `1s+e1s` gives `1s` and a Power boost */
@@ -454,6 +454,13 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     decl.target = { kind: 'card', card: f.uid, reveal: main.arrows[0] === '=>' };
     const star = locate(state, f.uid);
     return withStars(sources(state, player, parts), [star.zone === 'slot' ? star.star : '']);
+  }
+  if (kind === 'extract') {
+    // `Extract: +1e from HW2s@S00w`: the Deposits tell the Destination
+    const dep = main.lists.flat().find((t) => t.t === 'card');
+    if (!dep) throw new NotationError('Extract: the gain and its Deposits, `Extract: +1e from HW2s@S00w`');
+    const loc = locate(state, findCard(state, player, dep, new Set()).uid);
+    return withStars(sources(state, player, parts), [loc.zone === 'slot' || loc.zone === 'world' ? loc.star : '']);
   }
   const outcome = cardsOf(state, player, main.lists[0], new Set());
   const target = outcome[0]?.found.uid;

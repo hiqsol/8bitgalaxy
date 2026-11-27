@@ -143,9 +143,9 @@ scope: core
 42. [[Heritage]]: 8c - Modifier - [[Hyperstructure]] - Player -
     advanced Own [[Damaged]] [[Card]]s count for
     [[GalacticDiaspora|Galactic Diaspora]]
-43. [[Extract]]: 2p - [[Action]] - [[Ship]], [[Colony]] - Player -
-    advanced +[[Goods]]: turns [[Power]] into [[Goods]] at
-    [[Asteroids]]
+43. [[Extract]]: 2ps - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
+    Player - duel +[[Resource]]: turns [[Power]] into a [[Resource]]
+    from the [[Deposit]]s at its [[Destination]]
 44. [[EfficientUpgrade]]: 4p - Modifier - [[Base]] - Player - advanced
     -[[Cost]]: [[Upgrade]] costs 1 less
 45. [[Guard]]: 4p - Modifier - [[Base]] - Player - advanced
@@ -162,8 +162,8 @@ scope: core
     The [[Combat]] winner [[Destroy]]s one rival [[Ship]] that would
     be [[Damaged]] and takes the own copy of it into its [[Discard]]
 50. [[DysonCollector]]: 6p - Modifier - [[Hyperstructure]] - Player -
-    advanced +[[Energy]]: 1 at own [[Restore]], 2 with 3 [[Ready]] own
-    [[Structure]]s in its [[Star]]
+    advanced +[[Deposit]]: 1 more [[Energy]] in its own with 3
+    [[Ready]] own [[Structure]]s in its [[Star]]
 51. [[FieldRepair]]: 6p - Modifier - [[Hero]] - Player - advanced
     -[[Damaged]]: a [[Restore]] can [[Flip]] a [[Damaged]]
     [[Industrial]] [[Card]] face up

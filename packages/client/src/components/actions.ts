@@ -8,6 +8,7 @@ export const ACTION_KINDS: Record<ActionKind, string> = {
   create: 'Create',
   upgrade: 'Upgrade',
   recover: 'Recover',
+  extract: 'Extract',
   manage: 'Manage',
 };
 
@@ -21,5 +22,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
     'Click Factory piles. Actors: destination is the hub Star; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony or Base pile card in its Star, no hub.',
   upgrade: 'Pick the old card (Discard or Field) and click a Factory pile with the new one. Needs Upgrade and the hub.',
   recover: 'Pick a Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level. A rival card becomes yours: a Structure in place, an Actor into your History.',
+  extract:
+    'Pick the Star of the Deposits: your Homeworld, or a Star you control with a card that prints +e. Needs Extract and Power of its Class: each 1 takes 1 Energy, up to the Deposits.',
   manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each; a rival card needs Hijack and costs its Level.",
 };
