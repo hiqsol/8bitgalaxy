@@ -142,7 +142,8 @@ export type ActionKind =
   | 'create'
   | 'upgrade'
   | 'recover'
-  | 'extract';
+  | 'extract'
+  | 'recycle';
 
 /** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
 export type BoostTo = 'power' | 'range' | 'capacity';
@@ -204,6 +205,8 @@ export interface ActionDecl {
   upgrade?: { old: string; pile: number; oldTo?: number };
   /** recover: the Damaged card */
   recover?: { card: string };
+  /** recycle: the card that turns into Goods, the Factory pile an own card goes to */
+  recycle?: { card: string; to?: number };
   manage?: ManageOp[];
 }
 

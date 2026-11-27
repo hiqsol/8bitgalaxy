@@ -1072,3 +1072,83 @@ describe('Extract, see ADR 0004', () => {
     expect(after.homes.p1.energy).toBe(1);
   });
 });
+
+describe('Recycle, see ADR 0004', () => {
+  /** a Hand card gives one Ability: `H2s` gives Recycle, a `S1s` the Power */
+  const recycle = (s: State, card: string, a: Partial<ActionDecl> = {}, power = ['Ship 1S']) =>
+    action({
+      kind: 'recycle',
+      starter: toHand(s, 'p1', 'Hero 2S'),
+      starterUse: 'secondary',
+      source: '21',
+      destination: '21',
+      participants: power.map((def) => ({ card: toHand(s, 'p1', def), use: 'primary' as const, end: 'strong' as const })),
+      recycle: { card },
+      ...a,
+    });
+
+  it('turns a Field card into Goods for its Level in Power, the card is Destroyed', () => {
+    let s = duel();
+    const tool = toSlot(s, 'p1', 'Tool 1M', '21');
+    expect(offeredActions(s, 'p1', [{ card: toHand(s, 'p1', 'Hero 2S'), end: 'strong' }])).toContain('recycle');
+    s = ok(s, 'p1', recycle(s, tool));
+    expect(s.stars['21'].goods).toBe(1);
+    // a Tool has no Factory pile of its own: the first, see [[Destroy]] 1.1
+    expect(locate(s, tool)).toMatchObject({ zone: 'factory', player: 'p1', pile: 0 });
+    expect(s.log.at(-1)!.text).toBe('Recycle: T1m@S21u1 => 1g@S21, T1m->Fac1 << 1s');
+    expect(s.log.at(-1)!.lines![0]).toBe('Hand[H2s:Recycle + S1s:1s] = 1s; H2s,S1s->Discard');
+  });
+
+  it('costs the Level, the Goods stay within the Star Capacity', () => {
+    const s = duel();
+    const base = uid(s, 'p1', 'Base 2P');
+    expect(err(s, 'p1', recycle(s, base))).toMatch(/Recycle costs 2 S power, the participants give 1/);
+    expect(actionNeed(s, 'p1', (recycle(s, base) as { action: ActionDecl }).action)).toEqual({ klass: 'S', cost: 2 });
+    // the Star Capacity is 4, 2 once the Base is gone: 2 Goods fit
+    s.stars['21'].goods = 1;
+    const after = ok(s, 'p1', recycle(s, base, {}, ['Ship 4S']));
+    expect(after.stars['21'].goods).toBe(2);
+    expect(after.log.at(-1)!.text).toBe('Recycle: B2p@S21s5 => 1g@S21, B2p->Fac3 << 2s');
+  });
+
+  it('takes a wreck for its Weak End, a rival wreck only in a Star the player controls', () => {
+    const s = duel();
+    const own = toSlot(s, 'p1', 'Ship 2M', '21');
+    s.cards[own].face = 'damaged';
+    expect(ok(s, 'p1', recycle(s, own)).stars['21'].goods).toBe(1);
+    const rival = toSlot(s, 'p2', 'Ship 2M', '21');
+    s.cards[rival].face = 'damaged';
+    const after = ok(s, 'p1', recycle(s, rival));
+    expect(locate(after, rival)).toMatchObject({ zone: 'factory', player: 'p2' });
+    const far = toSlot(s, 'p2', 'Ship 1M', '00');
+    s.cards[far].face = 'damaged';
+    expect(err(s, 'p1', recycle(s, far, { destination: '00' }))).toMatch(/a rival wreck in 00, a Star you don't control/);
+  });
+
+  it('refuses a World, a participant, a Hidden or rival card and an Action of no Recycle', () => {
+    const s = duel();
+    expect(err(s, 'p1', recycle(s, s.stars['21'].world!))).toMatch(/Recycle a card on the Field, not a World/);
+    const hand = toHand(s, 'p1', 'Tool 1S');
+    expect(err(s, 'p1', recycle(s, hand))).toMatch(/Recycle a card on the Field/);
+    const ship = toSlot(s, 'p1', 'Ship 1S', '21');
+    const starter = toHand(s, 'p1', 'Hero 2S');
+    const self = action({ kind: 'recycle', starter, starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: ship }], recycle: { card: ship } });
+    expect(err(s, 'p1', self)).toMatch(/takes part in the Recycle, it can't be recycled/);
+    s.cards[ship].face = 'hidden';
+    expect(err(s, 'p1', recycle(s, ship, {}, ['Ship 4S']))).toMatch(/Hidden: Recycle a face up card/);
+    expect(err(s, 'p1', recycle(s, uid(s, 'p2', 'Colony 2C'), { destination: '00' }))).toMatch(/isn't yours to Recycle/);
+    const tool = toSlot(s, 'p1', 'Tool 1M', '21');
+    expect(err(s, 'p1', recycle(s, tool, { starterUse: 'primary' }))).toMatch(/Recycle needs a participant with Recycle/);
+    expect(err(s, 'p1', recycle(s, tool, { destination: '00' }))).toMatch(/direct Recycle to the card's Star/);
+  });
+
+  it('reads the notation it writes, the Factory pile too', () => {
+    const s = duel();
+    const tool = toSlot(s, 'p1', 'Tool 1M', '21');
+    toHand(s, 'p1', 'Hero 2S');
+    toHand(s, 'p1', 'Ship 1S');
+    const after = ok(s, 'p1', readMove(s, 'p1', 'Recycle: T1m@S21u1 => 1g@S21, T1m->Fac2\n    H2s@Hand:Recycle + S1s@Hand:1s'));
+    expect(after.stars['21'].goods).toBe(1);
+    expect(locate(after, tool)).toMatchObject({ zone: 'factory', pile: 1 });
+  });
+});

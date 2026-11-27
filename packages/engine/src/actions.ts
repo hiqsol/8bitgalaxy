@@ -16,9 +16,9 @@ import {
   starOf,
   starTechs,
 } from './board';
-import { boostLetter, boostNote, builds, checkTokens, spendTokens, tokensOf } from './boost';
-import { carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
-import { startCombat } from './combat';
+import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
+import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
+import { destroy, startCombat } from './combat';
 import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, tileNote, tileSpec } from './notation';
@@ -37,6 +37,7 @@ export const ACTIONS = {
   upgrade: 'Upgrade',
   recover: 'Recover',
   extract: 'Extract',
+  recycle: 'Recycle',
 } as const;
 
 export { HANDLES };
@@ -83,6 +84,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     upgrade: hub && techs.has('Upgrade'),
     recover: hub && techs.has('Recover'),
     extract: techs.has('Extract'),
+    recycle: techs.has('Recycle'),
     manage: Object.values(power).some((n) => n > 0),
   };
   if (!others) return tools ? ['move'] : [];
@@ -166,6 +168,7 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   upgrade: resolveUpgrade,
   recover: resolveRecover,
   extract: resolveExtract,
+  recycle: resolveRecycle,
   manage: resolveManage,
 };
 
@@ -675,6 +678,63 @@ function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const gain = Math.min(pool.power[klass], total);
   const from = deposits.map((d) => noteAt(state, d.uid, player)).join(',');
   return { keep: new Set(), outcome: lit(`+${gain}e from ${from}`), req: withRange(state, pool, decl, rules, `${gain}${klass.toLowerCase()}`), energy: gain };
+}
+
+// --- Recycle
+
+/** The Level a card converts to Goods by [[Recycle]]: its current End, a wreck's Weak End, see [[Recycle]] 5 */
+export function recycleLevel(state: State, uid: string): number {
+  const c = card(state, uid);
+  return endOf(c, c.face === 'damaged' ? 'weak' : c.end).level;
+}
+
+/**
+ * Why the player can't [[Recycle]] the card, undefined when it can, see [[Recycle]] 2: a face up card
+ * it controls on the Field, not a World, its own wreck, a rival wreck in a Star it controls
+ */
+export function recycleRefusal(state: State, player: PlayerId, uid: string): string | undefined {
+  if (!state.cards[uid]) return 'select the card to Recycle';
+  const loc = locate(state, uid);
+  if (loc.zone !== 'slot') return 'Recycle a card on the Field, not a World';
+  const c = card(state, uid);
+  const name = publicName(state, uid);
+  if (c.face === 'damaged') return c.owner === player || controller(state, loc.star) === player ? undefined : `${name} is a rival wreck in ${loc.star}, a Star you don't control`;
+  if (c.face !== 'front') return `${name} is Hidden: Recycle a face up card`;
+  if (cardController(state, uid) !== player) return `${name} isn't yours to Recycle`;
+  return undefined;
+}
+
+/** The Goods a [[Recycle]] of the card adds to its Star: its Level, up to the Star Capacity left once it is Destroyed, see [[Recycle]] 5.3 */
+export function recycleGoods(state: State, uid: string): number {
+  const c = card(state, uid);
+  const star = starOf(state, uid);
+  if (!star) return 0;
+  const own = isStructure(c) && c.face !== 'damaged' ? capacityOf(c) : 0;
+  return Math.max(0, Math.min(recycleLevel(state, uid), starCapacity(state, star) - own - goodsAt(state, star)));
+}
+
+/** [[Recycle]]: the card's Level in Power converts into as many Goods in its Star, the card is Destroyed */
+function resolveRecycle(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  const uid = decl.recycle?.card ?? '';
+  check(hasTech(pool, 'Recycle'), 'Recycle needs a participant with Recycle');
+  const refusal = recycleRefusal(state, player, uid);
+  check(!refusal, refusal!);
+  check(starOf(state, uid) === decl.destination, "direct Recycle to the card's Star");
+  check(!pool.contributions.some((c) => c.card === uid), `${publicName(state, uid)} takes part in the Recycle, it can't be recycled`);
+  const klass = pool.klass;
+  check(klass === 'P' || klass === 'S', 'Recycle is a Production or Science Action');
+  const level = recycleLevel(state, uid);
+  requirePower(pool, klass, level, 'Recycle');
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, decl.destination, rules);
+  const req = withRange(state, pool, decl, rules, buildReq(pool, level));
+  const gain = recycleGoods(state, uid);
+  const before = noteAt(state, uid, player);
+  const bare = bareNote(state, uid, player);
+  // an own card goes to the pile the player picks, a rival's to its own pile, see [[Destroy]] 1.1
+  const to = destroy(state, uid, player, card(state, uid).owner === player ? decl.recycle?.to : undefined);
+  if (gain) state.stars[decl.destination].goods = goodsAt(state, decl.destination) + gain;
+  return { keep: new Set(), outcome: lit(`${before} => ${gain}g@S${decl.destination}, ${bare}->${to}`), req };
 }
 
 // --- Manage

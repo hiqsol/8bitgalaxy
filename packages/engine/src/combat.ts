@@ -334,9 +334,11 @@ export function damage(state: State, uid: string): string | null {
 }
 
 /** [[Destroyed]]: to the top of the faction's Factory pile of its Type, the pile as the line of `line` writes it */
-export function destroy(state: State, uid: string, line: PlayerId): string {
+export function destroy(state: State, uid: string, line: PlayerId, to?: number): string {
   const c = card(state, uid);
-  const pile = state.homes[c.owner].factory.findIndex((p) => p.type === typeOf(c));
+  // on a Factory pile of the player's choice, by default its type's; a Tool has none, the first, see [[Destroy]] 1.1
+  const piles = state.homes[c.owner].factory;
+  const pile = to !== undefined && piles[to] ? to : Math.max(0, piles.findIndex((p) => p.type === typeOf(c)));
   moveCard(state, uid, { zone: 'factory', player: c.owner, pile });
   c.face = 'front';
   c.end = 'strong';

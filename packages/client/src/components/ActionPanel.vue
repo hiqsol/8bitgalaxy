@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, distance, type EndName, energyDeposits, prepareAction, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, distance, type EndName, energyDeposits, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse, typeOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, takeCube, tintOf, tokensOn } from '../cubes';
 import { cardName, ENDS, KLASS_NAMES, USES, useText } from '../format';
@@ -154,6 +154,7 @@ const KIND_TITLES: Partial<Record<string, string>> = {
   upgrade: 'Upgrade',
   recover: 'Recover',
   extract: 'Deposits',
+  recycle: 'Recycle',
   manage: 'Operations',
 };
 
@@ -161,6 +162,26 @@ const KIND_TITLES: Partial<Record<string, string>> = {
 const deposits = computed(() => energyDeposits(view.value, seat.value, d.value.destination));
 const depositTotal = computed(() => deposits.value.reduce((n, x) => n + x.n, 0));
 const gain = computed(() => Math.min(depositTotal.value, pool.value && klass.value ? pool.value.power[klass.value] : 0));
+
+/** The recycled card: why it can't be, its Level, the Goods it leaves in its Star, see [[Recycle]] 5 */
+const recycled = computed(() => {
+  const uid = d.value.recycle?.card;
+  if (!uid || !view.value.cards[uid]) return null;
+  const refusal = recycleRefusal(view.value, seat.value, uid);
+  const star = where(uid)?.zone === 'slot' ? (where(uid) as { star: string }).star : '';
+  const own = view.value.cards[uid].owner === seat.value;
+  return { uid, refusal, star, own, level: refusal ? 0 : recycleLevel(view.value, uid), goods: refusal ? 0 : recycleGoods(view.value, uid) };
+});
+/** The Factory pile an own recycled card goes to, by default its type's, the first for a Tool, see [[Destroy]] 1.1 */
+const recycleTo = computed(() => {
+  const r = recycled.value;
+  const piles = view.value.homes[seat.value].factory;
+  if (!r || r.refusal) return 0;
+  return d.value.recycle?.to ?? Math.max(0, piles.findIndex((p) => p.type === typeOf(view.value.cards[r.uid])));
+});
+function setRecycleTo(e: Event) {
+  if (d.value.recycle) d.value.recycle.to = Number((e.target as HTMLSelectElement).value);
+}
 </script>
 
 <template>
@@ -287,6 +308,21 @@ const gain = computed(() => Math.min(depositTotal.value, pool.value && klass.val
           <span v-if="!deposits.length" class="muted">no Energy Deposit of yours at the Destination</span>
         </div>
         <div v-if="deposits.length" class="field-row">⚡ +{{ gain }} of {{ depositTotal }}</div>
+      </template>
+
+      <template v-if="d.kind === 'recycle'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'recycle' }" @click="ui.pick = 'recycle'">pick</button>
+          <span>{{ recycled ? name(recycled.uid) : 'a card on the Field, a wreck' }}</span>
+          <select v-if="recycled?.own && !recycled.refusal" :value="recycleTo" title="the Factory pile it goes to" @change="setRecycleTo">
+            <option v-for="(p, i) in view.homes[seat].factory" :key="i" :value="i">→ Factory {{ p.type }}</option>
+          </select>
+        </div>
+        <div v-if="recycled?.refusal" class="field-row error">{{ recycled.refusal }}</div>
+        <div v-else-if="recycled" class="field-row">
+          <CubePile v-if="recycled.goods" :n="recycled.goods" :tint="tintOf(recycled.star)" /> +{{ recycled.goods }} of {{ recycled.level }} at S{{ recycled.star }}
+          <span v-if="recycled.goods < recycled.level" class="muted">the Star Capacity holds no more</span>
+        </div>
       </template>
 
       <template v-if="d.kind === 'manage'">

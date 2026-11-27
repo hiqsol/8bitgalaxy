@@ -54,12 +54,25 @@ scope: meta
 5. **Receive** goes: no Action exists only to pay Pluses
 6. Recycle, Debt, Export and Trade stay: they convert, they don't
    pay income
+7. **Recycle** costs and goes `duel`, I:104 and I:117:
+	1. Cost: Power of the Action's Class equal to the Level of the
+	   card, as Recover; the Goods equal that Level, so it converts
+	   Power into Goods and thins the Deck, nothing is free
+	2. Targets: a face up own Field card, not a World and not a
+	   participant; an own wreck; a rival wreck in a Star the player
+	   controls; never a Hand card
+	3. A wreck's Level is its Weak End, as its Size, Damaged#8
+	4. Goods go to the card's Star within its Star Capacity after the
+	   Destroy, the excess is lost; the card is still Destroyed
+	5. Scope `duel`: the duel Deck carries it on `H2s` and `B2s`
 
 ### Notation
 
 1. Extract writes the gain, then the Deposits it takes from:
    `Extract: +1e from HW2s@S00w << 1p`
-2. A participant no longer writes the Energy it gives: no `+1e` on
+2. Recycle writes the card, the Goods, then where the card goes:
+   `Recycle: T1m@S21u1 => 1g@S21, T1m->Fac1 << 1s`
+3. A participant no longer writes the Energy it gives: no `+1e` on
    `HW2s@S00w`; the reader still takes an old `+1e` as given, not as
    a boost
 
@@ -75,13 +88,20 @@ scope: meta
    Asteroids yet, an Extract to a Space is refused
 5. The gain is the Power of the Action's Class, up to the Deposits;
    it needs 1 Power and a Deposit
-6. Extract and Asteroids leave their ASSUMPTION, Dyson Collector waits
+6. `recycle` is an Action kind: offered with a Recycle participant,
+   the Action's Class from the End that gives Recycle, Production or
+   Science; the destroyed card goes to a Factory pile the player
+   picks, by default its type's, the first for a Tool that has none;
+   a rival wreck to its owner's pile of its type
+7. Extract and Asteroids leave their ASSUMPTION, Dyson Collector waits
    for Hyperstructures
 
 ### Client
 
 1. Extract in the Action menu, its Destination picked on the Field
 2. The panel shows the Deposits and the gain: `⚡ +1 of 1`
+3. Recycle in the Action menu, its card picked on the Field; the
+   panel shows the card, its cost and the Goods: `▣ +2 of 2 at S21`
 
 ## Alternatives
 
@@ -114,3 +134,5 @@ scope: meta
 6. Receive goes, BasicAction#2 drops it
 7. Duel note 4: the Homeworld is an Energy Deposit
 8. `meta/Notation.md` example 13.1, Backlog I:102 and I:109
+9. Recycle: targets, cost, Goods within the Star Capacity, scope
+   `duel`; Technology#56, Backlog I:104, Notation example 14.1

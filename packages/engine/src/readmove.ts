@@ -512,6 +512,14 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     if (targetLoc.zone === 'slot') return withStars([...hubStars(state, player, hub), ...stars], [targetLoc.star]);
     return withStars(sources(state, player, parts), [...hubStars(state, player, hub), ...stars]);
   }
+  if (kind === 'recycle') {
+    // `Recycle: T1m@S21u1 => 1g@S21, T1m->Fac1`: the card tells the Destination
+    if (targetLoc.zone !== 'slot') throw new NotationError('Recycle: a card on the Field, `T1m@S21u1 => 1g@S21, T1m->Fac1`');
+    const back = cs[1]?.lists[1]?.[0];
+    const to = back?.t === 'place' ? /^Fac(\d+)$/.exec(back.place) : null;
+    decl.recycle = { card: target, ...(to ? { to: Number(to[1]) - 1 } : {}) };
+    return withStars(sources(state, player, parts), [targetLoc.star]);
+  }
   if (kind === 'recover') {
     if (targetLoc.zone !== 'slot') throw new NotationError('Recover: a Damaged card on the Field');
     decl.recover = { card: target };

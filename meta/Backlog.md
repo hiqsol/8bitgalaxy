@@ -125,9 +125,10 @@ games.
   (RG4-4), the [[Hub]] a participant or only the [[Destination]]
   (RG4-11), several [[Card]]s between [[Laboratory]] piles in one
   [[Action]] (RG5-9), not with a move to the [[Factory]] (RG5-11).
-- [ ] **I:104. Recycle**: no [[Cost]] is named, ruled free (RG4-5), so
-  B recycled 9 [[Card]]s to a fixed [[Hand]]; only a [[Field]]
-  [[Card]] (RG4-10).
+- [ ] **I:104. Recycle**: no [[Cost]] was named, ruled free (RG4-5),
+  so B recycled 9 [[Card]]s to a fixed [[Hand]]; only a [[Field]]
+  [[Card]] (RG4-10). ADR 0004 costs it the [[Card]]'s [[Level]] in
+  [[Power]], see [[Recycle#4]].
 - [ ] **I:105. Takeoffs per Turn**: [[Takeoff#1]] "plays ONE [[Unit]]
   [[Card]]", ruled one [[Card]] each, any number (RG5-6).
 - [ ] **I:106. Energy over the Hand limit** inside an [[Action]]:

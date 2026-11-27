@@ -32,7 +32,7 @@ import { PP } from './look';
 import { game, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
-export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'old' | 'rotate' | 'shift';
+export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift';
 
 export const ui = reactive({
   /** card shown in the inspector */
@@ -99,6 +99,21 @@ function techUse(uid: string, end: EndName, tech: string): SupportUse | undefine
   const e = cardDef(c.def)[end];
   const has = (list: typeof e.primary) => list.some((a) => a.kind === 'tech' && a.tech === tech);
   return has(e.primary) ? 'primary' : has(e.secondary) ? 'secondary' : undefined;
+}
+
+/** The Technology an Action kind needs a participant to give: a Hand starter gives it, not its Power */
+const KIND_TECH: Partial<Record<ActionKind, string>> = { extract: 'Extract', recycle: 'Recycle' };
+
+/** The use a Hand starter plays with: the one that gives the Action's Technology, else its primary */
+const starterUseFor = (kind: ActionKind, uid: string, end: EndName): SupportUse =>
+  (KIND_TECH[kind] && uid && techUse(uid, end, KIND_TECH[kind]!)) || 'primary';
+
+/** The card a Recycle turns into Goods: it doesn't take part, see [[Recycle]] 2 */
+function setRecycled(uid: string): void {
+  const d = ui.draft!;
+  d.recycle = { card: uid, to: d.recycle?.to };
+  d.participants = d.participants.filter((p) => p.card !== uid);
+  d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
 }
 
 /** The End a Hand card plays with: as its role in the draft, takeoff or Combat sets it, else as turned */
@@ -263,7 +278,7 @@ export async function combatAdd(): Promise<void> {
 
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
 function picks(kind: ActionKind): Pick[] {
-  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], manage: ['rotate', 'shift'] };
+  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'] };
   return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
 }
 
@@ -313,7 +328,7 @@ export function startAction(kind: ActionKind): void {
     kind,
     starter,
     starterEnd: starter ? turnedEnd(starter) : 'strong',
-    starterUse: (kind === 'extract' && starter && techUse(starter, turnedEnd(starter), 'Extract')) || 'primary',
+    starterUse: starterUseFor(kind, starter, turnedEnd(starter)),
     source,
     destination: source,
     participants: [],
@@ -326,7 +341,7 @@ export function startAction(kind: ActionKind): void {
   // a selected Ship with Settle makes the Create a Settle into its Star
   const settler = kind === 'create' ? picked.find((uid) => canSettle(v, seat(), uid)) : undefined;
   if (settler) setSettler(settler);
-  ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : 'participant';
+  ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : 'participant';
 }
 
 /** Create by [[Settle]] of the Ship, or at a Hub without it */
@@ -354,6 +369,11 @@ function toggleParticipant(uid: string): void {
     toggle(d.cargo, uid);
     return;
   }
+  // a Field Tool or a wreck in a Recycle is what turns into Goods, until one is picked
+  if (d.kind === 'recycle' && !d.recycle && (fieldTool(uid) || view().cards[uid]?.face === 'damaged')) {
+    setRecycled(uid);
+    return;
+  }
   const i = d.participants.findIndex((p) => p.card === uid);
   if (i >= 0) {
     d.participants.splice(i, 1);
@@ -362,6 +382,7 @@ function toggleParticipant(uid: string): void {
   if (!d.starter && canStart(uid)) {
     d.starter = uid;
     d.starterEnd = turnedEnd(uid);
+    if (inMyHand(uid)) d.starterUse = starterUseFor(d.kind, uid, d.starterEnd);
     const loc = where(uid);
     if (loc?.zone === 'slot') d.source = loc.star;
     return;
@@ -429,6 +450,10 @@ export function clickCard(uid: string): void {
       case 'recover':
         d.recover = { card: uid };
         d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
+        ui.pick = 'participant';
+        return;
+      case 'recycle':
+        setRecycled(uid);
         ui.pick = 'participant';
         return;
       case 'old': {
@@ -564,7 +589,7 @@ export function cardMarks(uid: string): string[] {
     if (d.participants.some((p) => p.card === uid)) m.push('participant');
     if (d.cargo?.includes(uid)) m.push('cargo');
     const t = d.target;
-    if ((t?.kind === 'card' && t.card === uid) || d.recover?.card === uid || d.upgrade?.old === uid) m.push('target');
+    if ((t?.kind === 'card' && t.card === uid) || d.recover?.card === uid || d.recycle?.card === uid || d.upgrade?.old === uid) m.push('target');
     if (d.manage?.some((o) => 'card' in o && o.card === uid) || ui.shiftCard === uid) m.push('target');
   }
   if (ui.mode === 'takeoff' && ui.takeoff.card === uid) m.push('starter');

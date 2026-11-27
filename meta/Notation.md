@@ -286,6 +286,13 @@ there [[Boost]] the [[Capacity]]:
      Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard
 ```
 
+[[Recycle]] of a [[Tool]], its [[Level]] turns into [[Goods]] in its
+[[Star]], the [[Tool]] goes to a [[Factory]] pile:
+```text
+14.1 A Recycle: T1m@S00u1 => 1g@S00, T1m->Fac1 << 1s
+     Hand[H2s:Recycle + S1s:1s] = 1s; H2s,S1s->Discard
+```
+
 ## Combat
 
 1. An [[Attack]] names the direct [[Participants]] of both sides, in

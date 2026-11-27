@@ -179,8 +179,8 @@ scope: core
     Immediate: looks at the top 3 [[Card]]s of the [[Reserve]], puts
     them back in any order
 56. [[Recycle]]: 2s 4p - [[Action]] - [[Hero]], [[Base]] - Player -
-    advanced Converts a [[Card]] to [[Goods]], the [[Card]] is
-    Destroyed
+    duel Converts a [[Card]] to [[Goods]] for its [[Level]] in
+    [[Power]], the [[Card]] is Destroyed
 57. [[Exhaust]]: 4s - Modifier - [[Ship]] - Player - advanced
     Overloads a [[Card]]: all its [[Ability|Abilities]] as a
     [[Supporter]], then it is Destroyed or [[Damaged]]
