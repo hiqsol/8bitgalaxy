@@ -55,10 +55,7 @@ const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
   { row: 'structures', at: STAR_STRUCTURES, dir: 'LeftToRight', name: 'Base' },
 ];
 
-const starTitle = (s: Star) => {
-  const size = s.def.units + s.def.structures;
-  return s.revealed ? `Star ${s.id}: ${s.def.name}` : `Star ${s.id}: hidden, size ${size}, Explore cost ${size + s.def.extraCost}`;
-};
+const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : s.world ? 'World' : 'Wild'}, ${s.def.units}+${s.def.structures}`;
 const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hidden'}, length ${sp.length}, cost ${sp.cost}`;
 </script>
 
@@ -83,29 +80,27 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hid
       >
         <div class="pentagon"><span /><div class="Type">{{ t.sp.length }}</div></div>
       </div>
-      <template v-if="star.revealed">
-        <div v-for="r in ROWS" :key="r.row" class="Slots" :class="r.dir" :style="px(r.at)">
-          <div class="Name"><div class="Value">{{ r.name }}</div></div>
-          <div
-            v-for="(uid, i) in star[r.row]"
-            :key="i"
-            class="Slot droppable"
-            :class="[r.dir, { 'pp-picked': slotPicked(star.id, r.row, i) }]"
-            :style="px({ x: 0, y: i })"
-            :data-star="star.id"
-            :data-row="r.row"
-            :data-index="i"
-            @click.stop="clickSlot(star.id, r.row, i)"
-          >
-            <PPCard v-if="uid" :uid="uid" />
-          </div>
+      <div v-for="r in ROWS" :key="r.row" class="Slots" :class="r.dir" :style="px(r.at)">
+        <div class="Name"><div class="Value">{{ r.name }}</div></div>
+        <div
+          v-for="(uid, i) in star[r.row]"
+          :key="i"
+          class="Slot droppable"
+          :class="[r.dir, { 'pp-picked': slotPicked(star.id, r.row, i) }]"
+          :style="px({ x: 0, y: i })"
+          :data-star="star.id"
+          :data-row="r.row"
+          :data-index="i"
+          @click.stop="clickSlot(star.id, r.row, i)"
+        >
+          <PPCard v-if="uid" :uid="uid" />
         </div>
-        <div v-if="star.world" class="Slots LeftToRight pp-world" :style="px(STAR_WORLD)">
-          <div class="Slot LeftToRight" :data-star="star.id" data-row="world">
-            <PPCard :uid="star.world" />
-          </div>
+      </div>
+      <div v-if="star.world" class="Slots LeftToRight pp-world" :style="px(STAR_WORLD)">
+        <div class="Slot LeftToRight" :data-star="star.id" data-row="world">
+          <PPCard :uid="star.world" />
         </div>
-      </template>
+      </div>
     </div>
   </div>
 </template>

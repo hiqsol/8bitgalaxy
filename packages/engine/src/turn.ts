@@ -130,10 +130,9 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   const candidates = restorable(state, player);
   if (restore) check(candidates.includes(restore), 'restore a Depleted Structure you control');
   const restored = restore ?? candidates.sort((a, b) => endOf(card(state, b), 'strong').level - endOf(card(state, a), 'strong').level)[0];
-  // Income: Star and [[World]] Abilities that give Energy, see SimplificationReview S21 a, [[World]] 6
+  // Income: [[World]] Abilities that give Energy, see [[World]] 6
   for (const star of Object.values(state.stars)) {
-    if (!star.revealed || controller(state, star.id) !== player) continue;
-    if (star.def.ability?.kind === 'energy') home.energy += star.def.ability.n;
+    if (controller(state, star.id) !== player) continue;
     if (star.world) home.energy += energyOf(endOf(card(state, star.world)).primary);
   }
   // Check: the Goal, see [[Turn]] 4

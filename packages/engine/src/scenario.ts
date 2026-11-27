@@ -1,4 +1,4 @@
-// First duel [[Scenario]]: field, Star deck and [[StartDraw]].
+// First duel [[Scenario]]: field, Star Slots and [[StartDraw]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
 import type { CardDef, CardType, StarDef } from './types';
 
@@ -20,13 +20,15 @@ export const VOIDS: Record<string, number[]> = {
 /** First duel Spaces have length 1, see [[Scenario]] 3.4. ASSUMPTION: Explore Cost = length */
 export const SPACE = { length: 1, cost: 1 };
 
-/** Home Star: 10 Slots, 5+5, its [[World]] gives the [[Energy]] */
-export const HOME_STAR: StarDef = {
-  name: 'Home',
-  klass: 'C',
-  units: 5,
-  structures: 5,
-  extraCost: 0,
+/** Slots of each Star, Unit+Structure, see [[Duel]] 4: Stars are open tiles, see [[Wild]] */
+export const STAR_SLOTS: Record<string, StarDef> = {
+  '00': { units: 5, structures: 5 },
+  '01': { units: 3, structures: 5 },
+  '10': { units: 5, structures: 3 },
+  '11': { units: 5, structures: 5 },
+  '12': { units: 5, structures: 3 },
+  '20': { units: 3, structures: 5 },
+  '21': { units: 5, structures: 5 },
 };
 
 /** Owner of the cards of no [[Faction]]: the [[World]]s */
@@ -44,18 +46,6 @@ export const HOME_WORLD: CardDef = {
   prerequisites: [],
   culturePoints: 0,
 };
-
-/**
- * Star deck, see RulesReview P36 i, Guidance G3.
- * ASSUMPTION: every Star has Size 4, 2+2; Class of Energy, Defense and Shipyard Stars.
- */
-export const STAR_DECK: StarDef[] = [
-  { name: 'Energy', klass: 'P', units: 2, structures: 2, extraCost: 1, ability: { kind: 'energy', n: 1 } },
-  { name: 'Military', klass: 'M', units: 2, structures: 2, extraCost: 2, ability: { kind: 'power', n: 1 } },
-  { name: 'Science', klass: 'S', units: 2, structures: 2, extraCost: 2, ability: { kind: 'power', n: 1 } },
-  { name: 'Defense', klass: 'C', units: 2, structures: 2, extraCost: 2, ability: { kind: 'defense', n: 1 } },
-  { name: 'Shipyard', klass: 'P', units: 2, structures: 2, extraCost: 3, ability: { kind: 'tech', tech: 'Shipyard' } },
-];
 
 /** **Starting cards** of [[Deck]]: Ships 1/0, one per Class */
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];

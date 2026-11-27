@@ -5,7 +5,7 @@ import { playerMarks } from './notation';
 import { lit, record } from './record';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
-import { FIELD_ROWS, GALAXY, HOME_STAR, HOME_STARS, HOME_WORLD, SPACE, STAR_DECK, START, VOIDS } from './scenario';
+import { FIELD_ROWS, GALAXY, HOME_STARS, HOME_WORLD, SPACE, STAR_SLOTS, START, VOIDS } from './scenario';
 import { drawCards } from './turn';
 import { CARD_TYPES, type Card, type Home, type PlayerId, type State } from './types';
 
@@ -51,17 +51,15 @@ export function createGame(options: GameOptions): State {
 }
 
 function setupField(state: State): void {
-  const deck = shuffle(state, [...STAR_DECK]);
   FIELD_ROWS.forEach((ids, row) =>
     ids.forEach((id, col) => {
       const home = HOME_STARS.indexOf(id);
-      const def = home >= 0 ? HOME_STAR : deck.pop()!;
+      const def = STAR_SLOTS[id];
       state.stars[id] = {
         id,
         row,
         col,
         home: home >= 0 ? `p${home + 1}` : undefined,
-        revealed: home >= 0,
         def,
         units: Array(def.units).fill(null),
         structures: Array(def.structures).fill(null),

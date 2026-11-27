@@ -84,16 +84,10 @@ export function render(v: View): string {
 
   out.push('', `## Field: a card of the rival is ${mark(rival)}.S2m, a Hidden card shows its Back, Slots count from 1`);
   for (const s of Object.values(v.stars).sort((a, b) => a.id.localeCompare(b.id))) {
-    if (!s.revealed) {
-      out.push(`S${s.id}: hidden Star, Size ${s.def.units}, Explore cost ${s.def.units + s.def.extraCost}`);
-      continue;
-    }
-    const ab = s.def.ability;
-    const abText = !ab ? 'no Ability' : ab.kind === 'tech' ? ab.tech : `${ab.kind} +${ab.n}`;
     const ctl = controller(v, s.id);
     const row = (r: 'units' | 'structures') => s[r].map((uid, i) => at(uid, uid ? `${r[0]}${i + 1}` : undefined)).join('  ');
     out.push(
-      `S${s.id}: ${s.def.name} (${s.def.klass.toLowerCase()}, ${abText})${s.home ? `, home of ${mark(s.home)}` : ''}, control ${ctl ? mark(ctl) : 'none'}` +
+      `S${s.id}: ${s.world ? 'World' : 'Wild'} ${s.def.units}+${s.def.structures}${s.home ? `, home of ${mark(s.home)}` : ''}, control ${ctl ? mark(ctl) : 'none'}` +
         `\n    u: ${row('units')}\n    s: ${row('structures')}` +
         (s.world ? `\n    w: ${at(s.world, 'w')}` : ''),
     );

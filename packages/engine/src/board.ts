@@ -1,7 +1,7 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
 import { endOf, isActor, isUnit, techsOf } from './cards';
 import { check } from './errors';
-import type { Card, Klass, Location, LogEntry, PlayerId, Row, Star, State } from './types';
+import type { Card, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
 export function card(state: State, uid: string): Card {
   const c = state.cards[uid];
@@ -158,11 +158,9 @@ export function pinsFor(state: State, player: PlayerId): Set<string> {
   return pins;
 }
 
-/** Technologies the cards up in a Star give to the Star's controller, Star Ability included */
+/** Technologies the cards up in a Star give to the Star's controller */
 export function starTechs(state: State, star: string, player: PlayerId): string[] {
-  const s = state.stars[star];
   const techs: string[] = [];
-  if (s.revealed && s.def.ability?.kind === 'tech' && controller(state, star) === player) techs.push(s.def.ability.tech);
   for (const c of cardsIn(state, star)) {
     if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
     const e = endOf(c);
@@ -170,13 +168,6 @@ export function starTechs(state: State, star: string, player: PlayerId): string[
     if (!isOverlapped(state, c.uid)) techs.push(...techsOf(e.secondary));
   }
   return techs;
-}
-
-/** Star [[Ability]] for its controller: power of the Star Class to own actions there */
-export function starPower(state: State, star: string, player: PlayerId): { klass: Klass; n: number } | null {
-  const s = state.stars[star];
-  if (!s?.revealed || s.def.ability?.kind !== 'power' || controller(state, star) !== player) return null;
-  return { klass: s.def.klass, n: s.def.ability.n };
 }
 
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>

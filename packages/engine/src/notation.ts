@@ -139,7 +139,7 @@ export function tileNote(id: string): string {
   return bearing === undefined ? `S${star}` : `S${star}o${bearing}`;
 }
 
-/** What a revealed tile is: a Star by its World, `Wild` without one; a Space `Space+2r`, `Void+1r` */
+/** What a tile is: a Star by its World, `Wild` without one; a revealed Space `Space+2r`, `Void+1r` */
 export function tileSpec(state: State, id: string): string {
   const star = state.stars[id];
   if (star) return star.world ? cardName(card(state, star.world).def, card(state, star.world).end) : 'Wild';

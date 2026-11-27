@@ -377,12 +377,12 @@ export async function clickSlot(star: string, row: Row, index: number): Promise<
 export function clickTile(id: string): void {
   const v = view();
   if (ui.mode === 'manual') {
-    const tile = v.stars[id] ?? v.spaces[id];
+    const tile = v.spaces[id];
     if (tile && !tile.revealed) void act({ type: 'manual', op: { op: 'revealTile', id } });
     return;
   }
-  // a hidden tile clicked at rest starts an Explore of it with the selected cards
-  const hidden = !(v.stars[id] ?? v.spaces[id])?.revealed;
+  // a hidden Space clicked at rest starts an Explore of it with the selected cards, a Star is an open tile
+  const hidden = v.spaces[id] ? !v.spaces[id].revealed : false;
   if (ui.mode === 'idle' && hidden && v.turn.player === seat() && !v.combat && !v.pending && !v.winner) startAction('explore');
   if (ui.mode !== 'action' || !ui.draft) return;
   const d = ui.draft;
@@ -393,7 +393,7 @@ export function clickTile(id: string): void {
   }
   d.destination = id;
   if (d.kind === 'explore') {
-    const tile = v.stars[id] ?? v.spaces[id];
+    const tile = v.spaces[id];
     if (tile && !tile.revealed) d.target = { kind: 'tile', id };
   }
   if (ui.pick === 'destination') ui.pick = 'participant';

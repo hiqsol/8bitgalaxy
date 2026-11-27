@@ -14,7 +14,6 @@ import {
   remove,
   rowFor,
   starOf,
-  starPower,
   starTechs,
 } from './board';
 import { carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
@@ -70,11 +69,6 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
       if (con.klass === 'M') military = true;
     }
     if (canSettle(state, player, p.card)) settle = true;
-    const s = star ? state.stars[star] : undefined;
-    if (s?.revealed && controller(state, s.id) === player) {
-      if (s.def.ability?.kind === 'tech') techs.add(s.def.ability.tech);
-      if (s.def.ability?.kind === 'power') power[s.def.klass] += s.def.ability.n;
-    }
   }
   const hub = techs.has('Shipyard') || techs.has('Academy');
   const needs: Record<ActionKind, boolean> = {
@@ -239,11 +233,6 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
       if (cs.length === 1 && cs[0].from !== 'hand') return note(cs[0], placeNote(state, locate(state, cs[0].card), player));
       return `S${key}[${cs.map((c) => note(c, c.from === 'hand' ? 'Hand' : slotNote(locate(state, c.card)))).join(' + ')}]`;
     });
-    // a Star Ability adds to the total, see SimplificationReview S21 b
-    for (const star of new Set([decl.source, decl.destination])) {
-      const sp = state.stars[star] ? starPower(state, star, player) : null;
-      if (sp) total[sp.klass.toLowerCase()] = (total[sp.klass.toLowerCase()] ?? 0) + sp.n;
-    }
     return `${addends.join(' + ')} = ${amounts(total) || '0'}`;
   });
 }
@@ -335,7 +324,6 @@ const withRange = (state: State, pool: Pool, decl: ActionDecl, rules: RouteRules
 function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const dest = state.stars[decl.destination];
   check(dest, "a Move can't finish in Space");
-  check(dest.revealed, "cards can't enter a hidden Star");
   const movers = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && isActor(card(state, c.card)));
   const cargo = decl.cargo ?? [];
   check(movers.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
@@ -377,8 +365,6 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
 export function exploreCost(state: State, decl: ActionDecl): number {
   const t = decl.target!;
   if (t.kind === 'card') return costOf(defOf(card(state, t.card)));
-  const star = state.stars[t.id];
-  if (star) return star.def.units + star.def.structures + star.def.extraCost;
   return state.spaces[t.id].cost;
 }
 
@@ -390,7 +376,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const rules = routeRules(state, player, pool, false);
   let range = 0;
   if (t.kind === 'tile') {
-    check(state.stars[t.id] || state.spaces[t.id], 'unknown tile');
+    check(state.spaces[t.id], 'Explore reveals a Space: a Star is an open tile');
     check(!isRevealed(state, t.id), 'the tile is revealed already');
     const bordering = neighbours(state, t.id).filter((n) => isRevealed(state, n));
     for (const g of groups) {
@@ -413,7 +399,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = `${range ? `${range}r` : ''}${cost}${k.toLowerCase()}`;
 
   if (t.kind === 'tile') {
-    (state.stars[t.id] ?? state.spaces[t.id]).revealed = true;
+    state.spaces[t.id].revealed = true;
     return { keep: new Set(), outcome: lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`), req };
   }
   const c = card(state, t.card);
@@ -543,7 +529,7 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
   if (structures) {
     requireHub(state, decl.source, player, hub);
     const dest = state.stars[decl.destination];
-    check(dest && dest.revealed, 'a Structure is created in a revealed Star');
+    check(dest, 'a Structure is created in a Star');
     check(freeSlots(dest, 'structures') >= cards.length, `no free Structure Slot at ${dest.id}`);
   } else {
     requireHub(state, decl.destination, player, hub);

@@ -32,15 +32,6 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     if (player !== viewer) home.hand = home.hand.map((uid) => (open.has(uid) ? uid : (drop(uid), placeholder(player, true))));
   }
   for (const star of Object.values(v.stars)) {
-    if (!star.revealed) {
-      const size = star.def.units + star.def.structures;
-      // the back shows the Size and the Explore Cost, see SimplificationReview S20
-      star.def = { name: '?', klass: 'C', units: size, structures: 0, extraCost: star.def.extraCost };
-      star.units = [];
-      star.structures = [];
-      if (star.world) drop(star.world);
-      star.world = null;
-    }
     for (const row of ['units', 'structures'] as const) {
       star[row] = star[row].map((uid) => {
         if (!uid) return uid;

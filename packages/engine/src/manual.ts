@@ -28,8 +28,8 @@ export function manual(state: State, player: PlayerId, op: ManualOp): void {
       return;
     }
     case 'revealTile': {
-      const tile = state.stars[op.id] ?? state.spaces[op.id];
-      check(tile, 'unknown tile');
+      const tile = state.spaces[op.id];
+      check(tile, 'only a Space is revealed: a Star is an open tile');
       tile.revealed = true;
       table(`${tileNote(op.id)} => ${tileSpec(state, op.id)}`);
       return;

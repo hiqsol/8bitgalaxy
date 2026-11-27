@@ -1,5 +1,5 @@
 // What the participants of an action provide, see [[PerformAction]] and [[Support]].
-import { card, isActiveFor, isOverlapped, locate, starOf, starPower, starTechs } from './board';
+import { card, isActiveFor, isOverlapped, locate, starOf } from './board';
 import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
 import { RuleError } from './errors';
 import { type Ability, type ActionDecl, type EndName, KLASSES, type Klass, type PlayerId, type State, type SupportUse } from './types';
@@ -165,15 +165,6 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   for (const c of contributions) {
     power[c.klass] += c.power;
     for (const t of c.techs) techs.set(t, [...(techs.get(t) ?? []), c.klass]);
-  }
-  // Star Abilities apply to own actions with source or destination there, see SimplificationReview S21 b
-  for (const star of new Set([decl.source, destStar].filter((s): s is string => !!s))) {
-    const sp = starPower(state, star, player);
-    if (sp) power[sp.klass] += sp.n;
-    const s = state.stars[star];
-    if (s.def.ability?.kind === 'tech' && starTechs(state, star, player).includes(s.def.ability.tech)) {
-      techs.set(s.def.ability.tech, [...(techs.get(s.def.ability.tech) ?? []), s.def.klass]);
-    }
   }
 
   const boost = Object.values(decl.boost ?? {}).reduce((a, b) => a + (b ?? 0), 0);

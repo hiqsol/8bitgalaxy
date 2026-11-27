@@ -19,7 +19,6 @@ import {
 import deck from '../src/data/deck.json';
 import { parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { spaceAt } from '../src/field';
-import { STAR_DECK } from '../src/scenario';
 import { action, clearHands, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 const docs = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
@@ -84,7 +83,10 @@ describe('setup', () => {
     expect(Object.values(s.stars).filter((x) => x.world)).toHaveLength(2);
     expect(controller(s, '21')).toBe('p1');
     expect(controller(s, '00')).toBe('p2');
-    expect(Object.values(s.stars).filter((x) => !x.revealed)).toHaveLength(STAR_DECK.length);
+    // Stars are open tiles with the Slots of [[Duel]] 4
+    expect(s.stars['01'].def).toEqual({ units: 3, structures: 5 });
+    expect(s.stars['12'].def).toEqual({ units: 5, structures: 3 });
+    expect(s.stars['00'].def).toEqual({ units: 5, structures: 5 });
   });
 
   it('the first player draws 3 cards, the other a full Hand', () => {
@@ -116,17 +118,14 @@ describe('field', () => {
     expect(spaceAt(s, '21', 1)).toBe(spaceAt(s, '12', 8));
   });
 
-  it('Distance counts tiles but the first, hidden tiles and Voids stop routes', () => {
+  it('Distance counts tiles but the first, hidden Spaces and Voids stop routes', () => {
     const s = game();
     expect(distance(s, '21', '12')).toBe(Infinity);
     revealBetween(s, '21', [1]);
-    expect(distance(s, '21', '12')).toBe(Infinity); // 12 is hidden
-    s.stars['12'].revealed = true;
-    expect(distance(s, '21', '12')).toBe(2);
+    expect(distance(s, '21', '12')).toBe(2); // a Star is an open tile
     expect(distance(s, '21', '21')).toBe(0);
     // home Stars are kept apart by Voids around 11
     for (const sp of Object.values(s.spaces)) sp.revealed = true;
-    for (const st of Object.values(s.stars)) st.revealed = true;
     expect(distance(s, '21', '00')).toBe(6);
     expect(distance(s, '21', '00', { navigation: true })).toBe(4);
   });
@@ -259,40 +258,19 @@ describe('Explore', () => {
     expect(s.turn.played).toBe(1);
   });
 
-  it('reaches a hidden Star across a revealed Space with Range, pays its Cost', () => {
-    let s = duel();
-    s.stars['12'].def = STAR_DECK[0]; // Energy: Size 4, Cost 5
+  it('Explore reveals a Space, never a Star: Stars are open tiles', () => {
+    const s = duel();
     revealBetween(s, '21', [1]);
     const scout = toSlot(s, 'p1', 'Ship 2S', '21');
     const starter = toHand(s, 'p1', 'Ship 1S');
-    const helper = toHand(s, 'p1', 'Hero 2P');
-    s.homes.p1.energy = 3;
-    const explore = action({
-      kind: 'explore',
-      starter,
-      source: '21',
-      destination: '12',
-      target: { kind: 'tile', id: '12' },
-      participants: [{ card: scout }],
-      boost: { S: 2 },
-    });
-    expect(err(s, 'p1', explore)).toMatch(/costs 5 S power, the participants give 4/);
-    if (explore.type === 'action') {
-      explore.action.boost = { S: 3 };
-      expect(err(s, 'p1', explore)).toMatch(/Capacity/);
-      explore.action.participants.push({ card: helper, use: 'capacity', end: 'strong' });
-    }
-    s = ok(s, 'p1', explore);
-    expect(s.stars['12'].revealed).toBe(true);
-    expect(s.homes.p1.energy).toBe(0);
-    expect(locate(s, scout)).toEqual({ zone: 'discard', player: 'p1' });
+    const explore = action({ kind: 'explore', starter, source: '21', destination: '12', target: { kind: 'tile', id: '12' }, participants: [{ card: scout }] });
+    expect(err(s, 'p1', explore)).toMatch(/Explore reveals a Space: a Star is an open tile/);
   });
 });
 
 describe('Move', () => {
   function open(s: State) {
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
   }
 
   it('a Tool alone offers only a Move, as its Cargo, and a Ship must carry it', () => {
@@ -338,7 +316,6 @@ describe('Move', () => {
   it('a rival Military Actor pins: the route can end there, not pass', () => {
     let s = duel();
     for (const sp of Object.values(s.spaces)) sp.revealed = true;
-    for (const st of Object.values(s.stars)) st.revealed = true;
     toSlot(s, 'p2', 'Ship 2M', '12');
     const ship = toSlot(s, 'p1', 'Hero 2S', '21');
     s.homes.p1.factory[1].cards = s.homes.p1.factory[1].cards.filter((u) => u !== ship);
@@ -388,7 +365,6 @@ describe('Research, Create, Upgrade', () => {
 
   it('settles a Ship into a Colony from the Factory in its Star, no Hub, the Ship goes to the Factory', () => {
     let s = duel();
-    s.stars['12'].revealed = true;
     const ship = toSlot(s, 'p1', 'Ship 2C', '12');
     const starter = toHand(s, 'p1', 'Ship 1C');
     s.homes.p1.energy = 1;
@@ -407,8 +383,6 @@ describe('Research, Create, Upgrade', () => {
 
   it('settles a Ship into a Base, paid in Production or Science, not in Culture', () => {
     let s = duel();
-    s.stars['12'].revealed = true;
-    s.stars['12'].def = { ...s.stars['12'].def, ability: undefined }; // no Science power of the Star
     const ship = toSlot(s, 'p1', 'Ship 4P', '12');
     put(s, 'p1', 'Base 2M', { zone: 'factory', player: 'p1', pile: 0 });
     const settle = (starter: string) =>
@@ -472,7 +446,6 @@ describe('Starter', () => {
     const colony = uid(s, 'p1', 'Colony 2C');
     const manage = (source: string) =>
       action({ kind: 'manage', starter: base, source, destination: '21', manage: [{ op: 'rotate', card: colony }] });
-    s.stars['12'].revealed = true;
     toSlot(s, 'p1', 'Ship 1M', '12');
     expect(err(s, 'p1', manage('12'))).toMatch(/source is its own Star/);
     s = ok(s, 'p1', manage('21'));
@@ -520,7 +493,6 @@ describe('Disrupt', () => {
   it('works at own move in a Combat, the cards committed to it are not discarded', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const ship = toSlot(s, 'p1', 'Ship 2M', '21');
     toSlot(s, 'p2', 'Ship 2S', '12');
     const starter = toHand(s, 'p1', 'Ship 1M');
@@ -556,7 +528,6 @@ describe('Combat', () => {
   function front(): { s: State; ship: string; defender: string; starter: string; hero: string } {
     const s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const ship = toSlot(s, 'p1', 'Ship 2M', '21');
     const defender = toSlot(s, 'p2', 'Ship 2S', '12');
     const starter = toHand(s, 'p1', 'Ship 1M');
@@ -614,15 +585,13 @@ describe('Combat', () => {
 });
 
 describe('view', () => {
-  it('hides the rival Hand, every Reserve and hidden tiles', () => {
+  it('hides the rival Hand and every Reserve', () => {
     const s = game();
     const v = viewFor(s, 'p1');
     expect(v.homes.p1.hand).toEqual(s.homes.p1.hand);
     expect(v.homes.p2.hand.every((u) => v.cards[u].def === '?Unit')).toBe(true);
     expect(v.homes.p1.reserve.every((u) => u.startsWith('?'))).toBe(true);
     expect(s.homes.p2.hand.some((u) => v.cards[u])).toBe(false);
-    const hidden = Object.values(v.stars).find((x) => !x.revealed)!;
-    expect(hidden.def.name).toBe('?');
     expect(v.rng).toBe(0);
   });
 
@@ -707,7 +676,6 @@ describe('more rules', () => {
   it('Hijack lets Manage reach a rival card by Class handling for its Level', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const rival = toSlot(s, 'p2', 'Ship 2P', '12');
     const hijacker = toSlot(s, 'p1', 'Base 2M', '21'); // strong: Hijack
     const rotate = (starter: string, participants: { card: string }[]) =>
@@ -723,7 +691,6 @@ describe('more rules', () => {
   it('Cargo goes by Class handling: a Hero on a Military Ship, not on a Production or a Hidden one', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const freighter = toSlot(s, 'p1', 'Ship 2P', '21');
     const hero = toSlot(s, 'p1', 'Hero 2M', '21');
     const starter = toHand(s, 'p1', 'Ship 1C');
@@ -739,7 +706,6 @@ describe('more rules', () => {
   it('A Hidden card is never cargo: its Size is unknown', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const hero = toSlot(s, 'p1', 'Hero 2M', '21');
     const warship = toSlot(s, 'p1', 'Ship 2M', '21');
     const starter = toHand(s, 'p1', 'Ship 1C');
@@ -754,7 +720,6 @@ describe('more rules', () => {
   it("Anybody's wreck is cargo by Class handling, with the Size of its Weak End", () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const wreck = toSlot(s, 'p2', 'Ship 2P', '21');
     s.cards[wreck].face = 'damaged'; // Weak End: Level 1 + 2 extra, Size 3
     const starter = toHand(s, 'p1', 'Ship 1C');
@@ -773,7 +738,6 @@ describe('more rules', () => {
   it('Retreat ends the Combat: own participants deplete instead of damage', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.stars['12'].revealed = true;
     const ship = toSlot(s, 'p1', 'Ship 2M', '21'); // strong: Retreat
     const rival = toSlot(s, 'p2', 'Hero 2S', '12');
     const starter = toHand(s, 'p1', 'Ship 1M');
@@ -796,7 +760,6 @@ describe('more rules', () => {
     // Ann explores it from 01 next to 00
     s.turn.player = 'p1';
     revealBetween(s, '00', [3]);
-    s.stars['01'].revealed = true;
     const sage = toSlot(s, 'p1', 'Hero 2S', '01'); // S power 2, the Hero's Price is 5
     toSlot(s, 'p1', 'Ship 2S', '01'); // Explore, S power 1, Range 2
     const scout = uid(s, 'p1', 'Ship 2S');

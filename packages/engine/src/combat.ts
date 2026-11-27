@@ -3,7 +3,6 @@ import { deplete, depleteNote, type Gone, rangeNeeded, routeRules } from './acti
 import {
   card,
   cardsIn,
-  controller,
   freeSlot,
   isActiveFor,
   locate,
@@ -11,7 +10,6 @@ import {
   opponentOf,
   publicName,
   starOf,
-  starPower,
 } from './board';
 import { endOf, isActor, isStructure, typeOf } from './cards';
 import { check } from './errors';
@@ -24,7 +22,7 @@ import type { ActionDecl, Combat, CombatEntry, PlayerId, State } from './types';
 
 export function startCombat(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {
   const target = state.stars[decl.destination];
-  check(target && target.revealed, 'Attack is directed to a revealed Star');
+  check(target, 'Attack is directed to a Star');
   const direct = pool.contributions.filter((c) => c.mode === 'direct');
   check(
     direct.some((c) => isActor(card(state, c.card)) && c.klass === 'M'),
@@ -209,14 +207,6 @@ export function combatTotals(state: State, combat: Combat): { attack: number; de
   for (const e of combat.entries) {
     if (e.side === combat.attacker) attack += attackOf(state, e) + e.boost;
     else defense += defenseOf(state, e) + e.boost;
-  }
-  for (const star of new Set([combat.source, combat.target])) {
-    const sp = starPower(state, star, combat.attacker);
-    if (sp?.klass === 'M') attack += sp.n;
-  }
-  const target = state.stars[combat.target];
-  if (target.def.ability?.kind === 'defense' && controller(state, target.id) === combat.defender) {
-    defense += target.def.ability.n;
   }
   return { attack, defense };
 }

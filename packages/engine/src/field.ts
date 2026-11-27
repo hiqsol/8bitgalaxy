@@ -91,8 +91,9 @@ export function spaceAt(state: State, star: string, bearing: number): string | n
   return null;
 }
 
+/** A Star is an open tile, a [[Space]] is [[Hidden]] until its tile is laid */
 export function isRevealed(state: State, id: string): boolean {
-  return (state.stars[id] ?? state.spaces[id]).revealed;
+  return !!state.stars[id] || state.spaces[id].revealed;
 }
 
 /** Length of a tile: Star 1, Space its length */
@@ -109,8 +110,8 @@ export interface RouteRules {
 
 /**
  * [[Distance]] of the shortest route from one tile to every reachable one:
- * the sum of lengths of all its tiles but the first. Cards can't pass or
- * enter hidden tiles, can't pass [[Void]] without Navigation.
+ * the sum of lengths of all its tiles but the first. A route can't pass a
+ * hidden Space, nor a [[Void]] without Navigation.
  */
 export function distances(state: State, from: string, rules: RouteRules = {}): Map<string, number> {
   const dist = new Map<string, number>([[from, 0]]);

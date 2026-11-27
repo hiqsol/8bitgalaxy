@@ -82,21 +82,10 @@ export interface Home {
   energy: number;
 }
 
-export type StarAbility =
-  | { kind: 'energy'; n: number }
-  | { kind: 'power'; n: number }
-  | { kind: 'defense'; n: number }
-  | { kind: 'tech'; tech: string };
-
-/** Front of a [[Star]] tile */
+/** A [[Star]] tile: its Slot split; the [[World]] in its World slot gives the Abilities */
 export interface StarDef {
-  name: string;
-  klass: Klass;
   units: number;
   structures: number;
-  extraCost: number;
-  /** printed on the tile, a Star may have none: its [[World]] gives the Abilities */
-  ability?: StarAbility;
 }
 
 export type Row = 'units' | 'structures';
@@ -106,7 +95,6 @@ export interface Star {
   row: number;
   col: number;
   home?: PlayerId;
-  revealed: boolean;
   def: StarDef;
   /** [[IPS]] slots from the highest, null is free */
   units: (string | null)[];

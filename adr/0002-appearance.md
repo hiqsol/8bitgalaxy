@@ -31,14 +31,13 @@ scope: meta
    `◀0▶` and the fifth RnD pile
 5. PP adds only what the legacy version has no counterpart for,
    invisible at rest or in the legacy style:
-	1. A hidden Star: no Slots, nothing in the middle, its size and
-	   Explore cost in the title of its click area
-	2. Star click areas, tinted when picked
-	3. Action roles: the legacy Selected for the starter, a glow in
+	1. Star click areas, tinted when picked, the Star's split in the
+	   title
+	2. Action roles: the legacy Selected for the starter, a glow in
 	   a color per role for the other cards and picked piles
-	4. Scoreboard labels after Export, Import and Undo: End turn,
+	3. Scoreboard labels after Export, Import and Undo: End turn,
 	   Table, Log, Concede, Leave, then the Turn
-	5. The panels of the new look as overlays at the top right:
+	4. The panels of the new look as overlays at the top right:
 	   Action, Combat, Take off, Table, Hand card menu, Log
 6. Proposals below are accepted or rejected one by one, an accepted
    one is applied to PP
@@ -81,9 +80,8 @@ AP1 to AP14 are in the new look already, AP15 to AP21 are new.
 	- a) A ring in the controller's color inside the Star, dashed when
 	  disputed
 - AP9 **Star labels**
-	- a) The Star ability above its Slots: `home +1 energy`,
-	  `shipyard`
-	- b) A hidden Star shows `◀size·cost▶` instead
+	- a) A label above the Slots: `home`, `wild` for a Star without a
+	  World; Stars are open tiles, the World gives the Abilities
 - AP10 **Pile labels**
 	- a) A label `Ship 4` above each pile: its type and size, an
 	  empty pile shows its type

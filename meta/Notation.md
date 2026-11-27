@@ -204,13 +204,6 @@ Full                 |short | normal  | alternative
     S2s,S3m->Discard, C2s=>C1s
 ```
 
-[[Explore]] a [[Star]], it shows its [[World]], `Wild` without one:
-```text
-3.2 A Explore with Survey: S12 => W2p << 1r2s
-    Hand[S2s:Survey + S1m:1r] + C2s@S00s1:2s = 1r2s
-    S2s,S1m->Discard, C2s=>C1s
-```
-
 [[Research]], the [[Energy]] of the [[Homeworld]] [[Boost]]s it at
 once:
 ```text

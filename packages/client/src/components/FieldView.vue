@@ -78,7 +78,6 @@ function starClass(star: Star) {
   const d = ui.draft;
   const owner = controller(view.value, star.id);
   return {
-    hidden: !star.revealed,
     [`ctl-${owner}`]: !!owner,
     disputed: isDisputed(view.value, star.id),
     source: d?.source === star.id,
@@ -86,17 +85,8 @@ function starClass(star: Star) {
   };
 }
 
-const ABILITY_WORDS = { M: 'mil', C: 'cult', P: 'prod', S: 'sci' } as const;
-function abilityText(star: Star): string {
-  const a = star.def.ability;
-  if (!a) return '';
-  if (a.kind === 'energy') return `+${a.n} energy`;
-  if (a.kind === 'power') return `+${a.n}${ABILITY_WORDS[star.def.klass]}`;
-  if (a.kind === 'defense') return `+${a.n}def`;
-  return a.tech.toLowerCase();
-}
-
-const label = (star: Star) => `${star.home ? 'home ' : ''}${abilityText(star)}`.trim();
+/** A Star is an open tile: its label is home, or wild without a [[World]] */
+const label = (star: Star) => (star.home ? 'home' : star.world ? '' : 'wild');
 /** the label stays between the Space tiles */
 const labelSize = (star: Star) => ({ fontSize: `${Math.min(36, 420 / label(star).length)}px` });
 
@@ -115,30 +105,15 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
         <pattern id="space-image" patternUnits="userSpaceOnUse" width="700" height="700">
           <image href="/images/space1.jpg" width="700" height="700" preserveAspectRatio="xMidYMid slice" />
         </pattern>
-        <pattern id="star-back" patternUnits="userSpaceOnUse" width="42" height="42" patternTransform="rotate(45)">
-          <rect width="21" height="42" fill="rgba(0,0,0,0.3)" />
-        </pattern>
       </defs>
       <g v-for="star in view.stars" :key="star.id" class="star" :data-star="star.id" :class="starClass(star)" @click="clickTile(star.id)">
         <polygon class="area" :points="hexPoints(centers[star.id])" />
         <polygon class="ring" :points="hexPoints(centers[star.id], R - 52)" />
         <text :x="centers[star.id].x" :y="centers[star.id].y + R * 0.8" class="star-id">{{ star.id }}</text>
-        <template v-if="star.revealed">
-          <title>Star {{ star.id }}: {{ star.def.name }}, {{ abilityText(star) }}</title>
-          <text :x="centers[star.id].x" :y="centers[star.id].y - R * 0.53" class="star-name" :class="`k-${star.def.klass}`" :style="labelSize(star)">
-            {{ label(star) }}
-          </text>
-        </template>
-        <template v-else>
-          <g :transform="`translate(${centers[star.id].x - 135} ${centers[star.id].y - 135})`">
-            <rect class="star-back" width="270" height="270" rx="20" />
-            <rect y="135" width="270" height="135" rx="20" fill="url(#star-back)" />
-          </g>
-          <title>Star {{ star.id }}: hidden, size {{ star.def.units + star.def.structures }}, Explore cost {{ star.def.units + star.def.structures + star.def.extraCost }}</title>
-          <text :x="centers[star.id].x" :y="centers[star.id].y - R * 0.6" class="star-name">
-            ◀{{ star.def.units + star.def.structures }}·{{ star.def.units + star.def.structures + star.def.extraCost }}▶
-          </text>
-        </template>
+        <title>Star {{ star.id }}: {{ label(star) || 'World' }}, {{ star.def.units }}+{{ star.def.structures }}</title>
+        <text v-if="label(star)" :x="centers[star.id].x" :y="centers[star.id].y - R * 0.53" class="star-name" :style="labelSize(star)">
+          {{ label(star) }}
+        </text>
       </g>
       <g
         v-for="t in tiles"
@@ -155,22 +130,20 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
       </g>
     </svg>
     <template v-for="star in view.stars" :key="star.id">
-      <template v-if="star.revealed">
-        <template v-for="row in ['units', 'structures'] as const" :key="row">
-          <div
-            v-for="(uid, i) in star[row]"
-            :key="`${row}${i}`"
-            class="slot"
-            :data-star="star.id"
-            :data-row="row"
-            :data-index="i"
-            :class="[row, { free: !uid, picked: slotPicked(star.id, row, i) }]"
-            :style="{ ...slotPos(star.id, row, i), zIndex: uid ? i + 1 : 0 }"
-            @click.stop="clickSlot(star.id, row, i)"
-          >
-            <CardView v-if="uid" :uid="uid" look="field" :overlapped="isOverlapped(view, uid)" />
-          </div>
-        </template>
+      <template v-for="row in ['units', 'structures'] as const" :key="row">
+        <div
+          v-for="(uid, i) in star[row]"
+          :key="`${row}${i}`"
+          class="slot"
+          :data-star="star.id"
+          :data-row="row"
+          :data-index="i"
+          :class="[row, { free: !uid, picked: slotPicked(star.id, row, i) }]"
+          :style="{ ...slotPos(star.id, row, i), zIndex: uid ? i + 1 : 0 }"
+          @click.stop="clickSlot(star.id, row, i)"
+        >
+          <CardView v-if="uid" :uid="uid" look="field" :overlapped="isOverlapped(view, uid)" />
+        </div>
       </template>
     </template>
   </div>
@@ -190,9 +163,6 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
 .star-id, .star-name { text-anchor: middle; font-family: var(--font-title); pointer-events: none; }
 .star-id { font-size: 30px; fill: #555; }
 .star-name { font-size: 40px; fill: #777; }
-.star-name.k-M { fill: var(--M); } .star-name.k-C { fill: var(--C); } .star-name.k-P { fill: var(--P); } .star-name.k-S { fill: var(--S); }
-.star-back { fill: #9aa894; filter: brightness(55%); }
-.star.hidden:hover .star-back { stroke: #fff; stroke-width: 4; }
 
 .tile { cursor: pointer; }
 .tile polygon { fill: #1f2626; stroke: rgba(200, 210, 210, 0.3); stroke-width: 3; filter: drop-shadow(0 0 6px #000); }
