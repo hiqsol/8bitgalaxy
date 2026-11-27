@@ -37,6 +37,12 @@ const marks = computed(() => (props.show ? [] : cardMarks(props.uid).map((m) => 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */
 const plus = (v: string) => (v.length === 1 ? `+${v}` : v);
 const words = (list: Ability[]) => list.map(cardWord).join(' ');
+/** each Ability apart: Energy has no Class, it prints neutral, not in its End's color */
+const pieces = (list: Ability[], decorate = (v: string) => v) =>
+  list.map((a, i) => ({
+    text: (i ? ' ' : '') + (list.length === 1 ? decorate(cardWord(a)) : cardWord(a)),
+    cls: a.kind === 'plus' && a.what === 'energy' ? 'None' : undefined,
+  }));
 /** as the Deck gallery: a combined Ability is smaller to stay on the card, the font is 1em a letter */
 function fit(text: string, spec: 'Power' | 'Cooperation') {
   const shape = unit.value ? 'Unit' : 'Structure';
@@ -141,7 +147,7 @@ function onLeave() {
         </div>
         <div v-if="def[end].primary.length" class="Spec Power">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(words(def[end].primary), 'Power')">
-            {{ words(def[end].primary) }}
+            <span v-for="(w, i) in pieces(def[end].primary)" :key="i" :class="w.cls">{{ w.text }}</span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>
@@ -149,7 +155,7 @@ function onLeave() {
         </div>
         <div v-if="def[end].secondary.length" class="Spec Cooperation">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(plus(words(def[end].secondary)), 'Cooperation')">
-            {{ plus(words(def[end].secondary)) }}
+            <span v-for="(w, i) in pieces(def[end].secondary, plus)" :key="i" :class="w.cls">{{ w.text }}</span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Secondary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>

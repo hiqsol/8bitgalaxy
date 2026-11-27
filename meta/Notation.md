@@ -174,8 +174,8 @@ Full                 |short | normal  | alternative
    then the amount and what it boosts: `S1s@s1:1s1r+e1r`,
    `S2p@u1:2l+g2l@S21`; the total counts it in what it boosts:
    `S1m@Hand:1m+e1m = 2m`, a [[Star]] [[Ability]] too
-	1. `+1e` is [[Energy]] the [[Card]] gives, it comes after the
-	   [[Action]]: `HW2s@S00w:+1e`, see [[Energy#3]]
+	1. A [[Card]] doesn't write its `+1e`: it is a [[Deposit]], it
+	   gives nothing to an [[Action]] it joins, see [[Plus#4]]
 	2. A [[Combat]] [[Boost]] is written the same way: `+e1m`, `+e1d`
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
    its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`; what a play
@@ -220,11 +220,10 @@ there [[Boost]] the [[Capacity]]:
 ```
 
 [[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
-[[Hand]], the [[Energy]] of the [[Homeworld]] comes after it, a
-participant is shown too:
+[[Hand]], a participant is shown too:
 ```text
 4.1 A Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
-    S2s@Hand:1s + S21[C2s@s1:2s+e2s + HW2s@w:Archive+1e] = 5s
+    S2s@Hand:1s + S21[C2s@s1:2s+e2s + HW2s@w:Archive] = 5s
     Shown: C2s@S21s1:*2s
     S2s->Discard, C2s=>C1s, HW2s=>HW1s
 ```
@@ -281,10 +280,10 @@ participant is shown too:
      Hand[H2p:Recover + S1p:1p + S1c:1p] = 2p; H2p,S1p,S1c->Discard
 ```
 
-[[Receive]], the [[Homeworld]] pays its [[Energy]]:
+[[Extract]] from the [[Homeworld]], an [[Energy]] [[Deposit]]:
 ```text
-13.1 A Receive: +1e
-     S2s@Hand + HW2s@S00w:+1e = +1e; S2s->Discard, HW2s=>HW1s
+13.1 A Extract: +1e from HW2s@S00w << 1p
+     Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard
 ```
 
 ## Combat

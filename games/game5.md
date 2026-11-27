@@ -618,10 +618,10 @@ out of reach, can only take off a [[Hero]]. A wins 27-20 at the cap.
   if a [[Starter]] had to match the [[Action]]'s [[Class]]. A started
   a [[Research]] with S4p on its [[Production]] [[End]] (T19). Ruling:
   any [[Actor]] from [[Hand]] may start any [[Action]]; only
-  [[Manage]] and [[Receive]], whose [[Class]] is the [[Starter]]'s,
+  [[Manage]] and Receive, whose [[Class]] is the [[Starter]]'s,
   depend on it, and note 13 speaks of those. Pages: PerformAction.md,
   [[Card]]s/[[Deck]].md (note 13), BasicActions/[[Manage]].md,
-  BasicActions/[[Receive]].md.
+  BasicActions/Receive.md.
 - **RG5-11: A Research to the Factory and Laboratory moves in one
   Action.** Gap: RG5-9 lets one [[Research]] move several [[Card]]s
   between [[Laboratory]] piles; A then sent one [[Card]] on to another

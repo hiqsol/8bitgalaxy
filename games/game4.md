@@ -401,7 +401,7 @@ B4m into B4c for the prerequisite.
 
 ### Turns 27 to 30
 
-A banks [[Energy]] and [[Goods]] with [[Receive]] and a [[Manage]] of
+A banks [[Energy]] and [[Goods]] with Receive and a [[Manage]] of
 its [[Homeworld]] between them. B builds [[Triumvirate]] and posts an
 S2m in S12 to Pin the lane (RG4-11).
 
@@ -639,8 +639,8 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
   had to match the [[Action]]'s [[Class]]. Ruling: no match is
   required for an [[Action]] of a fixed [[Class]] ([[Create]],
   [[Research]], [[Recycle]]...); the [[Starter]]'s [[Class]] decides
-  only the [[Action]]s "of any [[Class]]" ([[Manage]], [[Receive]]).
-  Pages: PerformAction, [[Deck]], [[Manage]], [[Receive]].
+  only the [[Action]]s "of any [[Class]]" ([[Manage]], Receive).
+  Pages: PerformAction, [[Deck]], [[Manage]], Receive.
 - **RG4-7: Range of an Explore to a bordering Space.** Gap:
   [[Explore]] 5.1 lets a [[Hidden]] [[Space]] be explored when it
   "borders the [[Source]] [[Star]] or a revealed [[Tile]] reachable

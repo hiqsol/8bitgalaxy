@@ -48,7 +48,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
   [[Homeworld]], then its 5 home [[Structure]] [[Slot]]s ran out.
 - From T20 both banked [[Energy]]: as [[Goods]] by [[Takeoff]] past
   the 5-[[Token]] limit, and A took the [[Homeworld]]'s +1e twice a
-  [[Turn]] by a [[Manage]] [[Rotate]] between two [[Receive]]s.
+  [[Turn]] by a [[Manage]] [[Rotate]] between two Receives.
 - T30-T32: a B [[Ship]] in S12 pinned the lane; A moved four [[Unit]]s
   in, B didn't [[Intercept]].
 - T39: A attacked S21 with 28m, selected every B [[Card]] there and,
@@ -77,7 +77,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
 - A never explored. B laid [[Space]]s toward S12 and S20 by T10, never
   moved out, then explored dead-end tiles around its home (T20-T36).
 - Both homes were full by T15-T16: no more [[Takeoff]], and as a
-  player can't pass, 4 empty [[Receive]]s (RG6-7) and 4 for +1e only.
+  player can't pass, 4 empty Receives (RG6-7) and 4 for +1e only.
 - B won by one more home [[Colony]].
 
 ### Personas
@@ -109,7 +109,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
 - The cap of 40 [[Turn]]s was not told to the players at the start:
   game 5 learned it on T35, game 4 on T37-T38. [[Playtest]] now says
   so.
-- Referee slips: game 4 let a T9 [[Receive]] stand that RG4-6 makes
+- Referee slips: game 4 let a T9 Receive stand that RG4-6 makes
   invalid, refused the same play on T21; game 6 confirmed a
   [[Takeoff]] into a full [[Slot]] on T38 from a hand-written view,
   then withdrew it.
@@ -154,7 +154,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
   [[Hand]] from T22; a [[Manage]] [[Rotate]] restores the
   [[Homeworld]] for a second +1e a [[Turn]]; [[Goods]] stock
   [[Energy]] past the [[Hand]] limit; a useless [[Unit]] participant
-  in a [[Receive]] goes to [[Discard]], though [[Discard#3]] forbids
+  in a Receive goes to [[Discard]], though [[Discard#3]] forbids
   discarding at will: I:117.
 - **F:12. Takeoff thinning cuts both ways** (I:46): the Opus players
   parked [[Tool]]s and set their next [[Hand]]s with it (game 4 T37,
@@ -195,14 +195,14 @@ in the [[Backlog]], to be answered in [[Guidance]].
 | Setup: piles, starting [[Slot]]s, [[Energy]] | RG4-1, RG5-3, RG5-5, RG6-3, RG6-4 | each player orders its open piles and picks the [[Slot]]s; [[Energy]] 0 | I:99 |
 | Starting [[Ship]]s' [[Weak]] [[End]]s | RG5-1 | the [[Deck]] text over the list; resolved, the list rules | – |
 | [[Explore]] [[Range]] to a bordering [[Hidden]] [[Space]] | RG4-7, RG6-6 | read two ways: no [[Range]]; the laid [[Tile]]'s [[Length]] | I:101 |
-| [[Class]] of the [[Starter]] | RG4-6, RG5-10 | any [[Actor]] starts any [[Action]], only [[Manage]] and [[Receive]] take its [[Class]] | I:102 |
+| [[Class]] of the [[Starter]] | RG4-6, RG5-10 | any [[Actor]] starts any [[Action]], only [[Manage]] and Receive take its [[Class]] | I:102 |
 | [[Research]] details | RG4-4, RG4-11, RG5-9, RG5-11 | any [[Factory]] pile; the [[Hub]] is the [[Destination]]; several [[Laboratory]] moves at 1 each, not with a [[Factory]] move | I:103 |
 | [[Recycle]] | RG4-5, RG4-10 | no [[Power]] [[Cost]]; only a [[Field]] [[Card]] | I:104 |
 | [[Takeoff]]s per [[Turn]] | RG5-6 | any number, one [[Card]] each | I:105 |
 | [[Energy]] over the [[Hand]] limit in an [[Action]] | RG4-9, RG6-5 | the limit counts what stays in [[Hand]] after it | I:106 |
 | [[Upgrade]] from a [[Production]] [[End]] | RG5-7 | only [[Enhance]]s, a [[Culture]] [[End]] only [[Grow]]s | I:107 |
 | A [[Supporter]]'s [[Level]] for [[Prerequisites]] | RG5-8 | one pair as its one [[Ability]] | I:108 |
-| A full home and "can't pass" | RG6-7 | a [[Receive]] with only its [[Starter]] is legal | I:109 |
+| A full home and "can't pass" | RG6-7 | a Receive with only its [[Starter]] is legal | I:109 |
 | [[Social]] [[Create]] of a [[Hyperstructure]] | RG4-8 | [[Hyperstructure#4.1]] overrides [[Create#3]] | I:110 |
 | [[Combat]]: [[Boost]] of selected [[Defender]]s, remote survivors | RG4-12, RG4-13 | [[Boost]] at the selection; remote [[Unit]]s [[Deplete]] | I:111 |
 | [[Academy]] [[Defender]]s, how many | RG4-14 | any number, the whole [[Hand]] | I:112 |

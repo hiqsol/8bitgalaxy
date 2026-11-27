@@ -19,10 +19,8 @@ import { isFieldStarter } from './pool';
 import { randomInt, shuffle } from './rng';
 import { START, dealtCards } from './scenario';
 import { show, showFor } from './tech';
-import { type Ability, type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
+import { type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
 
-/** [[Energy]] the [[Plus]]es of an Ability list give */
-const energyOf = (list: Ability[]) => list.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'energy' ? a.n : 0), 0);
 
 /**
  * New id for a card that leaves public view, so a rival can't follow it
@@ -159,11 +157,7 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   const candidates = restorable(state, player);
   if (restore) check(candidates.includes(restore), 'restore a Depleted Structure you control');
   const restored = restore ?? candidates.sort((a, b) => endOf(card(state, b), 'strong').level - endOf(card(state, a), 'strong').level)[0];
-  // Income: [[World]] Abilities that give Energy, see [[World]] 6
-  for (const star of Object.values(state.stars)) {
-    if (controller(state, star.id) !== player) continue;
-    if (star.world) home.energy += energyOf(endOf(card(state, star.world)).primary);
-  }
+  // no income: a Resource comes only from an Action that takes it, see [[Deposit]] 4
   // Check: the Goal, see [[Turn]] 4
   const leader = hasLeader(state, player);
   const crowns = leader ? singularity(state, player) : null;

@@ -216,7 +216,7 @@ three, 10:8.
 
 ### Turns 17 to 22
 
-With full homes and no [[Takeoff]], A [[Receive]]s for [[Energy]] or
+With full homes and no [[Takeoff]], A Receives for [[Energy]] or
 for nothing (RG6-7). B, told it can still move, [[Explore]]s outer
 tiles of S21 that border no [[Star]].
 
@@ -261,7 +261,7 @@ tiles of S21 that border no [[Star]].
 
 ### Turns 23 to 28
 
-The same pattern: A banks [[Energy]] with [[Receive]], B lays S21o4
+The same pattern: A banks [[Energy]] with Receive, B lays S21o4
 and S21o5, dead ends. B's [[Hero]] H2m scores 2 while on the [[Field]]
 and spends itself on the [[Explore]] of [[Turn]] 24.
 
@@ -353,7 +353,7 @@ S21o6 and takes off H2p, 12:8.
 A [[Research]]es S4c and [[Create]]s it to its [[Discard]] for a
 [[Grow]] it never draws in time; its H2p [[Takeoff]] makes 10:12. B's
 [[Grow]] fails for want of a [[Colony]] at the [[Factory]], and both
-close with empty [[Receive]]s and a [[Takeoff]].
+close with empty Receives and a [[Takeoff]].
 
 ```text
 35.0 A Energy: 5
@@ -444,8 +444,8 @@ close with empty [[Receive]]s and a [[Takeoff]].
   rules/TechnologyActions/[[Explore]].md 5,
   rules/[[Field]]/[[Distance]].md, meta/[[Notation]].md.
 - **RG6-7: An empty Receive.** Gap: [[Turn]].md 3 forbids passing, but
-  [[Receive]] needs no [[Power]] and no participant. Ruling: a
-  [[Receive]] with only its [[Starter]] is a legal [[Action]] with no
+  Receive needs no [[Power]] and no participant. Ruling: a
+  Receive with only its [[Starter]] is a legal [[Action]] with no
   outcome, so it satisfies "can't pass"; A used it at [[Turn]]s 21 and
   25 when its home was full. Pages: rules/[[Turn]].md 3,
-  rules/BasicActions/[[Receive]].md.
+  rules/BasicActions/Receive.md.

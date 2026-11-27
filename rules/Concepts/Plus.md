@@ -19,5 +19,6 @@ scope: core
 	    **Restore** phase of own [[Turn]]
 	11. [[VictoryPoints|Victory points]] for [[Objective]]s
 	12. Votes for [[Politics]]
-4. A [[Resource]] **Plus**, [[Energy]] or [[Goods]], works only in an
-   [[Action]] of its [[Card]]'s [[Class]], see [[Action]]
+4. A [[Resource]] **Plus**, [[Energy]] or [[Goods]], makes its
+   [[Card]] a [[Deposit]]: it pays nothing when the [[Card]] joins an
+   [[Action]]

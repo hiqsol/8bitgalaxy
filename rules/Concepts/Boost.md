@@ -20,8 +20,8 @@ tags: [topic/economy]
 5. What pays a **Boost**:
 	1. [[Energy]] from [[Hand]]
 	2. [[Goods]] in a [[Star]] of the [[Action]], see [[Goods#5]]
-6. [[Energy]] a [[Plus]] gives in an [[Action]] can't **boost** that
-   [[Action]]: it comes after the [[Action]] succeeds, see
+6. [[Energy]] an [[Action]] takes from a [[Deposit]] can't **boost**
+   that [[Action]]: it comes after the [[Action]] succeeds, see
    [[Energy#3]]
 7. A failed [[Action]] loses its **Boost**, see [[PerformAction#3]]
 

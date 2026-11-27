@@ -35,7 +35,7 @@ aliases: [Action, Direction, Source, Destination, Participants, Direct participa
 3. Total **Requirements** of the **Action**, used
    [[Technology|Technologies]] included, must be satisfied with
    [[Ability|Abilities]] provided by **Participants**. Else the
-   **Action** **fails**: it yields no result, pays no [[Plus]], loses
+   **Action** **fails**: it yields no result, loses
    its [[Boost]] and all its **Participants** [[Deplete]]
 4. [[Range]] is always a requirement, building included:
 	1. The selected **Participants** from one [[Star]] other than the

@@ -1,12 +1,23 @@
 ---
-status: polish
-scope: advanced
+status: draft
+scope: duel
 tags: [tech/action, class/production, on/ship, on/colony, topic/economy]
 ---
 
 1. **Extract** is [[Production]] [[TechnologyAction]]
-2. **Extract** acquires [[Goods]] from [[Space]]
-3. **Direction**: [[Source]] [[Star]] to [[Space]] with [[Asteroids]]
+2. **Extract** takes a [[Resource]] from the [[Deposit]]s at its
+   [[Destination]]
+3. **Direction**: [[Source]] [[Star]] to the [[Star]] or [[Space]] of
+   the [[Deposit]]s, the [[Source]] too
 4. **Outcome**:
-	1. [[Power]] converts to [[Goods]] one to one
-	2. [[Goods]] go to the [[Source]] [[Star]]
+	1. [[Power]] converts to one [[Resource]] one to one, up to the
+	   [[Deposit]]s of it at the [[Destination]]
+	2. [[Energy]] comes to [[Hand]] after the [[Action]], see
+	   [[Energy#3]]
+	3. [[Goods]] go to the [[Source]] [[Star]], up to its
+	   [[Star Capacity]]
+
+#### Notes
+
+1. A second **Extract** takes from the same [[Deposit]] again, with
+   its own [[Participants]], see [[Deposit#5]]

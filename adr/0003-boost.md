@@ -58,7 +58,8 @@ scope: meta
 9. **Takeoff** can be boosted, Capacity only: more Tools, or more
    Energy carried into Goods, 2 Energy for 1 Goods, see Goods#7
 10. Energy a Plus gives in an Action can't boost that Action: it
-    comes to Hand after the Action succeeds
+    comes to Hand after the Action succeeds; a Plus no longer pays
+    for taking part, see [ADR 0004](0004-extract.md)
 11. A failed Action loses its boost and pays no Plus
 12. A Combat boost goes on the card as it is added, not later, see
     Combat#6

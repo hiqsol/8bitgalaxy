@@ -73,8 +73,8 @@ scope: duel
 3. The `duel` scope is what this game adds to the `core` rules: this
    setup, the [[Deck]] and its [[Technology|Technologies]], see
    [[Technology]]
-4. The [[Homeworld]] pays its [[Energy]] when it joins a [[Science]]
-   [[Action]], [[Receive]] is the [[Action]] for it alone
+4. The [[Homeworld]]'s +1 [[Energy]] makes it an [[Energy]]
+   [[Deposit]]: an [[Extract]] takes it, see [[Deposit]]
 5. Human and Alien are like white and black in chess: two young
    civilizations with the same [[Card]]s, only the color and design of
    the [[Faction]] tell the decks apart. The [[Ancient]]s guard the
