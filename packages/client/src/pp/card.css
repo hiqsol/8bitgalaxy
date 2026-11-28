@@ -3,3 +3,7 @@
 /* a World is bare stone in both looks, not the legacy Galaxy #cce */
 .Card.Galaxy { background-color: var(--tint-galaxy); }
 .Card.Galaxy .Image .lni { color: rgba(130, 120, 100, 0.45); }
+
+/* a Plus of no Class, Energy, Goods, Range, Capacity: pure black, white on the black Alien card */
+.Card .Classless { color: #000; }
+.Card.Alien .Classless { color: #fff; }

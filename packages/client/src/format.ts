@@ -12,6 +12,7 @@ import {
   isPlayable,
   isUnknown,
   type Klass,
+  type PlusKind,
   type State,
   type SupportUse,
 } from '@8bitgalaxy/engine';
@@ -84,26 +85,40 @@ export const cardTitle = (card: Card | undefined): string => (card ? fullName(ca
 
 export const defOf = (card: Card) => cardDef(card.def);
 
-/** Card face words of the legacy version: lowercase, at most 7 letters */
+/** Card face words are whole and lowercase but a few kept short, a Plus or a Minus Technology prints its sign */
 const TECH_WORDS: Record<string, string> = {
-  Shipyard: 'shpyrd',
-  Hijack: 'hijack',
   Navigation: 'navi',
-  DoNotDeplete: 'nodeplt',
-  PlusFactory: '+fctry',
-  PlusLaboratory: '+lab',
-  EfficientUpgrade: 'effupgr',
-  MinusRequirement: '-req',
+  Megacademy: 'megacad',
+  DysonCollector: 'dyson',
+  PlusFactory: '+factory',
+  PlusLaboratory: '+laboratory',
+  MinusRequirement: '-requirement',
   PlusHero: '+hero',
 };
 
 /** A Technology by the name its End prints: Explore on a Military End is Recon, see [[Deck]] Notes 9 */
 export const printedTech = (tech: string, klass?: Klass) => (tech === 'Explore' && klass === 'M' ? 'Recon' : tech);
 
-/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1rng`, `academy` */
+const PLUS_WORDS: Record<Exclude<PlusKind, 'power'>, string> = {
+  defense: 'defence',
+  capacity: 'capacity',
+  range: 'range',
+  energy: 'energy',
+  goods: 'goods',
+  draw: 'draw',
+  restore: 'restore',
+};
+/** a Plus of no Class prints in black, the Powers keep their Class color: `+2defence` is Military */
+const CLASSLESS = new Set<PlusKind>(['energy', 'goods', 'range', 'capacity']);
+export const isClassless = (a: Ability) => a.kind === 'plus' && CLASSLESS.has(a.what);
+
+/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1range`, `academy` */
 export function cardWord(a: Ability, klass?: Klass): string {
   if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
-  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${a.what === 'range' ? 'rng' : a.what.slice(0, 3)}`;
+  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${PLUS_WORDS[a.what]}`;
   const tech = printedTech(a.tech, klass);
-  return TECH_WORDS[tech] ?? tech.toLowerCase().slice(0, 7);
+  return TECH_WORDS[tech] ?? tech.toLowerCase();
 }
+
+/** A word longer than 6 letters prints smaller, 6 letters wide: `+1energy` at 3/4 of the font */
+export const wordScale = (word: string) => Math.min(1, 6 / Math.max(word.length, 1));

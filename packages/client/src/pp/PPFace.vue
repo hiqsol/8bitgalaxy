@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Ability, type CardDef, type EndName, isSocialType, type Klass } from '@8bitgalaxy/engine';
-import { cardWord } from '../format';
+import { cardWord, isClassless, wordScale } from '../format';
 import { KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, typeImage } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
@@ -21,19 +21,30 @@ const props = defineProps<{
 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */
 const plus = (v: string) => (v.length === 1 ? `+${v}` : v);
-const words = (list: Ability[], klass: Klass) => list.map((a) => cardWord(a, klass)).join(' ');
-/** each Ability apart: Energy has no Class, it prints neutral, not in its End's color */
-const pieces = (list: Ability[], klass: Klass, decorate = (v: string) => v) =>
-  list.map((a, i) => ({
-    text: (i ? ' ' : '') + (list.length === 1 ? decorate(cardWord(a, klass)) : cardWord(a, klass)),
-    cls: a.kind === 'plus' && a.what === 'energy' ? 'None' : undefined,
-    tech: a.kind === 'tech' ? a.tech : undefined,
-  }));
-/** as in the Deck viewer: a combined Ability is smaller to stay on the card, the font is 1em a letter */
-function fit(text: string, spec: 'Power' | 'Cooperation') {
+/** each Ability apart: a Plus of no Class prints in black, not in its End's color; a long word is smaller */
+function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
+  return list.map((a, i) => {
+    const word = list.length === 1 ? decorate(cardWord(a, klass)) : cardWord(a, klass);
+    const scale = wordScale(word);
+    return {
+      text: (i ? ' ' : '') + word,
+      /** the width in letters of the font */
+      ems: (i ? 1 : 0) + word.length * scale,
+      style: scale < 1 ? { fontSize: `${scale}em` } : undefined,
+      cls: isClassless(a) ? 'Classless' : undefined,
+      tech: a.kind === 'tech' ? a.tech : undefined,
+    };
+  });
+}
+/**
+ * A longer text is smaller to stay clear of the left column, the font is 1em a letter:
+ * the Level box and the Extracost after it beside the Power, the Prerequisites below the Cooperation.
+ */
+function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end: EndName) {
   const shape = props.unit ? 'Unit' : 'Structure';
-  const width = SPEC_WIDTH[shape];
-  return text.length * SPEC_FONT[spec][shape] > width ? { fontSize: `${Math.floor(width / text.length)}px` } : undefined;
+  const room = SPEC_WIDTH[shape] - (spec === 'Cooperation' ? 45 : props.def?.[end].extraCost ? 92 : 55);
+  const ems = list.reduce((n, w) => n + w.ems, 0);
+  return ems * SPEC_FONT[spec][shape] > room ? { fontSize: `${Math.floor(room / ems)}px` } : undefined;
 }
 
 const ENDS: { end: EndName; specs: string }[] = [
@@ -105,16 +116,16 @@ const NOTES = {
           </div>
         </div>
         <div v-if="def[end].primary.length" class="Spec Power">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(words(def[end].primary, def[end].klass), 'Power')">
-            <span v-for="(w, i) in pieces(def[end].primary, def[end].klass)" :key="i" :class="w.cls" :data-tech="w.tech">{{ w.text }}</span>
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].primary, def[end].klass), 'Power', end)">
+            <span v-for="(w, i) in pieces(def[end].primary, def[end].klass)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}</span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>
           </div>
         </div>
         <div v-if="def[end].secondary.length" class="Spec Cooperation">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(plus(words(def[end].secondary, def[end].klass)), 'Cooperation')">
-            <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :data-tech="w.tech">{{ w.text }}</span>
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].secondary, def[end].klass, plus), 'Cooperation', end)">
+            <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}</span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Secondary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>
