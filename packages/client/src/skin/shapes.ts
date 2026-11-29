@@ -1,4 +1,4 @@
-// The Type shapes of the badge skin, see adr/0005-card-skin.md and meta/Design.md, Card anatomy.
+// The Type shapes of the badge skin, see adr/0005-card-skin.md, Skins, and meta/VisualDesign.md.
 // The same numbers draw the design canvas: a change of a shape goes to both.
 import type { CardDef, CardType } from '@8bitgalaxy/engine';
 

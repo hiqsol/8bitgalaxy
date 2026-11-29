@@ -1,0 +1,128 @@
+---
+status: draft
+scope: meta
+---
+
+# Visual Design
+
+How the game looks: the ideas and the requirements every look of the
+cards and the board must meet. The looks that implement them, the
+legacy one and the badge one, are in [ADR
+0005](../adr/0005-card-skin.md), with their measures, colors and
+fonts.
+
+## Ideas
+
+1. **Infographics first**: a [[Card]] carries a lot, [[Type]],
+   [[Class]], [[Origin]], [[Level]], [[ExtraPrice]], two
+   [[Ability|Abilities]] per [[End]], [[Prerequisites]]; it
+   must read at a glance all the same
+	1. A shape or a color before a word, a word before a number:
+	   the eye finds a [[Type]] or a [[Class]] before it reads
+	2. Every [[Property]] has its own place, the same on every
+	   [[Card]]: a player looks there, not for it
+	3. What is needed most is biggest and first: the [[Level]], the
+	   [[Class]] and the [[Type]], then the [[PrimaryAbility]], then
+	   the rest
+	4. Related [[Property|Properties]] are joined: the [[Class]] and
+	   its [[Level]], the [[Type]] and its [[ExtraPrice]], so two
+	   reads are one
+	5. Decoration says nothing: it never competes with what is read
+2. **Physical first**: every face prints and works on the table, the
+   digital client draws the same faces
+	1. The [[Front]] is double ended: the [[Weak]] [[End]] is the
+	   [[Strong]] one's layout turned 180°, so the card reads the
+	   same with either [[End]] up
+	2. Nothing is screen only: no hover, no tooltip, no line that
+	   reads only one way up
+	3. The [[Back]] shows a state, [[Hidden]] or [[Damaged]], by
+	   which half is up
+3. **Slots and piles**: [[Card]]s overlap, most of a card is under
+   the next one most of the time
+	1. In a [[Slot]] a [[Card]] shows only the [[End]] that is up,
+	   the other one is inside the [[Pocket]]
+	2. An overlapped [[Card]] shows only its top band: the band holds
+	   what a covered card still gives, the [[Level]], the [[Class]],
+	   the [[Type]], the [[PrimaryAbility]]
+	3. The [[SecondaryAbility]] lies below the band: overlap hides it
+	   as the rule takes it away, the look and the rule agree
+	4. A [[Unit]] stands, a [[Structure]] lies across: the two rows
+	   of [[Slot]]s differ in width, the top band reads in both
+	5. The same band reads in the [[Home]] piles, the [[Factory]],
+	   the [[Laboratory]], the [[Hand]], whichever way a pile turns
+	   its cards
+4. **Readable in grey**: every color comes with a shape or a place,
+   the card reads in a black and white print and for a color blind
+   player
+5. **Readable at the table**: nothing is too small to read across a
+   table, a long word keeps its size or wraps, it is not shrunk out
+   of reach
+6. **Light and dark**: the card stock tells who owns the card, the
+   colors and the text read on every stock
+
+## Icons for types
+
+Easily distinguishable symbols, like card suits: a [[Type]] tells
+apart by its outline alone, at a corner's size.
+
+- [[Tool]] - cog (gear)
+- [[Ship]] - arrowhead
+- [[Hero]] - user
+- [[Base]] - square, diamond, cube, ...
+- [[Colony]] - globe, saturn, ...
+- [[World]] - world (circle)
+- [[Hyperstructure]] - star
+
+1. The [[Origin]] goes with the shape: [[Industrial]] and [[Social]]
+   [[Type]]s differ by the shape's tone and its inner drawing
+2. Every shape fills its box: a star or a circle looks as big as the
+   others
+3. A borrowed icon carries its credit with the other image credits
+
+## Icons for powers
+
+Not drawn yet: a [[Power]] given by a card should read as a symbol,
+the same way as a [[Type]].
+
+## Card anatomy
+
+What an [[End]] holds and where, without the measures: the skins in
+[ADR 0005](../adr/0005-card-skin.md) give them.
+
+1. **Corner badge**: an [[End]] starts with it at the card's corner
+	1. **Class**: the [[Class]] color, the strongest color on the
+	   card
+	2. **Type**: the [[Type]] shape right of it, in the tones of its
+	   [[Origin]]
+	3. **Border**: the card's own color between the two, so they
+	   read as two
+	4. **L + X**: the [[Level]] and the [[ExtraPrice]] written over
+	   both, the [[Level]] alone when the price is 0
+2. **Primary** right of the badge on the top line, **Secondary** under
+   it, both in the [[Class]] color
+	1. A [[Power]] given prints as a [[Plus]]; a [[Plus]] of no
+	   [[Class]] prints neutral
+	2. A [[Technology]] name prints whole
+3. **Prerequisites**: small boxes under the badge, on the [[Strong]]
+   [[End]] only, each in a pale tint of its [[Class]]
+4. **Middle**: a large faint [[Type]] shape, decoration only
+5. **Overlap**: the badge and the Primary are the top band, they must
+   read without the rest
+
+### Colors
+
+1. [[Class]] is solid and strong, [[Origin]] is a lighter tint with a
+   darker drawing in it: a [[Class]] and an [[Origin]] of a similar
+   hue differ by depth, by the drawing and by the border between them
+2. The card stock is the owner's: a light one, a dark one, a neutral
+   one for the [[World]]s nobody owns
+3. Text keeps its contrast on every stock: a color has a darker text
+   tone for a light card and a lighter one for a dark card
+
+### Fonts
+
+1. One narrow family on the card, so long words keep their size
+2. Weight orders what is read first: the [[Level]] and the
+   [[ExtraPrice]] heaviest, the [[Ability|Abilities]] bold
+3. A minimum size for everything on the card, set by reading across
+   a table

@@ -1,4 +1,4 @@
-/* The badge skin, see adr/0005-card-skin.md and meta/Design.md, Card anatomy: a CSS layer over the
+/* The badge skin, see adr/0005-card-skin.md, Skins, and meta/VisualDesign.md: a CSS layer over the
    PPFace DOM. Every rule is under [data-skin="badge"] .Card, but the one that hides the badge and
    the watermark in the legacy skin. Positions in legacy pixels, a Unit is 250 x 350. */
 

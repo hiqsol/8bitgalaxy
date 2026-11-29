@@ -17,9 +17,10 @@ scope: meta
   and Level by a box in the corner, the Extracost by a small number
   after it; in a pocket the Type image is under the next card
 - The new design joins Class + Level and Type + Extra price into one
-  corner badge, see [Design](../meta/Design.md), Card anatomy: the
-  Class color runs up to the Type shape, the card's own color is the
-  border between them, `L + X` is written over both
+  corner badge, see [Visual Design](../meta/VisualDesign.md), Card
+  anatomy, and Skins below: the Class color runs up to the Type shape,
+  the card's own color is the border between them, `L + X` is written
+  over both
 - The legacy look is the reference, it must stay one switch away to
   compare
 
@@ -27,7 +28,7 @@ scope: meta
 
 1. **Skin**: a skin is a CSS layer over the `PPFace` DOM; two skins:
 	1. `legacy`: the legacy CSS as is, the default
-	2. `badge`: the corner badge of meta/Design.md
+	2. `badge`: the corner badge, see Skins below
 2. **Switch**: the attribute `data-skin` on `<html>`
 	1. Read at start from `?skin=`, then from `localStorage`, else
 	   `VITE_SKIN`, else `legacy`
@@ -103,6 +104,101 @@ scope: meta
 	3. `badge.css`: the badge, the Primary and Secondary, the
 	   Prerequisites, then the Alien and World colors
 	4. The watermark
+
+## Skins
+
+The two implementations of [Visual Design](../meta/VisualDesign.md):
+its ideas and Card anatomy, in measures, colors and fonts.
+
+### Legacy
+
+The 8-bit look of the legacy prototype, the reference, see
+[ADR 0002](0002-appearance.md):
+
+1. The [[Type]] by a large pale image in the middle of the card
+2. The [[Class]] and the [[Level]] by a colored box in the corner,
+   the [[ExtraPrice]] by a small number after it
+3. In a [[Pocket]] the [[Type]] image is under the next card: the
+   top band shows the box and the words only
+4. The 8-bit font, a word over 6 letters shrinks to fit
+
+### Badge
+
+A brief for whoever draws the cards. Measures are on the 63 × 88 mm
+card, about 4 px a mm in the legacy pixels (250 × 350).
+
+#### Anatomy
+
+1. **Corner badge**
+	1. **Class**: the [[Class]] color, 15 mm high from the top edge,
+	   rounded with the card's corner
+	2. **Type**: the [[Type]] shape, 15 × 15 mm, no higher than the
+	   [[Class]] color but the [[Ship]], its tail runs 1.5 mm below;
+	   in two tones of its [[Origin]] color: the shape a saturated
+	   tint, its inner drawing darker, no outline
+	3. **Border**: the [[Class]] color runs up to the shape's left
+	   side, into every notch, and stops 2 mm short of it
+	4. **L + X**: as `4 + 1`, one line over both, from 2.5 mm off the
+	   left edge, the same space on both sides of the sign, in black,
+	   white on black cards
+2. **Primary** and **Secondary**: a [[Power]] given prints as `+2`
+   in both; a [[Plus]] of no [[Class]], energy, goods, range, cap,
+   in black, white on black cards; a Secondary of several words
+   wraps, its longest word fits
+3. **Prerequisites**: at the left edge under the badge
+
+#### Colors
+
+| What | White card | Black card |
+|---|---|---|
+| [[Military]] | `#FF6F69`, text `#D3222A` | text `#FF6F69` |
+| [[Culture]] | `#43CC77`, text `#12873D` | text `#5BE08E` |
+| [[Production]] | `#FFC62E`, text `#C96F00` | text `#FFC62E` |
+| [[Science]] | `#6E9BFF`, text `#1E4FC8` | text `#86ABFF` |
+| [[Industrial]] | `#FFE03D`, drawing `#D9A400` | `#6E5200`, drawing `#D1A100` |
+| [[Social]] | `#86EB92`, drawing `#22A83A` | `#0A5E26`, drawing `#1DB84F` |
+| Both, [[Hyperstructure]] | `#C9A3FF`, drawing `#8046E8` | `#4B1C9E`, drawing `#9257FF` |
+
+1. A yellow [[Production]] beside an [[Industrial]] shape, or green
+   [[Culture]] beside [[Social]], differ by depth, by the drawing and
+   by the border between them
+2. [[Card]] stock: Human `#FFFDF6`, Alien `#0E0E14`, a [[World]]
+   stone `#C9C3B6`, nobody's
+
+#### Fonts
+
+Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
+
+| What | Weight | Font size |
+|---|---|---|
+| [[Level]] | ExtraBold 800 | 56 px |
+| [[ExtraPrice\|Extra price]] | ExtraBold 800 | 54 px |
+| Primary | Bold 700 | up to 60 px, smaller for a long word |
+| Secondary | Bold 700 | up to 52 px, a long word smaller, words wrap |
+| Prerequisite | ExtraBold 800 | 34 px in a 46 px square |
+
+1. Nothing on the card is under 8.5 pt
+2. The sizes are being tried: they are custom properties on `<html>`
+   in `skin/badge.css`, to change in the browser
+
+#### Type shapes
+
+| [[Type]] | [[Origin]] | Shape | Darker drawing |
+|---|---|---|---|
+| [[Ship]] | [[Industrial]] | arrowhead, pointing right, a notch at the tail, 10% higher than the box, its sharp corners look smaller | the lower wing, a paper plane |
+| [[Tool]] | [[Industrial]] | gear of eight teeth | a hub ring |
+| [[Base]] | [[Industrial]] | hexagon: a cube turned a little off the isometric view | its 12 edges, a wire cube |
+| [[Hero]] | [[Social]] | Font Awesome `user-large`: a round head over the shoulders | the shoulders |
+| [[Colony]] | [[Social]] | circle | a globe: the rim, meridians, equator and parallels |
+| [[Hyperstructure]] | both | fat five-point star, tip to tip as tall as the others | one half of each point |
+| [[World]] | [[Social]] | circle | a ring |
+
+1. The star is drawn to the full height of its box, it looks smaller
+   than a circle of the same size
+2. The [[Hero]] is Font Awesome Free, CC BY 4.0: the credit goes with
+   the other image credits
+3. Drawings: the design canvas "PP Client Redesign", boards
+   `Card design v2` and `Hero variants`; `shapes.ts` is the reference
 
 ## Alternatives
 
