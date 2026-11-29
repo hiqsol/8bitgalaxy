@@ -9,7 +9,8 @@
 /* The sizes, in one place to try them in the browser's inspector: select <html> and edit them */
 :root[data-skin="badge"] {
   --fs-level: 56px;      /* the Level */
-  --fs-price: 54px;      /* the Extra price, after the Level */
+  --fs-price: 48px;      /* the Extra price, after the Level */
+  --fs-sign: 60px;       /* the + or − before the Extra price */
   --fs-primary: 60px;    /* the most a Primary gets, a long one is smaller to fit */
   --fs-secondary: 52px;  /* the most a Secondary gets */
   --fs-req: 34px;        /* a Prerequisite */
@@ -21,6 +22,7 @@
   --gap: 7.5px;          /* the card's own color between the Class color and the Type shape */
   --lxp-space: 7px;      /* the spaces in L + X, the same on both sides of the sign */
   --lxp-left: 10px;      /* the Level from the card's left edge */
+  --lxp-top: -2px;       /* L + X up from the badge's top: the Level digits as far from the top of the Class color as from its bottom */
   --line: 2.5px;         /* the lines of the inner image */
   --cube: 64px;          /* an Energy or Goods cube, on a card and in the piles, pp.css */
 }
@@ -68,11 +70,12 @@
 [data-skin="badge"] .Card .Badge .Badge-lines { fill: none; stroke: var(--tone-2); stroke-width: var(--line); stroke-linecap: round; stroke-linejoin: round; }
 /* L+XP: one line over both badges, not fitted into the shape, in the contrast color of the card */
 [data-skin="badge"] .Card .Badge-lxp {
-  position: absolute; left: var(--lxp-left); top: 0; height: 60px; display: flex; align-items: baseline; gap: var(--lxp-space);
+  position: absolute; left: var(--lxp-left); top: var(--lxp-top); height: 60px; display: flex; align-items: baseline; gap: var(--lxp-space);
   font-weight: 800; line-height: 60px; white-space: nowrap; color: var(--ink);
 }
 [data-skin="badge"] .Card .Badge-level { font-size: var(--fs-level); }
-[data-skin="badge"] .Card .Badge-price { display: flex; gap: var(--lxp-space); font-size: var(--fs-price); }
+[data-skin="badge"] .Card .Badge-price { display: flex; align-items: baseline; gap: var(--lxp-space); font-size: var(--fs-price); }
+[data-skin="badge"] .Card .Badge-price > :first-child { font-size: var(--fs-sign); line-height: 0; } /* the bigger sign must not set the baseline */
 
 /* the watermark: the Type shape, large and faint, nothing to read */
 [data-skin="badge"] .Card .Watermark { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; overflow: visible; pointer-events: none; }

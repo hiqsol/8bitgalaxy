@@ -140,7 +140,9 @@ card, about 4 px a mm in the legacy pixels (250 × 350).
 	   side, into every notch, and stops 2 mm short of it
 	4. **L + X**: as `4 + 1`, one line over both, from 2.5 mm off the
 	   left edge, the same space on both sides of the sign, in black,
-	   white on black cards
+	   white on black cards; the [[Level]] digits as far from the top
+	   of the [[Class]] color as from its bottom, the sign centered on
+	   them, the price on their baseline
 2. **Primary** and **Secondary**: a [[Power]] given prints as `+2`
    in both; a [[Plus]] of no [[Class]], energy, goods, range, cap,
    in black, white on black cards; a Secondary of several words
@@ -172,7 +174,8 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 | What | Weight | Font size |
 |---|---|---|
 | [[Level]] | ExtraBold 800 | 56 px |
-| [[ExtraPrice\|Extra price]] | ExtraBold 800 | 54 px |
+| [[ExtraPrice\|Extra price]] | ExtraBold 800 | 48 px |
+| Its sign, `+` or `−` | ExtraBold 800 | 60 px |
 | Primary | Bold 700 | up to 60 px, smaller for a long word |
 | Secondary | Bold 700 | up to 52 px, a long word smaller, words wrap |
 | Prerequisite | ExtraBold 800 | 34 px in a 46 px square |
