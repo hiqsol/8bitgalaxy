@@ -98,6 +98,27 @@ Reopen one only with evidence from a played game, not from a review.
     leader, see [[PaxGalactica|Pax Galactica]]; keeping [[Card]]s in
     [[Hand]] at a pass rejected: discard at will, see [[Discard]], and
     [[Standby]]'s job
+39. **Conquest beside a rival**: in a [[Wild]] [[Star]] with rival
+    [[Card]]s the [[Attacker]] chooses whom it attacks, the rival or
+    the [[Ancient]]s, they never defend together (I:113), see
+    [[Wild#3]]
+40. **Worlds are Colonies**: a [[World]] is a [[Colony]] of the
+    [[Galaxy]], [[Damaged]], moved and [[Upgrade]]d like any; the
+    [[World slot]] holds one [[Colony]], entered or left only by a
+    [[Move]] with [[Range]] 1, and keeps it from a [[Destroy]]; a
+    [[Star]] is [[Wild]] only with no [[Structure]]; every [[World]]
+    that goes away, unmet, lost, [[Destroy]]ed or [[Upgrade]]d, goes
+    to the [[World]] discard, never under the
+    [[WorldDeck|World deck]], see [[Star]] 4, [[WorldDeck]]
+41. **Homeworld is the Academy**: the home [[Star]] starts with the
+    [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
+    [[Energy]] in [[Hand]]; [[Research]] goes to the [[Hub]] of the
+    [[Card]]'s [[Origin]], the [[Archive]] left the rules (I:96,
+    I:99 the starting [[Energy]]), see [[StartDraw]]
+42. **Hyperstructures stay**: never [[Destroy]]ed, moved or
+    [[Upgrade]]d, a [[NovaBomb|Nova Bomb]] or a [[Scuttle]]
+    [[Damaged|Damages]] one; a controlled rival one counts toward
+    [[KardashevAscension|Kardashev Ascension]], see [[Hyperstructure]]
 
 ## Next step
 
@@ -118,8 +139,8 @@ games.
   RG5-2, RG6-1).
 - [ ] **I:99. Setup gaps** in [[StartDraw]]: the order and visibility
   of [[Factory]] and [[Laboratory]] piles, the [[Slot]]s of the
-  starting [[Structure]]s, the starting [[Energy]] (RG4-1, RG5-3,
-  RG5-5, RG6-3, RG6-4).
+  starting [[Structure]]s (RG4-1, RG5-3, RG5-5, RG6-3, RG6-4); the
+  starting [[Energy]] is settled, 5 (Settled 41).
 - [ ] **I:101. Explore Range to a bordering Hidden Space**, read two
   ways: none (RG4-7), or the laid [[Tile]]'s [[Length]] (RG6-6), see
   [[Explore#5]].
@@ -150,8 +171,6 @@ games.
 - [ ] **I:112. Academy defenders**: [[Academy#2]] names no number,
   ruled any, so one [[Attack]] took a whole [[Hand]] and the game
   (RG4-14, F:10).
-- [ ] **I:113. Attack on a Wild Star a rival controls**: still a
-  conquest, the [[Ancient]]s defend beside the rival (RG4-15).
 - [ ] **I:114. The homes never meet** (F:6): [[Void]]s around S11, all
   [[Space]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
   one rival [[Combat]] in 119 [[Turn]]s.
@@ -160,9 +179,10 @@ games.
   compete for the same [[Slot]]s.
 - [ ] **I:116. No achievement in 40 Turns** (F:9): [[Singularity]] 3
   of 4 [[Crown]]s, [[KardashevAscension|Kardashev Ascension]] 4 of 7.
-- [ ] **I:117. Free loops** (F:11): free [[Recycle]], a [[Manage]]
-  [[Rotate]] for a second [[Homeworld]] +1e, [[Energy]] stocked as
-  [[Goods]], a [[Unit]] discarded by a useless participation.
+- [ ] **I:117. Free loops** (F:11): free [[Recycle]], [[Energy]]
+  stocked as [[Goods]], a [[Unit]] discarded by a useless
+  participation; the [[Manage]] [[Rotate]] for a second [[Homeworld]]
+  +1e went with the old [[Homeworld]] (Settled 41).
 
 ## Watch in playtest
 
@@ -256,8 +276,6 @@ full text is in git. RG, PR and F numbers are of
 - [ ] **S:73h.** The LevelClasses and [[Type]]s of the [[Technology]]
   catalog go, the [[Deck]] holds the assignments, checkdocs drops the
   cross-check; the catalog format of 2026-10-27 may supersede it.
-- [ ] **I:96. [[Archive]] is a working name** for the [[Research]]
-  [[Hub]] of the [[Homeworld]].
 - [ ] **S:23. Separate usable cards from scoring cards**:
   [[ActiveFor]] becomes "counts for goals".
 - [ ] **S:24. One timing rule for passive abilities**: an [[Action]]
@@ -283,8 +301,10 @@ by their numbers so the refs to them resolve.
 - [x] **I:78. Production path.**
 - [x] **I:81. Combat damage, to brainstorm.**
 - [x] **I:95. Culture finish.**
+- [x] **I:96. Archive is a working name.**
 - [x] **I:108. A Supporter's Level for Prerequisites.**
 - [x] **I:109. A full home can't pass.**
+- [x] **I:113. Attack on a Wild Star a rival controls.**
 - [x] **P:24. Space type behaviors.**
 - [x] **P:25. Core technologies on cards.**
 - [x] **P:27. First duel setup.**

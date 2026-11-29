@@ -2,7 +2,7 @@
 // A card is named by what it is and where it lies; where a play leaves a Star open, the first that works is taken.
 import { ACTIONS } from './actions';
 import { boostTo, readBoostItem } from './boost';
-import { card, controller, locate, starTechs } from './board';
+import { card, controller, locate, onField, starTechs } from './board';
 import { hubTech, isUnknown, typeOf } from './cards';
 import { apply } from './engine';
 import { amounts, cardName, knows, playerOfMark } from './notation';
@@ -13,7 +13,7 @@ import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participan
 /** Plays a move starts with, the move words without a play */
 const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
 const WORDS = new Set(['End', 'Undo', 'Redo', 'Concede', 'passes', 'retreats']);
-const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'saves', 'Discard', 'Reveal', 'Restore', 'Disrupt']);
+const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'saves', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw']);
 
 /** Does a line start a move, else it goes on the one before: the Participants */
 export function startsMove(line: string): boolean {
@@ -162,15 +162,15 @@ function starOfList(list: Term[]): string | undefined {
   return undefined;
 }
 
-/** Slots a list names for each card, in the order of the cards */
-function slotsOf(state: State, list: Term[]): (number | undefined)[] {
-  const out: (number | undefined)[] = [];
+/** Slots a list names for each card, in the order of the cards: an index, `w` the World slot */
+function slotsOf(state: State, list: Term[]): (number | 'w' | undefined)[] {
+  const out: (number | 'w' | undefined)[] = [];
   for (const t of list) {
     const items = t.t === 'group' ? t.items : [t];
     for (const item of items) {
       const place = item.t === 'card' ? item.at : item.t === 'place' ? item.place : undefined;
-      const m = place ? /(?:u|s)(\d+)$/.exec(place) : null;
-      if (item.t === 'card' || item.t === 'place') out.push(m ? Number(m[1]) - 1 : undefined);
+      const m = place ? /(?:(?:u|s)(\d+)|(w))$/.exec(place) : null;
+      if (item.t === 'card' || item.t === 'place') out.push(m?.[2] ? 'w' : m ? Number(m[1]) - 1 : undefined);
     }
   }
   return out;
@@ -186,7 +186,9 @@ export function givesFor(state: State, uid: string, end: EndName, use: SupportUs
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech').map((a) => (a as { tech: string }).tech);
-  return [...techs, amounts(n)].filter(Boolean).join('+');
+  // `+1power` gives to any Class: `1power`
+  const any = plusOf(c.abilities, 'anypower');
+  return [...techs, amounts(n), any ? `${any}power` : ''].filter(Boolean).join('+');
 }
 
 /** The boost items of a `:gives` text apart from the rest: `1s+e1s` gives `1s` and a Power boost */
@@ -268,7 +270,7 @@ function participantsOf(state: State, player: PlayerId, text: string | undefined
       const found = findCard(state, player, item, used, star, place);
       const loc = locate(state, found.uid);
       const hand = loc.zone === 'hand';
-      out.push({ found, term: item, group: hand && star ? star : undefined, hand, from: hand ? 'hand' : loc.zone === 'slot' ? loc.star : '' });
+      out.push({ found, term: item, group: hand && star ? star : undefined, hand, from: hand ? 'hand' : onField(loc) ? loc.star : '' });
     }
   }
   if (!out.length) throw new NotationError('no Participants');
@@ -388,7 +390,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const move: Extract<Move, { type: 'combatAdd' }> = { type: 'combatAdd', card: f.uid };
     if (energy) move.boost = energy;
     if (goods) move.goods = goods;
-    const remote = state.combat && loc.zone === 'slot' && loc.star !== state.combat.target;
+    const remote = state.combat && onField(loc) && loc.star !== state.combat.target;
     if (loc.zone !== 'hand' && !remote) return move;
     if (loc.zone === 'hand') move.end = f.end;
     // the use whose record writes the same line: `adds: H2c@Hand:1d`
@@ -399,9 +401,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (name === 'Discard') return { type: 'discard', card: findCard(state, player, cs[0].lists[0][0], used, undefined, 'Hand').uid };
   if (name === 'Reveal') return { type: 'reveal', card: findCard(state, player, cs[0].lists[0][0], used).uid };
   if (name === 'Restore') return { type: 'endTurn', restore: findCard(state, player, cs[0].lists[0][0], used).uid };
-  if (name === 'Disrupt') {
+  if (name === 'Disrupt' || name === 'Draw') {
+    // the Draw phase of a Turn is no move: `Draw: S1p,S2m`; the Draw Plus shows its card: `Draw: W6c@S12w`
+    const t = cs[0]?.lists[0]?.[0];
+    if (!t || (name === 'Draw' && !cs[0].arrows.length && !(t.t === 'card' && t.at))) throw new NotationError(`${name}: the card shown, \`${name}: W6c@S12w\``);
     const f = findCard(state, player, cs[0].lists[0][0], used);
-    return { type: 'immediate', tech: 'Disrupt', card: f.uid, ...(locate(state, f.uid).zone === 'hand' ? { end: f.end } : {}) };
+    return { type: 'immediate', tech: name, card: f.uid, ...(locate(state, f.uid).zone === 'hand' ? { end: f.end } : {}) };
   }
 
   const kind = KINDS[name];
@@ -432,9 +437,17 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       const slots = slotsOf(state, main.lists[1] ?? []);
       const order = firstCards.map((c) => c.found.uid);
       const map: Record<string, number> = {};
-      order.forEach((u, i) => slots[i] !== undefined && (map[u] = slots[i]!));
+      order.forEach((u, i) => {
+        const slot = slots[i];
+        // `S12[C2m@w]`: the Cargo Colony goes into the World slot, see [[Move]]
+        if (slot === 'w') decl.world = u;
+        else if (slot !== undefined) map[u] = slot;
+      });
       if (Object.keys(map).length) decl.slots = map;
     }
+    // `-> S01[A1,A3]`: the Ancients defend, a conquest, see [[Wild]] 3
+    const ancient = (t: Term) => t.t === 'card' && /^A(\d+|\?)$/.test(t.name);
+    if (kind === 'attack' && (main.lists[1] ?? []).some((t) => ancient(t) || (t.t === 'group' && t.items.some(ancient)))) decl.conquest = true;
     return withStars([from], [to]);
   }
   if (kind === 'explore') {
@@ -456,11 +469,13 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     return withStars(sources(state, player, parts), [star.zone === 'slot' ? star.star : '']);
   }
   if (kind === 'extract') {
-    // `Extract: +1e from HW2s@S00w`: the Deposits tell the Destination
+    // `Extract: +1e from W6s@S12w`, `+2g@S00 from W4c@S12w`: the gain tells the Resource, the Deposits the Destination
     const dep = main.lists.flat().find((t) => t.t === 'card');
-    if (!dep) throw new NotationError('Extract: the gain and its Deposits, `Extract: +1e from HW2s@S00w`');
+    if (!dep) throw new NotationError('Extract: the gain and its Deposits, `Extract: +1e from W6s@S12w`');
+    const gain = main.lists.flat().find((t) => t.t === 'amount' && /^\+?\d+[eg](@|$)/.test(t.text));
+    if (gain?.t === 'amount') decl.resource = /^\+?\d+g/.test(gain.text) ? 'goods' : 'energy';
     const loc = locate(state, findCard(state, player, dep, new Set()).uid);
-    return withStars(sources(state, player, parts), [loc.zone === 'slot' || loc.zone === 'world' ? loc.star : '']);
+    return withStars(sources(state, player, parts), [onField(loc) ? loc.star : '']);
   }
   const outcome = cardsOf(state, player, main.lists[0], new Set());
   const target = outcome[0]?.found.uid;

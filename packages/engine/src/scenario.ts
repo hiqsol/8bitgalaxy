@@ -35,17 +35,20 @@ export const STAR_SLOTS: Record<string, StarDef> = {
 export const GALAXY = 'galaxy';
 
 /**
- * [[World]] of a home Star, the only World at the start: W2s/1s: +1e / -.
- * ASSUMPTION: instead of the [[Homeworld]] of [[Duel]] 7.
+ * The Homeworld of saves from before 2026-11-29: a World of the Galaxy, HW2s/1s: +1e / -. A new game
+ * puts the Faction's Academy into the World slot instead, see [[StartDraw]] 3
  */
 export const HOME_WORLD: CardDef = {
-  id: 'World 2S',
+  id: 'Homeworld 2S',
   type: 'Colony',
   strong: { level: 2, extraCost: 0, klass: 'S', primary: [{ kind: 'plus', what: 'energy', n: 1 }], secondary: [] },
   weak: { level: 1, extraCost: 0, klass: 'S', primary: [], secondary: [] },
   prerequisites: [],
   culturePoints: 0,
 };
+
+/** [[Ancient]] deck of [[Duel]] 8: the Levels, four of each */
+export const ANCIENTS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 
 /** **Starting cards** of [[Deck]]: Ships 1/0, one per Class */
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
@@ -57,7 +60,12 @@ export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
 export const START = {
   /** all Ships and Tools up to Level 2 and two Heroes 2/1 */
   reserve: [...STARTING_CARDS, 'Ship 2M', 'Ship 2C', 'Ship 2P', 'Ship 2S', 'Tool 1M', 'Tool 1C', 'Tool 1P', 'Tool 1S', 'Tool 2M', 'Tool 2C', 'Tool 2P', 'Tool 2S', 'Hero 2M', 'Hero 2P'],
-  homeStar: ['Colony 2C', 'Base 2P'],
+  /** the Academy in the World slot of the home Star, its Homeworld, see [[StartDraw]] 3 */
+  homeWorld: 'Colony 2C',
+  /** the Shipyard in the last Structure Slot */
+  homeStar: ['Base 2P'],
+  /** Energy in Hand at the start, see [[StartDraw]] 6 */
+  energy: 5,
   /** one pile per Type, top card last */
   factory: {
     Ship: [],
@@ -79,6 +87,7 @@ export const START = {
 /** Every card a faction is dealt by [[StartDraw]] */
 export const dealtCards = (): string[] => [
   ...START.reserve,
+  START.homeWorld,
   ...START.homeStar,
   ...Object.values(START.factory).flat(),
   ...Object.values(START.laboratory).flat(),

@@ -7,8 +7,10 @@ tags: [topic/damage]
 1. **Destroy** moves a [[Card]] from anywhere back to its supply:
 	1. A player [[Faction]]'s [[Card]] goes on top of a [[Factory]]
 	   pile of the player's choice, so it can be rebuilt next
-	2. Any other [[Card]] goes under its deck, e.g. a [[World]] under
-	   the [[WorldDeck|World deck]]
+	2. Any other [[Card]] goes to its deck, e.g. a [[World]] to the
+	   [[World]] discard, see [[WorldDeck]]
+2. A [[Colony]] in the [[World slot]] and a [[Hyperstructure]] are
+   never **destroyed**, see [[Star]] 4, [[Hyperstructure]]
 
 #### Notes
 

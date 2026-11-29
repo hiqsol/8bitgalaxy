@@ -10,16 +10,17 @@ tags: [topic/deck]
 2. [[Hand]]: [[DeckBuilding|Draw]] from [[Reserve]]
 	1. First player, chosen at random: 3 [[Card]]s
 	2. Other players: full [[Hand]]
-3. [[Home]] [[Star]]:
-	1. 1 [[Academy]] [[Colony]] 2/1
-	2. 1 [[Shipyard]] [[Base]] 2/1
-	3. 1 [[Homeworld]] [[Hyperstructure]], built
+3. [[Home]] [[Star]], 2 [[Card]]s:
+	1. 1 [[Academy]] [[Colony]] 2/1 in the [[World slot]]: the
+	   [[Homeworld]]
+	2. 1 [[Shipyard]] [[Base]] 2/1 in a [[Structure]] [[Slot]]
 4. [[Factory]]: the other [[Card]]s 2/1 of the [[Deck]]
 	1. 2 [[Hero]]es
 	2. 3 [[Base]]s
 	3. 3 [[Colony|Colonies]]
 5. [[Laboratory]]: the [[Card]]s 4/3, 6/5 and 8/7, 24 [[Card]]s,
    including the [[Faction]]'s 6 [[Hyperstructure]]s
+6. [[Energy]]: 5 [[Token]]s in [[Hand]]
 
 #### Notes
 
@@ -30,3 +31,6 @@ tags: [topic/deck]
 3. The choice of [[Hero]]es sets the opening: the two start at the
    [[Hero limit]], the other two are [[Create]]d at the [[Academy]] to
    replace a lost one or with [[Triumvirate]], see [[Hero]]
+4. The 5 [[Energy]] are all a [[Faction]] has until it takes more by
+   [[Extract]]: an [[Energy]] [[Deposit]] comes later, on a
+   [[Hyperstructure]] or a [[World]]

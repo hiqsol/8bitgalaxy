@@ -14,8 +14,9 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/damage]
 4. **Cost**: half the [[Price]] of the target [[Card]], rounded up,
    +1 for the [[Strong]] [[End]], in the [[Power]] of the [[Action]]'s
    [[Class]], see [[Class#6]]
-5. **Outcome**: an own [[Card]] stays where it is; a rival [[Card]]
-   joins the player's [[Faction]] for the rest of the game:
+5. **Outcome**: an own [[Card]] stays where it is, a [[World]] too and
+   it stays the [[Galaxy]]'s; a rival [[Card]] joins the player's
+   [[Faction]] for the rest of the game:
 	1. A [[Structure]] stays in its [[Slot]] and serves the player
 	2. An [[Actor]] goes to the player's [[History]]: out of play,
 	   lost to its old [[Faction]]

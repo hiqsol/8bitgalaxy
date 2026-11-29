@@ -3,10 +3,10 @@ status: polish
 scope: duel
 ---
 
-1. **World Deck** lists the [[World]] [[Card]]s of the [[Duel]]: 20
+1. **World Deck** lists the [[World]] [[Card]]s of the [[Duel]]: 24
    [[Card]]s, counted by the [[Level]] of the [[Strong]] [[End]] as in
    the [[Deck]]:
-	1. [[Level]] 2: 8 [[Card]]s, 2 of each [[Class]]
+	1. [[Level]] 2: 12 [[Card]]s, 3 of each [[Class]]
 	2. [[Level]] 4: 8 [[Card]]s, 2 of each [[Class]]
 	3. [[Level]] 6: 4 [[Card]]s, 1 of each [[Class]]
 2. A [[World]] is a [[Colony]], made like the [[Deck]]'s
@@ -21,25 +21,31 @@ scope: duel
    [[End]], on the [[Weak]] [[End]] too where its line gives it, `-`
    gives nothing; a line is the [[Card]] in [[Notation]], as in the
    [[Deck]]
-4. [[World]] 4M gives its +2 [[Defense]] to its controller's
-   [[Defender]]s in its [[Star]]
-5. A weak [[Ability]] comes in many copies, a strong one is rare:
+4. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +2 by its
+   [[End]], and `+1power` is a [[Power]] [[Plus]] of any [[Class]]: it
+   adds to an [[Action]] of any [[Class]] and to a [[Combat]]
+5. The **World discard** lies face up beside the **World deck**: every
+   [[World]] that goes away goes there, never under the **World
+   deck**: a drawn one not met, the [[World]] of a lost conquest, a
+   [[Destroy]]ed or an [[Upgrade]]d one; a draw that finds the **World
+   deck** empty shuffles the discard into a new one first
+6. A weak [[Ability]] comes in many copies, a strong one is rare:
 
 ```text
-2× W2+1m/1+1m: +1m          / +1m
-2× W2+1c/1+1c: +1c          / +1c
-2× W2+1p/1+1p: +1p          / +1p
-2× W2+1s/1+1s: +1s          / +1s
+3× W2+1m/1+1m: +1m          / +1m
+3× W2+1c/1+1c: +1c          / +1c
+3× W2+1p/1+1p: +1p          / +1p
+3× W2+1s/1+1s: +1s          / +1s
 
-2× W4+1m/3+1m: +2d          / +2d << *2m
-2× W4+1c/3+1c: +1g          / -   << *2c
-2× W4+1p/3+1p: +2l          / +2l << *2p
-2× W4+1s/3+1s: +2r          / +2r << *2s
+2× W4+1m/3+1m: +3defence    / +2defence  << *2m
+2× W4+1c/3+1c: +1goods      / +1power    << *2c
+2× W4+1p/3+1p: +3capacity   / +2capacity << *2p
+2× W4+1s/3+1s: +3range      / +2range    << *2s
 
-W6+1m/5+1m:    Disrupt / -   << *4m
-W6+1c/5+1c:    +1Draw       / -   << *4c
-W6+1p/5+1p:    TBD          / -   << *4p
-W6+1s/5+1s:    +1e          / -   << *4s
+1× W6+1m/5+1m: Disrupt      / -          << *4m
+1× W6+1c/5+1c: +1Draw       / -          << *4c
+1× W6+1p/5+1p: TBD          / -          << *4p
+1× W6+1s/5+1s: +1energy     / -          << *4s
 ```
 
 #### Notes

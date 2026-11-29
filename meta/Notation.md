@@ -17,10 +17,10 @@ scope: playtest
 	3. `H1` - [[Hero]]-1
 	4. `S1` - [[Ship]]-1
 	5. `HS1` - [[Hyperstructure]]-1
-	6. `HW1` - [[Homeworld]]-1
-	7. `T1` - [[Tool]]-1
-	8. `W1` - [[World]]-1
-	9. `A2` - [[Ancient]] with [[Level]] 2, `A?` - [[Ancient]] not
+	6. `T1` - [[Tool]]-1
+	7. `W1` - [[World]]-1, a [[Colony]] of the [[Galaxy]]; `HW1` the
+	   old [[Homeworld]] of saves before 2026-11-29
+	8. `A2` - [[Ancient]] with [[Level]] 2, `A?` - [[Ancient]] not
 	   revealed
 2. LevelClass, [[Power]], [[Resource]]:
 	1. `1m` - 1 [[Military]]
@@ -131,7 +131,6 @@ Full                 |short | normal  | alternative
 [[Colony]]-2s/1s         |  C2s |  C2s/1s |  C2s1s
 [[World]]-2p/1p          |  W2p |  W2p/1p |  W2p1p
 [[Hyperstructure]]-6s/5s | HS6s | HS6s/5s | HS6s5s
-[[Homeworld]]-2s/1s      | HW2s | HW2s/1s | HW2s1s
 
 ## Lines
 
@@ -189,7 +188,11 @@ Full                 |short | normal  | alternative
    [[Card]] in the [[Group]] it gives [[Range]] to:
    `+ S00[S1p@Hand:1r + C2m@s4:2m] = 1r2m`
 10. An [[ImmediateAction]] shows where its [[Card]] goes:
-    `Disrupt: S4m@Hand -> Discard`
+    `Disrupt: S4m@Hand -> Discard`, a [[World]] turns:
+    `Disrupt: W6m@S12w => W5m`; the [[DeckBuilding|Draw]] [[Plus]]
+    names the drawn [[Card]]s on its next line, as the `Draw` phase
+    does: `Draw: W6c@S12w => W5c`, then `Drawn: S2m`, `Drawn: 1 Unit`
+    as a rival sees it
 11. A table move, [[Card]]s moved by hand for what the engine doesn't
     do, is a play of its own: `5.2 A Table: S1s@Hand -> Discard`
 
@@ -212,6 +215,14 @@ there [[Boost]] the [[Capacity]]:
     S1m@Hand:1r + S2c@S00u1:2r2l = 3r2l; S1m->Discard
 ```
 
+[[Move]] a [[World]] out of the [[World slot]] in its own [[Star]], as
+[[Cargo]] with [[Range]] 1; `@w` names the [[World slot]] as the
+place it goes to, see [[Star]] 4:
+```text
+2.2 A Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1] << 1r3l
+    S1c@Hand:1c + S4s@S12u1:4l2s = 4l1c2s; S1c->Discard
+```
+
 [[Explore]] [[Space]]:
 ```text
 3.1 A Explore with Survey: S00o3 => Space+2r << 2r2s
@@ -222,10 +233,10 @@ there [[Boost]] the [[Capacity]]:
 [[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
 [[Hand]], a participant is shown too:
 ```text
-4.1 A Research at Archive: C4s@Lab1 -> Fac2 << 5s *2s
-    S2s@Hand:1s + S21[C2s@s1:2s+e2s + HW2s@w:Archive] = 5s
+4.1 A Research at Academy: C4s@Lab1 -> Fac2 << 5s *2s
+    S2s@Hand:1s + S21[C2s@s1:2s+e2s + C2c@w:Academy+2c] = 2c5s
     Shown: C2s@S21s1:*2s
-    S2s->Discard, C2s=>C1s, HW2s=>HW1s
+    S2s->Discard, C2s=>C1s, C2c=>C1c
 ```
 
 [[Upgrade]]:
@@ -233,6 +244,13 @@ there [[Boost]] the [[Capacity]]:
 5.1 A Upgrade with Grow at Academy: C2s@S21s2 => C3s << 2c
     H1c@Hand:Grow + C2c@S21s4:Academy+2c = 2c
     H1c->Discard, C2c=>C1c, C2s->Fac3
+```
+
+[[Upgrade]] of a [[World]] into an own [[Colony]], the [[World]] goes
+to the [[World]] discard, see [[WorldDeck]]:
+```text
+5.2 A Upgrade at Academy: W2c@S21w => C4c, W2c->WorldDiscard << 2c
+    H1c@Hand:Upgrade + C2c@S21s1:Academy+2c = 2c; H1c->Discard, C2c=>C1c
 ```
 
 [[Settle]]:
@@ -256,8 +274,8 @@ there [[Boost]] the [[Capacity]]:
 
 [[Research]] between [[Laboratory]] piles:
 ```text
-9.1 A Research at Archive: S4p@Lab1 -> Lab3 << 1s
-    S1s@Hand:1s + HW1s@S00w:Archive = 1s; S1s->Discard
+9.1 A Research at Shipyard: S4p@Lab1 -> Lab3 << 1s
+    S1s@Hand:1s + B2p@S00s5:Shipyard+1p = 1p1s; S1s->Discard, B2p=>B1p
 ```
 
 [[Create]] an [[Actor]], it goes to the [[Discard]]:
@@ -280,9 +298,16 @@ there [[Boost]] the [[Capacity]]:
      Hand[H2p:Recover + S1p:1p + S1c:1p] = 2p; H2p,S1p,S1c->Discard
 ```
 
-[[Extract]] from the [[Homeworld]], an [[Energy]] [[Deposit]]:
+[[Extract]] from a [[World]] with an [[Energy]] [[Deposit]]:
 ```text
-13.1 A Extract: +1e from HW2s@S00w << 1p
+13.1 A Extract: +1e from W6s@S12w << 1p
+     Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard
+```
+
+[[Extract]] from a [[World]] with a [[Goods]] [[Deposit]], the
+[[Goods]] go to the [[Source]]:
+```text
+13.2 A Extract: +1g@S12 from W4c@S12w << 1p
      Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard
 ```
 
@@ -313,6 +338,15 @@ there [[Boost]] the [[Capacity]]:
 6. [[Ancient]]s come face up before the first round, the
    [[Destination]] names them by their [[Defense]]: `-> S01[A1,A3]`,
    they go `A1,A3->AncientDiscard`
+	1. The drawn [[World]] follows the [[Participants]] line, the
+	   unmet ones first: `World: W4m->WorldDiscard, W2c`; none met
+	   ends the [[Attack]] with no [[Combat]]:
+	   `World: W6s->WorldDiscard, none met`
+	2. `Shown:` the [[Card]]s that meet its [[Prerequisites]]
+	3. A won conquest puts it `W2c -> S01w`, a lost one
+	   `W2c->WorldDiscard`
+	4. The [[Ancient]]s pass, so a line of the [[Attacker]] is a
+	   whole [[Combat round]]
 7. Example, A's lines, B's [[Card]]s take the mark `B.`:
 
 ```text
@@ -330,11 +364,13 @@ there [[Boost]] the [[Capacity]]:
 8. Example against [[Ancient]]s:
 
 ```text
-9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A3] << 2r
+9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A1,A1,A1] << 2r
     Hand[S2m:1m+e1m + S1m:1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r5m
-9.3.1 A Total: 5m against 3d, A wins, Advantage 2
-      Outcome: H1m,S1s saved; H1m -> S01u1, S1s -> S01u2
-      A3->AncientDiscard, S2m,S1m->Discard
+    World: W6s->WorldDiscard, W2c
+9.3.1 A passes
+9.3.2 A Total: 5m against 3d, A wins, Advantage 2
+      Outcome: H1m,S1s saved
+      H1m -> S01u1, S1s -> S01u2; W2c -> S01w, A1,A1,A1->AncientDiscard, S2m,S1m->Discard
 ```
 
 ## Game

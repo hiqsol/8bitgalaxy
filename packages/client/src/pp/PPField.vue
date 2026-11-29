@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { controller, type Row, type Space, type Star } from '@8bitgalaxy/engine';
+import { controller, isWild, type Row, type Space, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
-import { act, clickSlot, clickTile, slotPicked, ui } from '../ui';
+import { act, clickSlot, clickTile, clickWorldSlot, slotPicked, ui, worldPicked } from '../ui';
 import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import PPCard from './PPCard.vue';
@@ -59,7 +59,7 @@ const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
   { row: 'structures', at: STAR_STRUCTURES, dir: 'LeftToRight', name: 'Base' },
 ];
 
-const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : s.world ? 'World' : 'Wild'}, ${s.def.units}+${s.def.structures}`;
+const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.value, s.id) ? 'Wild' : s.world ? 'World' : 'no World'}, ${s.def.units}+${s.def.structures}`;
 const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hidden'}, length ${sp.length}, cost ${sp.cost}`;
 </script>
 
@@ -106,9 +106,9 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hid
           <PPCard v-if="uid" :uid="uid" />
         </div>
       </div>
-      <div v-if="star.world" class="Slots LeftToRight pp-world" :style="px(STAR_WORLD)">
-        <div class="Slot LeftToRight" :data-star="star.id" data-row="world">
-          <PPCard :uid="star.world" />
+      <div class="Slots LeftToRight pp-world" :style="px(STAR_WORLD)">
+        <div class="Slot LeftToRight" :class="{ 'pp-picked': worldPicked(star.id) }" :data-star="star.id" data-row="world" @click.stop="clickWorldSlot(star.id)">
+          <PPCard v-if="star.world" :uid="star.world" />
         </div>
       </div>
     </div>

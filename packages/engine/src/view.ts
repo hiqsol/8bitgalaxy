@@ -1,4 +1,4 @@
-// What a player may see: rival Hand, Reserve order, hidden tiles and cards are redacted.
+// What a player may see: rival Hand, Reserve order, hidden tiles and cards, the World and Ancient decks are redacted.
 import { isUnit } from './cards';
 import { UNKNOWN_STRUCTURE, UNKNOWN_UNIT } from './cards';
 import type { Card, PlayerId, State } from './types';
@@ -44,6 +44,9 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     }
   }
   for (const space of Object.values(v.spaces)) if (!space.revealed) space.type = 'normal';
+  // the World and Ancient decks lie face down: only how many are left is seen, see [[World]] 7, [[Ancient]] 3
+  if (v.worldDeck) v.worldDeck = v.worldDeck.map(() => '?World');
+  if (v.ancients) v.ancients.deck = v.ancients.deck.map(() => 0);
   // a record shows the others what they see of it: `Draw: 5 Units`
   for (const e of v.log) {
     if (!e.seen) continue;

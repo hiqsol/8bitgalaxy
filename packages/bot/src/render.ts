@@ -12,15 +12,19 @@ import {
   entryLines,
   immediateTechs,
   isUnknown,
+  isWild,
+  isWorld,
   LETTER,
   locate,
   type Klass,
   markOf,
   placeNote,
+  scenario,
   type PlayerId,
   restorable,
   tileNote,
   type View,
+  worldDeckDefs,
 } from '@8bitgalaxy/engine';
 
 const abilities = (list: Ability[], klass: Klass) =>
@@ -35,24 +39,27 @@ function endSpec(e: EndDef): string {
 export function spec(def: string): string {
   const d = cardDef(def);
   const pre = d.prerequisites.length ? ` << ${d.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}` : '';
-  const letter = def.startsWith('World') ? 'W' : LETTER[d.type];
+  const letter = def === scenario.HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : LETTER[d.type];
   const end = (e: EndDef) => `${abilities(e.primary, e.klass)}${e.secondary.length ? ` ${abilities(e.secondary, e.klass)}` : ''}`;
   return `${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${end(d.strong)} / ${end(d.weak)}${pre}`;
 }
 
 const MOVES = `## Moves: one per line, an Action with its Participants line after it, the starter first
   Takeoff: S2m -> S21u1          a Hand card, S1s/2m for its Weak End, \`S2m Hidden\` with Stealth, \`, T1p -> S21u2\` as Cargo
-  Move: S21[S2m@u1 + T1p@u2] -> S12     a card of the first line not in the Participants is Cargo
-  Attack: S2m@S21u1 -> B.S2s@S12u1
+  Move: S21[S2m@u1 + T1p@u2] -> S12     a card of the first line not in the Participants is Cargo;
+      \`Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1]\` a Colony leaves or enters (\`@w\`) the World slot as Cargo with Range 1
+  Attack: S2m@S21u1 -> B.S2s@S12u1 | Attack: S2m@S21u1 -> S12     a Wild Star is conquered, \`-> S12[A?]\` conquers one with rival cards
   Explore: S12o3 | Explore: S12 | Explore: B.Hidden Unit@S12u1 => ?
   Research: S4m@Lab1 -> Fac1 | -> Lab3
   Create: H2c@Fac2 -> Discard | C2m@Fac4 -> S21s2 | Create with Settle: C2m@Fac4 -> S12s1
   Upgrade: C2s@S21s2 => C4s | Recover: S2m@S21u1 Damaged => S2m
   Manage: C2c@S21s1 => C1c, C4m@S21s2 -> S21s4, H4s@Lab2 -> Lab1
   Participants: S1m@Hand:1m + S21[S2m@u1 + C2c@s1:Academy+2c]   what a card gives after \`:\`, its power 1m, Range 2r, Capacity 2l,
-      a technology; a Hand card gives one, without \`:\` it gives nothing; \`+2e\` adds a Boost; the total \`= 3m\` and the Depletes may follow, they are not read
+      a technology; \`Extract: +1g@S21 from W4c@S12w\` takes Goods; a Hand card gives one, without \`:\` it gives nothing; \`+2e\` adds a Boost; the total \`= 3m\` and the Depletes may follow, they are not read
   adds: H2c@Hand:1d | adds: S2m@S12u1 | passes | retreats | saves: S2m,H2m
-  Disrupt: S4m@Hand | Discard: S2m@Hand | Reveal: S2m@S21u1
+  Disrupt: S4m@Hand | Draw: W6c@S12w (its +1Draw) | Discard: S2m@Hand | Reveal: S2m@S21u1
+  a World \`W2p@S21w\` is a Colony of the Galaxy: in a Star you control it takes part, Depletes, defends, is Damaged and upgraded
+      like your Structure; in the World slot it is never Destroyed; a Star is Wild only with no Structure, the World slot empty
   End | Restore: B1p@S21s5 (End restoring it) | Undo | Redo | Concede`;
 
 export function render(v: View): string {
@@ -87,11 +94,11 @@ export function render(v: View): string {
     const ctl = controller(v, s.id);
     const row = (r: 'units' | 'structures') => s[r].map((uid, i) => at(uid, uid ? `${r[0]}${i + 1}` : undefined)).join('  ');
     out.push(
-      `S${s.id}: ${s.world ? 'World' : 'Wild'} ${s.def.units}+${s.def.structures}${s.home ? `, home of ${mark(s.home)}` : ''}, control ${ctl ? mark(ctl) : 'none'}` +
-        `\n    u: ${row('units')}\n    s: ${row('structures')}` +
-        (s.world ? `\n    w: ${at(s.world, 'w')}` : ''),
+      `S${s.id}: ${isWild(v, s.id) ? 'Wild' : s.world ? 'World' : 'no World'} ${s.def.units}+${s.def.structures}${s.home ? `, home of ${mark(s.home)}` : ''}, control ${ctl ? mark(ctl) : 'none'}` +
+        `\n    u: ${row('units')}\n    s: ${row('structures')}\n    w: ${at(s.world, 'w')}`,
     );
   }
+  out.push(`World deck: ${v.worldDeck?.length ?? worldDeckDefs().length} cards, World discard: ${v.worldDiscard?.map((d) => cardName(d)).join(',') || 'none'}, Ancient deck: ${v.ancients?.deck.length ?? 12}, Ancient discard: ${v.ancients?.discard.join(',') || 'none'}`);
   const spaces = Object.values(v.spaces);
   const sides = (sp: (typeof spaces)[number]) => sp.sides.map((x) => `S${x.star}`).join('-');
   const revealed = spaces.filter((sp) => sp.revealed && sp.type !== 'void');
@@ -145,6 +152,8 @@ export function render(v: View): string {
       const loc = locate(v, e.card);
       out.push(`  ${mark(e.side)} ${e.mode}${e.use ? ` ${e.use}` : ''}${e.secret ? ' Hidden' : ''}${e.boost ? ` +${e.boost}e` : ''}: ${at(e.card, placeNote(v, loc, me))}`);
     }
+    // a conquest: the Ancients defend the drawn World, they add nothing and always pass, see [[Ancient]]
+    if (c.conquest) out.push(`  G Ancients ${c.conquest.ancients.map((l) => `A${l}`).join(',')} defend ${cardName(c.conquest.world)}: a win puts it into S${c.target}`);
     if (c.result) out.push(`  Total: ${c.result.attack}m against ${c.result.defense}d, ${mark(c.result.winner)} wins, Advantage ${c.result.advantage}`);
   }
 

@@ -9,11 +9,14 @@ import CubePile from './CubePile.vue';
 
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
-const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
+// the Galaxy defends a conquest with its Ancients, see [[Ancient]]
+const name = (p: string) => view.value.players.find((x) => x.id === p)?.name ?? 'the Ancients';
 const myMove = computed(() => combat.value.toAct === game.seat);
 const fromHand = computed(() => where(ui.combat.card)?.zone === 'hand');
 /** Immediate actions the picked card can be shown for instead of being added */
 const immediates = computed(() => (ui.combat.card && myMove.value ? immediatesOf([ui.combat.card], () => ui.combat.end) : []));
+
+const worldName = computed(() => (combat.value.conquest ? cardName({ uid: '', def: combat.value.conquest.world, owner: 'galaxy', end: 'strong', face: 'front' }) : ''));
 
 const savedLevels = computed(() => ui.saved.reduce((n, uid) => n + endOf(view.value.cards[uid]).level, 0));
 
@@ -38,6 +41,10 @@ async function save() {
       <div v-for="side in [combat.attacker, combat.defender]" :key="side" class="side">
         <h3 :class="`p-${side}`">{{ side === combat.attacker ? 'attacker' : 'defender' }} {{ name(side) }}</h3>
         <div v-for="e in combat.entries.filter((x) => x.side === side)" :key="e.card">{{ entryText(e) }}</div>
+        <template v-if="combat.conquest && side === combat.defender">
+          <div v-for="(level, i) in combat.conquest.ancients" :key="i" title="an Ancient defends with its Level">Ancient {{ level }}</div>
+          <div class="muted" title="a win puts it into the Star, a loss to the World discard">for {{ worldName }}</div>
+        </template>
       </div>
     </div>
     <template v-if="combat.phase === 'commit'">

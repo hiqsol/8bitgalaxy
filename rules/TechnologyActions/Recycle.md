@@ -7,8 +7,8 @@ tags: [tech/action, class/production, class/science, on/hero, on/base, topic/eco
 1. **Recycle** is [[Production]] and [[Science]] [[TechnologyAction]]
 2. **Recycle** converts a selected [[Card]] on the [[Field]] to
    [[Goods]]:
-	1. A face up [[Card]] [[ControlledBy]] own [[Faction]], not a
-	   [[World]] and not a [[Participants|Participant]] of the
+	1. A face up [[Card]] [[ControlledBy]] own [[Faction]], not in the
+	   [[World slot]] and not a [[Participants|Participant]] of the
 	   **Recycle**
 	2. An own [[Damaged]] [[Card]]
 	3. A rival's [[Damaged]] [[Card]] in a [[Star]] [[ControlledBy]]

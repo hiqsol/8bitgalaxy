@@ -1,5 +1,5 @@
 {
- "source": "rules/Cards/Deck.md, rules/Concepts/Technology.md, aliases of Technology pages",
+ "source": "rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Concepts/Technology.md, aliases of Technology pages",
  "cards": [
   {"id":"Ship 1M","type":"Ship","strong":{"level":1,"extraCost":0,"klass":"M","primary":[{"kind":"power","base":1,"field":0}],"secondary":[]},"weak":{"level":0,"extraCost":1,"klass":"C","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},
   {"id":"Ship 1C","type":"Ship","strong":{"level":1,"extraCost":0,"klass":"C","primary":[{"kind":"power","base":1,"field":0}],"secondary":[]},"weak":{"level":0,"extraCost":1,"klass":"M","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},
@@ -54,6 +54,20 @@
   {"id":"Tool 2P","type":"Tool","strong":{"level":2,"extraCost":0,"klass":"P","primary":[{"kind":"power","base":2,"field":0}],"secondary":[]},"weak":{"level":1,"extraCost":1,"klass":"P","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},
   {"id":"Tool 2S","type":"Tool","strong":{"level":2,"extraCost":0,"klass":"S","primary":[{"kind":"power","base":2,"field":0}],"secondary":[]},"weak":{"level":1,"extraCost":1,"klass":"S","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0}
  ],
+ "worlds": [
+  {"id":"World 2M","type":"Colony","strong":{"level":2,"extraCost":1,"klass":"M","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"weak":{"level":1,"extraCost":1,"klass":"M","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"prerequisites":[],"culturePoints":0,"copies":3},
+  {"id":"World 2C","type":"Colony","strong":{"level":2,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"weak":{"level":1,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"prerequisites":[],"culturePoints":0,"copies":3},
+  {"id":"World 2P","type":"Colony","strong":{"level":2,"extraCost":1,"klass":"P","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"weak":{"level":1,"extraCost":1,"klass":"P","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"prerequisites":[],"culturePoints":0,"copies":3},
+  {"id":"World 2S","type":"Colony","strong":{"level":2,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"weak":{"level":1,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"power","n":1}],"secondary":[]},"prerequisites":[],"culturePoints":0,"copies":3},
+  {"id":"World 4M","type":"Colony","strong":{"level":4,"extraCost":1,"klass":"M","primary":[{"kind":"plus","what":"defense","n":3}],"secondary":[]},"weak":{"level":3,"extraCost":1,"klass":"M","primary":[{"kind":"plus","what":"defense","n":2}],"secondary":[]},"prerequisites":[{"level":2,"klass":"M"}],"culturePoints":0,"copies":2},
+  {"id":"World 4C","type":"Colony","strong":{"level":4,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"goods","n":1}],"secondary":[]},"weak":{"level":3,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"anypower","n":1}],"secondary":[]},"prerequisites":[{"level":2,"klass":"C"}],"culturePoints":0,"copies":2},
+  {"id":"World 4P","type":"Colony","strong":{"level":4,"extraCost":1,"klass":"P","primary":[{"kind":"plus","what":"capacity","n":3}],"secondary":[]},"weak":{"level":3,"extraCost":1,"klass":"P","primary":[{"kind":"plus","what":"capacity","n":2}],"secondary":[]},"prerequisites":[{"level":2,"klass":"P"}],"culturePoints":0,"copies":2},
+  {"id":"World 4S","type":"Colony","strong":{"level":4,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"range","n":3}],"secondary":[]},"weak":{"level":3,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"range","n":2}],"secondary":[]},"prerequisites":[{"level":2,"klass":"S"}],"culturePoints":0,"copies":2},
+  {"id":"World 6M","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"M","primary":[{"kind":"tech","tech":"Disrupt"}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"M","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"M"}],"culturePoints":0,"copies":1},
+  {"id":"World 6C","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"draw","n":1}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"C","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"C"}],"culturePoints":0,"copies":1},
+  {"id":"World 6P","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"P","primary":[],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"P","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"P"}],"culturePoints":0,"copies":1},
+  {"id":"World 6S","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"energy","n":1}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"S","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"S"}],"culturePoints":0,"copies":1}
+ ],
  "techScopes": {
   "Explore": "duel",
   "Retreat": "duel",
@@ -69,7 +83,6 @@
   "Shipyard": "duel",
   "MegaYard": "duel",
   "Navigation": "duel",
-  "Archive": "duel",
   "Hijack": "duel",
   "Scuttle": "advanced",
   "Smuggle": "advanced",

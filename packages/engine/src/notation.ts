@@ -1,7 +1,7 @@
 // Writing [[Notation]]: cards, places, tiles and players as text, see meta/Notation.md; read.ts reads it back.
 import { card, locate } from './board';
-import { allCardDefs, cardDef, isUnit, isUnknown, UNKNOWN_UNIT } from './cards';
-import { GALAXY } from './scenario';
+import { allCardDefs, cardDef, isUnit, isUnknown, isWorld, UNKNOWN_UNIT, worldDefs } from './cards';
+import { GALAXY, HOME_WORLD } from './scenario';
 import type { Card, CardDef, EndName, Location, LogEntry, PlayerId, State } from './types';
 
 /** Card [[Type]] letters, a World is `W` */
@@ -10,14 +10,13 @@ export const LETTER: Record<string, string> = { Ship: 'S', Hero: 'H', Base: 'B',
 /** The mark of the [[Galaxy]], no player takes it */
 export const GALAXY_MARK = 'G';
 
-const isWorld = (d: CardDef) => d.id.startsWith('World');
-const letterOf = (d: CardDef) => (isWorld(d) ? 'W' : LETTER[d.type]);
+const letterOf = (d: CardDef) => (d.id === HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : LETTER[d.type]);
 const endText = (d: CardDef, end: EndName) => `${d[end].level}${d[end].klass.toLowerCase()}`;
 const shortOf = (d: CardDef, end: EndName) => `${letterOf(d)}${endText(d, end)}`;
 
 /** How many Ends of the Deck write each short form */
 const SHORTS = new Map<string, number>();
-for (const d of allCardDefs()) for (const end of ['strong', 'weak'] as const) SHORTS.set(shortOf(d, end), (SHORTS.get(shortOf(d, end)) ?? 0) + 1);
+for (const d of [...allCardDefs(), ...worldDefs()]) for (const end of ['strong', 'weak'] as const) SHORTS.set(shortOf(d, end), (SHORTS.get(shortOf(d, end)) ?? 0) + 1);
 
 /**
  * A card by the End that is up: short `S2m`, the normal form `S1s/2m` only when the
@@ -35,7 +34,7 @@ export function cardName(def: string, end: EndName = 'strong'): string {
 export function fullName(def: string): string {
   if (isUnknown(def)) return cardName(def);
   const d = cardDef(def);
-  return `${isWorld(d) ? 'World' : d.type}-${endText(d, 'strong')}/${endText(d, 'weak')}`;
+  return `${d.id === HOME_WORLD.id ? 'Homeworld' : isWorld(d) ? 'World' : d.type}-${endText(d, 'strong')}/${endText(d, 'weak')}`;
 }
 
 /** Distinct player marks, chosen before the start: the first letter of the name, more letters when it is taken or `G` */

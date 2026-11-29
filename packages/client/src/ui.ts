@@ -5,10 +5,11 @@ import {
   canSettle,
   cardDef,
   controller,
-  energyDeposits,
+  deposits,
   type EndName,
   immediateTechs,
   isActiveFor,
+  onField,
   isActor,
   isFieldStarter,
   isTool,
@@ -18,9 +19,11 @@ import {
   offeredActions,
   type Participant,
   type PlayerId,
+  type Resource,
   type Row,
   type SupportUse,
   type Tokens,
+  typeOf,
   type View,
   isUnknown,
   validate,
@@ -322,7 +325,7 @@ export function startAction(kind: ActionKind): void {
   const picked = [...ui.selected];
   reset();
   const starter = picked.find(handActor) ?? picked.find(canStart) ?? '';
-  const stars = [starter, ...picked].map((uid) => where(uid)).flatMap((l) => (l?.zone === 'slot' ? [l.star] : []));
+  const stars = [starter, ...picked].map((uid) => where(uid)).flatMap((l) => (l && onField(l) ? [l.star] : []));
   const source = stars.find((s) => controller(v, s) === seat()) ?? defaultSource();
   ui.mode = 'action';
   ui.draft = {
@@ -393,7 +396,7 @@ function toggleParticipant(uid: string): void {
   // a Field card gives its primary ability when it turns out remote, a direct one ignores the use
   let p: Participant = { card: uid };
   if (loc.zone === 'hand') p = { card: uid, end: turnedEnd(uid), use: 'primary' };
-  else if (loc.zone === 'slot') p = { card: uid, use: 'primary' };
+  else if (onField(loc)) p = { card: uid, use: 'primary' };
   d.participants.push(p);
 }
 
@@ -401,7 +404,7 @@ function toggleParticipant(uid: string): void {
 export function isRemote(p: Participant): boolean {
   const loc = where(p.card);
   const d = ui.draft;
-  return !!d && loc?.zone === 'slot' && loc.star !== d.source && loc.star !== d.destination;
+  return !!d && !!loc && onField(loc) && loc.star !== d.source && loc.star !== d.destination;
 }
 
 function toggle(list: string[], uid: string): void {
@@ -430,7 +433,8 @@ export function clickCard(uid: string): void {
       return;
     }
     const loc = where(uid);
-    if (loc && (inMyHand(uid) || (loc.zone === 'slot' && v.cards[uid]?.owner === seat()))) {
+    // a Field card the seat controls joins, its World too, see [[World]] 6
+    if (loc && (inMyHand(uid) || (onField(loc) && isActiveFor(v, uid, seat())))) {
       // another card picked: its cubes go back
       if (ui.combat.card !== uid) ui.combat = { card: uid, end: inMyHand(uid) ? turnedEnd(uid) : 'strong', use: 'primary', boost: 0, goods: 0 };
     }
@@ -496,13 +500,23 @@ const starAt = (uid: string): string | undefined => {
 };
 
 /**
- * Does a click at rest on the card start an Extract from it: an own Energy [[Deposit]] in the own Turn,
- * the World always, a Field card when the selection offers Extract, else the click selects it
+ * Does a click at rest on the card start an Extract from it: an own Energy or Goods [[Deposit]] in the own Turn
+ * with nothing selected, after a selection when it offers Extract, else the click selects it and the card
+ * takes part, see ADR 0004
  */
 function extractable(uid: string): boolean {
   const star = starAt(uid);
-  if (!star || !myTurn() || !energyDeposits(view(), seat(), star).some((x) => x.uid === uid)) return false;
+  const deposit = (r: Resource) => deposits(view(), seat(), star!, r).some((x) => x.uid === uid);
+  if (!star || !myTurn() || !(deposit('energy') || deposit('goods'))) return false;
+  if (!ui.selected.length) return true;
   return !selectable(uid) || (!ui.selected.includes(uid) && offered().includes('extract'));
+}
+
+/** Does a click at rest on a Star start an Extract there: nothing selected, an own Deposit in it, see ADR 0004 */
+function starExtractable(star: string): boolean {
+  const v = view();
+  if (!v.stars[star] || ui.selected.length || !myTurn()) return false;
+  return deposits(v, seat(), star, 'energy').length > 0 || deposits(v, seat(), star, 'goods').length > 0;
 }
 
 /** An Extract of the selected cards from the Star of the Deposit */
@@ -542,6 +556,19 @@ export async function clickSlot(star: string, row: Row, index: number): Promise<
   }
 }
 
+/** A click on the World slot of a Star: in a Move the last Cargo Colony goes there, see [[Move]] */
+export function clickWorldSlot(star: string): void {
+  const d = ui.draft;
+  if (ui.mode !== 'action' || d?.kind !== 'move') return;
+  const colony = [...(d.cargo ?? [])].reverse().find((uid) => view().cards[uid] && typeOf(view().cards[uid]) === 'Colony');
+  if (!colony) return;
+  d.world = d.world === colony && d.destination === star ? undefined : colony;
+  d.destination = star;
+}
+
+/** Is the World slot picked for a Move */
+export const worldPicked = (star: string) => ui.mode === 'action' && ui.draft?.kind === 'move' && !!ui.draft.world && ui.draft.destination === star;
+
 export function clickTile(id: string): void {
   const v = view();
   if (ui.mode === 'manual') {
@@ -552,6 +579,12 @@ export function clickTile(id: string): void {
   // a hidden Space clicked at rest starts an Explore of it with the selected cards, a Star is an open tile
   const hidden = v.spaces[id] ? !v.spaces[id].revealed : false;
   if (ui.mode === 'idle' && hidden && v.turn.player === seat() && !v.combat && !v.pending && !v.winner) startAction('explore');
+  // a Star of own Deposits clicked with nothing selected starts an Extract there
+  if (ui.mode === 'idle' && starExtractable(id)) {
+    startAction('extract');
+    ui.draft!.destination = id;
+    return;
+  }
   if (ui.mode !== 'action' || !ui.draft) return;
   const d = ui.draft;
   if (ui.pick === 'source') {

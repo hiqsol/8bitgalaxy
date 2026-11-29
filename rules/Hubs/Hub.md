@@ -14,8 +14,9 @@ tags: [tech/hub, topic/build]
 	   [[Card]]s
 	2. [[Manage]] of those [[Card]]s in the [[Factory]] is directed to
 	   them
-3. **Research hubs** take any [[Card]] in the [[Laboratory]]:
-   [[Research]] and [[Manage]] of it are directed to them
+3. They are the **Research hubs** of the [[Card]]s of their
+   [[Origin]] in the [[Laboratory]]: [[Research]] and [[Manage]] of
+   them are directed to them
 
 #### Notes
 
@@ -26,5 +27,5 @@ tags: [tech/hub, topic/build]
    [[Manage]]s no such [[Card]] until it captures one: no global
    **Hub** off the [[Field]]
 3. The kinds follow the [[Class]]es that handle the [[Card]]s:
-   [[Culture]] the [[Social]], [[Production]] the [[Industrial]],
-   [[Science]] any
+   [[Culture]] the [[Social]], [[Production]] the [[Industrial]]; the
+   [[Academy]] and the [[Shipyard]] of the start serve both piles

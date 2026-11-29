@@ -5,7 +5,7 @@ import { playerMarks } from './notation';
 import { lit, record } from './record';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
-import { FIELD_ROWS, GALAXY, HOME_STARS, HOME_WORLD, SPACE, STAR_SLOTS, START, VOIDS } from './scenario';
+import { FIELD_ROWS, HOME_STARS, SPACE, STAR_SLOTS, START, VOIDS } from './scenario';
 import { drawCards } from './turn';
 import { CARD_TYPES, type Card, type Home, type PlayerId, type State } from './types';
 
@@ -65,12 +65,6 @@ function setupField(state: State): void {
         structures: Array(def.structures).fill(null),
         world: null,
       };
-      // only the home Stars start with a World, the others are Wild
-      if (home >= 0) {
-        const uid = `w${id}`;
-        state.cards[uid] = { uid, def: HOME_WORLD.id, owner: GALAXY, end: 'strong', face: 'front' };
-        state.stars[id].world = uid;
-      }
     }),
   );
   for (const seed of buildSpaces(FIELD_ROWS)) {
@@ -89,6 +83,7 @@ function setupHome(state: State, player: PlayerId, homeStar: string): void {
   // opaque card ids, so ids of hidden cards don't tell what they are
   const defs = [
     ...START.reserve,
+    START.homeWorld,
     ...START.homeStar,
     ...CARD_TYPES.flatMap((t) => START.factory[t] ?? []),
     ...CARD_TYPES.flatMap((t) => START.laboratory[t] ?? []),
@@ -112,10 +107,11 @@ function setupHome(state: State, player: PlayerId, homeStar: string): void {
     history: [],
     factory: CARD_TYPES.map((type) => ({ type, cards: (START.factory[type] ?? []).map(id) })),
     laboratory: CARD_TYPES.map((type) => ({ type, cards: (START.laboratory[type] ?? []).map(id) })),
-    energy: 0,
+    energy: START.energy,
   };
   state.homes[player] = home;
-  // spread over the Slots, so neither is overlapped, see [[Slot]] 5
-  const slots = state.stars[homeStar].structures;
-  START.homeStar.forEach((def, i) => (slots[Math.round((i * (slots.length - 1)) / Math.max(1, START.homeStar.length - 1))] = id(def)));
+  // the Academy is the Homeworld in the World slot, the Shipyard in the last Slot, overlapped by none, see [[Slot]] 5
+  const star = state.stars[homeStar];
+  star.world = id(START.homeWorld);
+  START.homeStar.forEach((def, i) => (star.structures[star.structures.length - 1 - i] = id(def)));
 }

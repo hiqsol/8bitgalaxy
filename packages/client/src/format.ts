@@ -7,6 +7,7 @@ import {
   fullName,
   givesFor,
   locate,
+  onField,
   type EndDef,
   type EndName,
   isPlayable,
@@ -40,7 +41,7 @@ const TECH_SHORT: Record<string, string> = {
 
 export function abilityText(a: Ability, short = false): string {
   if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
-  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n} ${short ? a.what.slice(0, 3) : a.what}`;
+  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : a.what === 'anypower' ? `+${a.n} ${short ? 'pow' : 'power'}` : `+${a.n} ${short ? a.what.slice(0, 3) : a.what}`;
   const name = short ? (TECH_SHORT[a.tech] ?? a.tech.slice(0, 4)) : a.tech;
   return isPlayable(a) ? name : `(${name})`;
 }
@@ -66,7 +67,7 @@ export function endText(card: Card | undefined, end: EndName): string {
 export function useText(state: State, uid: string, end: EndName | undefined, use: SupportUse): string {
   try {
     const loc = locate(state, uid);
-    const from = loc.zone === 'slot' ? loc.star : 'hand';
+    const from = onField(loc) ? loc.star : 'hand';
     return givesFor(state, uid, end ?? state.cards[uid].end, use, from) || `no ${use}`;
   } catch {
     return use;
@@ -100,6 +101,7 @@ const TECH_WORDS: Record<string, string> = {
 export const printedTech = (tech: string, klass?: Klass) => (tech === 'Explore' && klass === 'M' ? 'Recon' : tech);
 
 const PLUS_WORDS: Record<Exclude<PlusKind, 'power'>, string> = {
+  anypower: 'power',
   defense: 'defence',
   capacity: 'capacity',
   range: 'range',
@@ -108,8 +110,8 @@ const PLUS_WORDS: Record<Exclude<PlusKind, 'power'>, string> = {
   draw: 'draw',
   restore: 'restore',
 };
-/** a Plus of no Class prints in black, the Powers keep their Class color: `+2defence` is Military */
-const CLASSLESS = new Set<PlusKind>(['energy', 'goods', 'range', 'capacity']);
+/** a Plus of no Class prints in black, the Powers keep their Class color: `+2defence` is Military, `+1power` of any Class black */
+const CLASSLESS = new Set<PlusKind>(['energy', 'goods', 'range', 'capacity', 'anypower']);
 export const isClassless = (a: Ability) => a.kind === 'plus' && CLASSLESS.has(a.what);
 
 /** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1range`, `academy` */

@@ -9,12 +9,16 @@ import {
   capacityOf,
   cardController,
   createGame,
+  deposits,
   controller,
   distance,
   isOverlapped,
+  isWild,
   entryLines,
   entryNumber,
+  immediateTechs,
   locate,
+  moveCard,
   offeredActions,
   place,
   readMove,
@@ -30,7 +34,10 @@ import deck from '../src/data/deck.json';
 import { parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
-import { action, clearHands, energy, err, game, goods, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
+import { drawWorld, placeWorld } from '../src/conquest';
+import { damage } from '../src/combat';
+import { GALAXY } from '../src/scenario';
+import { action, clearHands, conquer, energy, err, game, goods, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 const docs = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 const aliases = parseAliases(
@@ -47,6 +54,7 @@ const parseDeck = (md: string) => parseDeckMd(md, aliases);
 describe('cards', () => {
   it('deck.json is in sync with docs, run `npm run cards` after editing them', () => {
     expect(deck.cards).toEqual(parseDeck(docs('Cards/Deck.md')));
+    expect(deck.worlds).toEqual(parseDeck(docs('Galaxy/WorldDeck.md')));
     expect(deck.techScopes).toEqual(parseTechScopes(docs('Concepts/Technology.md')));
   });
 
@@ -88,9 +96,11 @@ describe('setup', () => {
       expect(home.factory.map((f) => f.cards.length)).toEqual([0, 2, 3, 3]);
       expect(home.laboratory.map((f) => f.cards.length)).toEqual([3, 3, 3, 3]);
     }
-    expect(s.stars['21'].structures.map((u) => u && s.cards[u].def)).toEqual(['Colony 2C', null, null, null, 'Base 2P']);
+    // the Shipyard in the last Slot, the Academy in the World slot: the Homeworld, see [[StartDraw]] 3
+    expect(s.stars['21'].structures.map((u) => u && s.cards[u].def)).toEqual([null, null, null, null, 'Base 2P']);
     expect(s.stars['21'].units).toHaveLength(5);
-    expect(s.cards[s.stars['21'].world!].def).toBe('World 2S');
+    expect(s.cards[s.stars['21'].world!]).toMatchObject({ def: 'Colony 2C', owner: 'p1' });
+    expect(s.homes.p1.energy).toBe(5);
     expect(Object.values(s.stars).filter((x) => x.world)).toHaveLength(2);
     expect(controller(s, '21')).toBe('p1');
     expect(controller(s, '00')).toBe('p2');
@@ -189,7 +199,7 @@ describe('turn', () => {
     // the rival sees the count of the Draw only
     expect(viewFor(s, 'p2').log.find((l) => l.text.startsWith('Draw'))!.text).toBe('Draw: 5 Units');
     // Bob's Hand is empty, nothing to play is no fall: his Turn starts with .0, he passes, see [[Turn]] 3
-    expect(entryLines(s, s.log[s.log.length - 1])[0]).toBe('2.0 B Energy: 0');
+    expect(entryLines(s, s.log[s.log.length - 1])[0]).toBe('2.0 B Energy: 5');
     expect(s.winner).toBeNull();
     expect(entryLines(s, s.log[1])).toEqual(['1.1 A Takeoff: S2m -> S21u1']);
   });
@@ -197,7 +207,7 @@ describe('turn', () => {
   it('a player with no Star is over at the start of own Turn, a Disputed Star still counts', () => {
     const fall = (dispute: boolean) => {
       let s = game();
-      for (const c of Object.values(s.cards)) if (c.owner === 'p2' && locate(s, c.uid).zone === 'slot') c.face = 'damaged';
+      for (const c of Object.values(s.cards)) if (c.owner === 'p2' && ['slot', 'world'].includes(locate(s, c.uid).zone)) c.face = 'damaged';
       if (dispute) {
         toSlot(s, 'p1', 'Ship 1C', '21', 2);
         toSlot(s, 'p2', 'Ship 1M', '21', 3);
@@ -223,8 +233,8 @@ describe('turn', () => {
     // a pass has no play of its own: the phases follow `.0`, see [[Notation]] Game 5
     expect(entryNumber(s.log.find((l) => l.text.startsWith('Discard'))!)).toBe('1.1');
     expect(s.cards[base].end).toBe('strong');
-    // the home World's `+1e` is a Deposit: nothing comes by itself, see [[Deposit]] 4
-    expect(s.homes.p1.energy).toBe(0);
+    // the 5 Energy of the start stay, nothing comes by itself, see [[Deposit]] 4
+    expect(s.homes.p1.energy).toBe(5);
     expect(s.homes.p1.hand).toHaveLength(5);
     expect(s.turn).toMatchObject({ player: 'p2', number: 2, played: 0 });
   });
@@ -263,9 +273,11 @@ describe('turn', () => {
 });
 
 /** Ann (p1, home 21) with an empty Hand, cards to be put by the test */
+/** A game with empty Hands and no Energy, so a test counts what it puts there */
 function duel(): State {
   const s = game();
   clearHands(s);
+  for (const h of Object.values(s.homes)) h.energy = 0;
   return s;
 }
 
@@ -402,7 +414,7 @@ describe('Research, Create, Upgrade', () => {
     s = ok(s, 'p1', decl);
     expect(s.homes.p1.hand).toContain(mil);
     // the known card first: the Colony on the Field, then the Hand card
-    expect(s.log.at(-1)!.lines).toContain('Shown: S2m@Hand:*2m,C2c@S21s1:*1c');
+    expect(s.log.at(-1)!.lines).toContain('Shown: S2m@Hand:*2m,C2c@S21w:*1c');
     const ship4m = uid(s, 'p1', 'Ship 4M');
     expect(locate(s, ship4m)).toEqual({ zone: 'factory', player: 'p1', pile: 0 });
     // direct Structures deplete to the weak End
@@ -415,9 +427,13 @@ describe('Research, Create, Upgrade', () => {
     const ship = toSlot(s, 'p1', 'Ship 2C', '12');
     const starter = toHand(s, 'p1', 'Ship 1C');
     s.homes.p1.energy = 1;
-    expect(offeredActions(s, 'p1', [{ card: ship }])).toContain('create');
+    expect(offeredActions(s, 'p1', [{ card: ship }])).not.toContain('create');
     const settle = (piles: number[]) =>
       action({ kind: 'create', starter, source: '12', destination: '12', participants: [{ card: ship }], create: { piles, settler: ship }, starterBoost: energy(1) });
+    // no Structure goes into a Wild Star, see [[Wild]] 4
+    expect(err(s, 'p1', settle([3]))).toMatch(/12 is Wild: conquer it/);
+    conquer(s, '12');
+    expect(offeredActions(s, 'p1', [{ card: ship }])).toContain('create');
     put(s, 'p1', 'Ship 4M', { zone: 'factory', player: 'p1', pile: 0 });
     expect(err(s, 'p1', settle([0]))).toMatch(/Settle creates a Colony or a Base/);
     s = ok(s, 'p1', settle([3]));
@@ -430,6 +446,7 @@ describe('Research, Create, Upgrade', () => {
 
   it('settles a Ship into a Base in its own Class: Production pays, Culture and Science do not', () => {
     let s = duel();
+    conquer(s, '12');
     const ship = toSlot(s, 'p1', 'Ship 4P', '12');
     put(s, 'p1', 'Base 2M', { zone: 'factory', player: 'p1', pile: 0 });
     const settle = (starter: string) =>
@@ -450,9 +467,15 @@ describe('Research, Create, Upgrade', () => {
       action({ kind: 'create', starter, source: '21', destination: '21', participants: [{ card: academy }], create: { piles: [pile] } });
     put(s, 'p1', 'Hero 4S', { zone: 'factory', player: 'p1', pile: 1 });
     expect(err(s, 'p1', create(1))).toMatch(/Hero 4S comes only by Upgrade/);
+    const into = (destination: string) =>
+      action({ kind: 'create', starter, source: '21', destination, participants: [{ card: academy }], create: { piles: [3] } });
+    // a Structure goes only into a Star with a World, active for the player, see [[Wild]] 4, [[Create]] 6.2
+    expect(err(s, 'p1', into('12'))).toMatch(/12 is Wild: conquer it/);
+    conquer(s, '12');
+    expect(err(s, 'p1', into('12'))).toMatch(/12 is not active for you/);
     s = ok(s, 'p1', create(3));
     const colony = uid(s, 'p1', 'Colony 2M');
-    expect(locate(s, colony)).toEqual({ zone: 'slot', star: '21', row: 'structures', index: 1 });
+    expect(locate(s, colony)).toEqual({ zone: 'slot', star: '21', row: 'structures', index: 0 });
     expect(s.cards[colony]).toMatchObject({ face: 'front', end: 'strong' });
   });
 
@@ -480,7 +503,7 @@ describe('Research, Create, Upgrade', () => {
     // the record: outcome and requirements, the Participants with what they give, the Depletes as they were
     expect(entryLines(s, s.log.at(-1)!)).toEqual([
       '1.1 A Upgrade at Academy: H2p@Discard => H4s, H2p -> Fac2 << 2c',
-      '    H1c@Hand:Upgrade + C2c@S21s1:Academy+2c = 2c; H1c->Discard, C2c=>C1c',
+      '    H1c@Hand:Upgrade + C2c@S21w:Academy+2c = 2c; H1c->Discard, C2c=>C1c',
     ]);
     expect(s.homes.p1.discard).toEqual(expect.arrayContaining([hero4s, starter]));
     expect(locate(s, old)).toEqual({ zone: 'factory', player: 'p1', pile: 1 });
@@ -632,6 +655,83 @@ describe('Combat', () => {
   });
 });
 
+describe('Conquest, see [[Wild]] 3', () => {
+  /** Ship 2M at home, a Space revealed toward the Wild S12, the World and Ancient decks set, top last */
+  function wild(worlds: string[], ancients: number[]) {
+    const s = duel();
+    revealBetween(s, '21', [1]);
+    s.worldDeck = worlds;
+    s.ancients = { deck: ancients, discard: [] };
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const starter = toHand(s, 'p1', 'Ship 1M');
+    const hero = toHand(s, 'p1', 'Hero 2M');
+    const attack = (a: Partial<ActionDecl> = {}) =>
+      action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: hero, use: 'primary', end: 'strong' }], ...a });
+    return { s, ship, attack };
+  }
+
+  it('draws a World the Tech level meets, as many Ancients as its Price defend, a win puts the World into the Star', () => {
+    const f = wild(['World 2C', 'World 6S'], [3, 1, 1, 1]);
+    let s = ok(f.s, 'p1', f.attack());
+    // World 6S asks *4s, a Laboratory card shows nothing: it goes to the World discard, see [[TechLevel]] 4
+    expect(s.worldDeck).toEqual([]);
+    expect(s.worldDiscard).toEqual(['World 6S']);
+    expect(s.combat).toMatchObject({ defender: 'galaxy', toAct: 'p1', conquest: { world: 'World 2C', ancients: [1, 1, 1] } });
+    expect(s.combat!.entries.every((e) => e.side === 'p1')).toBe(true);
+    const attack = s.log.at(-1)!;
+    expect(attack.text).toMatch(/^Attack: .* -> S12\[A1,A1,A1\]/);
+    expect(attack.lines).toContain('World: W6s->WorldDiscard, W2c');
+    // the decks lie face down, the World discard face up, see [[WorldDeck]] 5
+    expect(viewFor(s, 'p2').worldDeck).toEqual([]);
+    expect(viewFor(s, 'p2').worldDiscard).toEqual(['World 6S']);
+    expect(viewFor(s, 'p2').ancients!.deck).toEqual([0]);
+    // the Ancients always pass: the Attacker's pass resolves
+    s = ok(s, 'p1', { type: 'combatPass' });
+    expect(s.combat).toBeNull();
+    const total = s.log.at(-1)!;
+    expect(total.text).toBe('Total: 4m against 3d, A wins, Advantage 1');
+    expect(entryNumber(total)).toBe('1.1.2');
+    expect(total.lines!.join('\n')).toContain('W2c -> S12w, A1,A1,A1->AncientDiscard');
+    expect(s.cards[s.stars['12'].world!]).toMatchObject({ def: 'World 2C', owner: 'galaxy' });
+    expect(s.ancients).toEqual({ deck: [3], discard: [1, 1, 1] });
+  });
+
+  it('a lost conquest puts the World to the World discard, the Star stays Wild', () => {
+    const f = wild(['World 6S', 'World 2C'], [3, 3, 3]);
+    let s = ok(f.s, 'p1', f.attack());
+    s = ok(s, 'p1', { type: 'combatPass' });
+    expect(s.log.at(-1)!.text).toBe('Total: 4m against 9d, G wins, Advantage 5');
+    expect(s.stars['12'].world).toBeNull();
+    expect(s.worldDeck).toEqual(['World 6S']);
+    expect(s.worldDiscard).toEqual(['World 2C']);
+    expect(s.cards[f.ship].face).toBe('damaged');
+    expect(s.log.at(-1)!.lines!.join('\n')).toContain('W2c->WorldDiscard, A3,A3,A3->AncientDiscard');
+  });
+
+  it('no World met: the Attack fails, its participants Deplete, no Combat', () => {
+    const f = wild(['World 6S', 'World 6M'], [1, 1, 1]);
+    const s = ok(f.s, 'p1', f.attack());
+    expect(s.combat).toBeNull();
+    // all go to the discard, it is shuffled into a new deck only at the next draw
+    expect(s.worldDeck).toEqual([]);
+    expect(s.worldDiscard).toEqual(['World 6M', 'World 6S']);
+    expect(s.log.at(-1)!.lines).toContain('World: W6m,W6s->WorldDiscard, none met');
+    expect(locate(s, f.ship)).toEqual({ zone: 'discard', player: 'p1' });
+  });
+
+  it('with rival cards in a Wild Star the Attacker chooses the rival or a conquest, the Ancients never join the rival', () => {
+    const f = wild(['World 2C'], [1, 1, 1]);
+    toSlot(f.s, 'p2', 'Ship 2S', '12');
+    const rival = ok(f.s, 'p1', f.attack());
+    expect(rival.combat).toMatchObject({ defender: 'p2', toAct: 'p2' });
+    expect(rival.combat!.conquest).toBeUndefined();
+    const conquest = ok(f.s, 'p1', f.attack({ conquest: true }));
+    expect(conquest.combat).toMatchObject({ defender: 'galaxy', conquest: { world: 'World 2C' } });
+    expect(conquest.combat!.entries.every((e) => e.side === 'p1')).toBe(true);
+    expect(err(f.s, 'p1', f.attack({ destination: '21', conquest: true }))).toMatch(/21 is not Wild/);
+  });
+});
+
 describe('Boost, see ADR 0003', () => {
   /** A Ship 2M on top of the Ship pile, a Create at the Shipyard of 21 costs 3 P */
   function yard() {
@@ -675,15 +775,15 @@ describe('Boost, see ADR 0003', () => {
 
   it('Goods pay at the Source or the Destination of a Star the player controls, the excess over the Star Capacity is lost', () => {
     const { s, create } = yard();
-    s.stars['21'].goods = 4;
+    s.stars['21'].goods = 6;
     s.stars['12'].goods = 1;
     expect(err(s, 'p1', create({ starterBoost: goods(1, '12') }))).toMatch(/the Goods of S12 don't pay this play: only Goods at S21/);
     expect(err(s, 'p1', create({ starterBoost: goods(2, '21') }))).toMatch(/by up to 1, not 2/);
     let after = ok(s, 'p1', create({ starterBoost: goods(1, '21') }));
     expect(after.log.at(-1)!.lines![0]).toBe('S1p@Hand:1p+g1p@S21 + B2p@S21s5:Shipyard+1p = 3p');
-    // 3 left; the Base turned to its Weak End: Capacity 2 + 1
+    // 3 left; the Base turned to its Weak End: Capacity 1 + 2 of the Academy
     expect(after.stars['21'].goods).toBe(3);
-    // with Energy the Goods stay, the Depleted Base drops the Star Capacity to 3: one is lost, see [[Goods]] 6.2
+    // with Energy the Goods stay, the Depleted Base drops the Star Capacity to 3: three are lost, see [[Goods]] 6.2
     s.homes.p1.energy = 1;
     after = ok(s, 'p1', create({ starterBoost: energy(1) }));
     expect(after.stars['21'].goods).toBe(3);
@@ -737,7 +837,7 @@ describe('Boost, see ADR 0003', () => {
     expect(err(s, 'p1', takeoff(2, [{ n: 3 }]))).toMatch(/boosts its Capacity by up to 2, not 3/);
     expect(err(s, 'p1', takeoff(4, [{ n: 1 }]))).toMatch(/not enough Energy to boost: 1 of 0/);
     s.stars['21'].goods = 2;
-    // the Colony and the Base hold 4
+    // the Academy and the Base hold 4
     expect(err(s, 'p1', takeoff(3, [{ n: 1 }]))).toMatch(/S21 holds 4 Goods, not 5/);
     s.stars['21'].goods = 1;
     s = ok(s, 'p1', takeoff(3, [{ n: 1, goods: '21' }]));
@@ -1047,13 +1147,21 @@ describe('Extract, see ADR 0004', () => {
       ...a,
     });
 
+  /** World 6S moved into the home Star: a Galaxy card serves the controller of its Star, see [[World]] 6 */
+  const world6s = (s: State) => {
+    s.cards.w6 = { uid: 'w6', def: 'World 6S', owner: GALAXY, end: 'strong', face: 'front' };
+    place(s, 'w6', { zone: 'slot', star: '21', row: 'structures', index: 0 });
+  };
+
   it('takes Energy from the Deposits of a controlled Star, up to the Power', () => {
     let s = duel();
+    expect(err(s, 'p1', extract(s))).toMatch(/no Energy Deposit of yours at 21/);
+    world6s(s);
     const ship = toHand(s, 'p1', 'Ship 2P');
     expect(offeredActions(s, 'p1', [{ card: ship, end: 'strong' }])).toContain('extract');
     s = ok(s, 'p1', extract(s));
     expect(s.homes.p1.energy).toBe(1);
-    expect(s.log.at(-1)!.text).toBe('Extract: +1e from W2s@S21w << 1p');
+    expect(s.log.at(-1)!.text).toBe('Extract: +1e from W6s@S21s1 << 1p');
     expect(s.log.at(-1)!.lines![0]).toBe('Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard');
     // the World isn't used up: a second Extract takes again, see [[Deposit]] 5
     s = ok(s, 'p1', extract(s));
@@ -1062,29 +1170,30 @@ describe('Extract, see ADR 0004', () => {
 
   it('a Deposit caps the gain, own Field cards with an Energy Plus add to it', () => {
     const s = duel();
+    world6s(s);
     // 2 Power, the World gives up to 1
     expect(ok(s, 'p1', extract(s, {}, ['Ship 4P'])).homes.p1.energy).toBe(1);
     s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6C', owner: 'p1', end: 'strong', face: 'front' };
     place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
     const after = ok(s, 'p1', extract(s, {}, ['Ship 4P']));
     expect(after.homes.p1.energy).toBe(2);
-    expect(after.log.at(-1)!.text).toBe('Extract: +2e from W2s@S21w,HS6c@S21s2 << 2p');
+    expect(after.log.at(-1)!.text).toBe('Extract: +2e from W6s@S21s1,HS6c@S21s2 << 2p');
   });
 
   it('needs Extract, Power, a Deposit of the player and a Star', () => {
     const s = duel();
     expect(err(s, 'p1', extract(s, { starterUse: 'primary' }))).toMatch(/Extract needs a participant with Extract/);
     expect(err(s, 'p1', extract(s, {}, []))).toMatch(/Extract costs 1 P power, the participants give 0/);
-    // the rival's home World works for the rival, see [[World]] 6
     expect(err(s, 'p1', extract(s, { destination: '00' }))).toMatch(/no Energy Deposit of yours at 00/);
     expect(err(s, 'p1', extract(s, { destination: spaceAt(s, '21', 1)! }))).toMatch(/no Space holds Asteroids yet/);
   });
 
   it('reads the notation it writes', () => {
     const s = duel();
+    world6s(s);
     toHand(s, 'p1', 'Ship 2P');
     toHand(s, 'p1', 'Ship 1P');
-    const after = ok(s, 'p1', readMove(s, 'p1', 'Extract: +1e from W2s@S21w\n    S2p@Hand:Extract + S1p@Hand:1p'));
+    const after = ok(s, 'p1', readMove(s, 'p1', 'Extract: +1e from W6s@S21s1\n    S2p@Hand:Extract + S1p@Hand:1p'));
     expect(after.homes.p1.energy).toBe(1);
   });
 });
@@ -1120,7 +1229,7 @@ describe('Recycle, see ADR 0004', () => {
     const base = uid(s, 'p1', 'Base 2P');
     expect(err(s, 'p1', recycle(s, base))).toMatch(/Recycle costs 2 S power, the participants give 1/);
     expect(actionNeed(s, 'p1', (recycle(s, base) as { action: ActionDecl }).action)).toEqual({ klass: 'S', cost: 2 });
-    // the Star Capacity is 4, 2 once the Base is gone: 2 Goods fit
+    // the Star Capacity is 4 with the Base, 2 of the Academy once it is gone: 2 Goods fit
     s.stars['21'].goods = 1;
     const after = ok(s, 'p1', recycle(s, base, {}, ['Ship 4S']));
     expect(after.stars['21'].goods).toBe(2);
@@ -1141,9 +1250,9 @@ describe('Recycle, see ADR 0004', () => {
     expect(err(s, 'p1', recycle(s, far, { destination: '00' }))).toMatch(/a rival wreck in 00, a Star you don't control/);
   });
 
-  it('refuses a World, a participant, a Hidden or rival card and an Action of no Recycle', () => {
+  it('refuses the World slot, a participant, a Hidden or rival card and an Action of no Recycle', () => {
     const s = duel();
-    expect(err(s, 'p1', recycle(s, s.stars['21'].world!))).toMatch(/Recycle a card on the Field, not a World/);
+    expect(err(s, 'p1', recycle(s, s.stars['21'].world!))).toMatch(/a Colony in the World slot is never Destroyed/);
     const hand = toHand(s, 'p1', 'Tool 1S');
     expect(err(s, 'p1', recycle(s, hand))).toMatch(/Recycle a card on the Field/);
     const ship = toSlot(s, 'p1', 'Ship 1S', '21');
@@ -1152,7 +1261,7 @@ describe('Recycle, see ADR 0004', () => {
     expect(err(s, 'p1', self)).toMatch(/takes part in the Recycle, it can't be recycled/);
     s.cards[ship].face = 'hidden';
     expect(err(s, 'p1', recycle(s, ship, {}, ['Ship 4S']))).toMatch(/Hidden: Recycle a face up card/);
-    expect(err(s, 'p1', recycle(s, uid(s, 'p2', 'Colony 2C'), { destination: '00' }))).toMatch(/isn't yours to Recycle/);
+    expect(err(s, 'p1', recycle(s, uid(s, 'p2', 'Base 2P'), { destination: '00' }))).toMatch(/isn't yours to Recycle/);
     const tool = toSlot(s, 'p1', 'Tool 1M', '21');
     expect(err(s, 'p1', recycle(s, tool, { starterUse: 'primary' }))).toMatch(/Recycle needs a participant with Recycle/);
     expect(err(s, 'p1', recycle(s, tool, { destination: '00' }))).toMatch(/direct Recycle to the card's Star/);
@@ -1166,5 +1275,210 @@ describe('Recycle, see ADR 0004', () => {
     const after = ok(s, 'p1', readMove(s, 'p1', 'Recycle: T1m@S21u1 => 1g@S21, T1m->Fac2\n    H2s@Hand:Recycle + S1s@Hand:1s'));
     expect(after.stars['21'].goods).toBe(1);
     expect(locate(after, tool)).toMatchObject({ zone: 'factory', pile: 1 });
+  });
+});
+
+describe('World Abilities, see [[World]] 6', () => {
+  /** A World of the Galaxy in the World slot of a Star, a home Academy moved out to the Factory */
+  function world(s: State, star: string, def: string): string {
+    const academy = s.stars[star].world;
+    if (academy) moveCard(s, academy, { zone: 'factory', player: s.cards[academy].owner, pile: 3 });
+    placeWorld(s, star, def);
+    return s.stars[star].world!;
+  }
+
+  it('takes part like a Structure: gives its Plus, Depletes, Restores', () => {
+    const s = duel();
+    const w = world(s, '21', 'World 2P');
+    put(s, 'p1', 'Ship 2M', { zone: 'factory', player: 'p1', pile: 0 });
+    const starter = toHand(s, 'p1', 'Ship 1P');
+    const base = uid(s, 'p1', 'Base 2P');
+    const create = (participants: ActionDecl['participants']) =>
+      action({ kind: 'create', starter, source: '21', destination: '21', participants, create: { piles: [0] } });
+    expect(err(s, 'p1', create([{ card: base }]))).toMatch(/Create costs 3 P power, the participants give 2/);
+    let after = ok(s, 'p1', create([{ card: base }, { card: w }]));
+    expect(after.log.at(-1)!.lines!.join('\n')).toContain('S21[B2p@s5:Shipyard+1p + W2p@w:1p] = 3p');
+    expect(after.log.at(-1)!.lines!.join('\n')).toContain('B2p=>B1p, W2p=>W1p');
+    expect(after.cards[w].end).toBe('weak');
+    expect(restorable(after, 'p1')).toContain(w);
+    after = ok(after, 'p1', { type: 'endTurn', restore: w });
+    expect(after.cards[w].end).toBe('strong');
+  });
+
+  it("defends its controller's Star with its Defense", () => {
+    const s = duel();
+    revealBetween(s, '21', [1]);
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    const w = world(s, '12', 'World 4M');
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const starter = toHand(s, 'p1', 'Ship 1M');
+    const hero = toHand(s, 'p1', 'Hero 2M');
+    let after = ok(s, 'p1', action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: hero, use: 'primary', end: 'strong' }] }));
+    expect(after.combat!.entries.some((e) => e.card === w && e.side === 'p2')).toBe(true);
+    expect(after.log.at(-1)!.text).toMatch(/-> S12\[B.S2s@u1 \+ W4m@w\]/);
+    after = ok(after, 'p2', { type: 'combatPass' });
+    after = ok(after, 'p1', { type: 'combatPass' });
+    // the Ship 1 and the World 1 + 3 Defense
+    expect(after.log.at(-1)!.text).toMatch(/against 5d, B wins/);
+    // a winner's card not saved is Damaged, the World too: it stays in its Star, see [[Star]] 4
+    expect(after.cards[w].face).toBe('damaged');
+    expect(after.stars['12'].world).toBe(w);
+  });
+
+  it('a Colony in the World slot gets Damaged, never Destroyed; elsewhere a World is Destroyed to the World discard', () => {
+    const s = duel();
+    const w = world(s, '12', 'World 2P');
+    expect(damage(s, w)).toBeNull();
+    expect(s.cards[w].face).toBe('damaged');
+    // Damaged again it stays, the Star keeps it, see [[Star]] 4
+    expect(damage(s, w)).toBeNull();
+    expect(s.stars['12'].world).toBe(w);
+    // moved out of the World slot it is like any Colony
+    moveCard(s, w, { zone: 'slot', star: '12', row: 'structures', index: 0 });
+    expect(damage(s, w)).toBe('WorldDiscard');
+    expect(s.cards[w]).toBeUndefined();
+    expect(s.worldDiscard).toEqual(['World 2P']);
+    // the World deck run out, the discard is shuffled into a new one, see [[WorldDeck]]
+    s.worldDeck = [];
+    expect(drawWorld(s, 'p1').world).toBe('World 2P');
+    expect(s.worldDiscard).toEqual([]);
+  });
+
+  it('the Attacker wins: the World is Damaged and stays, the Star is not Wild', () => {
+    const s = duel();
+    revealBetween(s, '21', [1]);
+    toSlot(s, 'p2', 'Ship 1S', '12');
+    const w = world(s, '12', 'World 2P');
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const fighter = toSlot(s, 'p1', 'Hero 2M', '21');
+    let after = ok(s, 'p1', action({ kind: 'attack', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: ship }, { card: fighter }] }));
+    after = ok(after, 'p2', { type: 'combatPass' });
+    after = ok(after, 'p1', { type: 'combatPass' });
+    if (after.combat) after = ok(after, 'p1', { type: 'combatSave', cards: [] });
+    expect(after.log.find((l) => l.text.startsWith('Total'))!.text).toMatch(/A wins/);
+    expect(after.cards[w].face).toBe('damaged');
+    expect(isWild(after, '12')).toBe(false);
+    // a Recover mends it, it stays the Galaxy's, see [[World]] 1
+    expect(after.cards[w].owner).toBe(GALAXY);
+  });
+  it('shows for Disrupt and for its Draw Plus, Immediate actions, see [[ImmediateAction]]', () => {
+    let s = duel();
+    toSlot(s, 'p1', 'Ship 2M', '12');
+    const w = world(s, '12', 'World 6M');
+    toHand(s, 'p2', 'Ship 2S');
+    expect(immediateTechs(s, 'p1', w)).toEqual(['Disrupt']);
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: w });
+    expect(s.log.at(-1)!.text).toBe('Disrupt: W6m@S12w => W5m');
+    expect(s.pending).toMatchObject({ kind: 'discard', player: 'p2' });
+
+    s = duel();
+    toSlot(s, 'p1', 'Ship 2M', '12');
+    const c = world(s, '12', 'World 6C');
+    expect(immediateTechs(s, 'p1', c)).toEqual(['Draw']);
+    const hand = s.homes.p1.hand.length;
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Draw', card: c });
+    expect(s.homes.p1.hand.length).toBe(hand + 1);
+    expect(s.log.at(-1)!.text).toBe('Draw: W6c@S12w => W5c');
+    expect(s.log.at(-1)!.lines![0]).toMatch(/^Drawn: \w+$/);
+    const seen = viewFor(s, 'p2');
+    expect(entryLines(seen, seen.log.at(-1)!).join('\n')).toContain('Drawn: 1 Unit');
+    // the Weak End gives nothing, see [[WorldDeck]] 5
+    expect(immediateTechs(s, 'p1', c)).toEqual([]);
+  });
+
+  it('a Goods Plus is a Goods Deposit: Extract takes Goods to the Source, nobody takes them in a Disputed Star', () => {
+    const s = duel();
+    toSlot(s, 'p1', 'Ship 2M', '12');
+    world(s, '12', 'World 4C');
+    const extract = action({
+      kind: 'extract',
+      starter: toHand(s, 'p1', 'Ship 2P'),
+      starterUse: 'secondary',
+      source: '12',
+      destination: '12',
+      participants: [{ card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' }],
+    });
+    const after = ok(s, 'p1', extract);
+    expect(after.stars['12'].goods).toBe(1);
+    expect(after.homes.p1.energy).toBe(0);
+    expect(after.log.at(-1)!.text).toBe('Extract: +1g@S12 from W4c@S12w << 1p');
+    expect(deposits(s, 'p1', '12', 'goods')).toEqual([{ uid: s.stars['12'].world, n: 1 }]);
+    // in a Disputed Star the World is nobody's, see [[World]] Note 1
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    expect(deposits(s, 'p1', '12', 'goods')).toEqual([]);
+    expect(deposits(s, 'p2', '12', 'goods')).toEqual([]);
+  });
+});
+
+describe('Worlds are Colonies, see [[World]]', () => {
+  it('a Star is Wild only with no Structure, its World slot empty', () => {
+    const s = duel();
+    expect(isWild(s, '12')).toBe(true);
+    expect(isWild(s, '21')).toBe(false);
+    toSlot(s, 'p1', 'Base 2M', '12');
+    expect(isWild(s, '12')).toBe(false);
+  });
+
+  it('a World enters and leaves the World slot as Cargo of a Move with Range 1, in its own Star too, never by a Shift', () => {
+    let s = duel();
+    const ship = toSlot(s, 'p1', 'Ship 4S', '12');
+    const w = conquer(s, '12');
+    const shift = action({ kind: 'manage', starter: toHand(s, 'p1', 'Ship 1S'), source: '12', destination: '12', manage: [{ op: 'shift', card: w, slot: 1 }] });
+    expect(err(s, 'p1', shift)).toMatch(/a Shift never leaves the World slot/);
+    const out = action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '12', destination: '12', participants: [{ card: ship }], cargo: [w] });
+    s = ok(s, 'p1', out);
+    expect(locate(s, w)).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
+    expect(s.stars['12'].world).toBeNull();
+    expect(s.log.at(-1)!.text).toBe('Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1] << 1r3l');
+    // a Structure stays: the Star is not Wild, there is nothing to conquer
+    expect(isWild(s, '12')).toBe(false);
+    // back into the World slot: `@w` names it
+    s.cards[ship].end = 'strong';
+    moveCard(s, ship, { zone: 'slot', star: '12', row: 'units', index: 0 });
+    toHand(s, 'p1', 'Ship 1C');
+    const back = readMove(s, 'p1', 'Move: S12[S4s@u1 + W2p@s1] -> S12[S4s@u1 + W2p@w]\n    S1c@Hand:1c + S12[S4s@u1]');
+    expect(back).toMatchObject({ action: { world: w, cargo: [w] } });
+    s = ok(s, 'p1', back);
+    expect(s.stars['12'].world).toBe(w);
+  });
+
+  it('upgrades a World into an own Colony, the World goes to the World discard', () => {
+    let s = duel();
+    const academy = uid(s, 'p1', 'Colony 2C');
+    moveCard(s, academy, { zone: 'slot', star: '21', row: 'structures', index: 0 });
+    placeWorld(s, '21', 'World 2C');
+    const w = s.stars['21'].world!;
+    put(s, 'p1', 'Colony 4C', { zone: 'factory', player: 'p1', pile: 3 });
+    s = ok(
+      s,
+      'p1',
+      action({ kind: 'upgrade', starter: toHand(s, 'p1', 'Hero 2M'), starterEnd: 'weak', starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: academy }], upgrade: { old: w, pile: 3 } }),
+    );
+    expect(s.log.at(-1)!.text).toBe('Upgrade at Academy: W2c@S21w => C4c, W2c->WorldDiscard << 2c');
+    expect(s.cards[s.stars['21'].world!]).toMatchObject({ def: 'Colony 4C', owner: 'p1' });
+    expect(s.cards[w]).toBeUndefined();
+    expect(s.worldDiscard).toEqual(['World 2C']);
+  });
+
+  it('a `+1power` gives to an Action of any Class', () => {
+    const s = duel();
+    moveCard(s, uid(s, 'p1', 'Colony 2C'), { zone: 'factory', player: 'p1', pile: 3 });
+    placeWorld(s, '21', 'World 4C');
+    const w = s.stars['21'].world!;
+    s.cards[w].end = 'weak';
+    put(s, 'p1', 'Ship 2M', { zone: 'factory', player: 'p1', pile: 0 });
+    const starter = toHand(s, 'p1', 'Ship 1P');
+    const after = ok(s, 'p1', action({ kind: 'create', starter, source: '21', destination: '21', participants: [{ card: uid(s, 'p1', 'Base 2P') }, { card: w }], create: { piles: [0] } }));
+    expect(after.log.at(-1)!.lines![0]).toContain('W3c@w:1power] = 3p');
+  });
+});
+
+describe('World Abilities read back, see [[Notation]] Reading', () => {
+  it('reads Draw and Disrupt shown from a World, not the Draw phase', () => {
+    const s = duel();
+    toSlot(s, 'p1', 'Ship 2M', '12');
+    placeWorld(s, '12', 'World 6C');
+    expect(readMove(s, 'p1', 'Draw: W6c@S12w')).toEqual({ type: 'immediate', tech: 'Draw', card: 'w12' });
+    expect(() => readMove(s, 'p1', 'Draw: S1p,S2m')).toThrow(/the card shown/);
   });
 });

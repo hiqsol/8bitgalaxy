@@ -2,28 +2,42 @@
 import { deplete, depleteNote, type Gone, rangeNeeded, routeRules } from './actions';
 import {
   card,
-  cardsIn,
+  controller,
+  fieldCardsIn,
   freeSlot,
   isActiveFor,
+  isWild,
   locate,
   moveCard,
+  onField,
   opponentOf,
   publicName,
   starOf,
 } from './board';
 import { boostNote, checkTokens, spendTokens, tokensOf } from './boost';
 import { endOf, isActor, isStructure, typeOf } from './cards';
+import { ancientsNote, discardAncients, discardWorld, drawAncients, drawWorld, placeWorld, toDiscard } from './conquest';
 import { check } from './errors';
 import { distance } from './field';
-import { amounts, bareNote, groupNote, markOf, noteAt, placeNote } from './notation';
+import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
 import { abilitiesInUse, plusOf, type Pool, powerOf } from './pool';
 import { cat, joinTwo, lit, record, two, type Two } from './record';
+import { GALAXY } from './scenario';
+import { show } from './tech';
 import { checkGoals } from './turn';
 import type { ActionDecl, Combat, CombatEntry, PlayerId, State } from './types';
 
-export function startCombat(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {
+/** A conquest that found no World: the first line and the World line, no Combat, see [[Wild]] 3.1 */
+export interface NoConquest {
+  first: Two;
+  world: Two;
+}
+
+/** Start the Combat of an Attack; a conquest that draws no World starts none and tells so */
+export function startCombat(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): NoConquest | null {
   const target = state.stars[decl.destination];
   check(target, 'Attack is directed to a Star');
+  check(!decl.conquest || isWild(state, target.id), `${decl.destination} is not Wild: there is nothing to conquer`);
   const direct = pool.contributions.filter((c) => c.mode === 'direct');
   check(
     direct.some((c) => isActor(card(state, c.card)) && c.klass === 'M'),
@@ -36,9 +50,34 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
       check(d <= g.range, `the group at ${g.star} can't reach ${decl.destination}: Range ${g.range}`);
     }
   }
-  const defender = opponentOf(state, player);
-  const defenders = cardsIn(state, target.id).filter((c) => c.owner === defender && c.face !== 'damaged');
-  check(defenders.length > 0, `${decl.destination} has no rival cards to attack`);
+  const rival = opponentOf(state, player);
+  // the rival's cards, its Colony in the World slot too, see [[Star]] 4
+  const rivals = fieldCardsIn(state, target.id).filter((c) => c.owner === rival && c.face !== 'damaged');
+  // a Wild Star with no rival cards is conquered, with them the Attacker chooses, see [[Wild]] 3
+  const conquest = isWild(state, target.id) && (!!decl.conquest || !rivals.length);
+  check(conquest || rivals.length > 0, `${decl.destination} has no rival cards to attack`);
+  // the Galaxy's Colonies, the World first, defend a Star the rival controls, see [[World]] 6
+  const galaxy = controller(state, target.id) === rival ? fieldCardsIn(state, target.id).filter((c) => c.owner === GALAXY && c.face !== 'damaged') : [];
+  const defenders = conquest ? [] : [...rivals, ...galaxy];
+  const defender = conquest ? GALAXY : rival;
+  const r = decl.source === decl.destination ? 0 : rangeNeeded(state, pool, decl.destination, routeRules(state, player, pool, true));
+  const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
+  const from = two(player, (sees) => groupNote(state, decl.source, attackers, player, sees));
+  const range = r ? ` << ${r}r` : '';
+
+  let won: Combat['conquest'];
+  const worldLines: Two[] = [];
+  if (conquest) {
+    const draw = drawWorld(state, player);
+    const under = draw.unmet.length ? [`${draw.unmet.map((def) => cardName(def)).join(',')}->WorldDiscard`] : [];
+    if (!draw.world) {
+      state.turn.played++;
+      return { first: cat('Attack: ', from, ` -> S${target.id}${range}`), world: lit(`World: ${[...under, 'none met'].join(', ')}`) };
+    }
+    worldLines.push(lit(`World: ${[...under, cardName(draw.world)].join(', ')}`));
+    if (draw.shown.length) worldLines.push(lit(`Shown: ${show(state, player, draw.shown)}`));
+    won = { world: draw.world, ancients: drawAncients(state, draw.world) };
+  }
 
   const entries: CombatEntry[] = [];
   for (const c of pool.contributions) {
@@ -62,11 +101,9 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
 
   spendTokens(state, player, pool.spend);
   state.turn.played++;
-  const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
-  const from = two(player, (sees) => groupNote(state, decl.source, attackers, player, sees));
-  const to = two(player, (sees) => groupNote(state, target.id, defenders.map((c) => c.uid), player, sees));
-  const r = decl.source === decl.destination ? 0 : rangeNeeded(state, pool, decl.destination, routeRules(state, player, pool, true));
-  const e = record(state, player, cat('Attack: ', from, ' -> ', to, r ? ` << ${r}r` : ''), [parts]);
+  // the Ancients come face up before the first round, named by their Defense: `S01[A1,A3]`, see [[Notation]]
+  const to = won ? lit(`S${target.id}[${ancientsNote(won.ancients)}]`) : two(player, (sees) => groupNote(state, target.id, defenders.map((c) => c.uid), player, sees));
+  const e = record(state, player, cat('Attack: ', from, ' -> ', to, range), [parts, ...worldLines]);
   state.combat = {
     attacker: player,
     defender,
@@ -74,12 +111,15 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     target: decl.destination,
     starter: decl.starter,
     entries,
-    toAct: defender,
+    // the Ancients add nothing and always pass: the Attacker acts alone, see [[Ancient]] 5
+    toAct: won ? player : defender,
     passes: 0,
     phase: 'commit',
     lines: 0,
     play: e.play,
+    ...(won ? { conquest: won } : {}),
   };
+  return null;
 }
 
 /** A line of a [[Combat round]], two lines to a round; an answer shares the round of the line it answers */
@@ -87,7 +127,8 @@ export function combatLog(state: State, player: PlayerId, first: Two, lines: Two
   const combat = state.combat!;
   const n = combat.lines ?? 0;
   record(state, player, first, lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: Math.floor(n / 2) + 1 });
-  if (counts) combat.lines = n + 1;
+  // against the Ancients a line of the Attacker is a whole round
+  if (counts) combat.lines = n + (combat.conquest ? 2 : 1);
 }
 
 /** The round after the last one, for the result */
@@ -166,7 +207,7 @@ export function combatPass(state: State, player: PlayerId): void {
   const combat = requireToAct(state, player, 'commit');
   combat.passes++;
   combatLog(state, player, lit('passes'));
-  if (combat.passes >= 2) resolveCombat(state);
+  if (combat.passes >= 2 || combat.conquest) resolveCombat(state);
   else combat.toAct = other(combat, player);
 }
 
@@ -179,7 +220,8 @@ export function combatRetreat(state: State, player: PlayerId): void {
   check(has, 'Retreat needs a participant with Retreat');
   const shown = revealAll(state, combat);
   const out = depleteAll(state, combat, (e) => e.mode === 'support' || e.side === player || (e.card === combat.starter && !!state.cards[e.card]));
-  combatLog(state, player, lit('retreats'), [...shown, ...(out ? [cat('Outcome: ', out)] : [])]);
+  const gone = joinTwo([...(combat.conquest ? [lit(endConquest(state, combat, false))] : []), ...(out ? [out] : [])], ', ');
+  combatLog(state, player, lit('retreats'), [...shown, ...(gone.own ? [cat('Outcome: ', gone)] : [])]);
   endCombat(state);
 }
 
@@ -191,7 +233,7 @@ function depleteAll(state: State, combat: Combat, which: (e: CombatEntry) => boo
   for (const e of combat.entries) {
     if (!which(e) || !state.cards[e.card]) continue;
     const loc = locate(state, e.card);
-    if (loc.zone !== 'hand' && loc.zone !== 'slot') continue;
+    if (loc.zone !== 'hand' && !onField(loc)) continue;
     const c = card(state, e.card);
     const structure = isStructure(c);
     if (!structure && c.face === 'damaged') continue;
@@ -203,17 +245,31 @@ function depleteAll(state: State, combat: Combat, which: (e: CombatEntry) => boo
   return depleteNote(state, player, units, turned);
 }
 
-const other = (combat: Combat, player: PlayerId) => (player === combat.attacker ? combat.defender : combat.attacker);
+/** Who acts after the player: against the Ancients the Attacker again */
+const other = (combat: Combat, player: PlayerId) => (combat.conquest || player !== combat.attacker ? combat.attacker : combat.defender);
+
+/**
+ * The World and the Ancients after a conquest: a won one puts the World into the Star, a lost one
+ * to the World discard, the Ancients go to their discard, see [[Wild]] 3.3-3.4, [[Ancient]] 6
+ */
+function endConquest(state: State, combat: Combat, won: boolean): string {
+  const { world, ancients } = combat.conquest!;
+  const name = cardName(world);
+  if (won) placeWorld(state, combat.target, world);
+  else toDiscard(state, [world]);
+  discardAncients(state, ancients);
+  return `${won ? `${name} -> S${combat.target}w` : `${name}->WorldDiscard`}, ${ancientsNote(ancients)}->AncientDiscard`;
+}
 
 function abilitiesFor(state: State, e: CombatEntry) {
   return abilitiesInUse(state, e.card, e.end ?? card(state, e.card).end, e.mode, e.use);
 }
 
-/** [[AttackPower]] of an entry: power of its Military abilities in use */
+/** [[AttackPower]] of an entry: power of its Military abilities in use, a `+1power` of any End too */
 export function attackOf(state: State, e: CombatEntry): number {
   const c = card(state, e.card);
-  if (endOf(c, e.end ?? c.end).klass !== 'M') return 0;
-  return powerOf(abilitiesFor(state, e));
+  const abilities = abilitiesFor(state, e);
+  return (endOf(c, e.end ?? c.end).klass === 'M' ? powerOf(abilities) : 0) + plusOf(abilities, 'anypower');
 }
 
 /** [[Defense]] = AttackPower, at least 1, plus `+N Defense`, see Guidance G6 */
@@ -228,6 +284,8 @@ export function combatTotals(state: State, combat: Combat): { attack: number; de
     if (e.side === combat.attacker) attack += attackOf(state, e) + e.boost;
     else defense += defenseOf(state, e) + e.boost;
   }
+  // an Ancient defends with its Level, see [[Ancient]] 2
+  for (const level of combat.conquest?.ancients ?? []) defense += level;
   return { attack, defense };
 }
 
@@ -310,9 +368,11 @@ function finishCombat(state: State, saved: string[]): void {
   }
   // a Field starter depletes even when it fought, see [[Starter]]
   const out = depleteAll(state, combat, (e) => e.mode === 'support' || (e.card === combat.starter && !!state.cards[e.card]));
+  const conquered = combat.conquest ? endConquest(state, combat, result.winner === combat.attacker) : null;
   const lines: Two[] = (combat.reveal ?? []).map(lit);
   if (outcome.length) lines.push(cat('Outcome: ', joinTwo(outcome, ', ')));
-  const after = [...(moves.length ? [joinTwo(moves, ', ')] : []), ...(out ? [out] : [])];
+  const gone = [...(conquered ? [lit(conquered)] : []), ...(out ? [out] : [])];
+  const after = [...(moves.length ? [joinTwo(moves, ', ')] : []), ...(gone.length ? [joinTwo(gone, ', ')] : [])];
   if (after.length) lines.push(joinTwo(after, '; '));
   const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}`;
   record(state, player, lit(first), lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: resultRound(combat) });
@@ -324,18 +384,32 @@ function endCombat(state: State): void {
   checkGoals(state);
 }
 
-/** [[Damaged]]: a Damaged card that gets Damaged again is [[Destroyed]]: the Factory pile it goes to */
+/**
+ * [[Damaged]]: a Damaged card that gets Damaged again is [[Destroyed]]: where it goes; a Colony in
+ * the World slot is never Destroyed, it stays Damaged, see [[Star]] 4
+ */
 export function damage(state: State, uid: string): string | null {
   const c = card(state, uid);
-  if (locate(state, uid).zone !== 'slot') return null;
-  if (c.face === 'damaged') return destroy(state, uid, state.combat?.attacker ?? state.turn.player);
+  const loc = locate(state, uid);
+  if (!onField(loc)) return null;
+  // a Hyperstructure stays Damaged too, see [[Hyperstructure]] 7
+  if (c.face === 'damaged' && loc.zone === 'slot' && typeOf(c) !== 'Hyperstructure') return destroy(state, uid, state.combat?.attacker ?? state.turn.player);
   c.face = 'damaged';
   return null;
 }
 
-/** [[Destroyed]]: to the top of the faction's Factory pile of its Type, the pile as the line of `line` writes it */
+/**
+ * [[Destroyed]]: to the top of the faction's Factory pile of its Type, the pile as the line of `line`
+ * writes it; a World of the Galaxy to the World discard, see [[Destroy]] 1.2
+ */
 export function destroy(state: State, uid: string, line: PlayerId, to?: number): string {
   const c = card(state, uid);
+  check(locate(state, uid).zone !== 'world', 'a Colony in the World slot is never Destroyed, see [[Star]] 4');
+  check(typeOf(c) !== 'Hyperstructure', 'a Hyperstructure is never Destroyed, see [[Hyperstructure]] 7');
+  if (c.owner === GALAXY) {
+    discardWorld(state, uid);
+    return 'WorldDiscard';
+  }
   // on a Factory pile of the player's choice, by default its type's; a Tool has none, the first, see [[Destroy]] 1.1
   const piles = state.homes[c.owner].factory;
   const pile = to !== undefined && piles[to] ? to : Math.max(0, piles.findIndex((p) => p.type === typeOf(c)));

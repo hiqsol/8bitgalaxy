@@ -5,20 +5,29 @@ tags: [topic/capture]
 ---
 
 1. **Wild** is a [[Star]] [[State]]
-2. [[Star]] is **wild** when its [[World slot]] is empty, see [[Star]]
-3. An [[Attack]] on a **wild** [[Star]] conquers it:
+2. [[Star]] is **wild** when it has no [[Structure]]: its
+   [[World slot]] and its [[Structure]] [[Slot]]s are empty, see
+   [[Star]]
+3. An [[Attack]] on a **wild** [[Star]] conquers it; where the
+   [[Defender]] has [[Card]]s in it, the [[Attacker]] chooses: a
+   conquest, or an [[Attack]] on the [[Defender]]'s [[Card]]s, see
+   [[Combat#2.2]]; the [[Ancient]]s never defend beside a [[Faction]]:
 	1. The [[Attacker]] draws [[Card]]s from the
 	   [[WorldDeck|World deck]] until the [[Attacker]]'s [[Faction]]
-	   meets the [[Prerequisites]] of one, the others go under the
-	   [[WorldDeck|World deck]]. If none is met, there is no conquest
+	   meets the [[Prerequisites]] of one, the others go to the
+	   [[World]] discard, see [[WorldDeck]]. If none is met before the
+	   deck runs out, there is no conquest
 	2. [[Ancient]]s defend the [[Star]], as many as the [[Price]] of
 	   the [[World]], see [[Ancient]]
 	3. If the [[Attacker]] wins, the [[World]] goes into the [[Star]]:
 	   it is not **wild** any more
-	4. Else the [[World]] goes under the [[WorldDeck|World deck]], the
-	   [[Star]] stays **wild**
+	4. Else the [[World]] goes to the [[World]] discard, the [[Star]]
+	   stays **wild**
 4. No [[Structure]] is [[Create]]d into a **wild** [[Star]]: it is
    conquered first
+5. A [[Star]] whose [[World]] moved out keeps its other
+   [[Structure]]s and is not **wild**: a [[Colony]] carried into its
+   empty [[World slot]] fills it, see [[Star]] 4
 
 #### Notes
 

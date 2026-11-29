@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, distance, type EndName, energyDeposits, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse, typeOf } from '@8bitgalaxy/engine';
-import { computed } from 'vue';
+import { actionNeed, buildPool, type BoostTo, canSettle, deposits, isWild, onField, distance, type EndName, extractGain, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse, typeOf } from '@8bitgalaxy/engine';
+import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, takeCube, tintOf, tokensOn } from '../cubes';
 import { cardName, ENDS, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
@@ -28,6 +28,16 @@ const pool = computed(() => {
   return null;
 });
 const need = computed(() => actionNeed(view.value, seat.value, plain()));
+/** An Attack on a Wild Star with rival cards: the rival or a conquest, see [[Wild]] 3 */
+const choosesConquest = computed(() => {
+  const star = view.value.stars[d.value.destination];
+  if (d.value.kind !== 'attack' || !star || !isWild(view.value, star.id)) return false;
+  return [...star.units, ...star.structures].some((uid) => uid && view.value.cards[uid].owner !== seat.value && view.value.cards[uid].face !== 'damaged');
+});
+// a conquest picked for another Destination goes
+watch(choosesConquest, (on) => {
+  if (!on && ui.draft) delete ui.draft.conquest;
+});
 const klass = computed(() => pool.value?.klass ?? null);
 
 const fmtD = (n: number) => (n === Infinity ? '∞' : n);
@@ -87,7 +97,7 @@ const rows = computed<RowView[]>(() => {
     return {
       uid,
       starter,
-      from: hand ? 'hand' : loc?.zone === 'slot' ? loc.star : '',
+      from: hand ? 'hand' : loc && onField(loc) ? loc.star : '',
       hand,
       remote: !starter && !hand && isRemote({ card: uid }),
       hidden: view.value.cards[uid]?.face === 'hidden',
@@ -158,10 +168,10 @@ const KIND_TITLES: Partial<Record<string, string>> = {
   manage: 'Operations',
 };
 
-/** The Energy Deposits at the Destination and the gain: the Power of the Action's Class, up to them */
-const deposits = computed(() => energyDeposits(view.value, seat.value, d.value.destination));
-const depositTotal = computed(() => deposits.value.reduce((n, x) => n + x.n, 0));
-const gain = computed(() => Math.min(depositTotal.value, pool.value && klass.value ? pool.value.power[klass.value] : 0));
+/** The Deposits at the Destination of the Resource taken and the gain: the Power of the Action's Class, up to them, Goods up to the room at the Source */
+const extracted = computed(() => extractGain(view.value, seat.value, plain(), pool.value && klass.value ? pool.value.power[klass.value] : 0));
+/** Energy and Goods Deposits at the Destination: the player picks the Resource, see [[Extract]] 4.1 */
+const bothResources = computed(() => (['energy', 'goods'] as const).every((r) => deposits(view.value, seat.value, d.value.destination, r).length));
 
 /** The recycled card: why it can't be, its Level, the Goods it leaves in its Star, see [[Recycle]] 5 */
 const recycled = computed(() => {
@@ -196,6 +206,11 @@ function setRecycleTo(e: Event) {
       <button :class="{ on: ui.pick === 'source' }" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
       <span>━━▶</span>
       <button :class="{ on: ui.pick === 'destination' }" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
+    </div>
+    <div v-if="choosesConquest" class="row" title="a Wild Star: attack the rival's cards there, or conquer it against the Ancients">
+      attack
+      <label><input type="radio" :checked="!d.conquest" @change="d.conquest = undefined" /> the rival</label>
+      <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Ancients: conquest</label>
     </div>
     <div class="needs">
       <span v-for="(n, i) in needs" :key="i" :class="n.ok ? 'ok' : 'error'">
@@ -303,11 +318,19 @@ function setRecycleTo(e: Event) {
       </template>
 
       <template v-if="d.kind === 'extract'">
-        <div class="field-row">
-          <span v-for="x in deposits" :key="x.uid">{{ name(x.uid) }} +{{ x.n }}e</span>
-          <span v-if="!deposits.length" class="muted">no Energy Deposit of yours at the Destination</span>
+        <div v-if="bothResources" class="field-row" title="Power converts to one Resource: Energy to Hand, Goods to the Source">
+          take
+          <label><input type="radio" :checked="extracted.resource === 'energy'" @change="d.resource = 'energy'" /> Energy</label>
+          <label><input type="radio" :checked="extracted.resource === 'goods'" @change="d.resource = 'goods'" /> Goods</label>
         </div>
-        <div v-if="deposits.length" class="field-row">⚡ +{{ gain }} of {{ depositTotal }}</div>
+        <div class="field-row">
+          <span v-for="x in extracted.deposits" :key="x.uid">{{ name(x.uid) }} +{{ x.n }}{{ extracted.resource === 'energy' ? 'e' : 'g' }}</span>
+          <span v-if="!extracted.deposits.length" class="muted">no Deposit of yours at the Destination</span>
+        </div>
+        <div v-if="extracted.deposits.length" class="field-row">
+          <template v-if="extracted.resource === 'energy'">⚡ +{{ extracted.gain }} of {{ extracted.total }}</template>
+          <template v-else>+{{ extracted.gain }} Goods of {{ extracted.total }} to S{{ d.source }}, room {{ extracted.room }}</template>
+        </div>
       </template>
 
       <template v-if="d.kind === 'recycle'">

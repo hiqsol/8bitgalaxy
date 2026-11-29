@@ -88,6 +88,10 @@ scope: meta
    Asteroids yet, an Extract to a Space is refused
 5. The gain is the Power of the Action's Class, up to the Deposits;
    it needs 1 Power and a Deposit
+	1. A Goods Plus, World 4C's `+1g`, is a Goods Deposit: Extract
+	   takes Goods to the Source, up to its room under the Star
+	   Capacity, `+1g@S12 from W4c@S12w`; with both Deposits at the
+	   Destination the player picks the Resource, Energy by default
 6. `recycle` is an Action kind: offered with a Recycle participant,
    the Action's Class from the End that gives Recycle, Production or
    Science; the destroyed card goes to a Factory pile the player
@@ -99,9 +103,12 @@ scope: meta
 ### Client
 
 1. Extract in the Action menu, its Destination picked on the Field; a
-   click on an own Energy Deposit at rest starts it there: the World
-   always, a Field card when the selection offers Extract
-2. The panel shows the Deposits and the gain: `⚡ +1 of 1`
+   click on an own Energy or Goods Deposit at rest starts it there:
+   the World with nothing selected, a Field card when the selection
+   offers Extract; a World clicked after another card is selected,
+   it takes part like a Structure
+2. The panel shows the Deposits and the gain: `⚡ +1 of 1`, a pick of
+   Energy or Goods when the Destination has both
 3. Recycle in the Action menu, its card picked on the Field; the
    panel shows the card, its cost and the Goods: `▣ +2 of 2 at S21`
 
@@ -118,7 +125,9 @@ scope: meta
 ## Consequences
 
 1. Energy is scarce: only Extract cards make it, the Homeworld gives
-   it only to an Extract
+   it only to an Extract; since 2026-11-29 the Homeworld is the
+   Academy, a Faction starts with 5 Energy and finds its first Energy
+   Deposit on a World or a Hyperstructure, see StartDraw
 2. The played games in `games/` keep the old payouts, not
    rewritten: `games.test.ts` still reads them
 3. I:109 loses its empty Receive: a full home that can't Take off may
@@ -128,13 +137,13 @@ scope: meta
 ### Rules text to change
 
 1. New page `Resources/Deposit`
-2. Extract: Deposits, Energy, scope `duel`; Technology#43 too
+2. Extract: Deposits, Energy, scope `duel`; Technology#42 too
 3. Asteroids: a Goods Deposit of 2
-4. Dyson Collector and Technology#50: adds to its Deposit
+4. Dyson Collector and Technology#49: adds to its Deposit
 5. Energy#3, Plus#4, Boost#6, PerformAction#3: no payout for taking
    part
 6. Receive goes, BasicAction#2 drops it
 7. Duel note 4: the Homeworld is an Energy Deposit
 8. `meta/Notation.md` example 13.1, Backlog I:102 and I:109
 9. Recycle: targets, cost, Goods within the Star Capacity, scope
-   `duel`; Technology#56, Backlog I:104, Notation example 14.1
+   `duel`; Technology#55, Backlog I:104, Notation example 14.1

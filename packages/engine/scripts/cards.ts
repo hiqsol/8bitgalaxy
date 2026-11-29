@@ -13,12 +13,15 @@ const techPages = Object.fromEntries(
 );
 
 const data = {
-  source: 'rules/Cards/Deck.md, rules/Concepts/Technology.md, aliases of Technology pages',
+  source: 'rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Concepts/Technology.md, aliases of Technology pages',
   cards: parseDeck(read('Cards/Deck.md'), parseAliases(techPages)),
+  worlds: parseDeck(read('Galaxy/WorldDeck.md'), parseAliases(techPages)),
   techScopes: parseTechScopes(read('Concepts/Technology.md')),
 };
 // One card per line, for readable diffs
-const json = JSON.stringify({ ...data, cards: ['@'] }, null, 1)
-  .replace('"@"', data.cards.map((c) => JSON.stringify(c)).join(',\n  '));
+const lines = (defs: unknown[]) => defs.map((c) => JSON.stringify(c)).join(',\n  ');
+const json = JSON.stringify({ ...data, cards: ['@cards'], worlds: ['@worlds'] }, null, 1)
+  .replace('"@cards"', lines(data.cards))
+  .replace('"@worlds"', lines(data.worlds));
 writeFileSync(new URL('../src/data/deck.json', import.meta.url), json + '\n');
-console.log(`${data.cards.length} cards, ${Object.keys(data.techScopes).length} technologies`);
+console.log(`${data.cards.length} cards, ${data.worlds.length} Worlds, ${Object.keys(data.techScopes).length} technologies`);

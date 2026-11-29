@@ -19,6 +19,6 @@ tags: [tech/action, class/culture, on/colony, topic/capture]
 
 1. A peaceful conquest: [[Culture]] reaches the [[World]]s without a
    [[Military]] [[Actor]]
-2. A failed **Contact** puts the [[World]] under the
-   [[WorldDeck|World deck]], like a lost conquest
+2. A failed **Contact** puts the [[World]] to the [[World]] discard,
+   like a lost conquest, see [[WorldDeck]]
 3. Twice the [[Price]] is a first guess, playtests set it

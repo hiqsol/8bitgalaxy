@@ -1,0 +1,98 @@
+// A [[Wild]] Star's conquest: the [[WorldDeck|World deck]] and the [[Ancient]] deck beside the Field.
+import { remove } from './board';
+import { cardDef, costOf, worldDeckDefs } from './cards';
+import { shuffle } from './rng';
+import { ANCIENTS, GALAXY } from './scenario';
+import { showFor, type Shown } from './tech';
+import type { State } from './types';
+
+/**
+ * The World deck, top last, see [[Duel]] 9. It is shuffled when a conquest first draws, which plays
+ * the same as a shuffle at setup and keeps older saves and seeded games as they were. When it runs
+ * out the World discard is shuffled into a new one, see [[WorldDeck]] 5
+ */
+export function worldDeck(state: State): string[] {
+  state.worldDeck ??= shuffle(state, worldDeckDefs().map((d) => d.id));
+  if (!state.worldDeck.length && state.worldDiscard?.length) state.worldDeck = shuffle(state, state.worldDiscard.splice(0));
+  return state.worldDeck;
+}
+
+/**
+ * A won conquest puts the World into the World slot: it becomes a card of the Galaxy there, see
+ * [[World]] 4; its id stays free of a World that moved out of the Star
+ */
+export function placeWorld(state: State, star: string, def: string): void {
+  let uid = `w${star}`;
+  for (let n = 2; state.cards[uid]; n++) uid = `w${star}-${n}`;
+  state.cards[uid] = { uid, def, owner: GALAXY, end: 'strong', face: 'front' };
+  state.stars[star].world = uid;
+}
+
+/** A Destroyed or upgraded World leaves the Field for the World discard, face up, see [[Destroy]] 1.2 */
+export function discardWorld(state: State, uid: string): void {
+  const def = state.cards[uid].def;
+  remove(state, uid);
+  delete state.cards[uid];
+  toDiscard(state, [def]);
+}
+
+function ancients(state: State): { deck: number[]; discard: number[] } {
+  if (!state.ancients) state.ancients = { deck: shuffle(state, [...ANCIENTS]), discard: [] };
+  return state.ancients;
+}
+
+/** A drawn World, the ones drawn before it that the Tech level doesn't meet, the cards shown for it: card definitions */
+export interface WorldDraw {
+  world: string | null;
+  unmet: string[];
+  shown: Shown[];
+}
+
+/**
+ * Draw Worlds until the Attacker's Tech level meets the [[Prerequisites]] of one, the others go to
+ * the World discard; none met when the deck runs out, the discard is shuffled in only at the next
+ * draw, see [[Wild]] 3.1. The engine shows what meets the first one it can, the rivals' known cards first
+ */
+export function drawWorld(state: State, player: string): WorldDraw {
+  const deck = worldDeck(state);
+  const unmet: string[] = [];
+  let world: string | null = null;
+  let shown: Shown[] = [];
+  while (deck.length) {
+    const def = deck.pop()!;
+    const met = showFor(state, player, cardDef(def).prerequisites);
+    if (met) {
+      world = def;
+      shown = met;
+      break;
+    }
+    unmet.push(def);
+  }
+  toDiscard(state, unmet);
+  return { world, unmet, shown };
+}
+
+/** Worlds that go away go to the World discard, face up, in the order drawn, see [[WorldDeck]] 5 */
+export function toDiscard(state: State, worlds: string[]): void {
+  (state.worldDiscard ??= []).push(...worlds);
+}
+
+/** As many [[Ancient]]s as the [[Price]] of the World, the discard shuffled in when the deck runs out, see [[Ancient]] 4, 7 */
+export function drawAncients(state: State, world: string): number[] {
+  const a = ancients(state);
+  const out: number[] = [];
+  for (let n = costOf(cardDef(world)); n > 0; n--) {
+    if (!a.deck.length) {
+      if (!a.discard.length) break;
+      a.deck = shuffle(state, a.discard.splice(0));
+    }
+    out.push(a.deck.pop()!);
+  }
+  return out;
+}
+
+/** After the Combat, won or lost, see [[Ancient]] 6 */
+export const discardAncients = (state: State, levels: number[]) => ancients(state).discard.push(...levels);
+
+/** `A1,A3` */
+export const ancientsNote = (levels: number[]) => levels.map((l) => `A${l}`).join(',');

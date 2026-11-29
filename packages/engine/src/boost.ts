@@ -1,12 +1,12 @@
 // [[Boost]]: a participant adds to the Ability it gives, by up to its amount, paid by Energy from Hand or the Goods of a Star; see ADR 0003.
-import { card, cardsIn, controller, publicName } from './board';
+import { card, controller, fieldCardsIn, publicName } from './board';
 import { capacityOf, HANDLES, hubTech, isStructure, typeOf } from './cards';
 import { check } from './errors';
 import type { ActionDecl, Boost, BoostTo, CardType, Klass, PlayerId, State, Tokens } from './types';
 
-/** [[Star Capacity]]: the Capacities of the Structures in the Star; ASSUMPTION: a Damaged one gives none */
+/** [[Star Capacity]]: the Capacities of the Structures in the Star, its World too, see [[World]] 6; ASSUMPTION: a Damaged one gives none */
 export function starCapacity(state: State, star: string): number {
-  return cardsIn(state, star)
+  return fieldCardsIn(state, star)
     .filter((c) => isStructure(c) && c.face !== 'damaged')
     .reduce((n, c) => n + capacityOf(c), 0);
 }

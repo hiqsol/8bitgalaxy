@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { controller, isDisputed, isOverlapped, type Row, starCenter, type Star } from '@8bitgalaxy/engine';
+import { controller, isDisputed, isOverlapped, isWild, type Row, starCenter, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, slotPicked, ui } from '../ui';
@@ -86,8 +86,8 @@ function starClass(star: Star) {
   };
 }
 
-/** A Star is an open tile: its label is home, or wild without a [[World]] */
-const label = (star: Star) => (star.home ? 'home' : star.world ? '' : 'wild');
+/** A Star is an open tile: its label is home, or wild with no Structure, see [[Wild]] */
+const label = (star: Star) => (star.home ? 'home' : isWild(view.value, star.id) ? 'wild' : '');
 /** the label stays between the Space tiles */
 const labelSize = (star: Star) => ({ fontSize: `${Math.min(36, 420 / label(star).length)}px` });
 

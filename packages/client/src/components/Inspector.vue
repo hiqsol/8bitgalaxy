@@ -13,6 +13,7 @@ const loc = computed(() => {
   const l = ui.inspect ? where(ui.inspect) : null;
   if (!l) return '';
   if (l.zone === 'slot') return `Star ${l.star} ${l.row === 'units' ? 'Unit' : 'Structure'} ${l.index + 1}`;
+  if (l.zone === 'world') return `Star ${l.star} World`;
   return l.zone;
 });
 const state = computed(() => (card.value!.face !== 'front' ? card.value!.face : `${card.value!.end} up`));

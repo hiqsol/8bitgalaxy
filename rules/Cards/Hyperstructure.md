@@ -15,6 +15,9 @@ scope: core
 5. A [[Faction]] **possesses** a **Hyperstructure** while it is on
     the [[Field]] and [[ControlledBy]] that [[Faction]]
 6. A **Hyperstructure** works for the [[Faction]] that possesses it
+7. A **Hyperstructure** is never [[Destroy]]ed, moved or
+   [[Upgrade]]d: [[Damaged]] again it stays [[Damaged]], its
+   [[Star]] passes it by [[Control]]
 
 #### Notes
 

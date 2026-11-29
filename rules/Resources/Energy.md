@@ -9,7 +9,8 @@ tags: [topic/economy]
    [[Star]] is [[Goods]], see [[Component]]
 3. Obtained by [[Extract]] from an **Energy** [[Deposit]], e.g. a
    [[Card]] with `+1e`: it comes to [[Hand]] after the [[Action]]
-   succeeds, it can't [[Boost]] that [[Action]]
+   succeeds, it can't [[Boost]] that [[Action]]; a [[Faction]] starts
+   with 5, see [[StartDraw]]
 4. Spent globally from [[Hand]]: any participant can [[Boost]] any
    [[Action]] with it
 5. [[Token]]s are not [[Card]]s: they don't count to the [[Hand]] size

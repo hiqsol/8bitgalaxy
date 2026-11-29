@@ -15,6 +15,17 @@ const TYPES: Record<string, CardType> = {
 };
 /** [[Plus]] letters besides a Class letter: power of that Class */
 const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw' };
+/** [[Plus]] words as a card prints them whole, see [[WorldDeck]]: `+3defence`, `+1power` is a Power of any Class */
+const PLUS_WORDS: Record<string, PlusKind> = {
+  defence: 'defense',
+  defense: 'defense',
+  range: 'range',
+  capacity: 'capacity',
+  energy: 'energy',
+  goods: 'goods',
+  draw: 'draw',
+  power: 'anypower',
+};
 const SCOPES: TechScope[] = ['core', 'duel', 'advanced', 'events', 'objectives', 'politics'];
 /** a value still to design, prints nothing yet */
 const TBD = 'TBD';
@@ -40,7 +51,9 @@ export function parseAbility(token: string, klass: Klass, aliases: Aliases = {})
     if (klassOf(power[2]) !== klass) throw new Error(`power ${token} of another class than ${klass}`);
     return [{ kind: 'power', base: Number(power[1]), field: 0 }];
   }
-  const plus = token.match(/^\+(\d+)([a-z]|Draw)$/);
+  const word = token.match(/^\+(\d+)([A-Za-z]{2,})$/);
+  if (word && PLUS_WORDS[word[2].toLowerCase()]) return [{ kind: 'plus', what: PLUS_WORDS[word[2].toLowerCase()], n: Number(word[1]) }];
+  const plus = token.match(/^\+(\d+)([a-z])$/);
   if (plus) {
     const n = Number(plus[1]);
     if (PLUS_KINDS[plus[2]]) return [{ kind: 'plus', what: PLUS_KINDS[plus[2]], n }];

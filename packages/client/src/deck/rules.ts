@@ -77,7 +77,7 @@ export interface DeckCard {
   scopes: Set<string>;
 }
 
-const UNIT_LETTERS: Record<string, string> = { defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', restore: 'restore' };
+const UNIT_LETTERS: Record<string, string> = { anypower: 'power', defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', restore: 'restore' };
 /** One Ability in Notation: `2m`, `+1m`, `+1d`, `Recon` */
 export function notation(a: Ability, cls: Cls): string {
   if (a.kind === 'power') return `${a.base}${cls}`;

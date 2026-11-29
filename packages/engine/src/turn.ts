@@ -3,6 +3,7 @@ import {
   card,
   cardController,
   cardsIn,
+  fieldCardsIn,
   controlLevel,
   controller,
   freeSlot,
@@ -141,7 +142,8 @@ export function reveal(state: State, player: PlayerId, uid: string): void {
 export function restorable(state: State, player: PlayerId): string[] {
   const res: string[] = [];
   for (const star of Object.keys(state.stars)) {
-    for (const c of cardsIn(state, star)) {
+    // a World Restores like a Structure, see [[World]] 6
+    for (const c of fieldCardsIn(state, star)) {
       if (isStructure(c) && c.face === 'front' && c.end === 'weak' && cardController(state, c.uid) === player) res.push(c.uid);
     }
   }

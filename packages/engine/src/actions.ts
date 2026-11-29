@@ -4,10 +4,14 @@ import {
   cardController,
   controller,
   freeSlot,
+  fieldCardsIn,
   freeSlots,
   isActiveFor,
+  isStarActiveFor,
+  isWild,
   locate,
   moveCard,
+  onField,
   pinsFor,
   place,
   publicName,
@@ -19,13 +23,15 @@ import {
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
 import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
 import { destroy, startCombat } from './combat';
+import { discardWorld } from './conquest';
 import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, tileNote, tileSpec } from './notation';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
+import { GALAXY } from './scenario';
 import { show, showFor } from './tech';
-import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, State, SupportUse } from './types';
+import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Resource, State, SupportUse } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -72,7 +78,8 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
       actor = true;
       if (con.klass === 'M') military = true;
     }
-    if (canSettle(state, player, p.card)) settle = true;
+    // no Settle is offered in a Wild Star, see [[Wild]] 4
+    if (canSettle(state, player, p.card) && !isWild(state, star!)) settle = true;
   }
   const hub = techs.has('Shipyard') || techs.has('Academy');
   const needs: Record<ActionKind, boolean> = {
@@ -144,7 +151,9 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   // the Participants as they are before the play changes them
   const parts = participantsNote(state, player, decl, pool);
   if (decl.kind === 'attack') {
-    startCombat(state, player, decl, pool, parts);
+    // a conquest with no World met starts no Combat: the Attack fails, its participants Deplete
+    const none = startCombat(state, player, decl, pool, parts);
+    if (none) record(state, player, none.first, playLines(parts, finishAction(state, player, decl, pool, new Set()), none.world));
     return;
   }
   state.turn.played++;
@@ -182,7 +191,7 @@ function finishAction(state: State, player: PlayerId, decl: ActionDecl, pool: Po
     if (keep.has(c.card) && !c.starter) continue;
     if (decl.kind !== 'move') revealOnField(state, c.card);
     const loc = locate(state, c.card);
-    if (loc.zone !== 'hand' && loc.zone !== 'slot') continue;
+    if (loc.zone !== 'hand' && !onField(loc)) continue;
     const structure = isStructure(card(state, c.card));
     if (!structure && card(state, c.card).face === 'damaged') continue;
     const before = two(player, (sees) => bareNote(state, c.card, player, sees, { end: loc.zone === 'hand' ? c.end : undefined, mark: structure }));
@@ -215,7 +224,7 @@ const useOf = (decl: ActionDecl, c: Contribution): SupportUse | undefined =>
   c.mode !== 'support' ? undefined : c.starter ? decl.starterUse : decl.participants.find((p) => p.card === c.card)?.use;
 
 /** What a participant gives: its technologies, its amounts, then its [[Boost]]: `Academy`, `1r1m`, `2s+e2s` */
-function givesOf(decl: ActionDecl, c: Contribution): { text?: string; n: Record<string, number> } {
+function givesOf(decl: ActionDecl, c: Contribution, klass: Klass | null): { text?: string; n: Record<string, number> } {
   const use = useOf(decl, c);
   const n: Record<string, number> = {};
   if (c.power) n[c.klass.toLowerCase()] = c.power;
@@ -225,7 +234,10 @@ function givesOf(decl: ActionDecl, c: Contribution): { text?: string; n: Record<
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech' && isPlayable(a)).map((a) => (a as { tech: string }).tech);
-  const text = [...techs, amounts(n)].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, c.klass)) : '');
+  // `+1power` gives to the Action's Class: `1power`, it counts in the total of that Class
+  const any = plusOf(c.abilities, 'anypower');
+  const text = [...techs, amounts(n), any ? `${any}power` : ''].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, c.klass)) : '');
+  if (any && klass) n[klass.toLowerCase()] = (n[klass.toLowerCase()] ?? 0) + any;
   if (c.boost) {
     const k = boostLetter(c.boost.to, c.klass);
     n[k] = (n[k] ?? 0) + tokensOf(c.boost.tokens);
@@ -243,7 +255,7 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
   return two(player, (sees) => {
     const total: Record<string, number> = {};
     const give = (c: Contribution) => {
-      const g = givesOf(decl, c);
+      const g = givesOf(decl, c, pool.klass);
       for (const [k, n] of Object.entries(g.n)) total[k] = (total[k] ?? 0) + n;
       return g.text;
     };
@@ -273,11 +285,11 @@ function revealOnField(state: State, uid: string): void {
   if (c.face === 'hidden' && locate(state, uid).zone === 'slot') c.face = 'front';
 }
 
-/** [[Deplete]]: a Unit goes to Discard, a Structure turns to its weak End */
+/** [[Deplete]]: a Unit goes to Discard, a Structure turns to its weak End, a World too, see [[World]] 6 */
 export function deplete(state: State, uid: string): void {
   const c = card(state, uid);
   const loc = locate(state, uid);
-  if (loc.zone !== 'hand' && loc.zone !== 'slot') return;
+  if (loc.zone !== 'hand' && !onField(loc)) return;
   if (isStructure(c)) {
     c.end = 'weak';
     return;
@@ -363,9 +375,19 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   check(cargo.length || !pool.contributions.some((c) => c.boost?.to === 'capacity'), 'a Capacity boost needs Cargo');
   const capacity = carriers.reduce((n, c) => n + c.capacity + (c.boost?.to === 'capacity' ? tokensOf(c.boost.tokens) : 0), 0);
   check(size <= capacity, `cargo Size ${size} is over the group Capacity ${capacity}`);
+  // a Colony enters or leaves the World slot as Cargo of a Move with Range 1, in its own Star too, see [[Move]]
+  const worldMove = !!decl.world || cargo.some((uid) => locate(state, uid).zone === 'world');
+  if (decl.world) {
+    check(cargo.includes(decl.world) && typeOf(card(state, decl.world)) === 'Colony', 'only a Colony carried as Cargo goes into the World slot');
+    check(dest.world === null || cargo.includes(dest.world), `the World slot at ${dest.id} is taken`);
+  }
   const rules = routeRules(state, player, pool, true);
   if (decl.source !== decl.destination) checkGroups(state, pool, decl.destination, rules);
-  const req = withRange(state, pool, decl, rules, size ? `${size}l` : '');
+  else if (worldMove) {
+    const range = pool.contributions.filter((c) => (c.from === 'hand' ? c.group : c.from) === decl.source).reduce((n, c) => n + c.range + (c.boost?.to === 'range' ? tokensOf(c.boost.tokens) : 0), 0);
+    check(range >= 1, `the World slot is entered or left with Range 1, the movers give ${range}`);
+  }
+  const req = worldMove && decl.source === decl.destination ? `1r${size ? `${size}l` : ''}` : withRange(state, pool, decl, rules, size ? `${size}l` : '');
 
   const travellers = [...movers.map((m) => m.card), ...cargo];
   const from = two(player, (sees) => groupNote(state, decl.source, travellers, player, sees));
@@ -376,6 +398,10 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   const placing = [...travellers.filter(picked), ...cargo.filter((u) => !picked(u)), ...movers.map((m) => m.card).filter((u) => !picked(u))];
   const isMover = (uid: string | null) => uid !== null && movers.some((m) => m.card === uid);
   for (const uid of placing) {
+    if (uid === decl.world) {
+      place(state, uid, { zone: 'world', star: dest.id });
+      continue;
+    }
     const row = rowFor(card(state, uid));
     const free = dest[row].findIndex((u, i) => u === null && !isMover(dest[row][i - 1] ?? null));
     const index = picked(uid) ? freeSlot(dest, row, decl.slots![uid]) : cargo.includes(uid) && free >= 0 ? free : freeSlot(dest, row);
@@ -472,6 +498,13 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
 
 // --- Create
 
+/** A Structure is created only into a Star that is not Wild, see [[Wild]] 4, [[ActiveFor]] own Faction, see [[Create]] 6.2 */
+function requireStructureStar(state: State, player: PlayerId, star: string): void {
+  check(state.stars[star], 'a Structure is created in a Star');
+  check(!isWild(state, star), `${star} is Wild: conquer it before creating a Structure there`);
+  check(isStarActiveFor(state, star, player), `${star} is not active for you: control or dispute it to create a Structure there`);
+}
+
 /** Can the card [[Settle]]: an own Ship on the Field with Settle on its End that is up */
 export function canSettle(state: State, player: PlayerId, uid: string): boolean {
   const c = state.cards[uid];
@@ -493,6 +526,7 @@ function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: P
   const type = typeOf(colony);
   check(type === 'Colony' || type === 'Base', 'Settle creates a Colony or a Base');
   if (type === 'Colony') check(defOf(colony).weak.level === 1, `${colony.def} comes only by Upgrade`);
+  requireStructureStar(state, player, star);
   const dest = state.stars[star];
   check(freeSlots(dest, 'structures') > 0, `no free Structure Slot at ${star}`);
   requireBuildPower(pool, type, costOf(defOf(colony)), 'Settle');
@@ -540,8 +574,8 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
 
   if (structures) {
     requireHub(state, decl.source, player, hub);
+    requireStructureStar(state, player, decl.destination);
     const dest = state.stars[decl.destination];
-    check(dest, 'a Structure is created in a Star');
     check(freeSlots(dest, 'structures') >= cards.length, `no free Structure Slot at ${dest.id}`);
   } else {
     requireHub(state, decl.destination, player, hub);
@@ -575,7 +609,10 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(u, 'select the card to upgrade');
   check(hasTech(pool, 'Upgrade'), 'Upgrade needs a participant with Upgrade');
   const old = card(state, u.old);
-  check(old.owner === player, 'upgrade your own card');
+  // a World of the Galaxy serves the controller of its Star, it upgrades it too, see [[World]] 6
+  const world = old.owner === GALAXY;
+  check(old.owner === player || world, 'upgrade your own card');
+  check(typeOf(old) !== 'Hyperstructure', 'a Hyperstructure is never upgraded, see [[Hyperstructure]] 7');
   const pile = state.homes[player].factory[u.pile];
   check(pile?.cards.length, 'the Factory pile is empty');
   const fresh = card(state, pile.cards[pile.cards.length - 1]);
@@ -589,18 +626,28 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
     check(oldLoc.zone === 'discard' && oldLoc.player === player, 'an Actor is upgraded in your Discard');
     requireHub(state, decl.destination, player, hub);
   } else {
-    check(oldLoc.zone === 'slot' && cardController(state, u.old) === player, 'a Structure is upgraded on the Field');
-    check(oldLoc.zone === 'slot' && decl.destination === oldLoc.star, "direct the Upgrade to the old card's Star");
+    check(onField(oldLoc) && cardController(state, u.old) === player, 'a Structure is upgraded on the Field');
+    check(onField(oldLoc) && decl.destination === oldLoc.star, "direct the Upgrade to the old card's Star");
     requireHub(state, decl.source, player, hub);
   }
   requireBuildPower(pool, typeOf(old), diff, 'Upgrade');
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, decl.destination, rules);
   const oldTo = u.oldTo ?? state.homes[player].factory.findIndex((p) => p.type === typeOf(old));
-  check(state.homes[player].factory[oldTo], 'select a Factory pile for the old card');
+  check(world || state.homes[player].factory[oldTo], 'select a Factory pile for the old card');
 
   const before = noteAt(state, old.uid, player);
   remove(state, fresh.uid);
+  if (world) {
+    // an upgraded World goes to the World discard, see [[WorldDeck]] 7
+    const bare = bareNote(state, old.uid, player);
+    discardWorld(state, old.uid);
+    place(state, fresh.uid, oldLoc);
+    fresh.face = 'front';
+    fresh.end = 'strong';
+    const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bare}->WorldDiscard`);
+    return { keep: new Set(), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, diff)), label: ` at ${hub}` };
+  }
   remove(state, old.uid);
   place(state, fresh.uid, oldLoc);
   fresh.face = 'front';
@@ -631,8 +678,9 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = withRange(state, pool, decl, rules, buildReq(pool, endOf(target).level));
   const before = noteAt(state, uid, player);
   target.face = 'front';
-  // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[Recover]] 5
-  if (target.owner !== player) {
+  // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[Recover]] 5;
+  // a World stays the Galaxy's, see [[World]] 1
+  if (target.owner !== player && target.owner !== GALAXY) {
     target.owner = player;
     if (isActor(target)) {
       moveCard(state, uid, { zone: 'history', player });
@@ -645,39 +693,63 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
 // --- Extract
 
 /**
- * The [[Energy]] [[Deposit]]s of the player in a Star: the World of a Star it controls, see [[World]] 6,
- * and its face up Field cards, by the Energy Plus of their End up, see [[Deposit]] 2-3
+ * The [[Deposit]]s of a [[Resource]] of the player in a Star: its face up Field cards and the World of
+ * a Star it controls, see [[World]] 6, by the Resource Plus of their End up, see [[Deposit]] 2-3
  */
-export function energyDeposits(state: State, player: PlayerId, starId: string): { uid: string; n: number }[] {
+export function deposits(state: State, player: PlayerId, starId: string, resource: Resource): { uid: string; n: number }[] {
   const star = state.stars[starId];
   if (!star) return [];
-  const energy = (uid: string) => {
-    const e = endOf(card(state, uid));
-    return plusOf([...e.primary, ...e.secondary], 'energy');
-  };
   const out: { uid: string; n: number }[] = [];
-  if (star.world && controller(state, starId) === player) out.push({ uid: star.world, n: energy(star.world) });
-  for (const uid of [...star.units, ...star.structures]) {
-    if (uid && card(state, uid).face === 'front' && cardController(state, uid) === player) out.push({ uid, n: energy(uid) });
+  for (const c of fieldCardsIn(state, starId)) {
+    if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
+    const e = endOf(c);
+    out.push({ uid: c.uid, n: plusOf([...e.primary, ...e.secondary], resource) });
   }
   return out.filter((d) => d.n > 0);
 }
 
-/** [[Extract]]: Power converts into Energy one to one, up to the Deposits at the Destination */
+export const energyDeposits = (state: State, player: PlayerId, starId: string) => deposits(state, player, starId, 'energy');
+
+/** The Resource an Extract takes: the one it names, else Energy when the Destination has its Deposit, else Goods */
+export function extractResource(state: State, player: PlayerId, decl: ActionDecl): Resource {
+  if (decl.resource) return decl.resource;
+  return deposits(state, player, decl.destination, 'energy').length || !deposits(state, player, decl.destination, 'goods').length ? 'energy' : 'goods';
+}
+
+/** The room for Goods in a Star: its Star Capacity less its Goods, see [[Goods]] 6 */
+export const goodsRoom = (state: State, star: string): number => (state.stars[star] ? Math.max(0, starCapacity(state, star) - goodsAt(state, star)) : 0);
+
+/**
+ * What an Extract takes: Power of its Class one to one, up to the Deposits at the Destination,
+ * Goods up to the room at the Source too, see [[Extract]] 4
+ */
+export function extractGain(state: State, player: PlayerId, decl: ActionDecl, power: number) {
+  const resource = extractResource(state, player, decl);
+  const from = deposits(state, player, decl.destination, resource);
+  const total = from.reduce((n, d) => n + d.n, 0);
+  const room = resource === 'goods' ? goodsRoom(state, decl.source) : Infinity;
+  return { resource, deposits: from, total, room, gain: Math.min(power, total, room) };
+}
+
+/** [[Extract]]: Power converts into Energy to Hand or Goods to the Source one to one, up to the Deposits at the Destination */
 function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   check(hasTech(pool, 'Extract'), 'Extract needs a participant with Extract');
-  // ASSUMPTION: no Space holds [[Asteroids]] yet, so no Goods Deposit
+  // ASSUMPTION: no Space holds [[Asteroids]] yet, so only the Field cards of a Star are Deposits
   check(state.stars[decl.destination], 'Extract from a Star: no Space holds Asteroids yet');
-  const deposits = energyDeposits(state, player, decl.destination);
-  const total = deposits.reduce((n, d) => n + d.n, 0);
-  check(total > 0, `no Energy Deposit of yours at ${decl.destination}`);
   const klass = pool.klass!;
   requirePower(pool, klass, 1, 'Extract');
+  const x = extractGain(state, player, decl, pool.power[klass]);
+  const name = x.resource === 'energy' ? 'Energy' : 'Goods';
+  check(x.total > 0, `no ${name} Deposit of yours at ${decl.destination}`);
+  check(x.room > 0, `no room for Goods at ${decl.source}: its Star Capacity is ${starCapacity(state, decl.source)}`);
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, decl.destination, rules);
-  const gain = Math.min(pool.power[klass], total);
-  const from = deposits.map((d) => noteAt(state, d.uid, player)).join(',');
-  return { keep: new Set(), outcome: lit(`+${gain}e from ${from}`), req: withRange(state, pool, decl, rules, `${gain}${klass.toLowerCase()}`), energy: gain };
+  const from = x.deposits.map((d) => noteAt(state, d.uid, player)).join(',');
+  const req = withRange(state, pool, decl, rules, `${x.gain}${klass.toLowerCase()}`);
+  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}`), req, energy: x.gain };
+  // Goods go to the Source, see [[Extract]] 4.3
+  state.stars[decl.source].goods = goodsAt(state, decl.source) + x.gain;
+  return { keep: new Set(), outcome: lit(`+${x.gain}g@S${decl.source} from ${from}`), req };
 }
 
 // --- Recycle
@@ -690,13 +762,15 @@ export function recycleLevel(state: State, uid: string): number {
 
 /**
  * Why the player can't [[Recycle]] the card, undefined when it can, see [[Recycle]] 2: a face up card
- * it controls on the Field, not a World, its own wreck, a rival wreck in a Star it controls
+ * it controls on the Field, not in the World slot, its own wreck, a rival wreck in a Star it controls
  */
 export function recycleRefusal(state: State, player: PlayerId, uid: string): string | undefined {
   if (!state.cards[uid]) return 'select the card to Recycle';
   const loc = locate(state, uid);
-  if (loc.zone !== 'slot') return 'Recycle a card on the Field, not a World';
+  if (loc.zone === 'world') return 'a Colony in the World slot is never Destroyed: Recycle it in a Structure Slot';
+  if (loc.zone !== 'slot') return 'Recycle a card on the Field';
   const c = card(state, uid);
+  if (typeOf(c) === 'Hyperstructure') return 'a Hyperstructure is never Destroyed: nothing to Recycle';
   const name = publicName(state, uid);
   if (c.face === 'damaged') return c.owner === player || controller(state, loc.star) === player ? undefined : `${name} is a rival wreck in ${loc.star}, a Star you don't control`;
   if (c.face !== 'front') return `${name} is Hidden: Recycle a face up card`;
@@ -786,6 +860,8 @@ function manageOne(
       return `${before} => ${bareNote(state, op.card, player)}`;
     }
     check(isStructure(c), 'only Structures shift between Slots, Actors Move');
+    // a Colony enters or leaves the World slot only by a Move, see [[Manage]] 2.2.1
+    check(locate(state, op.card).zone === 'slot', 'a Shift never leaves the World slot: a Move with Range 1 does');
     const star = state.stars[decl.destination];
     check(star.structures[op.slot] === null, 'the Slot is taken');
     moveCard(state, op.card, { zone: 'slot', star: star.id, row: 'structures', index: op.slot });

@@ -27,9 +27,8 @@ scope: duel
 	   picks one to lay, its [[Price]] is the [[Cost]] of an
 	   [[Explore]], the other goes back into the bag; a failed
 	   [[Explore]] lays none, both go back
-7. [[Home]] [[Star]]s: a [[Homeworld]] [[Hyperstructure]] 2/1,
-   [[Science]] on both [[End]]s, [[Archive]] on both, the [[Strong]]
-   [[End]]'s Secondary is +1 [[Energy]]. Other [[Star]]s are [[Wild]]
+7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
+   [[Homeworld]], see [[StartDraw]]. Other [[Star]]s are [[Wild]]
 8. [[Ancient]] deck: 12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of
    each
 9. [[WorldDeck|World deck]]: the [[World]] [[Card]]s of [[WorldDeck]],
@@ -73,8 +72,9 @@ scope: duel
 3. The `duel` scope is what this game adds to the `core` rules: this
    setup, the [[Deck]] and its [[Technology|Technologies]], see
    [[Technology]]
-4. The [[Homeworld]]'s +1 [[Energy]] makes it an [[Energy]]
-   [[Deposit]]: an [[Extract]] takes it, see [[Deposit]]
+4. No [[Energy]] [[Deposit]] at the start: a [[Faction]] starts with 5
+   [[Energy]], see [[StartDraw]], an [[Extract]] takes more from a
+   [[World]] or a [[Hyperstructure]], see [[Deposit]]
 5. Human and Alien are like white and black in chess: two young
    civilizations with the same [[Card]]s, only the color and design of
    the [[Faction]] tell the decks apart. The [[Ancient]]s guard the

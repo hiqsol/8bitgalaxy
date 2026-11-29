@@ -1,5 +1,5 @@
 // What the participants of an action provide, see [[PerformAction]] and [[Support]].
-import { card, isActiveFor, isOverlapped, locate, starOf } from './board';
+import { card, isActiveFor, isOverlapped, locate, onField, starOf } from './board';
 import { actionClass, addTokens, boostLimit, checkBoost, type Gives, noSpend, type Spend, tokensOf } from './boost';
 import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
 import { RuleError } from './errors';
@@ -53,10 +53,10 @@ const zero = (): Record<Klass, number> => ({ M: 0, C: 0, P: 0, S: 0 });
 export function abilitiesInUse(state: State, uid: string, end: EndName, mode: 'direct' | 'support', use?: SupportUse): Ability[] {
   const c = card(state, uid);
   const e = endOf(c, end);
-  const onField = locate(state, uid).zone === 'slot';
-  const secondary = onField && isOverlapped(state, uid) ? [] : e.secondary;
+  const field = onField(locate(state, uid));
+  const secondary = field && isOverlapped(state, uid) ? [] : e.secondary;
   // `+Y` of a printed power is added on the Field, see [[PrimaryAbility]]
-  const primary = e.primary.map((a) => (a.kind === 'power' && !onField ? { ...a, field: 0 } : a));
+  const primary = e.primary.map((a) => (a.kind === 'power' && !field ? { ...a, field: 0 } : a));
   let list: Ability[];
   if (mode === 'direct') list = [...primary, ...secondary];
   else if (use === 'primary') list = primary;
@@ -178,6 +178,8 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   // the Action's one Class, then each boost by what its card gives, see [[Boost]] 2
   const settler = decl.create?.settler ? contributions.find((c) => c.card === decl.create!.settler)?.klass : undefined;
   const klass = actionClass(state, player, decl, { starter: contributions[0].klass, settler, techs, power: { ...power } });
+  // `+1power` adds to the Action's Class whatever it is, see [[WorldDeck]]
+  if (klass) for (const c of contributions) power[klass] += plusOf(c.abilities, 'anypower');
   const spend = noSpend();
   for (const c of contributions) {
     if (!c.boost) continue;

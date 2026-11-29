@@ -1,5 +1,5 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
-import { endOf, isActor, isUnit, techsOf } from './cards';
+import { endOf, isActor, isUnit, techsOf, typeOf } from './cards';
 import { check } from './errors';
 import type { Card, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
@@ -29,16 +29,20 @@ export function locate(state: State, uid: string): Location {
   throw new Error(`card ${uid} is nowhere`);
 }
 
-/** Star the card is in, or null when it is not on the [[Field]] */
+/** On the [[Field]]: in a Slot of a Star or in its [[World slot]], see [[Star]] 4 */
+export const onField = (loc: Location): loc is Extract<Location, { zone: 'slot' | 'world' }> => loc.zone === 'slot' || loc.zone === 'world';
+
+/** Star the card is in, its World too, or null when it is not on the [[Field]] */
 export function starOf(state: State, uid: string): string | null {
   const loc = locate(state, uid);
-  return loc.zone === 'slot' ? loc.star : null;
+  return onField(loc) ? loc.star : null;
 }
 
 export function remove(state: State, uid: string): Location {
   const loc = locate(state, uid);
-  check(loc.zone !== 'world', 'a World never leaves its Star');
-  if (loc.zone === 'slot') {
+  if (loc.zone === 'world') {
+    state.stars[loc.star].world = null;
+  } else if (loc.zone === 'slot') {
     state.stars[loc.star][loc.row][loc.index] = null;
   } else if (loc.zone === 'factory' || loc.zone === 'laboratory') {
     const cards = state.homes[loc.player][loc.zone][loc.pile].cards;
@@ -53,6 +57,7 @@ export function remove(state: State, uid: string): Location {
 /** Put a card on top of a pile or into a free slot */
 export function place(state: State, uid: string, to: Location): void {
   if (to.zone === 'world') {
+    check(typeOf(card(state, uid)) === 'Colony', 'the World slot takes only a Colony, see [[Star]] 4');
     check(state.stars[to.star].world === null, `the World slot at ${to.star} is taken`);
     state.stars[to.star].world = uid;
   } else if (to.zone === 'slot') {
@@ -93,10 +98,10 @@ export function isOverlapped(state: State, uid: string): boolean {
   return state.stars[loc.star][loc.row][loc.index + 1] != null;
 }
 
-/** [[Control]] level: 0 none, 1 Structure, 2 Unit; Enabled or Hidden cards count */
+/** [[Control]] level: 0 none, 1 Structure, 2 Unit; Enabled or Hidden cards count, an own Colony in the World slot too */
 export function controlLevel(state: State, star: string, player: PlayerId): number {
   let level = 0;
-  for (const c of cardsIn(state, star)) {
+  for (const c of fieldCardsIn(state, star)) {
     if (c.owner !== player || c.face === 'damaged') continue;
     level = Math.max(level, isUnit(c) ? 2 : 1);
   }
@@ -125,7 +130,15 @@ export function isDisputed(state: State, star: string): boolean {
   return top > 0 && levels.filter((l) => l === top).length > 1;
 }
 
-/** Card [[ControlledBy]] */
+/** Star [[ActiveFor]]: [[ControlledBy]] the player or [[Disputed]] with the player among the tied */
+export function isStarActiveFor(state: State, star: string, player: PlayerId): boolean {
+  if (controller(state, star) === player) return true;
+  if (!isDisputed(state, star)) return false;
+  const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));
+  return controlLevel(state, star, player) === top;
+}
+
+/** Card [[ControlledBy]]: a Galaxy card is its Star's controller's, nobody's in a [[Disputed]] Star, see [[World]] 6 */
 export function cardController(state: State, uid: string): PlayerId | null {
   const c = card(state, uid);
   if (c.face === 'damaged') return null;
@@ -143,7 +156,7 @@ export function cardController(state: State, uid: string): PlayerId | null {
 export function isActiveFor(state: State, uid: string, player: PlayerId): boolean {
   const loc = locate(state, uid);
   if (loc.zone === 'hand') return loc.player === player;
-  if (loc.zone !== 'slot') return false;
+  if (!onField(loc)) return false;
   return cardController(state, uid) === player;
 }
 
@@ -158,10 +171,14 @@ export function pinsFor(state: State, player: PlayerId): Set<string> {
   return pins;
 }
 
+/** The Colony in the [[World slot]] of a Star, which serves like its Structures, see [[Star]] 4, and the cards in its rows */
+export const fieldCardsIn = (state: State, star: string): Card[] =>
+  [...(state.stars[star].world ? [state.cards[state.stars[star].world!]] : []), ...cardsIn(state, star)];
+
 /** Technologies the cards up in a Star give to the Star's controller */
 export function starTechs(state: State, star: string, player: PlayerId): string[] {
   const techs: string[] = [];
-  for (const c of cardsIn(state, star)) {
+  for (const c of fieldCardsIn(state, star)) {
     if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
     const e = endOf(c);
     techs.push(...techsOf(e.primary));
@@ -169,6 +186,9 @@ export function starTechs(state: State, star: string, player: PlayerId): string[
   }
   return techs;
 }
+
+/** [[Wild]]: no Structure in the Star, its World slot included, see [[Wild]] 2 */
+export const isWild = (state: State, star: string): boolean => !state.stars[star].world && state.stars[star].structures.every((u) => u === null);
 
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>
   state.players.find((p) => p.id !== player)!.id;

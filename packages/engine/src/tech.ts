@@ -1,5 +1,5 @@
 // [[TechLevel|Tech level]]: the cards a player shows for [[Prerequisites]] and [[Singularity]].
-import { card, cardController, controller } from './board';
+import { card, cardController } from './board';
 import { endOf } from './cards';
 import { noteAt } from './notation';
 import { shuffle } from './rng';
@@ -38,10 +38,10 @@ function showable(state: State, player: PlayerId): Showable[] {
   }
   for (const star of Object.values(state.stars)) {
     // cardController leaves out a Damaged card, takes a captured rival Structure, see [[ControlledBy]] 4
-    for (const uid of [...star.units, ...star.structures]) {
+    // the Colony in the World slot too, a World of the Galaxy by the Star's controller, see [[World]] 6
+    for (const uid of [star.world, ...star.units, ...star.structures]) {
       if (uid && cardController(state, uid) === player) out.push({ uid, ends: [card(state, uid).end], known: card(state, uid).face === 'front' });
     }
-    if (star.world && controller(state, star.id) === player) out.push({ uid: star.world, ends: [card(state, star.world).end], known: true });
   }
   return out;
 }

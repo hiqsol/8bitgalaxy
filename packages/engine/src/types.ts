@@ -8,7 +8,11 @@ export type CardType = 'Ship' | 'Hero' | 'Base' | 'Colony' | 'Hyperstructure' | 
 /** Types of the first duel, a [[Factory]] and a [[Laboratory]] pile each */
 export const CARD_TYPES: CardType[] = ['Ship', 'Hero', 'Base', 'Colony'];
 
-export type PlusKind = 'power' | 'defense' | 'capacity' | 'range' | 'energy' | 'goods' | 'draw' | 'restore';
+/** A [[Resource]] a [[Deposit]] gives */
+export type Resource = 'energy' | 'goods';
+
+/** `power` adds to its End's Class, `anypower` to the Action's Class whatever it is: `+1power` */
+export type PlusKind = 'power' | 'anypower' | 'defense' | 'capacity' | 'range' | 'energy' | 'goods' | 'draw' | 'restore';
 
 /** [[Ability]]: a printed [[Power]], a [[Plus]] or a [[Technology]] */
 export type Ability =
@@ -99,7 +103,7 @@ export interface Star {
   /** [[IPS]] slots from the highest, null is free */
   units: (string | null)[];
   structures: (string | null)[];
-  /** the card in the [[World slot]], see [[Star]] 4; null for a [[Wild]] Star */
+  /** the Colony in the [[World slot]], see [[Star]] 4; null when it is empty, the Star is [[Wild]] only with no Structure at all */
   world: string | null;
   /** [[Goods]] in the Star, within its [[Star Capacity]]; absent in older saves */
   goods?: number;
@@ -195,16 +199,22 @@ export interface ActionDecl {
   cargo?: string[];
   /** move, create: destination slot per card, else the first free */
   slots?: Record<string, number>;
+  /** move: the Cargo Colony that goes into the destination's empty [[World slot]], see [[Move]] */
+  world?: string;
   /** explore */
   target?: ExploreTarget;
   /** research: from a Laboratory pile to the Factory, or to another Laboratory pile */
   research?: { pile: number; toLab?: number };
   /** create: Factory piles to take the top card from, in order */
   create?: { piles: number[]; settler?: string };
+  /** attack: a conquest of a [[Wild]] Star the Defender has cards in, not an Attack on them, see [[Wild]] 3 */
+  conquest?: boolean;
   /** upgrade: old card, Factory pile of the new one, Factory pile for the old one */
   upgrade?: { old: string; pile: number; oldTo?: number };
   /** recover: the Damaged card */
   recover?: { card: string };
+  /** extract: the [[Resource]] taken, by default Energy when the Destination has its Deposit, else Goods */
+  resource?: Resource;
   /** recycle: the card that turns into Goods, the Factory pile an own card goes to */
   recycle?: { card: string; to?: number };
   manage?: ManageOp[];
@@ -244,6 +254,8 @@ export interface Combat {
   reveal?: string[];
   /** set at resolution */
   result?: { winner: PlayerId; attack: number; defense: number; advantage: number };
+  /** a conquest of a [[Wild]] Star: the drawn World's card definition, the Levels of the [[Ancient]]s that defend it; the Defender is the Galaxy */
+  conquest?: { world: string; ancients: number[] };
 }
 
 export type Location =
@@ -345,6 +357,12 @@ export interface State {
   /** `played` counts the plays a Turn asks for, `line` the numbered records, absent in older saves */
   turn: { player: PlayerId; number: number; played: number; line?: number };
   combat: Combat | null;
+  /** the [[WorldDeck|World deck]], face down, top last, card definitions: a World is a card only in its Star; absent in older saves and until the first conquest draws */
+  worldDeck?: string[];
+  /** the World discard, face up, top last: Destroyed and upgraded Worlds, shuffled into a new World deck when it runs out, see [[WorldDeck]] */
+  worldDiscard?: string[];
+  /** the [[Ancient deck]] and [[Ancient discard]]: the Levels, top last; absent as the World deck is */
+  ancients?: { deck: number[]; discard: number[] };
   /** the game waits for this choice, absent in older saves */
   pending?: Pending | null;
   /** [[Twilight]]: players who still make their last Turn */

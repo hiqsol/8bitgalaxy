@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { apply, createGame, entryLines, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type State } from '../src';
 import { spaceAt } from '../src/field';
+import { GALAXY } from '../src/scenario';
 
 export function game(seed = 1): State {
   const s = createGame({ seed, players: [{ name: 'Ann' }, { name: 'Bob' }] });
@@ -28,6 +29,14 @@ export function toSlot(state: State, player: PlayerId, def: string, star: string
   const row = ['Ship', 'Hero', 'Tool'].includes(def.split(' ')[0]) ? 'units' : 'structures';
   const slots = state.stars[star][row];
   moveCard(state, id, { zone: 'slot', star, row, index: index ?? slots.indexOf(null) });
+  return id;
+}
+
+/** Give a [[Wild]] Star a World of the Galaxy, as a test setup without a conquest */
+export function conquer(state: State, star: string, def = 'World 2P'): string {
+  const id = `w${star}`;
+  state.cards[id] = { uid: id, def, owner: GALAXY, end: 'strong', face: 'front' };
+  state.stars[star].world = id;
   return id;
 }
 

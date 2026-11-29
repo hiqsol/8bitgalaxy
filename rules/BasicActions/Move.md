@@ -23,6 +23,9 @@ tags: [topic/movement]
 	   **Cargo** alone, but adds its [[Capacity]]
 	4. Anybody's [[Damaged]] [[Card]] is **Cargo** too, see
 	   [[Damaged#8]]
+	5. A [[Colony]] enters or leaves the [[World slot]] only as
+	   **Cargo**, with [[Range]] 1 in its own [[Star]] too, see
+	   [[Star]] 4
 6. Its [[Unit]] [[Direct participant]]s don't [[Deplete]]: they hold
    their [[Slot]]s, the moving ones in the [[Destination]]
 

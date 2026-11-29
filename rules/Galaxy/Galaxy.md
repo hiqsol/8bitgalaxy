@@ -15,6 +15,7 @@ aliases: [Campaign, Dangerous, Resourceful, Citadel, Senate, Dyson Sphere, Warp 
 	5. [[Objective]]s
 	6. More [[Technology]]s
 	7. [[Hyperstructure]]s
+	8. [[World]]s: its [[Colony|Colonies]], in the **World deck**
 4. **Galaxy** [[Home]] consists of the piles [[FutureEvents]],
    [[CurrentEvents]], [[GalaxyDeck]] and [[GalaxyScrap]]
 5. The [[Scenario]] composes the [[GalaxyDeck]], for example:

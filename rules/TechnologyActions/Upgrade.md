@@ -18,7 +18,9 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/build]
 4. **Direction**: [[Hub]] to the old [[Card]]'s [[Star]]
 5. **Requirements**:
 	1. Old [[Card]] is face up in a [[Slot]]: a [[Damaged]] or
-	   [[Hidden]] [[Card]] can't be upgraded
+	   [[Hidden]] [[Card]] can't be upgraded; an own [[Card]] or a
+	   [[World]] the player's [[Faction]] controls, never a
+	   [[Hyperstructure]]
 	2. Old [[Card]] is the target, not a participant, see
 	   [[PerformAction]], and the new one takes part only once
 	   created: a [[Hub]] doesn't **Upgrade** itself
@@ -33,7 +35,8 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/build]
 7. **Outcome**:
 	1. New [[Card]] substitutes the old [[Card]] in its [[Slot]], the
 	   **Paid End** up
-	2. Old [[Card]] goes to a selected [[Factory]] pile
+	2. Old [[Card]] goes to a selected [[Factory]] pile, a [[World]]
+	   to the [[World]] discard, see [[WorldDeck]]
 
 #### Notes
 

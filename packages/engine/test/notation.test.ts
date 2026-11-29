@@ -17,6 +17,7 @@ describe('Notation', () => {
     expect(cardName('Ship 2M', 'weak')).toBe('S1s/2m');
     expect(cardName('Ship 1M', 'weak')).toBe('S0c');
     expect(cardName('World 2S')).toBe('W2s');
+    expect(cardName('Homeworld 2S')).toBe('HW2s');
     expect(cardName('?Unit')).toBe('Hidden Unit');
     expect(fullName('Ship 2M')).toBe('Ship-2m/1s');
   });
