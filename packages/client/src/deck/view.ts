@@ -570,8 +570,8 @@ function frontCallouts(c: DeckCard): Callout[] {
   const W = c.weak;
   const sp = (n: string, k: string) => `.Specs.${n} .Spec.${k} .Value`;
   const end = (e: End, n: string, mark: string): (Callout | false | 0)[] => [
-    { id: 'lc' + mark, name: 'Level · Class', val: `${e.level} ${CLASS_NAMES[e.cls]}`, e, t: [sp(n, 'Level')] },
-    e.extra !== 0 && { id: 'x' + mark, name: 'ExtraPrice', val: signed(e.extra), e, t: [sp(n, 'Extracost')], text: true },
+    { id: 'lc' + mark, name: 'Level · Class', val: `${e.level} ${CLASS_NAMES[e.cls]}`, e, t: [sp(n, 'Level'), `.Specs.${n} .Badge-level`] },
+    e.extra !== 0 && { id: 'x' + mark, name: 'ExtraPrice', val: signed(e.extra), e, t: [sp(n, 'Extracost'), `.Specs.${n} .Badge-price`], text: true },
     e.primary.length && { id: 'pri' + mark, name: 'Primary Ability', val: tok(e.primary, e.cls), e, t: [sp(n, 'Power')], text: true },
     e.secondary.length && { id: 'sec' + mark, name: 'Secondary Ability', val: tok(e.secondary, e.cls), e, t: [sp(n, 'Cooperation')], text: true },
   ];
@@ -579,7 +579,7 @@ function frontCallouts(c: DeckCard): Callout[] {
     ...end(S, 'Normal', 'S'),
     ...end(W, 'Alternative', 'W'),
     c.prereq.length && { id: 'req', name: 'Prerequisites', val: c.prereq.map(lc).join(' '), t: ['.Specs.Normal .Spec[class*="Require"] .Value'] },
-    { id: 'type', name: 'Type · image', val: `${c.typeName}${c.type === 'W' ? ' (World)' : ''}`, t: ['.Image svg'], side: 'L' as const },
+    { id: 'type', name: 'Type · image', val: `${c.typeName}${c.type === 'W' ? ' (World)' : ''}`, t: ['.Image svg', '.Specs.Normal .Badge-type'], side: 'L' as const },
     { id: 'faction', name: 'Faction · color', val: c.type === 'W' ? 'none: Galaxy tint' : `${F.look} deck`, t: ['.Card'], side: 'R' as const, edge: true },
     { id: 'endS', name: 'Strong End · up', val: `${S.level}+${S.extra} ${CLASS_NAMES[S.cls]}`, e: S, t: ['.Card'], side: 'T' as const },
     { id: 'endW', name: 'Weak End · upside down', val: `${W.level}+${W.extra} ${CLASS_NAMES[W.cls]}`, e: W, t: ['.Card'], side: 'B' as const },
@@ -892,6 +892,8 @@ function layoutAnatomy() {
   layoutDia($('a-front').querySelector<HTMLElement>('.dia'), anaCallouts.front);
   layoutDia($('a-back').querySelector<HTMLElement>('.dia'), anaCallouts.back);
 }
+// a callout points at the Level box or the badge, whichever the card skin shows
+window.addEventListener('skin', () => layoutAnatomy());
 function chips(id: string, html: string, remove = '.chip') {
   $(id).querySelectorAll(remove).forEach((b) => b.remove());
   $(id).insertAdjacentHTML('beforeend', html);
@@ -1038,7 +1040,7 @@ document.addEventListener('keydown', (e) => {
 
 $('images').innerHTML =
   Object.entries(D.images).map(([type, i]) => `<figure title="${esc(i.name)}">${i.svg}<figcaption>${esc(type)}</figcaption></figure>`).join('') +
-  `<span>Images: <a href="https://game-icons.net">game-icons.net</a> by ${[...new Set(Object.values(D.images).map((i) => i.author))].join(', ')}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></span>`;
+  `<span>Images: <a href="https://game-icons.net">game-icons.net</a> by ${[...new Set(Object.values(D.images).map((i) => i.author))].join(', ')}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the Hero of the badge skin: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>`;
 load();
 renderGalaxy();
 renderSpace();

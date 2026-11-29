@@ -43,6 +43,9 @@ mise run site    # the site in dist/: game, pp/, docs.html
 - `?seed=N` in the URL starts a reproducible hot-seat game
 - `VITE_LOOK=pp` builds the pixel perfect look, served at `/pp/`, see
   [ADR 0002](adr/0002-appearance.md)
+- `?skin=badge` draws the cards of `/pp/` and `deck.html` with the
+  corner badge, `Skin` switches back, see
+  [ADR 0005](adr/0005-card-skin.md)
 - `VITE_SERVER_URL` points the client to another server, a path
   like `/colyseus` is on the page host, as on the site
 

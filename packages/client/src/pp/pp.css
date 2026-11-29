@@ -3,6 +3,7 @@
 @import '../../../../legacy/src/legacy/styles/8bitfont.css';
 @import '../base.css';
 @import './card.css';
+@import '../skin/badge.css';
 
 /* the legacy canvas only sizes the page */
 #myCanvas { pointer-events: none; }

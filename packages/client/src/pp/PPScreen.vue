@@ -11,6 +11,7 @@ import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
+import { skin, toggleSkin } from '../skin/skin';
 import { act, endTurn, menu, onKey, reset, startManual, ui } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
@@ -74,6 +75,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <label :class="{ 'pp-off': !!view.winner }" @click="!view.winner && concede()">Concede</label>
         <label @click="leave">Leave</label>
         <label :class="{ 'pp-on': ui.help }" title="?" @click.stop="ui.help = !ui.help">Keys</label>
+        <label :class="{ 'pp-on': skin === 'badge' }" title="Card skin: legacy or badge, adr/0005-card-skin.md" @click.stop="toggleSkin">Skin</label>
         <div class="pp-status">
           Turn {{ view.turn.number }} <span :class="`pp-${view.players.find((p) => p.id === view.turn.player)?.faction.toLowerCase()}`">{{ name(view.turn.player) }}</span>
           <template v-if="local"><br />you see as {{ name(me) }}</template>

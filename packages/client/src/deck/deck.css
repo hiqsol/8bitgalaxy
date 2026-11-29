@@ -5,6 +5,7 @@
 @import '../../../../legacy/src/legacy/styles/decks.css';
 @import '../tints.css';
 @import '../pp/card.css';
+@import '../skin/badge.css';
 
 /* the font of the legacy 8bitfont.css, on the Card: that file brings the whole board with it */
 .Card { font-family: "Press Start 2P", sans-serif; }
@@ -40,6 +41,7 @@ header { padding-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 16px; align
 h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 17px; margin: 28px 0 8px; }
 .sub { color: var(--muted); font-size: 13px; }
+.skin { display: flex; gap: 4px; align-items: baseline; font-size: 13px; margin-left: auto; }
 .hint { color: var(--muted); font-size: 12px; margin: -4px 0 8px; }
 code, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12px; }
 

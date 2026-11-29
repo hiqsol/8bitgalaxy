@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { type Ability, type CardDef, type EndName, isSocialType, type Klass } from '@8bitgalaxy/engine';
 import { cardWord, isClassless, wordScale } from '../format';
+import { computed } from 'vue';
+import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
 import { KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, typeImage } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
@@ -44,8 +46,16 @@ function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end
   const shape = props.unit ? 'Unit' : 'Structure';
   const room = SPEC_WIDTH[shape] - (spec === 'Cooperation' ? 45 : props.def?.[end].extraCost ? 92 : 55);
   const ems = list.reduce((n, w) => n + w.ems, 0);
-  return ems * SPEC_FONT[spec][shape] > room ? { fontSize: `${Math.floor(room / ems)}px` } : undefined;
+  // --ems: the badge skin fits the text to its own font by CSS, skin/badge.css
+  const style: Record<string, string> = { '--ems': `${ems}` };
+  if (ems * SPEC_FONT[spec][shape] > room) style.fontSize = `${Math.floor(room / ems)}px`;
+  return style;
 }
+
+/** the badge skin's corner badge and watermark, hidden in the legacy skin */
+const shape = computed(() => (props.def ? shapeOf(props.def) : null));
+/** the masks that cut the gap between the Class color and the Type shape, one per End */
+const uid = maskId();
 
 const ENDS: { end: EndName; specs: string }[] = [
   { end: 'strong', specs: 'Normal' },
@@ -97,8 +107,31 @@ const NOTES = {
       </div>
     </div>
     <div class="Name"><div class="Value">{{ def?.id ?? 'Name' }}</div></div>
+    <svg v-if="shape" class="Watermark" viewBox="0 0 60 60" aria-hidden="true">
+      <path :d="shape.outline" />
+      <path v-if="shape.shade" class="Badge-shade" :d="shape.shade" />
+      <path v-if="shape.lines" class="Badge-lines" :d="shape.lines" />
+    </svg>
     <template v-if="def">
       <div v-for="{ end, specs } in ENDS" :key="end" class="Specs" :class="specs">
+        <div v-if="shape" class="Badge">
+          <svg :viewBox="`0 0 ${BADGE_W} ${BADGE_H}`" aria-hidden="true">
+            <mask :id="`${uid}-${end}`" maskUnits="userSpaceOnUse" x="0" y="0" :width="BADGE_W" :height="BADGE_H">
+              <rect :width="BADGE_W" :height="BADGE_H" fill="#fff" />
+              <g :transform="SHAPE_TRANSFORM"><path class="Badge-gap" :d="shape.outline" fill="#000" stroke="#000" /></g>
+            </mask>
+            <path class="Badge-klass" :class="KLASS_NAMES[def[end].klass]" :d="shape.klass" :mask="`url(#${uid}-${end})`" />
+            <g :transform="SHAPE_TRANSFORM">
+              <path class="Badge-type" :d="shape.outline" />
+              <path v-if="shape.shade" class="Badge-shade" :d="shape.shade" />
+              <path v-if="shape.lines" class="Badge-lines" :d="shape.lines" />
+            </g>
+          </svg>
+          <div class="Badge-lxp">
+            <span class="Badge-level">{{ def[end].level }}</span>
+            <span v-if="def[end].extraCost" class="Badge-price"><span>{{ def[end].extraCost > 0 ? '+' : '−' }}</span><span>{{ Math.abs(def[end].extraCost) }}</span></span>
+          </div>
+        </div>
         <div class="Spec Level">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]">
             {{ def[end].level }}

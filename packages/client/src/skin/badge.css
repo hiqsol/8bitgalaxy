@@ -1,0 +1,120 @@
+/* The badge skin, see adr/0005-card-skin.md and meta/Design.md, Card anatomy: a CSS layer over the
+   PPFace DOM. Every rule is under [data-skin="badge"] .Card, but the one that hides the badge and
+   the watermark in the legacy skin. Positions in legacy pixels, a Unit is 250 x 350. */
+
+:root:not([data-skin="badge"]) .Card .Badge,
+:root:not([data-skin="badge"]) .Card .Watermark { display: none; }
+
+/* The sizes, in one place to try them in the browser's inspector: select <html> and edit them */
+:root[data-skin="badge"] {
+  --fs-level: 56px;      /* the Level */
+  --fs-price: 54px;      /* the Extra price, after the Level */
+  --fs-primary: 60px;    /* the most a Primary gets, a long one is smaller to fit */
+  --fs-secondary: 44px;  /* the most a Secondary gets */
+  --fs-req: 34px;        /* a Prerequisite */
+  --req-box: 46px;       /* the Prerequisite's square */
+  --em: 0.46;            /* a letter's width of the font, per px of its size: how a long text is fitted */
+  --room-primary: 132px; --room-primary-structure: 232px;
+  --room-secondary: 180px; --room-secondary-structure: 280px;
+  --top-secondary: 62px;
+  --gap: 7.5px;          /* the card's own color between the Class color and the Type shape */
+  --lxp-space: 7px;      /* the spaces in L + X, the same on both sides of the sign */
+  --lxp-left: 10px;      /* the Level from the card's left edge */
+  --line: 2.5px;         /* the lines of the inner image */
+}
+
+[data-skin="badge"] .Card {
+  /* Class: solid print colors under the Level, and the text color of Primary and Secondary */
+  --class-m: #ff6f69; --class-c: #43cc77; --class-p: #ffc62e; --class-s: #6e9bff;
+  --text-m: #d3222a; --text-c: #12873d; --text-p: #c96f00; --text-s: #1e4fc8;
+  --req-m: #ffd3d1; --req-c: #c9f1d7; --req-p: #ffedb8; --req-s: #d6e2ff;
+  /* Origin: the legacy pale tint of the Type image, no outline, its inner image a darker tone */
+  --origin-industrial: #fff08a; --origin-social: #bdf5bd; --origin-both: #dcc2ff;
+  --origin-industrial-2: #e6bf2e; --origin-social-2: #5fc970; --origin-both-2: #a47ced;
+  --ink: #111;
+  --wm-industrial: rgba(240, 200, 0, 0.16); --wm-social: rgba(40, 190, 80, 0.13); --wm-both: rgba(140, 60, 255, 0.13);
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+[data-skin="badge"] .Card.Alien {
+  --text-m: #ff6f69; --text-c: #5be08e; --text-p: #ffc62e; --text-s: #86abff;
+  --req-m: #5c1d1b; --req-c: #14472a; --req-p: #5a4307; --req-s: #1d2e5c;
+  --origin-industrial: #4a3b05; --origin-social: #0f3f1f; --origin-both: #33195c;
+  --origin-industrial-2: #9c7c14; --origin-social-2: #2a8a48; --origin-both-2: #7046bd;
+  --ink: #fff;
+  --wm-industrial: rgba(255, 214, 60, 0.1); --wm-social: rgba(90, 224, 140, 0.1); --wm-both: rgba(190, 140, 255, 0.13);
+}
+[data-skin="badge"] .Card.Galaxy { --wm-social: rgba(255, 255, 255, 0.3); }
+
+/* the legacy Level box, Extracost and Type image give way to the badge and the watermark */
+[data-skin="badge"] .Card .Spec.Level,
+[data-skin="badge"] .Card .Spec.Extracost,
+[data-skin="badge"] .Card .Image { display: none; }
+
+/* the corner badge: the Class color, its right border the Type shape's edge */
+[data-skin="badge"] .Card .Badge { position: absolute; left: 0; top: 0; width: 106px; height: 60px; pointer-events: none; }
+[data-skin="badge"] .Card .Badge svg { position: absolute; inset: 0; width: 106px; height: 60px; overflow: visible; }
+[data-skin="badge"] .Card .Badge-gap { stroke-width: calc(2 * var(--gap)); stroke-linejoin: round; }
+[data-skin="badge"] .Card .Badge-klass.Attack { fill: var(--class-m); }
+[data-skin="badge"] .Card .Badge-klass.Colonization { fill: var(--class-c); }
+[data-skin="badge"] .Card .Badge-klass.Production { fill: var(--class-p); }
+[data-skin="badge"] .Card .Badge-klass.Science { fill: var(--class-s); }
+[data-skin="badge"] .Card { --tone: var(--origin-industrial); --tone-2: var(--origin-industrial-2); }
+[data-skin="badge"] .Card.Social { --tone: var(--origin-social); --tone-2: var(--origin-social-2); }
+[data-skin="badge"] .Card.Hyperstructure { --tone: var(--origin-both); --tone-2: var(--origin-both-2); }
+[data-skin="badge"] .Card .Badge-type { stroke: none; fill: var(--tone); }
+[data-skin="badge"] .Card .Badge .Badge-shade { fill: var(--tone-2); fill-rule: evenodd; }
+[data-skin="badge"] .Card .Badge .Badge-lines { fill: none; stroke: var(--tone-2); stroke-width: var(--line); stroke-linecap: round; stroke-linejoin: round; }
+/* L+XP: one line over both badges, not fitted into the shape, in the contrast color of the card */
+[data-skin="badge"] .Card .Badge-lxp {
+  position: absolute; left: var(--lxp-left); top: 0; height: 60px; display: flex; align-items: baseline; gap: var(--lxp-space);
+  font-weight: 800; line-height: 60px; white-space: nowrap; color: var(--ink);
+}
+[data-skin="badge"] .Card .Badge-level { font-size: var(--fs-level); }
+[data-skin="badge"] .Card .Badge-price { display: flex; gap: var(--lxp-space); font-size: var(--fs-price); }
+
+/* the watermark: the Type shape, large and faint, nothing to read */
+[data-skin="badge"] .Card .Watermark { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; overflow: visible; pointer-events: none; }
+[data-skin="badge"] .Card.Structure .Watermark { width: 124px; height: 124px; margin: -62px 0 0 -62px; }
+[data-skin="badge"] .Card { --wm: var(--wm-industrial); }
+[data-skin="badge"] .Card.Social { --wm: var(--wm-social); }
+[data-skin="badge"] .Card.Hyperstructure { --wm: var(--wm-both); }
+[data-skin="badge"] .Card .Watermark path { fill: var(--wm); }
+[data-skin="badge"] .Card .Watermark .Badge-shade { fill-rule: evenodd; }
+[data-skin="badge"] .Card .Watermark .Badge-lines { fill: none; stroke: var(--wm); stroke-width: var(--line); stroke-linecap: round; stroke-linejoin: round; }
+[data-skin="badge"] .Card.Turned .Watermark { display: none; }
+
+/* Primary on the top line right of the badge, Secondary under the hanging shape, both 10 px from
+   the right edge: a Value is placed in its 50 px Spec box, as in specs.css;
+   --ems is the text's width in letters, the narrow font takes about half a letter each */
+[data-skin="badge"] .Card .Spec.Power .Value,
+[data-skin="badge"] .Card .Spec.Cooperation .Value {
+  left: 0; width: 240px; margin: 0; text-align: right; font-weight: 700; white-space: nowrap;
+}
+[data-skin="badge"] .Card.Structure .Spec.Power .Value,
+[data-skin="badge"] .Card.Structure .Spec.Cooperation .Value { width: 340px; }
+[data-skin="badge"] .Card .Spec.Power .Value {
+  --room: var(--room-primary); top: 0; line-height: 62px;
+  font-size: min(var(--fs-primary), calc(var(--room) / (var(--ems, 1) * var(--em)))) !important;
+}
+[data-skin="badge"] .Card.Structure .Spec.Power .Value { --room: var(--room-primary-structure); }
+[data-skin="badge"] .Card .Spec.Cooperation .Value {
+  --room: var(--room-secondary); top: var(--top-secondary); line-height: 1.1;
+  font-size: min(var(--fs-secondary), calc(var(--room) / (var(--ems, 1) * var(--em)))) !important;
+}
+[data-skin="badge"] .Card.Structure .Spec.Cooperation .Value { --room: var(--room-secondary-structure); }
+[data-skin="badge"] .Card .Spec .Value.Attack { color: var(--text-m); }
+[data-skin="badge"] .Card .Spec .Value.Colonization { color: var(--text-c); }
+[data-skin="badge"] .Card .Spec .Value.Production { color: var(--text-p); }
+[data-skin="badge"] .Card .Spec .Value.Science { color: var(--text-s); }
+
+/* Prerequisites: the legacy boxes at the left edge, a pale tint of their Class */
+[data-skin="badge"] .Card .Spec[class*="Require"] .Value {
+  width: var(--req-box); height: var(--req-box); line-height: var(--req-box); text-align: center;
+  font-weight: 800; font-size: var(--fs-req); color: var(--ink) !important;
+}
+[data-skin="badge"] .Card.Unit .Spec.Require2 .Value { top: calc(100px + var(--req-box)); }
+[data-skin="badge"] .Card.Structure .Spec.Require2 .Value { top: calc(70px + var(--req-box)); }
+[data-skin="badge"] .Card .Spec[class*="Require"] .Value.Attack { background-color: var(--req-m); }
+[data-skin="badge"] .Card .Spec[class*="Require"] .Value.Colonization { background-color: var(--req-c); }
+[data-skin="badge"] .Card .Spec[class*="Require"] .Value.Production { background-color: var(--req-p); }
+[data-skin="badge"] .Card .Spec[class*="Require"] .Value.Science { background-color: var(--req-s); }
