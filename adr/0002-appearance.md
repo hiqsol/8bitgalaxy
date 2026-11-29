@@ -44,7 +44,7 @@ scope: meta
 
 ## Proposals
 
-AP1 to AP14 are in the new look already, AP15 to AP21 are new.
+AP1 to AP14 are in the new look already, AP15 to AP22 are new.
 
 - AP1 **Player border color**
 	- a) Cards get a ring in the player color, besides the race tint
@@ -132,6 +132,12 @@ AP1 to AP14 are in the new look already, AP15 to AP21 are new.
 	- a) Energy as token images in the Hand area instead of `◀N▶`, the
 	  rules call them tokens, as cubes, see
 	  [ADR 0003](0003-boost.md)
+- AP22 **Strong End on the left**, applied
+	- a) A Unit across a Lab or Factory pile of the lower Home turns
+	  −90°, as in the upper Home: every card lying across has its
+	  [[Strong]] [[End]] on the left
+	- b) Legacy turns it +90° in the lower Home, the [[Strong]]
+	  [[End]] on the right
 
 ## Alternatives
 

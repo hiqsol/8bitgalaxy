@@ -1,6 +1,7 @@
 // Table moves: anything a player could do by hand, for what the engine doesn't cover yet.
 // Every one is logged, so both players see it.
 import { card, moveCard } from './board';
+import { starCapacity } from './boost';
 import { check } from './errors';
 import { bareNote, markOf, noteAt, placeNote, tileNote, tileSpec } from './notation';
 import { lit, record } from './record';
@@ -40,6 +41,17 @@ export function manual(state: State, player: PlayerId, op: ManualOp): void {
       home.energy += op.delta;
       const whose = op.player === player ? '' : `${markOf(state, op.player)} `;
       table(`${whose}${op.delta > 0 ? '+' : '-'}${Math.abs(op.delta)}e`);
+      return;
+    }
+    case 'goods': {
+      // by hand, as the Energy, within the Star Capacity: more would be lost, see [[Goods]] 6.2
+      const star = state.stars[op.star];
+      check(star, 'Goods lie in a Star');
+      const n = (star.goods ?? 0) + op.delta;
+      check(n >= 0, 'Goods can not be negative');
+      check(op.delta < 0 || n <= starCapacity(state, op.star), `S${op.star} holds ${starCapacity(state, op.star)} Goods: its Star Capacity`);
+      star.goods = (star.goods ?? 0) + op.delta;
+      table(`${tileNote(op.star)} ${op.delta > 0 ? '+' : '-'}${Math.abs(op.delta)}g`);
       return;
     }
   }

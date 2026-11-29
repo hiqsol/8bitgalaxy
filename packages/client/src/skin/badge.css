@@ -3,14 +3,15 @@
    the watermark in the legacy skin. Positions in legacy pixels, a Unit is 250 x 350. */
 
 :root:not([data-skin="badge"]) .Card .Badge,
-:root:not([data-skin="badge"]) .Card .Watermark { display: none; }
+:root:not([data-skin="badge"]) .Card .Watermark,
+:root:not([data-skin="badge"]) .Card .Badge-plus { display: none; }
 
 /* The sizes, in one place to try them in the browser's inspector: select <html> and edit them */
 :root[data-skin="badge"] {
   --fs-level: 56px;      /* the Level */
   --fs-price: 54px;      /* the Extra price, after the Level */
   --fs-primary: 60px;    /* the most a Primary gets, a long one is smaller to fit */
-  --fs-secondary: 44px;  /* the most a Secondary gets */
+  --fs-secondary: 52px;  /* the most a Secondary gets */
   --fs-req: 34px;        /* a Prerequisite */
   --req-box: 46px;       /* the Prerequisite's square */
   --em: 0.46;            /* a letter's width of the font, per px of its size: how a long text is fitted */
@@ -21,6 +22,7 @@
   --lxp-space: 7px;      /* the spaces in L + X, the same on both sides of the sign */
   --lxp-left: 10px;      /* the Level from the card's left edge */
   --line: 2.5px;         /* the lines of the inner image */
+  --cube: 64px;          /* an Energy or Goods cube, on a card and in the piles, pp.css */
 }
 
 [data-skin="badge"] .Card {
@@ -28,9 +30,9 @@
   --class-m: #ff6f69; --class-c: #43cc77; --class-p: #ffc62e; --class-s: #6e9bff;
   --text-m: #d3222a; --text-c: #12873d; --text-p: #c96f00; --text-s: #1e4fc8;
   --req-m: #ffd3d1; --req-c: #c9f1d7; --req-p: #ffedb8; --req-s: #d6e2ff;
-  /* Origin: the legacy pale tint of the Type image, no outline, its inner image a darker tone */
-  --origin-industrial: #fff08a; --origin-social: #bdf5bd; --origin-both: #dcc2ff;
-  --origin-industrial-2: #e6bf2e; --origin-social-2: #5fc970; --origin-both-2: #a47ced;
+  /* Origin: a saturated tint of the Type shape, no outline, its inner image a darker tone */
+  --origin-industrial: #ffe03d; --origin-social: #86eb92; --origin-both: #c9a3ff;
+  --origin-industrial-2: #d9a400; --origin-social-2: #22a83a; --origin-both-2: #8046e8;
   --ink: #111;
   --wm-industrial: rgba(240, 200, 0, 0.16); --wm-social: rgba(40, 190, 80, 0.13); --wm-both: rgba(140, 60, 255, 0.13);
   font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
@@ -38,8 +40,8 @@
 [data-skin="badge"] .Card.Alien {
   --text-m: #ff6f69; --text-c: #5be08e; --text-p: #ffc62e; --text-s: #86abff;
   --req-m: #5c1d1b; --req-c: #14472a; --req-p: #5a4307; --req-s: #1d2e5c;
-  --origin-industrial: #4a3b05; --origin-social: #0f3f1f; --origin-both: #33195c;
-  --origin-industrial-2: #9c7c14; --origin-social-2: #2a8a48; --origin-both-2: #7046bd;
+  --origin-industrial: #6e5200; --origin-social: #0a5e26; --origin-both: #4b1c9e;
+  --origin-industrial-2: #d1a100; --origin-social-2: #1db84f; --origin-both-2: #9257ff;
   --ink: #fff;
   --wm-industrial: rgba(255, 214, 60, 0.1); --wm-social: rgba(90, 224, 140, 0.1); --wm-both: rgba(190, 140, 255, 0.13);
 }
@@ -92,14 +94,18 @@
 }
 [data-skin="badge"] .Card.Structure .Spec.Power .Value,
 [data-skin="badge"] .Card.Structure .Spec.Cooperation .Value { width: 340px; }
+/* a long word prints whole in the narrow font, not smaller as the 8-bit one: the line fits as one */
+[data-skin="badge"] .Card .Spec.Power .Value > span,
+[data-skin="badge"] .Card .Spec.Cooperation .Value > span { font-size: inherit !important; }
 [data-skin="badge"] .Card .Spec.Power .Value {
   --room: var(--room-primary); top: 0; line-height: 62px;
   font-size: min(var(--fs-primary), calc(var(--room) / (var(--ems, 1) * var(--em)))) !important;
 }
 [data-skin="badge"] .Card.Structure .Spec.Power .Value { --room: var(--room-primary-structure); }
+/* a Secondary of several words wraps, a word a line if need be: its longest word fits the room */
 [data-skin="badge"] .Card .Spec.Cooperation .Value {
-  --room: var(--room-secondary); top: var(--top-secondary); line-height: 1.1;
-  font-size: min(var(--fs-secondary), calc(var(--room) / (var(--ems, 1) * var(--em)))) !important;
+  --room: var(--room-secondary); top: var(--top-secondary); line-height: 0.9; white-space: normal;
+  font-size: min(var(--fs-secondary), calc(var(--room) / (var(--ems-word, 1) * var(--em)))) !important;
 }
 [data-skin="badge"] .Card.Structure .Spec.Cooperation .Value { --room: var(--room-secondary-structure); }
 [data-skin="badge"] .Card .Spec .Value.Attack { color: var(--text-m); }

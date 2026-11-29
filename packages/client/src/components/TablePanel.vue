@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { cardName, cardTitle } from '../format';
 import { game } from '../session';
 import { act, ui } from '../ui';
+import { PP } from '../look';
 
 const view = computed(() => game.view!);
 </script>
@@ -10,7 +11,7 @@ const view = computed(() => game.view!);
 <template>
   <div class="panel">
     <h2>Table mode</h2>
-    <p class="muted">Free moves, everyone sees them in the log. Click a card, then a Slot or a pile. Click a hidden tile to reveal it. ◀ ▶ change Energy.</p>
+    <p class="muted">Free moves, everyone sees them in the log. Click a card, then a Slot or a pile. Click a hidden tile to reveal it. ◀ ▶ change Energy{{ PP ? ' and the Goods of a Star' : '' }}.</p>
     <div v-if="ui.manualCard" class="row">
       <b :title="cardTitle(view.cards[ui.manualCard])">{{ cardName(view.cards[ui.manualCard]) }}</b>
       <button @click="act({ type: 'manual', op: { op: 'setFace', card: ui.manualCard, face: 'front' } })">enable</button>

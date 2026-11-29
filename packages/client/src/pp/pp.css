@@ -1,9 +1,14 @@
 /* The pixel perfect look: the legacy styles as they are, then only what the legacy version has
-   no counterpart for. Nothing below changes the board at rest but the World tint. */
+   no counterpart for. Nothing below changes the board at rest but the World tint and the turn of
+   the lower Home's Units. */
 @import '../../../../legacy/src/legacy/styles/8bitfont.css';
 @import '../base.css';
 @import './card.css';
 @import '../skin/badge.css';
+
+/* the Factory and Lab piles of the lower Home turn a Unit the other way than the legacy, -90deg as
+   the upper Home does: the Strong End is on the left on every card lying across, the same place */
+.Home .Row .Pile.RightToLeft .Unit { transform: rotate(-90deg) translate(-100%); }
 
 /* the legacy canvas only sizes the page */
 #myCanvas { pointer-events: none; }
@@ -25,6 +30,8 @@
 /* a cube can go on the card, the boost on its upper row, see adr/0003-boost.md */
 .Card.pp-takes { border: 3px solid #fff; box-shadow: 0 0 40px 14px rgba(255, 255, 255, 0.75); }
 .Card .pp-cubes { top: 4px; right: 8px; font-size: 40px; }
+/* the badge skin: bigger, right after the Type badge, the Primary shows through the glass */
+[data-skin="badge"] .Card .pp-cubes { top: 0; left: 112px; right: auto; font-size: var(--cube); }
 .Slot.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 .Pile.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 
@@ -74,4 +81,12 @@
 
 /* Energy and Goods tokens as cubes, AP21 of adr/0002-appearance.md */
 .Counter .pp-energy { font-size: 50px; padding: 0 10px; }
-.pp-goods { position: absolute; z-index: 4; transform: translateX(-50%); font-size: 40px; }
+/* the Energy arrows keep their place hidden, the cubes don't move when Table mode shows them */
+.Counter .pp-hidden { visibility: hidden; }
+.pp-goods { position: absolute; z-index: 4; transform: translateX(-50%); font-size: 40px; display: flex; align-items: center; }
+/* the Goods arrows in Table mode, as the Energy ones */
+.pp-goods .pp-arrow { color: #555; font-size: 50px; padding: 0 10px; cursor: pointer; }
+.pp-goods .pp-arrow:hover { color: #fff; }
+/* the badge skin: a cube is the same size everywhere, on a card, by the Discard pile and in a Star */
+[data-skin="badge"] .Counter .pp-energy,
+[data-skin="badge"] .pp-goods { font-size: var(--cube); }

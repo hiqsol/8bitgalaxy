@@ -80,13 +80,24 @@ scope: meta
 	6. Sizes as custom properties on `:root[data-skin="badge"]`: the
 	   font sizes, `--gap`, `--lxp-space`, the room of the text, to
 	   try in the browser
+	7. A long word prints whole, the legacy shrink of a word over 6
+	   letters is off; a Secondary of several words wraps,
+	   `--ems-word` fits its longest word
+	8. A Power given as the Primary prints `+2`, as the Secondary:
+	   `PPFace` adds `.Badge-plus`, the legacy skin hides it, the
+	   legacy plusses only the Cooperation and the Extracost
 6. **Loading**: PP, the Deck gallery and `deck.css` import
    `badge.css` beside the legacy styles, both skins are always
    loaded, the switch is the attribute only
-7. **Untouched**: `legacy/src/legacy/styles` and `pp/card.css`; the
+7. **Cubes**: in the badge skin of the pp look `Cube.vue` draws a
+   smooth glass cube, see-through, its back edges showing, in place
+   of the 8-bit sprite; the same 12 × 13 box, so the piles keep
+   their layout; one size everywhere, `--cube`: a boost on a card
+   right after the badge, the Energy and the Goods piles
+8. **Untouched**: `legacy/src/legacy/styles` and `pp/card.css`; the
    new look at `/` with `CardView.vue` is out of scope, it can take
    the shapes later
-8. **Steps**, each one a commit with the gallery in both skins
+9. **Steps**, each one a commit with the gallery in both skins
 	1. `shapes.ts` and the `.Badge` DOM, hidden in both skins
 	2. The switch and its toggles
 	3. `badge.css`: the badge, the Primary and Secondary, the

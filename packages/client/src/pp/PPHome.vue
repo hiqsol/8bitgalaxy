@@ -43,10 +43,11 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
 <template>
   <div class="Home" :class="legacy.dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px(legacy.at)">
     <div class="Counter" :class="layout.counter.dir" :style="px(layout.counter)" title="Energy">
-      <b class="Minus" @click.stop="energy(-1)">◀</b>
+      <!-- the arrows set the Energy by hand: shown in Table mode only -->
+      <b class="Minus" :class="{ 'pp-hidden': ui.mode !== 'manual' }" @click.stop="energy(-1)">◀</b>
       <!-- Energy tokens as cubes instead of the number, AP21 of adr/0002-appearance.md -->
       <TokenPile class="Count pp-energy" :origin="ENERGY" :n="home.energy" :own="player === game.seat" />
-      <b class="Plus" @click.stop="energy(1)">▶</b>
+      <b class="Plus" :class="{ 'pp-hidden': ui.mode !== 'manual' }" @click.stop="energy(1)">▶</b>
     </div>
     <div class="Slots" :class="layout.hand.dir" :style="px(layout.hand)" @click.stop="onPile('hand')">
       <div class="Name"><div class="Value">Hand</div></div>

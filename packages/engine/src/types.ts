@@ -258,7 +258,8 @@ export type ManualOp =
   | { op: 'setFace'; card: string; face: Face }
   | { op: 'setEnd'; card: string; end: EndName }
   | { op: 'revealTile'; id: string }
-  | { op: 'energy'; player: PlayerId; delta: number };
+  | { op: 'energy'; player: PlayerId; delta: number }
+  | { op: 'goods'; star: string; delta: number };
 
 /** A Tool from Hand a Ship takes off with, see [[Takeoff]] */
 export interface TakeoffCargo {

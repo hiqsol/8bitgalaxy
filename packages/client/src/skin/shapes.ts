@@ -126,8 +126,11 @@ const facets = STAR.filter((_, i) => i % 2 === 0)
 const HERO_BODY = 'M18.9 37.5C8.5 37.5 0 46 0 56.4C0 58.4 1.6 60 3.6 60H56.4C58.4 60 60 58.4 60 56.4C60 46 51.5 37.5 41.1 37.5Z';
 
 export const SHAPES: Record<CardType | 'World', Shape> = {
-  /** an arrowhead to the right, a notch at the tail, the lower wing darker: a paper plane */
-  Ship: shape('M2 0 L60 30 L2 60 L18 30Z', [[-50, 0], [2, 0], [18, 30], [2, 60], [-50, 60]], { shade: 'M18 30 L60 30 L2 60Z' }),
+  /**
+   * an arrowhead to the right, a notch at the tail, the lower wing darker: a paper plane; 6 higher than
+   * the box, its sharp corners make it look smaller than the others, the tail runs below the Class color
+   */
+  Ship: shape('M2 0 L60 33 L2 66 L18 33Z', [[-50, 0], [2, 0], [18, 33], [2, 66], [-50, 66]], { shade: 'M18 33 L60 33 L2 66Z' }),
   /** a hub ring */
   Tool: shape(gear(), HALF, { shade: circle(12) + circle(5) }),
   /** a wire cube, its outline a hexagon */

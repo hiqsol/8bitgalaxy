@@ -32,6 +32,8 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
       text: (i ? ' ' : '') + word,
       /** the width in letters of the font */
       ems: (i ? 1 : 0) + word.length * scale,
+      /** the width in letters unscaled: the badge skin's narrow font prints a long word whole, skin/badge.css */
+      letters: (i ? 1 : 0) + word.length,
       style: scale < 1 ? { fontSize: `${scale}em` } : undefined,
       cls: isClassless(a) ? 'Classless' : undefined,
       tech: a.kind === 'tech' ? a.tech : undefined,
@@ -42,15 +44,25 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
  * A longer text is smaller to stay clear of the left column, the font is 1em a letter:
  * the Level box and the Extracost after it beside the Power, the Prerequisites below the Cooperation.
  */
-function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end: EndName) {
+function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end: EndName, lead = 0) {
   const shape = props.unit ? 'Unit' : 'Structure';
   const room = SPEC_WIDTH[shape] - (spec === 'Cooperation' ? 45 : props.def?.[end].extraCost ? 92 : 55);
   const ems = list.reduce((n, w) => n + w.ems, 0);
-  // --ems: the badge skin fits the text to its own font by CSS, skin/badge.css
-  const style: Record<string, string> = { '--ems': `${ems}` };
+  // --ems: the badge skin fits the text to its own font by CSS, skin/badge.css, its plus counted
+  // --ems-word: the longest word, a Secondary of several words wraps in the badge skin
+  const style: Record<string, string> = {
+    '--ems': `${lead + list.reduce((n, w) => n + w.letters, 0)}`,
+    '--ems-word': `${Math.max(...list.map((w, i) => w.letters - (i ? 1 : 0)))}`,
+  };
   if (ems * SPEC_FONT[spec][shape] > room) style.fontSize = `${Math.floor(room / ems)}px`;
   return style;
 }
+
+/**
+ * The badge skin prints a Power given as the Primary with a plus too, as the Secondary: `+2`; the legacy
+ * plusses the Cooperation and the Extracost only (Prop.isPlusable), the Power was the card's own `X+Y`
+ */
+const givesPlus = (list: Ability[]) => list.length === 1 && list[0].kind === 'power' && list[0].base > 0 && !list[0].field;
 
 /** the badge skin's corner badge and watermark, hidden in the legacy skin */
 const shape = computed(() => (props.def ? shapeOf(props.def) : null));
@@ -149,7 +161,8 @@ const NOTES = {
           </div>
         </div>
         <div v-if="def[end].primary.length" class="Spec Power">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].primary, def[end].klass), 'Power', end)">
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].primary, def[end].klass), 'Power', end, givesPlus(def[end].primary) ? 1 : 0)">
+            <span v-if="givesPlus(def[end].primary)" class="Badge-plus">+</span>
             <span v-for="(w, i) in pieces(def[end].primary, def[end].klass)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}</span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>

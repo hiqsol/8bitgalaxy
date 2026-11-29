@@ -107,12 +107,15 @@ scope: meta
    text row of a card high, a pixel sprite in the 8-bit look:
 	1. Energy by the Discard pile, Goods at the top of a Star
 	2. A boost on its card's upper row
-	3. A pile by count: 1 to 3 in a row, 4 or 5 in two levels, 6 and
-	   up a pyramid, always with the number
-	4. A tint line under a pile tells its origin, Energy or the Goods
-	   of a Star
+	3. A pile by count: 1 or 2 in a row, 3 as 1 on 2, 4 as 2 on 2,
+	   5 as 2 on 3, 6 and up a pyramid, always with the number
+	4. Energy and Goods cubes look the same, no tint line: on the
+	   table they are the same cubes; a pile's place tells its origin
 	5. The number is colored by what it boosts: the Class color for
 	   Power, white for Range and Capacity
+	6. The arrows `◀ ▶` beside the Energy and the Goods of a Star
+	   show in Table mode only: they set the count by hand, the Goods
+	   within the Star Capacity
 3. **Drag and drop** with pointer events, mouse and touch; a click on
    a pile, then on a card, does the same:
 	1. While dragging, the cards that can take a cube glow, the piles
