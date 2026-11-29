@@ -29,8 +29,8 @@ aliases: [Campaign, Dangerous, Resourceful, Citadel, Senate, Dyson Sphere, Warp 
 	1. **Citadel** - [[Military]] 7: +3 [[Defense]] to the
 	   controller's [[Card]]s in its [[Star]]
 	2. **Senate** - [[Culture]] 7: [[Hand]] size +1
-	3. **Dyson Sphere** - [[Production]] 7: +2 [[Energy]] at the end
-	   of each [[Turn]] of the controller
+	3. **Dyson Sphere** - [[Production]] 7: an [[Energy]]
+	   [[Deposit]] of 2
 	4. **Warp Gate** - [[Science]] 7: [[Distance]] between its
 	   [[Star]] and every [[Star]] with a [[Colony]] of the controller
 	   is 2, as between adjacent [[Star]]s

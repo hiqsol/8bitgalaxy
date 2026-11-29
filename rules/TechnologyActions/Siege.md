@@ -11,7 +11,7 @@ tags: [tech/action, class/military, on/ship, topic/combat]
 
 #### Notes
 
-1. Breaks a home fortress: a [[Colony]] 4M at home gives +3
-   [[Defense]], that kept raids off in the first [[Duel]]s
+1. Breaks a fortress: a [[World]] 4M gives +3 [[Defense]], see
+   [[WorldDeck]]
 2. [[Military]] [[Card]]s still defend with their [[Level]], see
    [[Defense]]

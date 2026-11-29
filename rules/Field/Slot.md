@@ -11,10 +11,11 @@ aliases: [Pocket, Warp Orbit]
 3. **Slots** are shared by all players
 4. [[Unit]] and [[Structure]] **Slots** are separate rows, [[Unit]]
    **Slots** are thinner - for vertically oriented [[Card]]s
-5. **Slots** in a row are numbered 1-5 by height, so [[Card]]s
-   overlap:
-	1. A [[Card]] is **overlapped** when the next lower **slot** of
-	   its row holds a [[Card]]
+5. **Slots** in a row are numbered 1-5 from the top down, so
+   [[Card]]s overlap:
+	1. A [[Card]] is **overlapped** when the next **slot** below it,
+	   one number higher, holds a [[Card]]: the last **slot** of a
+	   row is never **overlapped**
 	2. Overlapped [[Card]]'s [[SecondaryAbility]] is not available
 6. A [[Card]] that comes into a [[Star]] takes a free **slot** of its
    row, its player picks which: without one it can't come

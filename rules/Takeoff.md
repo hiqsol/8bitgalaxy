@@ -1,11 +1,12 @@
 ---
-status: issues
+status: polish
 scope: core
 tags: [topic/deck]
 ---
 
-1. **Takeoff** plays **ONE** [[Unit]] [[Card]] from [[Hand]] into a
-   [[Star]] [[ActiveFor]] own [[Faction]], see [[Turn]]
+1. A **Takeoff** plays one [[Unit]] [[Card]] from [[Hand]] into a
+   [[Star]] [[ActiveFor]] own [[Faction]]; a player makes any number
+   of **Takeoffs** in a [[Turn]], see [[Turn]]
 2. Player chooses the [[End]] the [[Card]] is placed with
 3. **Takeoff** has no [[Cost]] and is not an [[Action]]: the [[Card]]
    can act in the same [[Turn]]

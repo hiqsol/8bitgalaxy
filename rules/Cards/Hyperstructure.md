@@ -9,7 +9,8 @@ scope: core
 4. **Hyperstructure** is built by two [[Create]]s completed in one
    [[Star]] during the same [[Turn]]; it stays in the [[Factory]]
    until both are complete:
-	1. First as a [[Social]] [[Card]], for its [[Price]]
+	1. First as a [[Social]] [[Card]], for its [[Price]], though its
+	   [[Weak]] [[End]] is above [[Level]] 1, see [[Create#3]]
 	2. Then as an [[Industrial]] [[Card]], for the [[Level]] +
 	   [[ExtraPrice]] of its [[Weak]] [[End]]
 5. A [[Faction]] **possesses** a **Hyperstructure** while it is on

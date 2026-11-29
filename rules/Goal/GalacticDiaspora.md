@@ -9,7 +9,6 @@ aliases: [Galactic Diaspora]
    [[Field]] contains a non-[[Damaged]] [[Actor]] or [[Structure]]
    [[Card]] of that [[Faction]]
 3. The [[Faction]] need not [[Control]] the [[Card]] or its [[Star]]
-4. A [[Hidden]] [[Card]] counts without being revealed
 
 #### Notes
 

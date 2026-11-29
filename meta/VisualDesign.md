@@ -68,9 +68,8 @@ apart by its outline alone, at a corner's size.
 - [[Tool]] - cog (gear)
 - [[Ship]] - arrowhead
 - [[Hero]] - user
-- [[Base]] - square, diamond, cube, ...
-- [[Colony]] - globe, saturn, ...
-- [[World]] - world (circle)
+- [[Base]] - cube frame
+- [[Colony]] - globe
 - [[Hyperstructure]] - star
 
 1. The [[Origin]] goes with the shape: [[Industrial]] and [[Social]]
@@ -115,7 +114,7 @@ What an [[End]] holds and where, without the measures: the skins in
    darker drawing in it: a [[Class]] and an [[Origin]] of a similar
    hue differ by depth, by the drawing and by the border between them
 2. The card stock is the owner's: a light one, a dark one, a neutral
-   one for the [[World]]s nobody owns
+   one for the [[World]]s of the [[Galaxy]]
 3. Text keeps its contrast on every stock: a color has a darker text
    tone for a light card and a lighter one for a dark card
 

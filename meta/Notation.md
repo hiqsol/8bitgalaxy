@@ -116,10 +116,11 @@ scope: playtest
 	1. An [[End]] gives its [[PrimaryAbility]], then its
 	   [[SecondaryAbility]] after a space; a combined [[Ability]]
 	   joins by `+`, `-` gives nothing:
-	   `B2+1m/1+1m: Hijack+1d +1m / Hijack`
-	2. Copies come first: `2× T1+0m/0+1m: 1m / 0m`
+	   `H4+1m/3+1p: 3m Stealth / 3p Fix+Upgrade`,
+	   `W6+1m/5+1m: Disrupt / -`
+	2. Copies come first: `3× W2+1m/1+1m: +1m / +1m`
 	3. A **spec** defines a [[Card]], so its `:` takes a space like a
-	   label: `S4+1m/3+2c: 2m Smuggle / 2c +1c << *1c *2m`
+	   label: `S4+1m/3+2c: 2m Disrupt / 2c +1c << *2m *1c`
 9. Forms:
 
 Full                 |short | normal  | alternative
@@ -177,7 +178,7 @@ Full                 |short | normal  | alternative
 	   gives nothing to an [[Action]] it joins, see [[Plus#4]]
 	2. A [[Combat]] [[Boost]] is written the same way: `+e1m`, `+e1d`
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
-   its own: `C2c@S21s4:Academy+2c`, `B2m@s1:Hijack+1d+1m`; what a play
+   its own: `C2c@S21w:Academy+2c`, `B2m@s1:Hijack+1m`; what a play
    requires and its total are lists apart by spaces; amounts join
    without a sign: `<< 3r2l`, `<< 5s *2s`
 8. A [[Prerequisites]] pair is a [[Card]] pattern: `*2s` is any
@@ -220,43 +221,44 @@ there [[Boost]] the [[Capacity]]:
 place it goes to, see [[Star]] 4:
 ```text
 2.2 A Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1] << 1r3l
-    S1c@Hand:1c + S4s@S12u1:4l2s = 4l1c2s; S1c->Discard
+    S1c@Hand:1c + S4s@S12u1:4r4l2s = 4r4l1c2s; S1c->Discard
 ```
 
 [[Explore]] [[Space]]:
 ```text
-3.1 A Explore with Survey: S00o3 => Space+2r << 2r2s
-    Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s = 3r2s
+3.1 A Explore with Survey: S00o3 => Space+2r << 2r3s
+    Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s+e1s = 3r3s
     S2s,S3m->Discard, C2s=>C1s
 ```
 
 [[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
 [[Hand]], a participant is shown too:
 ```text
-4.1 A Research at Academy: C4s@Lab1 -> Fac2 << 5s *2s
+4.1 A Research at Academy: H4s@Lab1 -> Fac2 << 5s *2s *1m
     S2s@Hand:1s + S21[C2s@s1:2s+e2s + C2c@w:Academy+2c] = 2c5s
-    Shown: C2s@S21s1:*2s
+    Shown: C2s@S21s1:*2s,S1m@Hand:*1m
     S2s->Discard, C2s=>C1s, C2c=>C1c
 ```
 
 [[Upgrade]]:
 ```text
-5.1 A Upgrade with Grow at Academy: C2s@S21s2 => C3s << 2c
-    H1c@Hand:Grow + C2c@S21s4:Academy+2c = 2c
-    H1c->Discard, C2c=>C1c, C2s->Fac3
+5.1 A Upgrade with Grow at Academy: C2m@S21s2 => C3m << 2c
+    H1c@Hand:Grow + C2c@S21w:Academy+2c = 2c
+    H1c->Discard, C2c=>C1c, C2m->Fac3
 ```
 
-[[Upgrade]] of a [[World]] into an own [[Colony]], the [[World]] goes
-to the [[World]] discard, see [[WorldDeck]]:
+[[Upgrade]] of a [[World]] into an own [[Colony]] one [[Level]] up, in
+another [[Star]], the [[World]] goes to the [[World]] discard, see
+[[WorldDeck]]:
 ```text
-5.2 A Upgrade at Academy: W2c@S21w => C4c, W2c->WorldDiscard << 2c
-    H1c@Hand:Upgrade + C2c@S21s1:Academy+2c = 2c; H1c->Discard, C2c=>C1c
+5.2 A Upgrade with Grow at Academy: W2c@S12w => C3c, W2c->WorldDiscard << 2r2c
+    Hand[H1c:Grow + S2m:2r] + C2c@S21w:Academy+2c = 2r2c; H1c,S2m->Discard, C2c=>C1c
 ```
 
-[[Settle]]:
+[[Settle]], the [[Ship]] goes to a [[Factory]] pile:
 ```text
-6.1 A Create with Settle: B2p@Fac2 -> S01s1 << 3p
-    S1p@Hand:1p + S6p@S01u1:Settle+3p = 4p; S1p,S6p->Discard
+6.1 A Create with Settle: B2c@Fac2 -> S01s1 << 3p
+    S1p@Hand:1p + S4p@S01u1:2p+Settle = 3p; S1p->Discard, S4p->Fac1
 ```
 
 [[Manage]], the [[Ship]]-2m/1s turns to its [[Weak]] [[End]]:
@@ -268,7 +270,7 @@ to the [[World]] discard, see [[WorldDeck]]:
 [[Manage]], a swap of two [[Structure]]s, the [[Starter]] is a
 [[Ship]] 1/0 on its [[Science]] [[End]] of [[Level]] 0:
 ```text
-8.1 A Manage: S00[C4m@s2 + C2c@s4] -> S00[C4m@s4 + C2c@s2] << 2s
+8.1 A Manage: S00[C4m@s2 + C2p@s4] -> S00[C4m@s4 + C2p@s2] << 2s
     S0s@Hand:0s + C2s@S00s1:2s = 2s; S0s->Discard, C2s=>C1s
 ```
 
@@ -281,21 +283,21 @@ to the [[World]] discard, see [[WorldDeck]]:
 [[Create]] an [[Actor]], it goes to the [[Discard]]:
 ```text
 10.1 A Create at Shipyard: S4m@Fac1 -> Discard << 5p
-     H2p@Hand:2p + S21[B2p@s3:Shipyard+1p + S2p@u2:1p+e1p] = 5p
+     H2p@Hand:2p + S21[B2p@s5:Shipyard+1p + S2p@u2:1p+e1p] = 5p
      H2p,S2p->Discard, B2p=>B1p
 ```
 
 [[Upgrade]] in another [[Star]], the [[Hub]] in the [[Source]]:
 ```text
-11.1 A Upgrade with Grow at Academy: C2s@S01s1 => C3s << 2r2c
-     Hand[S1c:1r + S1p:1r] + C2c@S00s2:Academy+2c + H1c@S01u3:Grow+2c
-     = 2r4c; S1c,S1p,H1c->Discard, C2c=>C1c, C2s->Fac3
+11.1 A Upgrade with Grow at Academy: C2m@S01s1 => C3m << 2r2c
+     Hand[S1c:1r + S1p:1r] + C2c@S00w:Academy+2c + H1c@S01u3:2c+Grow
+     = 2r4c; S1c,S1p,H1c->Discard, C2c=>C1c, C2m->Fac3
 ```
 
 [[Recover]] of a rival wreck, it becomes the player's:
 ```text
 12.1 A Recover: B.B2c@S21s2 Damaged => B2c << 2p
-     Hand[H2p:Recover + S1p:1p + S1c:1p] = 2p; H2p,S1p,S1c->Discard
+     Hand[H2p:Recover + S1p:1p + S2p:1p] = 2p; H2p,S1p,S2p->Discard
 ```
 
 [[Extract]] from a [[World]] with an [[Energy]] [[Deposit]]:
@@ -325,7 +327,7 @@ to the [[World]] discard, see [[WorldDeck]]:
    `Attack: S2m@S00u1 -> B.S1p@S01u2`; its outcome comes after the
    [[Combat]]
 2. Then a line per addition or pass, in [[Combat]] order, numbered by
-   its [[Combat round]]: `7.2.1 B adds: H2c@Hand:1d`,
+   its [[Combat round]]: `7.2.1 B adds: S2m@Hand:2d`,
    `7.2.1 A passes`
 3. A [[Card]] from [[Hand]] joins face up; only a [[Hidden]] [[Card]]
    on the [[Field]] joins [[Hidden]], see [[Stealth]]:
@@ -352,23 +354,23 @@ to the [[World]] discard, see [[WorldDeck]]:
 ```text
 7.2 A Attack: S00[S1m@u1 + H2m@u2] -> B.S1p@S01u2 << 2r
     S2m@Hand:1m + S00[S1m@u1:1r1m + H2m@u2:2r2m] = 3r4m
-7.2.1 B adds: H2c@Hand:1d
+7.2.1 B adds: S2m@Hand:2d
 7.2.1 A adds: H1m@Hand:2m
 7.2.2 B passes
 7.2.2 A passes
-7.2.3 A Total: 6m against 2d, A wins, Advantage 4
-      Outcome: S1m,H2m saved, B.S1p Damaged
-      S1m -> S01u1, H2m -> S01u3; S2m,H1m->Discard, H2c->B.Discard
+7.2.3 A Total: 6m against 3d, A wins, Advantage 3
+      Outcome: S1m,H2m saved, B.S1p Damaged, B.S2m Destroyed
+      S1m -> S01u1, H2m -> S01u3; S2m,H1m->Discard, S2m->B.Fac1
 ```
 
 8. Example against [[Ancient]]s:
 
 ```text
 9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A1,A1,A1] << 2r
-    Hand[S2m:1m+e1m + S1m:1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r5m
+    Hand[S2m:1m+e1m + S1m:1m+e1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r6m
     World: W6s->WorldDiscard, W2c
 9.3.1 A passes
-9.3.2 A Total: 5m against 3d, A wins, Advantage 2
+9.3.2 A Total: 6m against 3d, A wins, Advantage 3
       Outcome: H1m,S1s saved
       H1m -> S01u1, S1s -> S01u2; W2c -> S01w, A1,A1,A1->AncientDiscard, S2m,S1m->Discard
 ```
@@ -412,8 +414,8 @@ Player B: Bob, Alien, home S21
 
 5.0 A Energy: 1
 5.1 A Takeoff: S2m -> S00u2
-5.2 A Explore with Survey: S00o3 => Space+2r << 2r2s
-    Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s = 3r2s
+5.2 A Explore with Survey: S00o3 => Space+2r << 2r3s
+    Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s+e1s = 3r3s
     S2s,S3m->Discard, C2s=>C1s
 5.3 A Discard: S1c -> Discard
 5.4 A Draw with Shuffle: S1p,S2m,T1c,T1s,S1s
@@ -436,7 +438,7 @@ Player B: Bob, Alien, home S21
 	3. The `Shown:` and the [[Deplete]] lines follow from them, the
 	   engine writes them: it shows the [[Card]]s the rivals know
 	   first
-	4. A [[Combat]] move is a line of its round: `adds: H2c@Hand:1d`,
+	4. A [[Combat]] move is a line of its round: `adds: S2m@Hand:2d`,
 	   `passes`, `retreats`; the winner names the [[Card]]s it saves:
 	   `saves: S1m,H2m`, the engine moves the others into the free
 	   [[Slot]]s of the [[Destination]] and writes the `Total`

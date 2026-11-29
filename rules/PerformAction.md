@@ -9,11 +9,12 @@ aliases: [Action, Direction, Source, Destination, Participants, Direct participa
 	   one
 	2. **Action**: a [[BasicAction]] or a [[TechnologyAction]], it
 	   sets the **requirements**: [[Power]], [[Range]], [[Capacity]];
-	   an **Action** has one [[Class]]: at a [[Hub]] the [[Hub]]'s,
-	   e.g. an [[Upgrade]] at [[Academy]] is [[Culture]]; else of the
-	   [[End]] that gives its [[Technology]], e.g. [[Explore]] by
-	   `H2m` is [[Military]], by `C2s` [[Science]]; else the one its
-	   page names
+	   an **Action** has one [[Class]]: a [[BasicAction]] the one its
+	   page names, e.g. [[Research]] is [[Science]] at any [[Hub]]; a
+	   build at a [[Hub]] the [[Hub]]'s, e.g. an [[Upgrade]] at
+	   [[Academy]] is [[Culture]]; else of the [[End]] that gives its
+	   [[Technology]], e.g. [[Explore]] by `H2m` is [[Military]], by
+	   `C2s` [[Science]]
 	3. **Direction**: where the **Action** goes, from the **source**,
 	   where it starts, to the **destination**, where it finishes; its
 	   length is the [[Distance]] between them:

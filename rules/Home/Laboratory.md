@@ -10,6 +10,8 @@ tags: [topic/build]
 3. Only the top [[Card]] of each pile is available
 4. Moving a [[Card]] between **Laboratory** piles costs 1 [[Power]]
    per [[Card]], whatever [[Action]] moves it
+5. **Laboratory** piles are open: any player looks through them at
+   any time
 
 #### Notes
 

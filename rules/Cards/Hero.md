@@ -23,7 +23,7 @@ tags: [topic/hero]
    why it takes a [[Slot]] and is as potent as a huge [[Ship]]
 3. The limit is checked only when a **Hero** joins: the other
    **Heroes** are in the [[Factory]], the [[Laboratory]] and
-   [[History]], the player can show them
+   [[History]], open to all, see [[Factory#4]]
 4. A [[Damaged]] **Hero** counts: a captive keeps its [[Faction]]
    from raising a new leader, see [[PaxGalactica|Pax Galactica]];
    [[Destroy]]ing it makes room, and so does a rival's [[Recover]]

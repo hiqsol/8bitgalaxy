@@ -39,10 +39,9 @@ Deferred until the [[Duel]] is clear.
 	- [ ] c) 4 to 6.
 	- [ ] d) 7 or more.
 	- [ ] e) The record doesn't show.
-- **Q:20. Hijack Defense** (I:75f). A [[Ready]] [[Colony]]
-  4M, not overlapped, shows its [[Strong]] [[End]]:
-  [[Hijack]], +3 [[Defense]], Secondary +4. It defends alone.
-  What is its [[Defense]]?
+- **Q:20. Plus Defense** (I:75f). A [[World]] 4M in the
+  [[World slot]] of a [[Star]] shows its [[Strong]] [[End]]: +3
+  [[Defense]]. It defends alone. What is its [[Defense]]?
 	- [ ] a) 3: the printed [[Defense]].
 	- [ ] b) 4: the +3 raises [[Defense]] 1 to its [[Level]].
 	- [ ] c) 7: its [[Level]] 4 plus 3.

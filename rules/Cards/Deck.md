@@ -94,9 +94,7 @@ T2+0s/1+1s:    2s                    / 0s
 
 #### Notes
 
-1. The [[Card]]s 6/5 and 8/7 are the Crossroads variant, still
-   unplayed in a full [[Duel]]
-2. Patterns:
+1. Patterns:
 	1. [[Actor]]s: Primary is [[Power]], Secondary is `+1` or
 	   [[Technology]], a [[Technology]] on both [[End]]s from
 	   [[Level]] 6, [[End]]s have different [[Class]]es
@@ -110,53 +108,48 @@ T2+0s/1+1s:    2s                    / 0s
 	   [[Size]] doesn't change with rotation
 	4. [[Ship]] Primary is half the [[Strong]] [[Level]], [[Hero]]
 	   Primary one more, at both [[End]]s, above 1/0
-	5. [[Prerequisites]] below the **Crowns**: none up to [[Level]] 2;
-	   for a [[Level]] 4 [[Card]] [[Level]] 2 of the [[Strong]]
-	   [[End]]'s [[Class]], plus for an [[Actor]] [[Level]] 1 of the
-	   [[Weak]] [[End]]'s [[Class]]; for a [[Level]] 6 [[Card]]
-	   [[Level]] 4 of its [[Strong]] [[End]]'s [[Class]] only
-	6. A **Crown** needs [[Level]] 6 of its [[Class]] and [[Level]] 4
+	5. A **Crown** needs [[Level]] 6 of its [[Class]] and [[Level]] 4
 	   of two other [[Class]]es: three [[Card]]s shown, see
 	   [[TechLevel|Tech level]]
-	7. [[Price]] of a [[Card]] is its [[Strong]] [[Level]] + 1: 3, 5,
+	6. [[Price]] of a [[Card]] is its [[Strong]] [[Level]] + 1: 3, 5,
 	   7, 9; a [[Card]] 1/0 costs 1; a [[Hyperstructure]] has
 	   [[ExtraPrice]] 0, both [[Create]]s cost 11 for a 6/5, 15 for an
 	   8/7
-	8. [[Base]] Secondary is the [[Strong]] [[Level]] − 1 and
+	7. [[Base]] Secondary is the [[Strong]] [[Level]] − 1 and
 	   [[Colony]] Secondary equals the [[Strong]] [[Level]]
-	9. [[Tool]]s: Primary [[Power]] only, its [[Strong]] [[Level]] on
+	8. [[Tool]]s: Primary [[Power]] only, its [[Strong]] [[Level]] on
 	   the [[Strong]] [[End]], nothing on the [[Weak]] [[End]], no
 	   Secondary, both [[End]]s of one [[Class]] and the same [[Size]]
-3. Each [[Strong]] [[Level]] from 2 holds fewer [[Card]]s than the
+2. Each [[Strong]] [[Level]] from 2 holds fewer [[Card]]s than the
    one below, 16, 12, 8, 4, like the Trade Deck of Star Realms above
    cost 2: big [[Card]]s are few, decisive and contested. The
    [[Ship]]s 1/0 and all [[Tool]]s, 4 and 8, are out of that count,
    added for the starting deck
-4. [[End]]s balance the [[Class]]es, not [[Strong]] [[End]]s: an
+3. [[End]]s balance the [[Class]]es, not [[Strong]] [[End]]s: an
    [[Actor]]'s [[Weak]] [[End]] is of another [[Class]], a [[Card]]
    shows either [[End]], one in each check, see
    [[TechLevel|Tech level]]
-5. [[Ship]] and [[Hero]] climb to [[Level]] 8 by [[Upgrade]]. [[Base]]
+4. [[Ship]] and [[Hero]] climb to [[Level]] 8 by [[Upgrade]]. [[Base]]
    and [[Colony]] [[End]] at [[Level]] 4; the six [[Structure]]
    [[Card]]s at [[Level]]s 6 and 8 are [[Hyperstructure]]s built by
    their own rule
-6. The **Crowns** are the [[Card]]s of [[Singularity]]. Reaching all
+5. The **Crowns** are the [[Card]]s of [[Singularity]]. Reaching all
    four takes both [[Origin]]s and both [[Hub]]s
-7. **Starting cards** and [[Tool]]s are like Scouts and Vipers of Star
+6. **Starting cards** and [[Tool]]s are like Scouts and Vipers of Star
    Realms, see [[StartDraw]]. The [[Tool]]s are in the **Deck**: with
    the same [[Back]] as the other [[Card]]s of the [[Faction]] a
    shuffle doesn't tell them apart
-8. [[Technology]] [[Class]]es and scopes are in [[Technology]]
-9. [[Explore]] on a [[Military]] [[End]] is printed as **Recon**
-10. Human and Alien are for even, [[Symmetric]] games: every
-    [[Technology]] of the **Deck** serves both. Later [[Faction]]s
-    will be [[Asymmetric]], with decks and [[Technology|Technologies]]
-    of their own
-11. A combined print is one [[Ability]]: `Fix+Upgrade` of [[Hero]]
+7. [[Technology]] [[Class]]es and scopes are in [[Technology]]
+8. [[Explore]] on a [[Military]] [[End]] is printed as **Recon**
+9. Human and Alien are for even, [[Symmetric]] games: every
+   [[Technology]] of the **Deck** serves both. Later [[Faction]]s will
+   be [[Asymmetric]], with decks and [[Technology|Technologies]] of
+   their own
+10. A combined print is one [[Ability]]: `Fix+Upgrade` of [[Hero]]
     4C [[Strong]]
-12. The [[Weak]] [[End]] `0+1` of a [[Card]] 1/0 tells its
+11. The [[Weak]] [[End]] `0+1` of a [[Card]] 1/0 tells its
     [[Strong]] [[End]]: one [[Level]] more, and for a [[Ship]] the
     same [[Size]] 1, see the patterns. [[Level]] 0 meets no
-    [[Prerequisites]], but its [[Class]] lets a **Starting card**
-    start an [[Action]] of another [[Class]], e.g. a [[Manage]] in
-    [[Science]]
+    [[Prerequisites]], but it has a [[Class]]: any [[Actor]] starts
+    any [[Action]], and a [[Manage]] it starts pays in the [[Power]]
+    of that [[Class]], see [[Manage#4]]

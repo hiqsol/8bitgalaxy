@@ -1,5 +1,5 @@
 ---
-status: stable
+status: issues
 scope: duel
 tags: [topic/deck]
 ---
@@ -13,7 +13,8 @@ tags: [topic/deck]
 3. [[Home]] [[Star]], 2 [[Card]]s:
 	1. 1 [[Academy]] [[Colony]] 2/1 in the [[World slot]]: the
 	   [[Homeworld]]
-	2. 1 [[Shipyard]] [[Base]] 2/1 in a [[Structure]] [[Slot]]
+	2. 1 [[Shipyard]] [[Base]] 2/1 in the last [[Structure]] [[Slot]],
+	   overlapped by none, see [[Slot#5]]
 4. [[Factory]]: the other [[Card]]s up to [[Level]] 4, 20 [[Card]]s,
    shuffled and dealt one by one into the 4 piles
 5. [[Laboratory]]: the [[Card]]s of higher [[Level]]s, 6/5 and 8/7, 12

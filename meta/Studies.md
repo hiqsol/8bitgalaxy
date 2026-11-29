@@ -87,8 +87,7 @@ see [[Deck]]; what to watch is I:19 in [[Backlog]].
 8. **Cheap 2/1 [[Hero]]es** make "no leader" unreachable,
    [[Decapitation]] is never worth it
 9. **Applied, Crossroads**: 4 [[Tool]]s, [[Hyperstructure]]s with
-   [[ExtraPrice]] 0 (11 and 15), [[Prerequisites]] of a [[Level]] 6
-   [[Card]] only [[Level]] 4 of its own [[Class]], a [[Technology]] on
+   [[ExtraPrice]] 0 (11 and 15), a [[Technology]] on
    both [[End]]s of a [[Level]] 6+ [[Actor]], [[UnifiedTheory]] for
    [[Prerequisites]] only, [[Envoy]] widened to its [[Action]], the
    capped [[DysonCollector]], and the **snowball fix**: a

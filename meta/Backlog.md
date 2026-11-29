@@ -7,15 +7,16 @@ scope: meta
 
 Open items of the rules, aimed at a **minimal playable duel**: 2
 players, no [[GalaxyDeck]], playable with an AI from the notes alone.
-Items keep their review numbers: issues `I<n>`, proposals `P<n>`,
-simplifications `S<n>`, see [[Docs]]. [[Diagnostic]] tests them,
+Items keep their review numbers: issues `I:<n>`, proposals `P:<n>`,
+simplifications `S:<n>`, see [[Docs]]. [[Diagnostic]] tests them,
 [[Guidance]] holds the designer's answers, [[Studies]] the evidence.
 
 ## Settled
 
 Reopen one only with evidence from a played game, not from a review.
 
-1. No new review items before the first [[Duel]] is played
+1. **Review items** come from played games: only a rule that stopped
+   play or was read two ways becomes an item, not a review finding
 2. **Range**: a [[Group]]'s [[Range]] is the sum of its [[Card]]s',
    checked only outside the [[Destination]], see [[PerformAction]]
 3. **Hidden**: only by [[Stealth]], revealed at the [[Combat]] reveal;
@@ -83,8 +84,8 @@ Reopen one only with evidence from a played game, not from a review.
 34. **Conquest**: the [[Ancient deck]], as many [[Ancient]]s as the
     [[World]]'s [[Price]] (S:60), see [[Ancient]]
 35. **Destroy**: a player [[Card]], a [[Tool]] too, to the top of a
-    [[Factory]] pile, any other under its deck (S:59b), see
-    [[Destroy]]
+    [[Factory]] pile, any other back to its supply, a [[World]] to the
+    [[World]] discard (S:59b, Settled 40), see [[Destroy]]
 36. **Rejected simplifications**: S:61 [[Attack]] as a [[Move]] that
     must win, S:62 [[Move]] within a [[Star]] for every [[Card]], S:74
     the bigger cuts, S:47 one [[Home]] pile table
@@ -96,8 +97,8 @@ Reopen one only with evidence from a played game, not from a review.
     [[Action]], the unused [[Hand]] still goes to [[Discard]] (I:109),
     see [[Turn]]; nothing to play is no fall, only no [[Star]] or no
     leader, see [[PaxGalactica|Pax Galactica]]; keeping [[Card]]s in
-    [[Hand]] at a pass rejected: discard at will, see [[Discard]], and
-    [[Standby]]'s job
+    [[Hand]] at a pass rejected: that is [[Standby]]'s job, and nobody
+    discards at will, see [[Discard]]
 39. **Conquest beside a rival**: in a [[Wild]] [[Star]] with rival
     [[Card]]s the [[Attacker]] chooses whom it attacks, the rival or
     the [[Ancient]]s, they never defend together (I:113), see
@@ -126,50 +127,30 @@ Reopen one only with evidence from a played game, not from a review.
 
 1. Answer the issues of [[SecondDuelPlaytest]] below in [[Guidance]],
    apply them, then [[Diagnostic]] with cold readers
-2. Only the rules that stopped play or were read two ways become items
 
 ## After the second duel
 
 Rulings and findings of [[SecondDuelPlaytest]], RG numbers of its
 games.
 
-- [ ] **I:97. Overlap direction**: [[Slot#5]] doesn't say which end
-  is lower; all three games: [[Slot]] k is overlapped while [[Slot]]
-  k-1 holds a [[Card]], round 1 the other way (RG4-2, RG5-4, RG6-2).
 - [ ] **I:98. Asteroids ExtraPrice**: the [[Duel]] bag's "1 on 7, 2 on
   6" doesn't say which [[Length]]s; three games, three splits (RG4-3,
   RG5-2, RG6-1).
-- [ ] **I:99. Setup gaps** in [[StartDraw]]: the order and visibility
-  of [[Factory]] and [[Laboratory]] piles, the [[Slot]]s of the
-  starting [[Structure]]s (RG4-1, RG5-3, RG5-5, RG6-3, RG6-4); the
-  starting [[Energy]] is settled, 5 (Settled 41).
 - [ ] **I:101. Explore Range to a bordering Hidden Space**, read two
   ways: none (RG4-7), or the laid [[Tile]]'s [[Length]] (RG6-6), see
   [[Explore#5]].
-- [ ] **I:102. Class of the Starter**: [[Deck]] note 13 reads as if a
-  [[Starter]] matched its [[Action]]'s [[Class]]; ruled any [[Actor]]
-  starts any [[Action]], only [[Manage]] takes its
-  [[Class]] (RG4-6, RG5-10).
-- [ ] **I:103. Research details**: the target [[Factory]] pile
-  (RG4-4), the [[Hub]] a participant or only the [[Destination]]
-  (RG4-11), several [[Card]]s between [[Laboratory]] piles in one
-  [[Action]] (RG5-9), not with a move to the [[Factory]] (RG5-11).
-- [ ] **I:104. Recycle**: no [[Cost]] was named, ruled free (RG4-5),
-  so B recycled 9 [[Card]]s to a fixed [[Hand]]; only a [[Field]]
-  [[Card]] (RG4-10). ADR 0004 costs it the [[Card]]'s [[Level]] in
-  [[Power]], see [[Recycle#4]].
-- [ ] **I:105. Takeoffs per Turn**: [[Takeoff#1]] "plays ONE [[Unit]]
-  [[Card]]", ruled one [[Card]] each, any number (RG5-6).
+- [ ] **I:103. Research details** of [[Research]]: the [[Hub]] a
+  participant or only the [[Destination]] (RG4-11), several [[Card]]s
+  between [[Laboratory]] piles in one [[Action]] (RG5-9), not with a
+  move to the [[Factory]] (RG5-11).
 - [ ] **I:106. Energy over the Hand limit** inside an [[Action]]:
   ruled the limit counts what stays in [[Hand]] (RG4-9, RG6-5).
 - [ ] **I:107. Upgrade from a Production End** only [[Enhance]]s, from
   a [[Culture]] [[End]] only [[Grow]]s (RG5-7).
-- [ ] **I:110. Social Create of a Hyperstructure**: [[Create#3]]
-  allows only a [[Weak]] [[End]] of [[Level]] 1, ruled
-  [[Hyperstructure#4.1]] overrides it (RG4-8).
-- [ ] **I:111. Combat details**: the [[Defender]] [[Boost]]s a
-  [[Card]] the [[Attacker]] selects at the selection (RG4-12); a
-  remote [[Group]]'s surviving [[Unit]]s [[Deplete]] (RG4-13).
+- [ ] **I:111. Boost of a selected Defender**: [[Combat#6]] boosts a
+  [[Card]] when its party adds it, a defending [[Card]] the
+  [[Attacker]] selects is added by nobody; ruled the [[Defender]]
+  boosts it at the selection (RG4-12).
 - [ ] **I:112. Academy defenders**: [[Academy#2]] names no number,
   ruled any, so one [[Attack]] took a whole [[Hand]] and the game
   (RG4-14, F:10).
@@ -177,14 +158,20 @@ games.
   [[Space]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
   one rival [[Combat]] in 119 [[Turn]]s.
 - [ ] **I:115. A full home stalls** (F:8): 10 home [[Slot]]s full by
-  T15, overlap leaves [[Power]] only in s1, [[Hyperstructure]]s
-  compete for the same [[Slot]]s.
+  T15, overlap leaves the [[SecondaryAbility]] [[Power]] only in the
+  last [[Slot]] of a row, [[Hyperstructure]]s compete for the same
+  [[Slot]]s.
 - [ ] **I:116. No achievement in 40 Turns** (F:9): [[Singularity]] 3
   of 4 [[Crown]]s, [[KardashevAscension|Kardashev Ascension]] 4 of 7.
-- [ ] **I:117. Free loops** (F:11): free [[Recycle]], [[Energy]]
-  stocked as [[Goods]], a [[Unit]] discarded by a useless
-  participation; the [[Manage]] [[Rotate]] for a second [[Homeworld]]
-  +1e went with the old [[Homeworld]] (Settled 41).
+- [ ] **I:117. Free loops** (F:11): [[Energy]] stocked as [[Goods]],
+  a [[Unit]] discarded by a useless participation; [[Recycle]] is no
+  loop now, it costs its [[Card]]'s [[Level]], see [[Recycle#4]].
+- [ ] **I:118. The engine lags the rules**, for later: its [[Combat]]
+  defends with the attack's max(1, power) + [[Plus]], the winner saves
+  participants by [[Level]] up to the [[Advantage]], only direct
+  participants are [[Damaged]], no Rout, against [[Combat]] 9-12 and
+  [[Defense]] 3; a [[Takeoff]] goes only to a controlled [[Star]], not
+  a [[Disputed]] one, against [[ActiveFor]].
 
 ## Watch in playtest
 
@@ -195,10 +182,10 @@ games.
   `objectives` or drop it?
 - [ ] **I:75a. Actions per Turn.** [[GameBalance]] expects about 5
   [[Action]]s per [[Turn]], 2-3 is likelier.
-- [ ] **I:75f. Hijack Defense.** The [[Plus]] [[Defense]] of
-  [[Hijack]] [[Card]]s was set for [[Defense]] 1, but
-  [[Military]] [[Card]]s defend with their [[Level]]: revise the
-  values?
+- [ ] **I:75f. Plus Defense on a Military card.** The [[World]] 4M
+  adds +3 or +2 [[Defense]] to its [[Level]], see [[Defense]]: it
+  defends with 7 or 5 alone, the strongest defender of the
+  [[Duel]]: revise the values?
 - [ ] **I:19. Crossroads deck**: the 6/5 and 8/7 [[Card]]s of the
   [[Deck]], applied untested, see [[Studies]]; play it in Act II,
   Industrialist against Warlord:
@@ -220,7 +207,7 @@ games.
 	- b) Or +1 on 4x [[Weak]] [[End]]s only, so [[Restore]] still
 	  matters.
 
-## After the first duel
+## After the duel is clear
 
 - [ ] **I:47. Images.** Update `card.png` once the [[Card]] data
   settles.
@@ -247,15 +234,12 @@ games.
   stays as a [[Tile]].
 - [ ] **P:58. Traits instead of new Types**: `Unique`, `Consumable`,
   `Immovable`; new [[State]]s come from position, not markers.
-- [ ] **P:59. Stubs**: c) closed: `PlusHero` went, the
-  [[Triumvirate]] [[Hyperstructure]] raises the [[Hero limit]].
-- [ ] **I:94. Underdescribed**: c) [[PlusPile]]'s [[Cost]]; its
-  [[Card]] becomes the new pile [[Back]] up, see [[PlusPile#2]].
+- [ ] **I:94. Underdescribed**: c) [[PlusPile]]'s [[Cost]].
 
 ## Simplifications
 
-From the 2026-10-25 review of `core`, parked until the first duel; the
-full text is in git. RG, PR and F numbers are of
+From the 2026-10-25 review of `core`, parked until the [[Duel]] is
+clear; the full text is in git. RG, PR and F numbers are of
 [[FirstDuelPlaytest]].
 
 - [ ] **S:56. Class handles only Structures as cargo**, any [[Ship]]
@@ -304,8 +288,15 @@ by their numbers so the refs to them resolve.
 - [x] **I:81. Combat damage, to brainstorm.**
 - [x] **I:95. Culture finish.**
 - [x] **I:96. Archive is a working name.**
+- [x] **I:97. Overlap direction**, see [[Slot#5]].
+- [x] **I:99. Pile visibility**, see [[Factory#4]], [[Laboratory#5]].
+- [x] **I:102. Class of the Starter**, see [[Deck#Notes#11]].
+- [x] **I:104. Recycle cost**, see [[Recycle#4]].
+- [x] **I:105. Takeoffs per Turn**, see [[Takeoff#1]].
 - [x] **I:108. A Supporter's Level for Prerequisites.**
 - [x] **I:109. A full home can't pass.**
+- [x] **I:110. Social Create of a Hyperstructure**, see
+  [[Hyperstructure#4.1]].
 - [x] **I:113. Attack on a Wild Star a rival controls.**
 - [x] **P:24. Space type behaviors.**
 - [x] **P:25. Core technologies on cards.**

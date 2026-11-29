@@ -8,6 +8,8 @@ tags: [topic/build]
    known only by their number
 2. **Factory** piles hold [[Card]]s that are ready to [[Create]]
 3. Only the top [[Card]] of each pile is available
+4. **Factory** piles are open: any player looks through them at any
+   time
 
 #### Notes
 

@@ -8,7 +8,7 @@ aliases: [Public objective, Secret objective]
 2. **Objective** represents a task that scores
    [[VictoryPoints|Victory points]], e.g.:
 	1. [[Control]] 3 [[Star]]s
-	2. Have 4 [[Technology]]s
+	2. Have 4 [[Technology|Technologies]]
 	3. Hold a rival's home [[Star]]
 3. **Public objectives**: 3 [[Card]]s face up, available to all
    players
