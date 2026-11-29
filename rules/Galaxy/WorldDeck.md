@@ -27,8 +27,12 @@ scope: duel
 5. The **World discard** lies face up beside the **World deck**: every
    [[World]] that goes away goes there, never under the **World
    deck**: a drawn one not met, the [[World]] of a lost conquest, a
-   [[Destroy]]ed or an [[Upgrade]]d one; a draw that finds the **World
-   deck** empty shuffles the discard into a new one first
+   [[Destroy]]ed or an [[Upgrade]]d one
+	1. A drawn [[World]] not met lies aside until the draw ends, then
+	   goes to the discard
+	2. When the **World deck** runs out in a draw, the discard is
+	   shuffled into a new one, once in a draw: if that one runs out
+	   too, none is met
 6. A weak [[Ability]] comes in many copies, a strong one is rare:
 
 ```text

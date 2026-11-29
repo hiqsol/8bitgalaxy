@@ -8,13 +8,10 @@ import type { State } from './types';
 
 /**
  * The World deck, top last, see [[Duel]] 9. It is shuffled when a conquest first draws, which plays
- * the same as a shuffle at setup and keeps older saves and seeded games as they were. When it runs
- * out the World discard is shuffled into a new one, see [[WorldDeck]] 5
+ * the same as a shuffle at setup and keeps older saves and seeded games as they were
  */
 export function worldDeck(state: State): string[] {
-  state.worldDeck ??= shuffle(state, worldDeckDefs().map((d) => d.id));
-  if (!state.worldDeck.length && state.worldDiscard?.length) state.worldDeck = shuffle(state, state.worldDiscard.splice(0));
-  return state.worldDeck;
+  return (state.worldDeck ??= shuffle(state, worldDeckDefs().map((d) => d.id)));
 }
 
 /**
@@ -49,16 +46,23 @@ export interface WorldDraw {
 }
 
 /**
- * Draw Worlds until the Attacker's Tech level meets the [[Prerequisites]] of one, the others go to
- * the World discard; none met when the deck runs out, the discard is shuffled in only at the next
- * draw, see [[Wild]] 3.1. The engine shows what meets the first one it can, the rivals' known cards first
+ * Draw Worlds until the Attacker's Tech level meets the [[Prerequisites]] of one; the others lie aside
+ * and go to the World discard when the draw ends. When the deck runs out the discard is shuffled into
+ * a new one, once in a draw: none met when that one runs out too, see [[WorldDeck]] 5, [[Wild]] 3.1.
+ * The engine shows what meets the first one it can, the rivals' known cards first
  */
 export function drawWorld(state: State, player: string): WorldDraw {
-  const deck = worldDeck(state);
+  let deck = worldDeck(state);
   const unmet: string[] = [];
   let world: string | null = null;
   let shown: Shown[] = [];
-  while (deck.length) {
+  let shuffled = false;
+  for (;;) {
+    if (!deck.length) {
+      if (shuffled || !state.worldDiscard?.length) break;
+      deck = state.worldDeck = shuffle(state, state.worldDiscard.splice(0));
+      shuffled = true;
+    }
     const def = deck.pop()!;
     const met = showFor(state, player, cardDef(def).prerequisites);
     if (met) {

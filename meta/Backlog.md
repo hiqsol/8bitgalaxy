@@ -109,7 +109,9 @@ Reopen one only with evidence from a played game, not from a review.
     [[Star]] is [[Wild]] only with no [[Structure]]; every [[World]]
     that goes away, unmet, lost, [[Destroy]]ed or [[Upgrade]]d, goes
     to the [[World]] discard, never under the
-    [[WorldDeck|World deck]], see [[Star]] 4, [[WorldDeck]]
+    [[WorldDeck|World deck]], shuffled into a new one once in a draw
+    that runs it out; a [[Recover]]ed [[World]] stays the
+    [[Galaxy]]'s, see [[Star]] 4, [[WorldDeck]]
 41. **Homeworld is the Academy**: the home [[Star]] starts with the
     [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
     [[Energy]] in [[Hand]]; [[Research]] goes to the [[Hub]] of the

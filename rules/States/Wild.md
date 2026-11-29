@@ -15,8 +15,8 @@ tags: [topic/capture]
 	1. The [[Attacker]] draws [[Card]]s from the
 	   [[WorldDeck|World deck]] until the [[Attacker]]'s [[Faction]]
 	   meets the [[Prerequisites]] of one, the others go to the
-	   [[World]] discard, see [[WorldDeck]]. If none is met before the
-	   deck runs out, there is no conquest
+	   [[World]] discard, see [[WorldDeck]] 5. If none is met, the
+	   discard shuffled in once, there is no conquest
 	2. [[Ancient]]s defend the [[Star]], as many as the [[Price]] of
 	   the [[World]], see [[Ancient]]
 	3. If the [[Attacker]] wins, the [[World]] goes into the [[Star]]:

@@ -712,11 +712,29 @@ describe('Conquest, see [[Wild]] 3', () => {
     const f = wild(['World 6S', 'World 6M'], [1, 1, 1]);
     const s = ok(f.s, 'p1', f.attack());
     expect(s.combat).toBeNull();
-    // all go to the discard, it is shuffled into a new deck only at the next draw
+    // all go to the discard: the deck ran out with an empty discard, nothing to shuffle in
     expect(s.worldDeck).toEqual([]);
     expect(s.worldDiscard).toEqual(['World 6M', 'World 6S']);
     expect(s.log.at(-1)!.lines).toContain('World: W6m,W6s->WorldDiscard, none met');
     expect(locate(s, f.ship)).toEqual({ zone: 'discard', player: 'p1' });
+  });
+
+  it('the World deck runs out in a draw: the discard is shuffled into a new one once, the unmet ones of the draw lie aside', () => {
+    const f = wild(['World 6S'], [1, 1, 1]);
+    f.s.worldDiscard = ['World 2C'];
+    const s = ok(f.s, 'p1', f.attack());
+    expect(s.combat!.conquest!.world).toBe('World 2C');
+    expect(s.worldDeck).toEqual([]);
+    expect(s.worldDiscard).toEqual(['World 6S']);
+    expect(s.log.at(-1)!.lines).toContain('World: W6s->WorldDiscard, W2c');
+    // none met in the new deck either: no second shuffle, each World drawn once
+    const g = wild(['World 6S'], [1, 1, 1]);
+    g.s.worldDiscard = ['World 6M'];
+    const t = ok(g.s, 'p1', g.attack());
+    expect(t.combat).toBeNull();
+    expect(t.worldDeck).toEqual([]);
+    expect(t.worldDiscard).toEqual(['World 6S', 'World 6M']);
+    expect(t.log.at(-1)!.lines).toContain('World: W6s,W6m->WorldDiscard, none met');
   });
 
   it('with rival cards in a Wild Star the Attacker chooses the rival or a conquest, the Ancients never join the rival', () => {
