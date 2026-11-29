@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { game } from '../session';
 import { cardMarks, clickCard, handEnd, inMyHand, rotateHand, ui } from '../ui';
 import CardCubes from '../components/CardCubes.vue';
+import { grabCard } from '../drag';
 import PPFace from './PPFace.vue';
 
 // A card on the board: PPFace draws it, this places it in the game, its marks, cubes and clicks.
@@ -37,6 +38,10 @@ function onClick(e: MouseEvent) {
   if (e.shiftKey && rotateHand(props.uid)) return;
   clickCard(props.uid);
 }
+/** a drag starts an action, see drag.ts; a pile card goes with its pile */
+function onPointerDown(e: PointerEvent) {
+  if (!props.passive && !props.show) grabCard(e, props.uid);
+}
 /** a shift-click doesn't select the text */
 function onMouseDown(e: MouseEvent) {
   if (e.shiftKey && !props.passive && !props.show) e.preventDefault();
@@ -64,6 +69,7 @@ function onLeave() {
     :class="['Alterable', marks]"
     @click="onClick"
     @mousedown="onMouseDown"
+    @pointerdown="onPointerDown"
     @mouseenter="onEnter"
     @mouseleave="onLeave"
   >

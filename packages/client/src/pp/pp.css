@@ -34,6 +34,12 @@
 [data-skin="badge"] .Card .pp-cubes { top: 0; left: 112px; right: auto; font-size: var(--cube); }
 .Slot.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 .Pile.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
+/* drag and drop, see drag.ts: the card follows the pointer, a target that takes the drop glows */
+.pp [data-uid] { touch-action: none; }
+.pp-dragged { opacity: 0.85; filter: drop-shadow(0 0 30px #fff); cursor: grabbing; }
+.Slot.pp-drop, .Pile.pp-drop, [data-uid].pp-drop { box-shadow: 0 0 30px 10px #fff; }
+.Space.pp-drop .pentagon { box-shadow: 0 0 30px #fff; }
+.pp-area.pp-drop { fill: rgba(255, 255, 255, 0.15); }
 
 /* Scoreboard labels beyond the legacy Export, Import and Undo */
 .Scoreboard label { cursor: pointer; }

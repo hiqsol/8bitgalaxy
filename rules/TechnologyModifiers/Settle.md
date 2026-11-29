@@ -8,8 +8,8 @@ tags: [tech/modifier, class/culture, class/production, on/ship, topic/build]
 2. A [[Ship]] with **Settle** can [[Create]] one [[Colony]] or
    [[Base]] its [[Class]] handles, paid in its [[Class]]'s [[Power]],
    into its [[Star]] without a [[Hub]], see [[Class#6]]
-3. Then the [[Ship]] goes to the [[Factory]] instead of
-   [[Deplete|Depleting]]
+3. Then the [[Ship]] goes to a [[Factory]] pile of the player's choice
+   instead of [[Deplete|Depleting]]
 
 #### Notes
 

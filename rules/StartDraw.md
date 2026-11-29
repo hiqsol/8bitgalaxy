@@ -14,12 +14,11 @@ tags: [topic/deck]
 	1. 1 [[Academy]] [[Colony]] 2/1 in the [[World slot]]: the
 	   [[Homeworld]]
 	2. 1 [[Shipyard]] [[Base]] 2/1 in a [[Structure]] [[Slot]]
-4. [[Factory]]: the other [[Card]]s 2/1 of the [[Deck]]
-	1. 2 [[Hero]]es
-	2. 3 [[Base]]s
-	3. 3 [[Colony|Colonies]]
-5. [[Laboratory]]: the [[Card]]s 4/3, 6/5 and 8/7, 24 [[Card]]s,
-   including the [[Faction]]'s 6 [[Hyperstructure]]s
+4. [[Factory]]: the other [[Card]]s up to [[Level]] 4, 20 [[Card]]s,
+   shuffled and dealt one by one into the 4 piles
+5. [[Laboratory]]: the [[Card]]s of higher [[Level]]s, 6/5 and 8/7, 12
+   [[Card]]s including the [[Faction]]'s 6 [[Hyperstructure]]s,
+   shuffled and dealt one by one into the 5 piles
 6. [[Energy]]: 5 [[Token]]s in [[Hand]]
 
 #### Notes

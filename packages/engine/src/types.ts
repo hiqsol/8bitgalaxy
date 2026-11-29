@@ -67,8 +67,8 @@ export interface Card {
   known?: PlayerId[];
 }
 
+/** a Factory or Laboratory pile: the piles are equal, known by their number */
 export interface Pile {
-  type: CardType;
   /** bottom first, top is the last */
   cards: string[];
 }
@@ -203,13 +203,13 @@ export interface ActionDecl {
   world?: string;
   /** explore */
   target?: ExploreTarget;
-  /** research: from a Laboratory pile to the Factory, or to another Laboratory pile */
-  research?: { pile: number; toLab?: number };
-  /** create: Factory piles to take the top card from, in order */
-  create?: { piles: number[]; settler?: string };
+  /** research: from a Laboratory pile to a Factory pile, the first by default, or to another Laboratory pile */
+  research?: { pile: number; toLab?: number; toFactory?: number };
+  /** create: Factory piles to take the top card from, in order; with Settle the Factory pile the Ship goes to, the first by default */
+  create?: { piles: number[]; settler?: string; settlerTo?: number };
   /** attack: a conquest of a [[Wild]] Star the Defender has cards in, not an Attack on them, see [[Wild]] 3 */
   conquest?: boolean;
-  /** upgrade: old card, Factory pile of the new one, Factory pile for the old one */
+  /** upgrade: old card, Factory pile of the new one, Factory pile for the old one, the first by default */
   upgrade?: { old: string; pile: number; oldTo?: number };
   /** recover: the Damaged card */
   recover?: { card: string };

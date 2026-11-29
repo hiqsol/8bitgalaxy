@@ -410,9 +410,9 @@ export function destroy(state: State, uid: string, line: PlayerId, to?: number):
     discardWorld(state, uid);
     return 'WorldDiscard';
   }
-  // on a Factory pile of the player's choice, by default its type's; a Tool has none, the first, see [[Destroy]] 1.1
+  // on a Factory pile of the player's choice, by default the first, see [[Destroy]] 1.1
   const piles = state.homes[c.owner].factory;
-  const pile = to !== undefined && piles[to] ? to : Math.max(0, piles.findIndex((p) => p.type === typeOf(c)));
+  const pile = to !== undefined && piles[to] ? to : 0;
   moveCard(state, uid, { zone: 'factory', player: c.owner, pile });
   c.face = 'front';
   c.end = 'strong';

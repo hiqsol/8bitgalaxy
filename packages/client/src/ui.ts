@@ -65,6 +65,8 @@ export const ui = reactive({
   log: !PP,
   /** the key list is shown, ? toggles it */
   help: false,
+  /** the actions a drop allows, when more than one: the player picks, see drag.ts */
+  choices: [] as MenuItem[],
 });
 
 const view = () => game.view as View;
@@ -80,6 +82,7 @@ export function reset(): void {
   ui.combat.card = '';
   ui.saved = [];
   ui.discard = '';
+  ui.choices = [];
   drop();
   cubes.error = '';
 }
@@ -113,7 +116,7 @@ const starterUseFor = (kind: ActionKind, uid: string, end: EndName): SupportUse 
   (KIND_TECH[kind] && uid && techUse(uid, end, KIND_TECH[kind]!)) || 'primary';
 
 /** The card a Recycle turns into Goods: it doesn't take part, see [[Recycle]] 2 */
-function setRecycled(uid: string): void {
+export function setRecycled(uid: string): void {
   const d = ui.draft!;
   d.recycle = { card: uid, to: d.recycle?.to };
   d.participants = d.participants.filter((p) => p.card !== uid);
@@ -400,6 +403,13 @@ function toggleParticipant(uid: string): void {
   d.participants.push(p);
 }
 
+/** The card takes part in the drafted action, unless it already does: as the starter, a participant or Cargo */
+export function addToDraft(uid: string): void {
+  const d = ui.draft;
+  if (!d || d.starter === uid || d.participants.some((p) => p.card === uid) || d.cargo?.includes(uid)) return;
+  toggleParticipant(uid);
+}
+
 /** Does a participant from another Star than the source and destination need a use */
 export function isRemote(p: Participant): boolean {
   const loc = where(p.card);
@@ -619,9 +629,11 @@ export function pickPile(player: PlayerId, zone: PileZone, pile: number): void {
   }
   if (!d || player !== seat()) return;
   if (zone === 'laboratory' && d.kind === 'research') {
-    if (d.research && d.research.pile !== pile && ui.pick === 'target') d.research.toLab = pile;
+    if (d.research && d.research.pile !== pile && ui.pick === 'target') d.research = { pile: d.research.pile, toLab: pile };
     else d.research = { pile };
   }
+  // the Factory pile of the player's choice, see [[Research]] 2.1
+  if (zone === 'factory' && d.kind === 'research' && d.research) d.research = { pile: d.research.pile, toFactory: pile };
   if (zone === 'factory' && d.kind === 'create') d.create!.piles.push(pile);
   if (zone === 'factory' && d.kind === 'upgrade') d.upgrade = { old: d.upgrade?.old ?? '', pile, oldTo: d.upgrade?.oldTo };
   if (d.kind === 'manage') {
@@ -637,7 +649,7 @@ export function pilePicked(player: PlayerId, zone: PileZone, i: number): boolean
   const d = ui.draft;
   if (!d || player !== seat()) return false;
   if (zone === 'laboratory') return !!(d.research?.pile === i || d.research?.toLab === i || d.manage?.some((o) => o.op === 'labShift' && (o.from === i || o.to === i)));
-  return !!(d.create?.piles.includes(i) || d.upgrade?.pile === i || d.manage?.some((o) => o.op === 'factoryShift' && (o.from === i || o.to === i)));
+  return !!(d.create?.piles.includes(i) || d.upgrade?.pile === i || (d.research && d.research.toLab === undefined && (d.research.toFactory ?? 0) === i) || d.manage?.some((o) => o.op === 'factoryShift' && (o.from === i || o.to === i)));
 }
 
 /** The roles of a card in the drafted action, Combat or table move */
@@ -682,6 +694,7 @@ export const takeoffError = (): string | null =>
 /** Esc steps back: closes the key list, cancels the action, Takeoff or Table mode, else clears the picks, the error, the inspected card */
 function escape(): boolean {
   if (ui.help) ui.help = false;
+  else if (ui.choices.length) ui.choices = [];
   else if (cubes.origin) drop();
   else if (ui.mode !== 'idle') reset();
   else if (ui.selected.length || ui.combat.card || ui.saved.length || ui.discard) {
@@ -702,6 +715,7 @@ export const KEYS: [string, string][] = [
   ['1-9', 'run the action of the selection menu by its number'],
   // only the pixel perfect look shows a Hand card turned
   ...(PP ? [['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'] as [string, string]] : []),
+  ...(PP ? [['Drag', 'a card or a pile top onto a pile, Slot, card, Star or Space starts the action it shows, with the selected cards'] as [string, string]] : []),
   ['Tab, Shift-Tab', 'switch what a click picks in the action'],
   ['Backspace', 'take back the last participant, Cargo or Manage step'],
   ['Space', 'add the picked card in Combat; pass the hot-seat cover'],
@@ -750,8 +764,8 @@ function runKey(e: KeyboardEvent, v: View): boolean {
     case 'r':
       return PP && !!ui.inspect && rotateHand(ui.inspect);
   }
-  if (/^[1-9]$/.test(key) && ui.mode === 'idle' && ui.selected.length) {
-    const item = menu()[Number(key) - 1];
+  if (/^[1-9]$/.test(key) && (ui.choices.length || (ui.mode === 'idle' && ui.selected.length))) {
+    const item = (ui.choices.length ? ui.choices : menu())[Number(key) - 1];
     item?.run();
     return !!item;
   }

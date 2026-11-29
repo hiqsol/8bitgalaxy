@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { isActorType, type PlayerId } from '@8bitgalaxy/engine';
+import { isStructureType, type PlayerId, typeOf } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { type PileZone, pickPile as pick, pilePicked } from '../ui';
 import CardView from './CardView.vue';
 
-// Factory and Laboratory of a Home: a column each, a row per card type, cards fanned down
-// so the top card is whole, as the legacy RnD and Factory columns.
+// Factory and Laboratory of a Home: a column each, a row per pile, known by its number, cards
+// fanned down so the top card is whole, as the legacy RnD and Factory columns.
 const props = defineProps<{ player: PlayerId; mirror?: boolean }>();
 
 const FAN = 70;
@@ -17,6 +17,8 @@ const home = computed(() => view.value.homes[props.player]);
 const zones = computed(() => (props.mirror ? (['factory', 'laboratory'] as const) : (['laboratory', 'factory'] as const)));
 
 const pickPile = (zone: PileZone, pile: number) => pick(props.player, zone, pile);
+/** a Unit stands, a Structure lies: piles mix them */
+const isUnit = (uid: string) => !isStructureType(typeOf(view.value.cards[uid]));
 const shown = (cards: string[]) => cards.slice(-SHOWN);
 const picked = (zone: PileZone, i: number) => pilePicked(props.player, zone, i);
 </script>
@@ -29,15 +31,15 @@ const picked = (zone: PileZone, i: number) => pilePicked(props.player, zone, i);
         v-for="(pile, i) in home[zone]"
         :key="i"
         class="pile"
-        :class="[isActorType(pile.type) ? 'unit' : 'structure', { picked: picked(zone, i) }]"
+        :class="{ picked: picked(zone, i) }"
         :data-zone="zone"
         :data-pile="i"
-        :style="{ height: `${(isActorType(pile.type) ? 350 : 250) + (Math.max(shown(pile.cards).length, 1) - 1) * FAN + 44}px` }"
+        :style="{ height: `${350 + (Math.max(shown(pile.cards).length, 1) - 1) * FAN + 44}px` }"
         @click.stop="pickPile(zone, i)"
       >
-        <div class="label">{{ pile.type }} {{ pile.cards.length }}<span v-if="pile.cards.length > SHOWN">, top {{ SHOWN }}</span></div>
-        <div v-if="!pile.cards.length" class="empty">{{ pile.type }}</div>
-        <div v-for="(uid, k) in shown(pile.cards)" :key="uid" class="fan" :style="{ top: `${44 + k * FAN}px` }">
+        <div class="label">{{ i + 1 }}: {{ pile.cards.length }}<span v-if="pile.cards.length > SHOWN">, top {{ SHOWN }}</span></div>
+        <div v-if="!pile.cards.length" class="empty">{{ i + 1 }}</div>
+        <div v-for="(uid, k) in shown(pile.cards)" :key="uid" class="fan" :class="{ unit: isUnit(uid) }" :style="{ top: `${44 + k * FAN}px` }">
           <CardView :uid="uid" look="hand" passive />
         </div>
       </div>
@@ -53,7 +55,7 @@ const picked = (zone: PileZone, i: number) => pilePicked(props.player, zone, i);
 .pile.picked { outline: 10px solid var(--warn); outline-offset: 12px; border-radius: 20px; }
 .label { font-family: var(--font-title); font-size: 26px; line-height: 40px; color: #888; }
 .fan { position: absolute; left: 0; }
-.unit .fan { left: 50px; }
+.fan.unit { left: 50px; }
 .empty {
   width: 250px;
   height: 350px;
@@ -66,5 +68,4 @@ const picked = (zone: PileZone, i: number) => pilePicked(props.player, zone, i);
   font-size: 30px;
   color: #aaa;
 }
-.structure .empty { width: 350px; height: 250px; margin-left: 0; }
 </style>

@@ -120,8 +120,8 @@ export function render(v: View): string {
     out.push(`${pile('Hand')} (${h.hand.length}): ${h.hand.map(inPile).join(', ') || '-'}`);
     out.push(`${pile('Reserve')}: ${h.reserve.length} | ${pile('Discard')} (${h.discard.length}): ${h.discard.map(inPile).join(', ') || '-'}`);
     if (h.history?.length) out.push(`${pile('History')} (${h.history.length}): ${h.history.map(inPile).join(', ')}`);
-    out.push(`Factory, the top last: ${h.factory.map((pl, i) => `${pile(`Fac${i + 1}`)} ${pl.type}[${pl.cards.map(inPile).join(',')}]`).join('  ')}`);
-    out.push(`Laboratory, the top last: ${h.laboratory.map((pl, i) => `${pile(`Lab${i + 1}`)} ${pl.type}[${pl.cards.map(inPile).join(',')}]`).join('  ')}`);
+    out.push(`Factory, the top last: ${h.factory.map((pl, i) => `${pile(`Fac${i + 1}`)}[${pl.cards.map(inPile).join(',')}]`).join('  ')}`);
+    out.push(`Laboratory, the top last: ${h.laboratory.map((pl, i) => `${pile(`Lab${i + 1}`)}[${pl.cards.map(inPile).join(',')}]`).join('  ')}`);
   }
   if (v.turn.player === me && !v.combat) {
     const r = restorable(v, me);

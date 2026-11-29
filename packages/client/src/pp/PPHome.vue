@@ -6,6 +6,7 @@ import { act, clickPile, type PileZone, pickPile, pilePicked, ui } from '../ui';
 import { HOMES, homeLayout, px } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import { ENERGY } from '../cubes';
+import { grabPile } from '../drag';
 import PPCard from './PPCard.vue';
 import PPPile from './PPPile.vue';
 
@@ -41,7 +42,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
 </script>
 
 <template>
-  <div class="Home" :class="legacy.dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px(legacy.at)">
+  <div class="Home" :data-player="player" :class="legacy.dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px(legacy.at)">
     <div class="Counter" :class="layout.counter.dir" :style="px(layout.counter)" title="Energy">
       <!-- the arrows set the Energy by hand: shown in Table mode only -->
       <b class="Minus" :class="{ 'pp-hidden': ui.mode !== 'manual' }" @click.stop="energy(-1)">◀</b>
@@ -62,7 +63,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
         v-for="i in reversed(home[r.zone].length)"
         :key="i"
         :name="`${r.name} ${i + 1}`"
-        :title="`${r.name} ${home[r.zone][i].type}`"
+        :title="`${r.name} ${i + 1}`"
         :dir="layout[r.zone].piles[i].dir"
         :at="layout[r.zone].piles[i]"
         :cards="home[r.zone][i].cards"
@@ -70,6 +71,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
         :data-zone="r.zone"
         :data-pile="i"
         @click.stop="onRowPile(r.zone, i)"
+        @pointerdown="grabPile($event, player, r.zone, i)"
       />
     </div>
   </div>

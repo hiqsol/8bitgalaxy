@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, deposits, isWild, onField, distance, type EndName, extractGain, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse, typeOf } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, deposits, isWild, onField, distance, type EndName, extractGain, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, takeCube, tintOf, tokensOn } from '../cubes';
 import { cardName, ENDS, KLASS_NAMES, USES, useText } from '../format';
@@ -182,13 +182,25 @@ const recycled = computed(() => {
   const own = view.value.cards[uid].owner === seat.value;
   return { uid, refusal, star, own, level: refusal ? 0 : recycleLevel(view.value, uid), goods: refusal ? 0 : recycleGoods(view.value, uid) };
 });
-/** The Factory pile an own recycled card goes to, by default its type's, the first for a Tool, see [[Destroy]] 1.1 */
+/** The Factory pile an own recycled card goes to, of the player's choice, by default the first, see [[Destroy]] 1.1 */
 const recycleTo = computed(() => {
   const r = recycled.value;
-  const piles = view.value.homes[seat.value].factory;
   if (!r || r.refusal) return 0;
-  return d.value.recycle?.to ?? Math.max(0, piles.findIndex((p) => p.type === typeOf(view.value.cards[r.uid])));
+  return d.value.recycle?.to ?? 0;
 });
+/** Research to a Factory pile, the first by default, or to another Laboratory pile, see [[Research]] 2 */
+const researchTo = computed(() => {
+  const r = d.value.research;
+  return r?.toLab !== undefined ? `l${r.toLab}` : `f${r?.toFactory ?? 0}`;
+});
+function setResearchTo(e: Event) {
+  const r = d.value.research;
+  if (!r) return;
+  const v = (e.target as HTMLSelectElement).value;
+  const i = Number(v.slice(1));
+  r.toLab = v[0] === 'l' ? i : undefined;
+  r.toFactory = v[0] === 'f' && i ? i : undefined;
+}
 function setRecycleTo(e: Event) {
   if (d.value.recycle) d.value.recycle.to = Number((e.target as HTMLSelectElement).value);
 }
@@ -282,9 +294,9 @@ function setRecycleTo(e: Event) {
       <template v-if="d.kind === 'research' && d.research">
         <div class="field-row">
           pile {{ d.research.pile + 1 }}
-          <select v-model="d.research.toLab">
-            <option :value="undefined">to the Factory</option>
-            <option v-for="(pile, i) in view.homes[seat].laboratory" :key="i" :value="i">to Laboratory {{ pile.type }}</option>
+          <select :value="researchTo" title="the pile the card goes to" @change="setResearchTo">
+            <option v-for="(_, i) in view.homes[seat].factory" :key="`f${i}`" :value="`f${i}`">to Factory {{ i + 1 }}</option>
+            <option v-for="(_, i) in view.homes[seat].laboratory" :key="`l${i}`" :value="`l${i}`" :disabled="i === d.research.pile">to Laboratory {{ i + 1 }}</option>
           </select>
         </div>
       </template>
@@ -295,9 +307,12 @@ function setRecycleTo(e: Event) {
             <option value="">at a Hub</option>
             <option v-for="uid in settlers" :key="uid" :value="uid">Settle {{ name(uid) }}</option>
           </select>
+          <select v-if="d.create.settler" v-model="d.create.settlerTo" title="the Factory pile the Ship goes to">
+            <option v-for="(_, i) in view.homes[seat].factory" :key="i" :value="i === 0 ? undefined : i">Ship → Factory {{ i + 1 }}</option>
+          </select>
         </div>
         <div class="field-row">
-          <span v-for="(p, i) in d.create.piles" :key="i">{{ view.homes[seat].factory[p].type }} <button @click="d.create.piles.splice(i, 1)">✕</button></span>
+          <span v-for="(p, i) in d.create.piles" :key="i">Factory {{ p + 1 }} <button @click="d.create.piles.splice(i, 1)">✕</button></span>
           <span v-if="!d.create.piles.length" class="muted">click Factory piles</span>
         </div>
       </template>
@@ -305,8 +320,11 @@ function setRecycleTo(e: Event) {
       <template v-if="d.kind === 'upgrade'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'old' }" @click="ui.pick = 'old'">pick</button>
-          <span>{{ d.upgrade?.old ? name(d.upgrade.old) : 'the old card in Discard or on the Field' }}</span>
-          <span v-if="d.upgrade">→ Factory {{ view.homes[seat].factory[d.upgrade.pile]?.type }}</span>
+          <span>{{ d.upgrade?.old ? name(d.upgrade.old) : 'the old card on the Field' }}</span>
+          <span v-if="d.upgrade">from Factory {{ d.upgrade.pile + 1 }}</span>
+          <select v-if="d.upgrade?.old" v-model="d.upgrade.oldTo" title="the Factory pile the old card goes to">
+            <option v-for="(_, i) in view.homes[seat].factory" :key="i" :value="i === 0 ? undefined : i">old → Factory {{ i + 1 }}</option>
+          </select>
         </div>
       </template>
 
@@ -338,7 +356,7 @@ function setRecycleTo(e: Event) {
           <button :class="{ on: ui.pick === 'recycle' }" @click="ui.pick = 'recycle'">pick</button>
           <span>{{ recycled ? name(recycled.uid) : 'a card on the Field, a wreck' }}</span>
           <select v-if="recycled?.own && !recycled.refusal" :value="recycleTo" title="the Factory pile it goes to" @change="setRecycleTo">
-            <option v-for="(p, i) in view.homes[seat].factory" :key="i" :value="i">→ Factory {{ p.type }}</option>
+            <option v-for="(_, i) in view.homes[seat].factory" :key="i" :value="i">→ Factory {{ i + 1 }}</option>
           </select>
         </div>
         <div v-if="recycled?.refusal" class="field-row error">{{ recycled.refusal }}</div>

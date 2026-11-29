@@ -1,5 +1,5 @@
 // First duel setup, see [[Scenario]] and [[StartDraw]].
-import { cardDef } from './cards';
+import { allCardDefs, cardDef } from './cards';
 import { check } from './errors';
 import { playerMarks } from './notation';
 import { lit, record } from './record';
@@ -7,7 +7,7 @@ import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
 import { FIELD_ROWS, HOME_STARS, SPACE, STAR_SLOTS, START, VOIDS } from './scenario';
 import { drawCards } from './turn';
-import { CARD_TYPES, type Card, type Home, type PlayerId, type State } from './types';
+import { type Card, type Home, type PlayerId, type State } from './types';
 
 export interface GameOptions {
   seed?: number;
@@ -81,13 +81,12 @@ function setupField(state: State): void {
 
 function setupHome(state: State, player: PlayerId, homeStar: string): void {
   // opaque card ids, so ids of hidden cards don't tell what they are
-  const defs = [
-    ...START.reserve,
-    START.homeWorld,
-    ...START.homeStar,
-    ...CARD_TYPES.flatMap((t) => START.factory[t] ?? []),
-    ...CARD_TYPES.flatMap((t) => START.laboratory[t] ?? []),
-  ];
+  // the whole Faction deck: the Reserve and the Home Star are set, the rest goes by Level, see [[StartDraw]] 4, 5
+  const set = new Set([...START.reserve, START.homeWorld, ...START.homeStar]);
+  const rest = allCardDefs().filter((d) => !set.has(d.id));
+  const factory = rest.filter((d) => d.strong.level <= START.factoryLevel).map((d) => d.id);
+  const laboratory = rest.filter((d) => d.strong.level > START.factoryLevel).map((d) => d.id);
+  const defs = [...set, ...factory, ...laboratory];
   const numbers = shuffle(
     state,
     defs.map((_, i) => i + 1),
@@ -105,8 +104,8 @@ function setupHome(state: State, player: PlayerId, homeStar: string): void {
     reserve: shuffle(state, START.reserve.map(id)),
     discard: [],
     history: [],
-    factory: CARD_TYPES.map((type) => ({ type, cards: (START.factory[type] ?? []).map(id) })),
-    laboratory: CARD_TYPES.map((type) => ({ type, cards: (START.laboratory[type] ?? []).map(id) })),
+    factory: deal(shuffle(state, factory.map(id)), START.factoryPiles).map((cards) => ({ cards })),
+    laboratory: deal(shuffle(state, laboratory.map(id)), START.laboratoryPiles).map((cards) => ({ cards })),
     energy: START.energy,
   };
   state.homes[player] = home;
@@ -114,4 +113,11 @@ function setupHome(state: State, player: PlayerId, homeStar: string): void {
   const star = state.stars[homeStar];
   star.world = id(START.homeWorld);
   START.homeStar.forEach((def, i) => (star.structures[star.structures.length - 1 - i] = id(def)));
+}
+
+/** shuffled cards dealt one by one into n piles, see [[StartDraw]] 4, 5 */
+function deal(cards: string[], n: number): string[][] {
+  const piles: string[][] = Array.from({ length: n }, () => []);
+  cards.forEach((c, i) => piles[i % n].push(c));
+  return piles;
 }

@@ -1,6 +1,6 @@
 // First duel [[Scenario]]: field, Star Slots and [[StartDraw]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
-import type { CardDef, CardType, StarDef } from './types';
+import type { CardDef, StarDef } from './types';
 
 /** Field rows of Star ids, see [[Scenario]] 3.2 */
 export const FIELD_ROWS = [
@@ -54,8 +54,7 @@ export const ANCIENTS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
 
 /**
- * [[StartDraw]] by RulesReview P27, Guidance G1.
- * ASSUMPTION: no Hyperstructures and Level 6-8 cards yet.
+ * [[StartDraw]] by RulesReview P27, Guidance G1: the whole Faction deck is dealt.
  */
 export const START = {
   /** all Ships and Tools up to Level 2 and two Heroes 2/1 */
@@ -66,29 +65,12 @@ export const START = {
   homeStar: ['Base 2P'],
   /** Energy in Hand at the start, see [[StartDraw]] 6 */
   energy: 5,
-  /** one pile per Type, top card last */
-  factory: {
-    Ship: [],
-    Hero: ['Hero 2C', 'Hero 2S'],
-    Base: ['Base 2S', 'Base 2C', 'Base 2M'],
-    Colony: ['Colony 2S', 'Colony 2P', 'Colony 2M'],
-  } as Partial<Record<CardType, string[]>>,
-  /** all Level 4 cards */
-  laboratory: {
-    Ship: ['Ship 4S', 'Ship 4P', 'Ship 4M'],
-    Hero: ['Hero 4C', 'Hero 4M', 'Hero 4S'],
-    Base: ['Base 4S', 'Base 4P', 'Base 4C'],
-    Colony: ['Colony 4P', 'Colony 4C', 'Colony 4M'],
-  } as Partial<Record<CardType, string[]>>,
+  /** the other cards up to this Level are shuffled into the Factory piles, the higher ones into the Laboratory piles, see [[StartDraw]] 4 */
+  factoryLevel: 4,
+  /** see [[Factory]] 1 */
+  factoryPiles: 4,
+  /** see [[Laboratory]] 1 */
+  laboratoryPiles: 5,
   handSize: 5,
   firstHand: 3,
 };
-
-/** Every card a faction is dealt by [[StartDraw]] */
-export const dealtCards = (): string[] => [
-  ...START.reserve,
-  START.homeWorld,
-  ...START.homeStar,
-  ...Object.values(START.factory).flat(),
-  ...Object.values(START.laboratory).flat(),
-];

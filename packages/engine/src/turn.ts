@@ -14,12 +14,12 @@ import {
   starTechs,
 } from './board';
 import { addTokens, boostNote, checkTokens, goodsAt, noSpend, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
+import { allCardDefs, capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
 import { check } from './errors';
 import { bareNote, cardName, markOf, noteAt, placeNote } from './notation';
 import { cat, joinTwo, lit, record, two } from './record';
 import { randomInt, shuffle } from './rng';
-import { START, dealtCards } from './scenario';
+import { START } from './scenario';
 import { show, showFor } from './tech';
 import { type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
 
@@ -234,11 +234,10 @@ export function hasLeader(state: State, player: PlayerId): boolean {
   });
 }
 
-/** The highest Level of each Class among the cards dealt to a faction, see [[Singularity]] */
+/** The highest Level of each Class in the Faction deck, all of it dealt, see [[Singularity]] */
 export function topLevels(): Record<Klass, number> {
   const top: Record<Klass, number> = { M: 0, C: 0, P: 0, S: 0 };
-  for (const id of dealtCards()) {
-    const def = cardDef(id);
+  for (const def of allCardDefs()) {
     for (const e of [def.strong, def.weak]) top[e.klass] = Math.max(top[e.klass], e.level);
   }
   return top;

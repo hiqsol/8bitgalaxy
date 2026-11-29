@@ -489,7 +489,9 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
   const shown = showFor(state, player, def.prerequisites);
   check(shown, `${def.id} needs ${def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}: a separate card for each to show, on the Field, in Hand, Discard, Reserve or History`);
   requirePower(pool, 'S', costOf(def), `Research of ${def.id}`);
-  const to = home.factory.findIndex((p) => p.type === def.type);
+  // on a Factory pile of the player's choice, see [[Research]] 2.1
+  const to = r.toFactory ?? 0;
+  check(home.factory[to], 'select a Factory pile');
   moveCard(state, uid, { zone: 'factory', player, pile: to });
   const pre = def.prerequisites.map((p) => ` *${p.level}${p.klass.toLowerCase()}`).join('');
   const note = shown.length ? show(state, player, shown) : undefined;
@@ -542,7 +544,8 @@ function resolveSettle(state: State, player: PlayerId, decl: ActionDecl, pool: P
   colony.end = 'strong';
   place(state, colony.uid, { zone: 'slot', star, row: 'structures', index });
   const ship = card(state, settler);
-  const to = state.homes[player].factory.findIndex((p) => p.type === 'Ship');
+  // on a Factory pile of the player's choice, see [[Settle]] 3
+  const to = decl.create?.settlerTo ?? 0;
   moveCard(state, settler, { zone: 'factory', player, pile: to });
   ship.end = 'strong';
   const outcome = lit(`${from} -> ${placeNote(state, locate(state, colony.uid), player)}, ${settlerFrom} -> Fac${to + 1}`);
@@ -621,19 +624,17 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(diff > 0, "the new card's Cost must be greater");
   const hub = hubTech(typeOf(old));
   check(hasTech(pool, hub), `Upgrade of a ${typeOf(old)} needs ${hub} as a participant`);
+  // a face up card in a Slot of the Field, from the Hub to its Star, see [[Upgrade]] 3, 4, 5.1
   const oldLoc = locate(state, u.old);
-  if (isActor(old)) {
-    check(oldLoc.zone === 'discard' && oldLoc.player === player, 'an Actor is upgraded in your Discard');
-    requireHub(state, decl.destination, player, hub);
-  } else {
-    check(onField(oldLoc) && cardController(state, u.old) === player, 'a Structure is upgraded on the Field');
-    check(onField(oldLoc) && decl.destination === oldLoc.star, "direct the Upgrade to the old card's Star");
-    requireHub(state, decl.source, player, hub);
-  }
+  check(onField(oldLoc), 'Upgrade replaces a card on the Field, see [[Upgrade]] 3');
+  check(old.face === 'front', 'a Damaged or Hidden card is not upgraded, see [[Upgrade]] 5.1');
+  check(cardController(state, u.old) === player, 'upgrade a card you control, see [[Upgrade]] 5.1');
+  check(onField(oldLoc) && decl.destination === oldLoc.star, "direct the Upgrade to the old card's Star");
+  requireHub(state, decl.source, player, hub);
   requireBuildPower(pool, typeOf(old), diff, 'Upgrade');
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, decl.destination, rules);
-  const oldTo = u.oldTo ?? state.homes[player].factory.findIndex((p) => p.type === typeOf(old));
+  const oldTo = u.oldTo ?? 0;
   check(world || state.homes[player].factory[oldTo], 'select a Factory pile for the old card');
 
   const before = noteAt(state, old.uid, player);

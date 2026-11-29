@@ -91,6 +91,14 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
     <aside class="pp-ui pp-side" @click.stop>
       <div v-if="game.error" class="panel error" @click="game.error = ''">{{ game.error }}</div>
       <PendingPanel v-if="view.pending" />
+      <!-- a drop that allows more than one action: the player picks, see drag.ts -->
+      <div v-if="ui.choices.length" class="panel">
+        <h2>Start</h2>
+        <div class="row">
+          <button v-for="(m, i) in ui.choices" :key="i" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
+          <button title="Esc" @click="ui.choices = []">Cancel</button>
+        </div>
+      </div>
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />

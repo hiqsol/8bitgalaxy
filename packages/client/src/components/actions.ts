@@ -21,7 +21,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   research: 'Click a Laboratory pile; the destination is the Star with your hub for the card. Costs the card Cost in S power.',
   create:
     'Click Factory piles. Actors: destination is the hub Star; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony or Base pile card in its Star, no hub.',
-  upgrade: 'Pick the old card (Discard or Field) and click a Factory pile with the new one. Needs Upgrade and the hub.',
+  upgrade: 'Pick the old card on the Field and click a Factory pile with the new one. Needs Upgrade and the hub.',
   recover: 'Pick a Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level. A rival card becomes yours: a Structure in place, an Actor into your History; a World stays the Galaxy\'s.',
   extract:
     'Pick the Star of the Deposits: a Star you control with a card that prints +e or +g; a click on a Deposit or its Star with nothing selected starts it there. Needs Extract and Power of its Class: each 1 takes 1 Energy or Goods, up to the Deposits.',

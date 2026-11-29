@@ -487,7 +487,8 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (kind === 'research') {
     if (targetLoc.zone !== 'laboratory') throw new NotationError('Research: a card of a Laboratory pile, `S4m@Lab1 -> Fac1`');
     const lab = rightPlace ? /^Lab(\d+)$/.exec(rightPlace) : null;
-    decl.research = { pile: targetLoc.pile, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}) };
+    const fac = rightPlace ? /^Fac(\d+)$/.exec(rightPlace) : null;
+    decl.research = { pile: targetLoc.pile, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}), ...(fac ? { toFactory: Number(fac[1]) - 1 } : {}) };
     const hub = hubTech(typeOf(card(state, target)));
     return withStars(sources(state, player, parts), [...hubStars(state, player, hub), ...stars]);
   }
@@ -508,6 +509,9 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       const settler = ship?.found.uid ?? parts.find((p) => !p.hand)?.found.uid;
       if (!settler) throw new NotationError('Create with Settle: the Ship with Settle is a participant');
       decl.create.settler = settler;
+      // `C2m@Fac4 -> S12s1, S2c@S12u1 -> Fac2`: the Ship's Factory pile
+      const back = cs.slice(1).map((c) => c.lists[1]?.[0]).find((t) => t?.t === 'place' && /^Fac\d+$/.test(t.place));
+      if (back?.t === 'place') decl.create.settlerTo = Number(back.place.slice(3)) - 1;
       const at = locate(state, settler);
       return withStars(sources(state, player, parts), [at.zone === 'slot' ? at.star : '']);
     }
@@ -524,8 +528,8 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const oldTo = back?.t === 'place' ? /^Fac(\d+)$/.exec(back.place) : null;
     decl.upgrade = { old: target, pile, ...(oldTo ? { oldTo: Number(oldTo[1]) - 1 } : {}) };
     const hub = hubTech(typeOf(card(state, target)));
-    if (targetLoc.zone === 'slot') return withStars([...hubStars(state, player, hub), ...stars], [targetLoc.star]);
-    return withStars(sources(state, player, parts), [...hubStars(state, player, hub), ...stars]);
+    if (!onField(targetLoc)) throw new NotationError('Upgrade: a card on the Field, `C2s@S21s2 => C4s`');
+    return withStars([...hubStars(state, player, hub), ...stars], [targetLoc.star]);
   }
   if (kind === 'recycle') {
     // `Recycle: T1m@S21u1 => 1g@S21, T1m->Fac1`: the card tells the Destination
