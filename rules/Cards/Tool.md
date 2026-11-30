@@ -16,7 +16,7 @@ scope: duel
 
 #### Notes
 
-1. **Tools** are the junk of the starting deck, see [[StartDraw]]:
+1. **Tools** are the junk of the starting deck, see [[Setup]]:
    they give little, start no [[Action]], clog the [[Hand]] and the
    [[Field]]
 2. The player thins them out: a [[Production]] or [[Science]]

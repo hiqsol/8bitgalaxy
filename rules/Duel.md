@@ -7,7 +7,7 @@ scope: duel
 2. 2 players, competitive, no [[GalaxyDeck]]
 3. One player is the Human [[Faction]], the other the Alien
    [[Faction]], each with its own copy of the [[Deck]], see
-   [[StartDraw]]
+   [[Setup]]
 4. [[Field]]: 7 [[Star]]s in rows of 2, 3 and 2: `00 01`, `10 11 12`,
    `20 21`, their [[Slot]]s:
 	1. [[Home]] [[Star]]s and `11`: 5 [[Unit]] and 5 [[Structure]]
@@ -28,14 +28,14 @@ scope: duel
 	   [[Explore]], the other goes back into the bag; a failed
 	   [[Explore]] lays none, both go back
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
-   [[Homeworld]], see [[StartDraw]]. Other [[Star]]s are [[Wild]]
+   [[Homeworld]], see [[Setup]]. Other [[Star]]s are [[Wild]]
 8. [[Ancient]] deck: 12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of
    each
 9. [[WorldDeck|World deck]]: the [[World]] [[Card]]s of [[WorldDeck]],
    shuffled
 10. A [[Technology]] printed on a [[Deck]] [[Card]] is played by its
     page, an `advanced` one too, with the `advanced` rules it needs
-11. Setup: [[StartDraw]]
+11. [[Setup]]
 12. [[Field]] schematic: hex is a [[Star]], `[ ]` home [[Star]], each
     side has 2 [[Space]] [[Tile]]s, one per symbol:
 ```
@@ -73,7 +73,7 @@ scope: duel
    setup, the [[Deck]] and its [[Technology|Technologies]], see
    [[Technology]]
 4. No [[Energy]] [[Deposit]] at the start: a [[Faction]] starts with 5
-   [[Energy]], see [[StartDraw]], an [[Extract]] takes more from a
+   [[Energy]], see [[Setup]], an [[Extract]] takes more from a
    [[World]] or a [[Hyperstructure]], see [[Deposit]]
 5. Human and Alien are like white and black in chess: two young
    civilizations with the same [[Card]]s, only the color and design of

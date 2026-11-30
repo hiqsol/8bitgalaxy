@@ -117,7 +117,7 @@ Reopen one only with evidence from a played game, not from a review.
     [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
     [[Energy]] in [[Hand]]; [[Research]] goes to the [[Hub]] of the
     [[Card]]'s [[Origin]], the [[Archive]] left the rules (I:96,
-    I:99 the starting [[Energy]]), see [[StartDraw]]
+    I:99 the starting [[Energy]]), see [[Setup]]
 42. **Hyperstructures stay**: never [[Destroy]]ed, moved or
     [[Upgrade]]d, a [[NovaBomb|Nova Bomb]] or a [[Scuttle]]
     [[Damaged|Damages]] one; a controlled rival one counts toward

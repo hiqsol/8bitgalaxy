@@ -95,17 +95,17 @@ describe('setup', () => {
     for (const p of ['p1', 'p2']) {
       const home = s.homes[p];
       expect(home.hand.length + home.reserve.length).toBe(18);
-      // the other cards up to Level 4 in 4 Factory piles, the higher ones in 5 Laboratory piles, see [[StartDraw]] 4, 5
-      expect(home.factory.map((f) => f.cards.length)).toEqual([5, 5, 5, 5]);
-      expect(home.laboratory.map((f) => f.cards.length)).toEqual([3, 3, 2, 2, 2]);
-      const levels = (piles: { cards: string[] }[]) => piles.flatMap((f) => f.cards).map((u) => cardDef(s.cards[u].def).strong.level);
-      expect(Math.max(...levels(home.factory))).toBe(4);
-      expect(Math.min(...levels(home.laboratory))).toBe(6);
+      // the other cards without Prerequisites in 4 Factory piles, the ones with in 5 Laboratory piles, see [[Setup]] 4, 5
+      expect(home.factory.map((f) => f.cards.length)).toEqual([2, 2, 2, 2]);
+      expect(home.laboratory.map((f) => f.cards.length)).toEqual([5, 5, 5, 5, 4]);
+      const defs = (piles: { cards: string[] }[]) => piles.flatMap((f) => f.cards).map((u) => cardDef(s.cards[u].def));
+      expect(defs(home.factory).every((d) => d.prerequisites.length === 0 && d.strong.level <= 2)).toBe(true);
+      expect(defs(home.laboratory).every((d) => d.prerequisites.length > 0 && d.strong.level >= 4)).toBe(true);
     }
     // the whole Faction deck is dealt, each card once
     const deck = allCardDefs().map((d) => d.id).sort();
     expect(Object.values(s.cards).filter((c) => c.owner === 'p1').map((c) => c.def).sort()).toEqual(deck);
-    // the Shipyard in the last Slot, the Academy in the World slot: the Homeworld, see [[StartDraw]] 3
+    // the Shipyard in the last Slot, the Academy in the World slot: the Homeworld, see [[Setup]] 3
     expect(s.stars['21'].structures.map((u) => u && s.cards[u].def)).toEqual([null, null, null, null, 'Base 2P']);
     expect(s.stars['21'].units).toHaveLength(5);
     expect(s.cards[s.stars['21'].world!]).toMatchObject({ def: 'Colony 2C', owner: 'p1' });
@@ -1017,7 +1017,7 @@ describe('more rules', () => {
     expect(s.cards[base].end).toBe('strong');
     const sci = toHand(s, 'p1', 'Ship 1S');
     s = ok(s, 'p1', action({ kind: 'manage', starter: sci, source: '21', destination: '21', manage: [{ op: 'labShift', from: 1, to: 0 }] }));
-    expect(s.homes.p1.laboratory[0].cards).toHaveLength(4);
+    expect(s.homes.p1.laboratory[0].cards).toHaveLength(6);
   });
 
   it('Hijack lets Manage reach a rival card by Class handling for its Level', () => {

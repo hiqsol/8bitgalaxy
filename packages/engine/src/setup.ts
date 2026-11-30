@@ -1,4 +1,4 @@
-// First duel setup, see [[Scenario]] and [[StartDraw]].
+// First duel setup, see [[Scenario]] and [[Setup]].
 import { allCardDefs, cardDef } from './cards';
 import { check } from './errors';
 import { playerMarks } from './notation';
@@ -81,11 +81,11 @@ function setupField(state: State): void {
 
 function setupHome(state: State, player: PlayerId, homeStar: string): void {
   // opaque card ids, so ids of hidden cards don't tell what they are
-  // the whole Faction deck: the Reserve and the Home Star are set, the rest goes by Level, see [[StartDraw]] 4, 5
+  // the whole Faction deck: the Reserve and the Home Star are set, the rest goes by Prerequisites, see [[Setup]] 4, 5
   const set = new Set([...START.reserve, START.homeWorld, ...START.homeStar]);
   const rest = allCardDefs().filter((d) => !set.has(d.id));
-  const factory = rest.filter((d) => d.strong.level <= START.factoryLevel).map((d) => d.id);
-  const laboratory = rest.filter((d) => d.strong.level > START.factoryLevel).map((d) => d.id);
+  const factory = rest.filter((d) => d.prerequisites.length === 0).map((d) => d.id);
+  const laboratory = rest.filter((d) => d.prerequisites.length > 0).map((d) => d.id);
   const defs = [...set, ...factory, ...laboratory];
   const numbers = shuffle(
     state,
@@ -115,7 +115,7 @@ function setupHome(state: State, player: PlayerId, homeStar: string): void {
   START.homeStar.forEach((def, i) => (star.structures[star.structures.length - 1 - i] = id(def)));
 }
 
-/** shuffled cards dealt one by one into n piles, see [[StartDraw]] 4, 5 */
+/** shuffled cards dealt one by one into n piles, see [[Setup]] 4, 5 */
 function deal(cards: string[], n: number): string[][] {
   const piles: string[][] = Array.from({ length: n }, () => []);
   cards.forEach((c, i) => piles[i % n].push(c));

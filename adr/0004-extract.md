@@ -127,7 +127,7 @@ scope: meta
 1. Energy is scarce: only Extract cards make it, the Homeworld gives
    it only to an Extract; since 2026-11-29 the Homeworld is the
    Academy, a Faction starts with 5 Energy and finds its first Energy
-   Deposit on a World or a Hyperstructure, see StartDraw
+   Deposit on a World or a Hyperstructure, see Setup
 2. The played games in `games/` keep the old payouts, not
    rewritten: `games.test.ts` still reads them
 3. I:109 loses its empty Receive: a full home that can't Take off may

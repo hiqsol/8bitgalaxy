@@ -419,13 +419,13 @@ close with empty Receives and a [[Takeoff]].
   [[Slot]] k is overlapped when [[Slot]] k-1 of its row holds a
   [[Card]]; [[Slot]] 1 is never overlapped. Pages:
   rules/[[Field]]/[[Slot]].md.
-- **RG6-3: Setup piles.** Gap: StartDraw puts [[Card]]s in the
+- **RG6-3: Setup piles.** Gap: [[Setup]] puts [[Card]]s in the
   [[Factory]] (4 piles) and the [[Laboratory]] (5 piles) without an
   arrangement. Ruling: each player arranges both rows freely at setup;
-  default by [[Type]]. Pages: rules/StartDraw.md,
+  default by [[Type]]. Pages: rules/[[Setup]].md,
   rules/[[Home]]/[[Factory]].md, rules/[[Home]]/[[Laboratory]].md.
 - **RG6-4: Starting Energy.** Gap: no page gives the [[Energy]] at
-  start. Ruling: 0. Pages: rules/StartDraw.md,
+  start. Ruling: 0. Pages: rules/[[Setup]].md,
   rules/[[Resource]]s/[[Energy]].md.
 - **RG6-5: Energy gained at the Hand limit.** Gap: [[Energy]].md 3
   lets [[Energy]] from a [[Plus]] [[Boost]] its [[Action]] at once,

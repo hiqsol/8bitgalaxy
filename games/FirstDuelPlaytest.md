@@ -208,7 +208,7 @@ of B's home. B can not make a move.
   P:66; the overlap stays, every player liked it.
 - **Actions per Turn 1.3–2.0**, far below 5: I:75a.
 - **The 10-card deck too thin**, a [[Shuffle]] every 1–2 [[Turn]]s:
-  [[Reserve]] of 18 with 8 [[Tool]]s ([[StartDraw#1]]).
+  [[Reserve]] of 18 with 8 [[Tool]]s ([[Setup#1]]).
 - **Free unlimited Takeoff banks the Hand**, Turtle shrank its
   [[Discard]] to [[Draw]] S4p: I:46.
 - **A Structure that fights never depletes** (RG2-7, RG3-5): S:53.

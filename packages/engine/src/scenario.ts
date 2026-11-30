@@ -1,4 +1,4 @@
-// First duel [[Scenario]]: field, Star Slots and [[StartDraw]].
+// First duel [[Scenario]]: field, Star Slots and [[Setup]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
 import type { CardDef, StarDef } from './types';
 
@@ -36,7 +36,7 @@ export const GALAXY = 'galaxy';
 
 /**
  * The Homeworld of saves from before 2026-11-29: a World of the Galaxy, HW2s/1s: +1e / -. A new game
- * puts the Faction's Academy into the World slot instead, see [[StartDraw]] 3
+ * puts the Faction's Academy into the World slot instead, see [[Setup]] 3
  */
 export const HOME_WORLD: CardDef = {
   id: 'Homeworld 2S',
@@ -54,19 +54,17 @@ export const ANCIENTS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
 
 /**
- * [[StartDraw]] by RulesReview P27, Guidance G1: the whole Faction deck is dealt.
+ * [[Setup]] by RulesReview P27, Guidance G1: the whole Faction deck is dealt.
  */
 export const START = {
   /** all Ships and Tools up to Level 2 and two Heroes 2/1 */
   reserve: [...STARTING_CARDS, 'Ship 2M', 'Ship 2C', 'Ship 2P', 'Ship 2S', 'Tool 1M', 'Tool 1C', 'Tool 1P', 'Tool 1S', 'Tool 2M', 'Tool 2C', 'Tool 2P', 'Tool 2S', 'Hero 2M', 'Hero 2P'],
-  /** the Academy in the World slot of the home Star, its Homeworld, see [[StartDraw]] 3 */
+  /** the Academy in the World slot of the home Star, its Homeworld, see [[Setup]] 3 */
   homeWorld: 'Colony 2C',
   /** the Shipyard in the last Structure Slot */
   homeStar: ['Base 2P'],
-  /** Energy in Hand at the start, see [[StartDraw]] 6 */
+  /** Energy in Hand at the start, see [[Setup]] 6 */
   energy: 5,
-  /** the other cards up to this Level are shuffled into the Factory piles, the higher ones into the Laboratory piles, see [[StartDraw]] 4 */
-  factoryLevel: 4,
   /** see [[Factory]] 1 */
   factoryPiles: 4,
   /** see [[Laboratory]] 1 */

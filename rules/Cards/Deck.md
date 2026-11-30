@@ -27,7 +27,7 @@ aliases: [Crown, Starting cards]
 5. Every [[Class]] has as many [[End]]s at each [[Level]] as any other
    [[Class]]
 6. Every [[Class]] has one [[Level]] 8 [[Card]], its **crown**
-7. **Starting cards** are the [[Ship]]s 1/0, see [[StartDraw]]
+7. **Starting cards** are the [[Ship]]s 1/0, see [[Setup]]
 8. **Tools** are the [[Card]]s of the [[Tool]] [[Type]], four 1/0
    and four 2/1, one of each [[Class]] at each [[Level]], see
    [[Tool]]
@@ -136,7 +136,7 @@ T2+0s/1+1s:    2s                    / 0s
 5. The **Crowns** are the [[Card]]s of [[Singularity]]. Reaching all
    four takes both [[Origin]]s and both [[Hub]]s
 6. **Starting cards** and [[Tool]]s are like Scouts and Vipers of Star
-   Realms, see [[StartDraw]]. The [[Tool]]s are in the **Deck**: with
+   Realms, see [[Setup]]. The [[Tool]]s are in the **Deck**: with
    the same [[Back]] as the other [[Card]]s of the [[Faction]] a
    shuffle doesn't tell them apart
 7. [[Technology]] [[Class]]es and scopes are in [[Technology]]

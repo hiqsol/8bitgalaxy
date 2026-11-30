@@ -604,13 +604,13 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
 
 ## Rulings
 
-- **RG4-1: Factory and Laboratory order at setup.** Gap: StartDraw 4
+- **RG4-1: Factory and Laboratory order at setup.** Gap: [[Setup]] 4
   and 5 put the cards into the [[Factory]] (4 piles) and the
   [[Laboratory]] (5 piles) without an order or a visibility. Ruling:
   each player arranges its own piles at setup; the piles lie face up,
   both players see them ([[Hero]] Notes 3 and
   [[PaxGalactica|Pax Galactica]] Notes 3 name only [[Hand]],
-  [[Reserve]] and [[Hidden]] cards as secret). Pages: StartDraw,
+  [[Reserve]] and [[Hidden]] cards as secret). Pages: [[Setup]],
   [[Factory]], [[Laboratory]], [[Home]].
 - **RG4-2: Overlap direction.** Gap: [[Slot]] 5 numbers the slots "1-5
   by height" and overlaps a card "when the next lower slot of its row

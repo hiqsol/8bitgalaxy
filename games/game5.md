@@ -76,7 +76,7 @@ Setup B: C2c@S21s1, B2p@S21s2, HW2s@S21w
 A Reserve Heroes H2s, H2c; Fac1 H2m H2p, Fac2 C2s C2m, Fac3 B2s B2m, Fac4 B2c C2p
 A Lab1 C4s C4c C4p C4m, Lab2 H4s H6s H8s H4c H4p H4m H6c, Lab3 B4s B4p B4c B4m, Lab4 S4s S4p S4m S4c S6m S6p S8m, Lab5 HS6s HS6p HS6c HS6m HS8p HS8c
 B Reserve Heroes H2m, H2c; Fac1 H2p H2s, Fac2 B2m B2c B2s, Fac3 C2m C2p C2s; Lab default (Lab1 Ships, Lab2 Heroes, Lab3 Bases, Lab4 Colonies, Lab5 Hyperstructures)
-Hands: A draws 3, B draws 5 (StartDraw)
+Hands: A draws 3, B draws 5 (Setup)
 
 # RG5-4: slot 1 is the lowest, slot k is overlapped while slot k-1 holds a Card
 # RG5-5: each player picks the Slots of its starting Structures
@@ -563,10 +563,10 @@ out of reach, can only take off a [[Hero]]. A wins 27-20 at the cap.
   3×EP2, L2 1×EP1 2×EP2, L3 1×EP1 1×EP2, L4 1×EP1. Pages: [[Duel]].md
   ([[Space bag]] table).
 - **RG5-3: Order of the Factory and Laboratory piles at setup.** Gap:
-  `StartDraw.md` names the [[Card]]s of the [[Factory]] and the
+  `Setup.md` names the [[Card]]s of the [[Factory]] and the
   [[Laboratory]] but not how they are split into the 4 and 5 piles or
   ordered. Ruling: each player splits and orders its own piles at
-  setup, any split, a default offered. Pages: StartDraw.md,
+  setup, any split, a default offered. Pages: [[Setup]].md,
   [[Home]]/[[Factory]].md, [[Home]]/[[Laboratory]].md.
 - **RG5-4: Which Slot overlaps which.** Gap: `Field/Slot.md` 5:
   "numbered 1-5 by height", "overlapped when the next lower slot of
@@ -574,10 +574,10 @@ out of reach, can only take off a [[Hero]]. A wins 27-20 at the cap.
   or the bottom. Ruling: slot 1 is the lowest, a [[Card]] in slot k is
   overlapped while slot k-1 holds a [[Card]]; s1 is never overlapped.
   Pages: [[Field]]/[[Slot]].md.
-- **RG5-5: Slots of the starting Structures.** Gap: `StartDraw.md` 3
+- **RG5-5: Slots of the starting Structures.** Gap: `Setup.md` 3
   puts the [[Academy]] and the [[Shipyard]] into the home [[Star]]
   without [[Slot]]s. Ruling: each player picks them at setup (both
-  took s1 and s3). Pages: StartDraw.md, [[Field]]/[[Slot]].md.
+  took s1 and s3). Pages: [[Setup]].md, [[Field]]/[[Slot]].md.
 - **RG5-6: How many Takeoffs per Turn.** Gap: `Takeoff.md` 1 "plays
   **ONE** [[Unit]] [[Card]]" reads as one [[Card]] per [[Takeoff]] or
   one [[Takeoff]] per [[Turn]]. Ruling: one [[Card]] per [[Takeoff]],
