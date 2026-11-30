@@ -10,7 +10,7 @@ import { check } from './errors';
 import { bareNote, cardName, cardNote, markOf, noteAt } from './notation';
 import { lit, record, type Two } from './record';
 import { drawCards } from './turn';
-import type { Ability, EndName, PlayerId, State } from './types';
+import type { Ability, EndName, Klass, PlayerId, State } from './types';
 
 /** Immediate actions the engine plays: `+1Draw` is the Draw Plus, see [[WorldDeck]] Note 4 */
 export const IMMEDIATE = ['Disrupt', 'Draw'];
@@ -72,13 +72,13 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   c.face = 'front';
   const where = locate(state, move.card).zone === 'discard' ? 'Discard' : bareNote(state, move.card, player, null);
   const first = lit(`${move.tech}: ${shown} ${where === 'Discard' ? '->' : '=>'} ${where}`);
-  if (move.tech === 'Draw') return drawNow(state, player, first, draws);
+  if (move.tech === 'Draw') return drawNow(state, player, first, draws, e.klass);
   const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
   const empty = !discardable(state, rival).length;
   const lines = empty ? [lit(`${markOf(state, rival)} has no card in Hand`)] : [];
   // in a Combat it answers the line before, see [[Notation]] Lines 2.5
-  if (state.combat) combatLog(state, player, first, lines, false);
-  else record(state, player, first, lines);
+  if (state.combat) combatLog(state, player, first, lines, false, e.klass);
+  else record(state, player, first, lines, { klass: e.klass });
   // the rival may answer in the Combat
   if (state.combat) state.combat.passes = 0;
   if (!empty) {
@@ -88,15 +88,15 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
 }
 
 /** The Draw Plus: as many cards from Reserve to Hand, Discard shuffled in when it runs out, see [[DeckBuilding]] */
-function drawNow(state: State, player: PlayerId, first: Two, n: number): void {
+function drawNow(state: State, player: PlayerId, first: Two, n: number, klass: Klass): void {
   const drawn = drawCards(state, player, n);
   const label = drawn.shuffled ? 'Drawn with Shuffle' : 'Drawn';
   const count = drawn.cards.length;
   const lines: Two[] = count
     ? [{ own: `${label}: ${drawn.cards.map((uid) => cardName(card(state, uid).def)).join(',')}`, pub: `${label}: ${count} Unit${count === 1 ? '' : 's'}` }]
     : [lit(`${markOf(state, player)} has no card to draw`)];
-  if (state.combat) combatLog(state, player, first, lines, false);
-  else record(state, player, first, lines);
+  if (state.combat) combatLog(state, player, first, lines, false, klass);
+  else record(state, player, first, lines, { klass });
 }
 
 /** The rival of a [[Disrupt]] moves a card of own choice from Hand to Discard */

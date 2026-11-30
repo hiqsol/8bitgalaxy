@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { join } from 'node:path';
 import type { Move, View } from '@8bitgalaxy/engine';
 import { Client, type Room } from '@colyseus/sdk';
+import { colorEntry } from './color';
 import { mustAct, render } from './render';
 
 function flag(name: string, fallback?: string): string | undefined {
@@ -50,6 +51,8 @@ const room: Room =
 writeFileSync(tokenFile, room.reconnectionToken);
 console.log(`joined ${room.roomId} as ${name}`);
 let seq = 0;
+/** the records the terminal has shown: a person watching sees the new ones in color */
+let logged = -1;
 
 room.onMessage('lobby', (lobby: { players: string[] }) => console.log(`lobby: ${lobby.players.join(', ')}`));
 room.onMessage('view', (view: View) => {
@@ -59,6 +62,12 @@ room.onMessage('view', (view: View) => {
   const status = view.winner ? 'over' : mustAct(view) ? 'act' : 'wait';
   writeFileSync(join(dir, 'status'), `${status} ${seq} ${view.turn.number}\n`);
   console.log(`view ${seq}: turn ${view.turn.number}, ${status}`);
+  if (process.stdout.isTTY) {
+    // the first view shows the last few records, an undo shortens the log
+    const from = logged < 0 ? Math.max(0, view.log.length - 5) : Math.min(logged, view.log.length);
+    for (const e of view.log.slice(from)) console.log(colorEntry(view, e).map((l) => `  ${l}`).join('\n'));
+    logged = view.log.length;
+  }
 });
 room.onDrop(() => console.log('connection lost, reconnecting'));
 room.onReconnect(() => {

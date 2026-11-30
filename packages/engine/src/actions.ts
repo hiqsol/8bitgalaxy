@@ -153,7 +153,7 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   if (decl.kind === 'attack') {
     // a conquest with no World met starts no Combat: the Attack fails, its participants Deplete
     const none = startCombat(state, player, decl, pool, parts);
-    if (none) record(state, player, none.first, playLines(parts, finishAction(state, player, decl, pool, new Set()), none.world));
+    if (none) record(state, player, none.first, playLines(parts, finishAction(state, player, decl, pool, new Set()), none.world), { klass: pool.klass });
     return;
   }
   state.turn.played++;
@@ -161,7 +161,7 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const deplete = finishAction(state, player, decl, pool, res.keep);
   state.homes[player].energy += res.energy ?? 0;
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, res.outcome, res.req ? ` << ${res.req}` : '');
-  record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined));
+  record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined), { klass: pool.klass });
 }
 
 const navigation = (state: State, decl: ActionDecl, pool: Pool) =>

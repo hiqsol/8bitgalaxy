@@ -109,7 +109,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       <div v-else-if="ui.selected.length && !inMyHand(ui.selected.at(-1)!)" class="panel">
         <h2>{{ ui.selected.map((uid) => cardName(view.cards[uid])).join(', ') }}</h2>
         <div class="row">
-          <button v-for="(m, i) in menu()" :key="i" :title="m.title" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
+          <button v-for="(m, i) in menu()" :key="i" :title="m.title" :class="m.klass && `k-${m.klass}`" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
           <button title="Esc" @click="reset">Clear</button>
         </div>
         <p v-if="!menu().length" class="muted">no action: select more cards</p>

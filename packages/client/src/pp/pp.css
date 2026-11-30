@@ -27,6 +27,8 @@
 .Card.pp-target { border: 3px solid var(--warn); box-shadow: 0 0 20px var(--warn); }
 .Card.pp-saved { border: 3px solid var(--S); box-shadow: 0 0 20px var(--S); }
 .Card.pp-fighting { box-shadow: 0 0 30px 10px var(--warn); }
+/* a hover on its note in the log */
+.Card.pp-logged { outline: 6px dashed #fff; outline-offset: 6px; box-shadow: 0 0 40px 14px rgba(255, 255, 255, 0.6); }
 /* a cube can go on the card, the boost on its upper row, see adr/0003-boost.md */
 .Card.pp-takes { border: 3px solid #fff; box-shadow: 0 0 40px 14px rgba(255, 255, 255, 0.75); }
 .Card .pp-cubes { top: 4px; right: 8px; font-size: 40px; }

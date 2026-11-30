@@ -190,6 +190,7 @@ const title = computed(() => {
 .participant { outline: 12px solid var(--ok); outline-offset: 10px; }
 .cargo { outline: 12px solid var(--P); outline-offset: 10px; }
 .target { outline: 12px solid var(--warn); outline-offset: 10px; }
+.logged { outline: 12px dashed #fff; outline-offset: 10px; }
 .saved { outline: 12px solid var(--S); outline-offset: 10px; }
 .manual, .selected { outline: 12px dashed #fff; outline-offset: 10px; }
 /* a cube can go on the card */

@@ -1,7 +1,7 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
 import { endOf, isActor, isUnit, techsOf, typeOf } from './cards';
 import { check } from './errors';
-import type { Card, Location, LogEntry, PlayerId, Row, Star, State } from './types';
+import type { Card, Klass, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
 export function card(state: State, uid: string): Card {
   const c = state.cards[uid];
@@ -200,6 +200,7 @@ export interface LogOptions {
   round?: number;
   lines?: string[];
   seen?: LogEntry['seen'];
+  klass?: Klass | null;
 }
 
 /** A record in [[Notation]], under the next play number of the Turn unless `play` is given */
@@ -209,6 +210,7 @@ export function log(state: State, text: string, o: LogOptions = {}): LogEntry {
   if (o.round) e.round = o.round;
   if (o.lines?.length) e.lines = o.lines;
   if (o.seen) e.seen = o.seen;
+  if (o.klass) e.klass = o.klass;
   state.log.push(e);
   return e;
 }

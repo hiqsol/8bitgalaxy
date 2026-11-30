@@ -1114,6 +1114,8 @@ describe('more rules', () => {
     s.homes.p1.energy = 1;
     s = ok(s, 'p1', action({ kind: 'explore', starter, source: '01', destination: '00', participants: [{ card: scout }, { card: sage }], target: { kind: 'card', card: hero, reveal: true }, starterBoost: energy(1) }));
     expect(s.cards[hero].face).toBe('front');
+    // the Science Ship gives the Explore: a Survey, see [[Explore]] 2
+    expect(s.log.at(-1)!.klass).toBe('S');
   });
 
   it('Singularity: active cards with the top Level of every Class win at the end of Turn', () => {
@@ -1260,6 +1262,7 @@ describe('Recycle, see ADR 0004', () => {
     // a Tool has no Factory pile of its own: the first, see [[Destroy]] 1.1
     expect(locate(s, tool)).toMatchObject({ zone: 'factory', player: 'p1', pile: 0 });
     expect(s.log.at(-1)!.text).toBe('Recycle: T1m@S21u1 => 1g@S21, T1m->Fac1 << 1s');
+    expect(s.log.at(-1)!.klass).toBe('S');
     expect(s.log.at(-1)!.lines![0]).toBe('Hand[H2s:Recycle + S1s:1s] = 1s; H2s,S1s->Discard');
   });
 
@@ -1494,6 +1497,8 @@ describe('Worlds are Colonies, see [[World]]', () => {
       action({ kind: 'upgrade', starter: toHand(s, 'p1', 'Hero 2M'), starterEnd: 'weak', starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: academy }], upgrade: { old: w, pile: 3 } }),
     );
     expect(s.log.at(-1)!.text).toBe('Upgrade at Academy: W2c@S21w => C4c, W2c->WorldDiscard << 2c');
+    // the Hub sets the Class, not the Upgrade page
+    expect(s.log.at(-1)!.klass).toBe('C');
     expect(s.cards[s.stars['21'].world!]).toMatchObject({ def: 'Colony 4C', owner: 'p1' });
     expect(s.cards[w]).toBeUndefined();
     expect(s.worldDiscard).toEqual(['World 2C']);

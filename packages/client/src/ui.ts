@@ -6,6 +6,7 @@ import {
   cardDef,
   controller,
   deposits,
+  endOf,
   type EndName,
   immediateTechs,
   isActiveFor,
@@ -26,6 +27,7 @@ import {
   typeOf,
   type View,
   isUnknown,
+  type Klass,
   validate,
 } from '@8bitgalaxy/engine';
 import { reactive } from 'vue';
@@ -41,6 +43,8 @@ export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target'
 export const ui = reactive({
   /** card shown in the inspector */
   inspect: null as string | null,
+  /** the card a hover on its note in the log lights on the board */
+  logCard: null as string | null,
   /** own cards selected at rest, the menu offers the actions they take part in together */
   selected: [] as string[],
   mode: 'idle' as 'idle' | 'takeoff' | 'action' | 'manual',
@@ -207,7 +211,47 @@ export function immediatesOf(cards: string[], end = (uid: string): EndName => tu
 export interface MenuItem {
   label: string;
   title?: string;
+  /** the Class the play would take, colors the item */
+  klass?: Klass | null;
   run(): void;
+}
+
+/** The Technologies that set an Action's Class, see [[PerformAction]] 1.2: a build takes its Hub's */
+const CLASS_TECHS: Partial<Record<ActionKind, string[]>> = {
+  explore: ['Explore'],
+  recover: ['Recover'],
+  extract: ['Extract'],
+  recycle: ['Recycle'],
+  create: ['Academy', 'Shipyard', 'Settle'],
+  upgrade: ['Academy', 'Shipyard'],
+};
+
+/** The End a selected card plays with: a Hand card as turned, a Field card as it lies */
+const upEnd = (uid: string) => endOf(view().cards[uid], inMyHand(uid) ? turnedEnd(uid) : view().cards[uid].end);
+
+/**
+ * The Class an offered action of the selection takes, when the selection tells: Attack and Research by
+ * their pages, Manage the starter's End, the others the one Class of the selected Ends that give the
+ * Technology or the Hub; null when it waits for more cards or several could give it
+ */
+export function menuClass(kind: ActionKind): Klass | null {
+  if (kind === 'attack') return 'M';
+  if (kind === 'research') return 'S';
+  const known = ui.selected.filter((uid) => !isUnknown(view().cards[uid]?.def ?? '?'));
+  if (kind === 'manage') {
+    const starter = known.find(handActor) ?? known.find(canStart);
+    return starter ? upEnd(starter).klass : null;
+  }
+  const techs = CLASS_TECHS[kind];
+  if (!techs) return null;
+  const klasses = new Set(
+    known
+      .map(upEnd)
+      .filter((e) => [...e.primary, ...e.secondary].some((a) => a.kind === 'tech' && techs.includes(a.tech)))
+      .map((e) => e.klass)
+      .filter((k) => kind !== 'recycle' || k === 'P' || k === 'S'),
+  );
+  return klasses.size === 1 ? [...klasses][0] : null;
 }
 
 /** The selection menu: Takeoff, the offered actions, the Immediate actions; keys 1-9 run them */
@@ -215,9 +259,10 @@ export function menu(): MenuItem[] {
   const card = takeoffCard();
   return [
     ...(card ? [{ label: 'Take off', title: 'or click a free Unit Slot', run: () => startTakeoff(card) }] : []),
-    ...offered().map((kind) => ({ label: actionLabel(kind, ACTION_KINDS[kind]), run: () => startAction(kind) })),
+    ...offered().map((kind) => ({ label: actionLabel(kind, ACTION_KINDS[kind]), klass: menuClass(kind), run: () => startAction(kind) })),
     ...immediatesOf(ui.selected).map((x) => ({
       label: x.tech,
+      klass: endOf(view().cards[x.card], x.end).klass,
       title: `show ${cardName(view().cards[x.card])}: it Depletes`,
       run: () => void useImmediate(x),
     })),
@@ -667,6 +712,7 @@ export function cardMarks(uid: string): string[] {
   if (ui.mode === 'takeoff' && ui.takeoff.card === uid) m.push('starter');
   if (ui.mode === 'takeoff' && ui.takeoff.cargo === uid) m.push('cargo');
   if (ui.manualCard === uid) m.push('manual');
+  if (ui.logCard === uid) m.push('logged');
   if (ui.selected.includes(uid)) m.push('selected');
   if (ui.combat.card === uid) m.push('participant');
   if (ui.saved.includes(uid)) m.push('saved');

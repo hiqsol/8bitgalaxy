@@ -72,7 +72,7 @@ function onDiscard() {
       <div v-for="(uid, i) in home.hand" :key="uid" class="hand-card" :style="{ left: `${handX[i]}px`, zIndex: ui.selected.at(-1) === uid ? 30 : i }">
         <CardView :uid="uid" look="hand" />
         <div v-if="ui.mode === 'idle' && ui.selected.at(-1) === uid" class="hand-menu" @click.stop>
-          <button v-for="(m, i) in menu()" :key="i" :title="m.title" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
+          <button v-for="(m, i) in menu()" :key="i" :title="m.title" :class="m.klass && `k-${m.klass}`" @click="m.run()"><span v-if="i < 9" class="kbd">{{ i + 1 }}</span> {{ m.label }}</button>
         </div>
       </div>
     </div>

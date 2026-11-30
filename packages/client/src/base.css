@@ -12,6 +12,9 @@
   --C: #4cc06a;
   --P: #e8c547;
   --S: #4a8ff0;
+  /* Energy and Goods in the log; the cubes look the same, see adr/0003-boost.md */
+  --E: #b9a4ff;
+  --G: #e0a060;
   --p1: #39d0d8;
   --p2: #e05fd6;
   --void: #000;
@@ -46,6 +49,8 @@ button:hover:not(:disabled) { border-color: #fff; color: #fff; background: rgba(
 button:active:not(:disabled) { transform: translate(1px, 1px); }
 button:disabled { opacity: 0.4; cursor: default; }
 button.primary { border-color: var(--ok); color: var(--ok); }
+/* a menu item in the Class of its play */
+button.k-M:not(:disabled) { color: var(--M); } button.k-C:not(:disabled) { color: var(--C); } button.k-P:not(:disabled) { color: var(--P); } button.k-S:not(:disabled) { color: var(--S); }
 button.on { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.15); }
 
 input, select {
@@ -70,7 +75,7 @@ input[type='number'] { width: 3.2em; }
 .error { color: var(--warn); }
 .ok { color: var(--ok); }
 .k-M { color: var(--M); } .k-C { color: var(--C); } .k-P { color: var(--P); } .k-S { color: var(--S); }
-.p-p1 { color: var(--p1); } .p-p2 { color: var(--p2); }
+.p-p1 { color: var(--p1); } .p-p2 { color: var(--p2); } .p-galaxy { color: var(--galaxy); }
 
 /* the key of a menu button */
 .kbd { opacity: 0.6; font-size: 0.8em; }

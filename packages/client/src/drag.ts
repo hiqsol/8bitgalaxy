@@ -222,6 +222,8 @@ function draftOf(kind: ActionKind, cards: string[] = []): ActionDecl {
 const intent = (kind: ActionKind | 'takeoff', run: () => void, label?: string): Intent => ({
   kind,
   label: label ?? (kind === 'takeoff' ? 'Take off' : ACTION_KINDS[kind]),
+  // the dragged cards don't tell the Class yet, only the pages of Attack and Research do
+  klass: kind === 'attack' ? 'M' : kind === 'research' ? 'S' : null,
   run,
 });
 

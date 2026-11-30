@@ -8,6 +8,7 @@ export { actingPlayer, discardable, IMMEDIATE, immediateTechs } from './immediat
 export * from './board';
 export * from './cards';
 export * from './notation';
+export * from './pieces';
 export * from './read';
 export { givesFor, readMove, readMoves, startsMove } from './readmove';
 export { distance, distances, neighbours, starCenter } from './field';

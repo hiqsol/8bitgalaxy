@@ -25,7 +25,7 @@ import { cat, joinTwo, lit, record, two, type Two } from './record';
 import { GALAXY } from './scenario';
 import { show } from './tech';
 import { checkGoals } from './turn';
-import type { ActionDecl, Combat, CombatEntry, PlayerId, State } from './types';
+import type { ActionDecl, Combat, CombatEntry, Klass, PlayerId, State } from './types';
 
 /** A conquest that found no World: the first line and the World line, no Combat, see [[Wild]] 3.1 */
 export interface NoConquest {
@@ -103,7 +103,7 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   state.turn.played++;
   // the Ancients come face up before the first round, named by their Defense: `S01[A1,A3]`, see [[Notation]]
   const to = won ? lit(`S${target.id}[${ancientsNote(won.ancients)}]`) : two(player, (sees) => groupNote(state, target.id, defenders.map((c) => c.uid), player, sees));
-  const e = record(state, player, cat('Attack: ', from, ' -> ', to, range), [parts, ...worldLines]);
+  const e = record(state, player, cat('Attack: ', from, ' -> ', to, range), [parts, ...worldLines], { klass: pool.klass });
   state.combat = {
     attacker: player,
     defender,
@@ -123,10 +123,10 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
 }
 
 /** A line of a [[Combat round]], two lines to a round; an answer shares the round of the line it answers */
-export function combatLog(state: State, player: PlayerId, first: Two, lines: Two[] = [], counts = true): void {
+export function combatLog(state: State, player: PlayerId, first: Two, lines: Two[] = [], counts = true, klass?: Klass): void {
   const combat = state.combat!;
   const n = combat.lines ?? 0;
-  record(state, player, first, lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: Math.floor(n / 2) + 1 });
+  record(state, player, first, lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: Math.floor(n / 2) + 1, klass });
   // against the Ancients a line of the Attacker is a whole round
   if (counts) combat.lines = n + (combat.conquest ? 2 : 1);
 }

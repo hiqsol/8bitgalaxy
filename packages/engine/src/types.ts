@@ -326,6 +326,8 @@ export interface LogEntry {
   text: string;
   /** the other lines: [[Participants]], [[Deplete]], `Outcome` */
   lines?: string[];
+  /** the [[Class]] of the play, see [[PerformAction]] 1.2: a Create at an Academy is C, at a Shipyard P; an Immediate action the shown End's */
+  klass?: Klass;
   /** the record as the other players see it, when the player knows more: `Draw: 5 Units` */
   seen?: { text: string; lines?: string[] };
 }
