@@ -778,7 +778,7 @@ function stateRows(c: DeckCard): [string, string, Record<string, Cell>][] {
     ['Level · Class', 'it provides', { ...both(lc, 'Level 4'), hidden: no('once revealed', 'Hidden 3.8, 4'), damaged: no('none: not Active', 'ActiveFor 2.1'), home: v(`${lc(S)} or ${lc(W)}: one, of the player's choice`, 'Level 4') }],
     ['Abilities', 'Primary · Secondary', { ...both(abilities, 'End 6'), hidden: no('none until revealed', 'Hidden 4.1'), damaged: no('none: no Participant', 'Damaged 6'), home: unit ? v('those of the End selected', 'End 6') : no('—') }],
     ['Range', '', { ...both((e) => derived.Range(c, e), 'Card'), hidden: unit ? v('1', 'Hidden 3.2') : no("0: doesn't move", 'Hidden 3.3'), damaged: no('none: moves only as Cargo', 'Damaged 8'), home: no('—') }],
-    ['Capacity', '', { ...both((e) => derived.Capacity(c, e), 'Card'), hidden: unit ? v('1, no Class: carries nothing alone', 'Hidden 3.2') : no('—'), damaged: no('none', 'Damaged 6'), home: no('—') }],
+    ['Capacity', '', { ...both((e) => derived.Capacity(c, e), 'Card'), hidden: unit ? v('1, no Class: alone carries no Cargo a Class handles', 'Hidden 3.2') : no('—'), damaged: no('none', 'Damaged 6'), home: no('—') }],
     ['Size', 'as Cargo', { ...both((e) => derived.Size(c, e), 'Card'), hidden: no('unknown: never Cargo', 'Hidden 3.4'), damaged: v(`${derived.Size(c, W)}: its Weak End's`, 'Damaged 8, Size 3'), home: no('—') }],
     ['Defense', '', {
       ...both((e) => defense(e, 'field'), 'Defense 3'), hidden: no('as face up, revealed in Combat', 'Hidden 4.1'), damaged: no('none: 1 Military power destroys it', 'Damaged 7'),

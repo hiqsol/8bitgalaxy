@@ -15,7 +15,7 @@ export const ACTION_KINDS: Record<ActionKind, string> = {
 
 /** How to draft each action, shown in the action panel */
 export const ACTION_HINTS: Record<ActionKind, string> = {
-  move: 'Pick the destination Star, select the Actors in the source that move, optionally cargo: a Tool is only cargo, it needs a Ship that carries it; a Colony goes into or out of the World slot as cargo with Range 1, click the World slot to put it there. Requires Range only.',
+  move: 'Pick the destination Star, select the Actors in the source that move, optionally cargo: a Tool is only cargo, any Ship carries it, as it carries Goods of the source to another Star; a Colony goes into or out of the World slot as cargo with Range 1, click the World slot to put it there. Requires Range only.',
   attack: 'Pick the target Star, select attacking cards: at least one Military Actor. Then the defender answers.',
   explore: 'Pick a hidden tile (or a rival hidden card). Needs a participant with Explore and its Cost in M or S power.',
   research: 'Click a Laboratory pile; the destination is the Star with your hub for the card. Costs the card Cost in S power.',

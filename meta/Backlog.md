@@ -243,7 +243,8 @@ clear; the full text is in git. RG, PR and F numbers are of
 [[FirstDuelPlaytest]].
 
 - [ ] **S:56. Class handles only Structures as cargo**, any [[Ship]]
-  carries the rest. Recommended.
+  carries the rest: done for [[Tool]]s and [[Goods]], [[Hero]]es
+  remain. Recommended.
 - [ ] **S:57. One weight, one price**: [[Size]] is the current
   [[Level]], or each [[End]] prints its [[Price]]; negative
   [[ExtraPrice]] goes.

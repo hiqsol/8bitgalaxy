@@ -7,8 +7,9 @@ scope: core
    table below, `L` is the current [[Level]], `X` the [[ExtraPrice]]
 2. A **Card** with [[Range]] 0 doesn't [[Move]] on its own, with
    [[Capacity]] 0 it carries no [[Cargo]]
-3. A [[Ship]] carries [[Cargo]] when its [[Class]] handles the
-   **Card**, see [[Class#5]]
+3. The **Cargo of** column tells which [[Ship]] carries the **Card**
+   as [[Cargo]]: by [[Class]], when its [[Class]] handles the
+   **Card**, see [[Class#5]], or any
 4. Every **Card** has a [[Class]] and a [[Level]]: a [[Deck]]
    **Card**, a [[World]] and a [[Galaxy]] **Card** too
 
@@ -16,7 +17,7 @@ scope: core
 |---|---|---|---|---|---|---|
 | [[Ship]] | [[Actor]] | [[Industrial]] | L | L + X | L | - |
 | [[Hero]] | [[Actor]] | [[Social]] | L | L | L | a [[Ship]] by [[Class]] |
-| [[Tool]] | [[Unit]] | [[Industrial]] | 0 | L + X | 0 | a [[Ship]] by [[Class]] |
+| [[Tool]] | [[Unit]] | [[Industrial]] | 0 | L + X | 0 | any [[Ship]] |
 | [[Colony]] | [[Structure]] | [[Social]] | 0 | L + X | L | a [[Ship]] by [[Class]] |
 | [[Base]] | [[Structure]] | [[Industrial]] | 0 | L + X | L | a [[Ship]] by [[Class]] |
 | [[Hyperstructure]] | [[Structure]] | [[Social]], [[Industrial]] | 0 | L + X | L | never |

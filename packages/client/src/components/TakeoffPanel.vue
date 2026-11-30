@@ -17,7 +17,7 @@ const boost = computed(() => t.value.boost.reduce((n, x) => n + x.n, 0));
     <h2 :title="cardTitle(game.view!.cards[t.card])">Take off {{ cardName(game.view!.cards[t.card]) }}</h2>
     <p v-if="t.star">to Star {{ t.star }}, Unit Slot {{ t.slot + 1 }}</p>
     <p v-if="t.cargo">with Cargo {{ cardName(game.view!.cards[t.cargo]) }}</p>
-    <p v-else class="muted">click a Tool in Hand to take it as Cargo of a P or S Ship</p>
+    <p v-else class="muted">click a Tool in Hand to take it as Cargo of a Ship</p>
     <div class="boost" :data-boost="t.card" title="drag Energy here or onto the card: it is carried into Goods of the Star; Capacity boosts 2 Energy for 1 Goods">
       <span v-for="x in tokensOn(t.card)" :key="x.goods ?? 'e'" class="bpile" title="click to take a cube back" @click.stop="takeCube(t.card)">
         <CubePile :n="x.n" :tint="tintOf(x.goods ?? ENERGY)" letter="l" />

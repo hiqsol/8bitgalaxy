@@ -197,6 +197,8 @@ export interface ActionDecl {
   participants: Participant[];
   /** move: cards carried as cargo */
   cargo?: string[];
+  /** move: Goods carried from the Source to the Destination, see [[Goods]] 3 */
+  goods?: number;
   /** move, create: destination slot per card, else the first free */
   slots?: Record<string, number>;
   /** move: the Cargo Colony that goes into the destination's empty [[World slot]], see [[Move]] */

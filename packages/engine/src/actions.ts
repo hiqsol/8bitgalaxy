@@ -368,11 +368,22 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     size += sizeOf(c);
     check(ships.some((s) => carries(card(state, s.card), s.klass, c)), `no Ship in the group carries ${publicName(state, uid)}`);
   }
+  // any Ship carries Goods of an own Star to another, a token weighs 1, see [[Goods]] 3
+  const goods = decl.goods ?? 0;
+  if (goods) {
+    check(Number.isInteger(goods) && goods > 0, 'carry a whole number of Goods');
+    check(decl.source !== decl.destination, 'Goods are carried to another Star');
+    check(ships.length > 0, 'only a Ship carries Goods: select one in the source');
+    check(controller(state, decl.source) === player, `S${decl.source} is not yours: its Goods don't go`);
+    const left = goodsAt(state, decl.source) - (pool.spend.goods[decl.source] ?? 0);
+    check(goods <= left, `not enough Goods at S${decl.source} to carry: ${goods} of ${left}`);
+    size += goods;
+  }
   // the movers and the supporters carry, a Capacity boost adds to their own, see [[Boost]] 2.3
   const carriers = [...movers, ...pool.contributions.filter((c) => c.mode === 'support')];
   const loose = pool.contributions.find((c) => c.boost?.to === 'capacity' && !carriers.includes(c));
   check(!loose, `only a moving card or a supporter adds Capacity: ${loose && publicName(state, loose.card)} doesn't`);
-  check(cargo.length || !pool.contributions.some((c) => c.boost?.to === 'capacity'), 'a Capacity boost needs Cargo');
+  check(cargo.length || goods || !pool.contributions.some((c) => c.boost?.to === 'capacity'), 'a Capacity boost needs Cargo');
   const capacity = carriers.reduce((n, c) => n + c.capacity + (c.boost?.to === 'capacity' ? tokensOf(c.boost.tokens) : 0), 0);
   check(size <= capacity, `cargo Size ${size} is over the group Capacity ${capacity}`);
   // a Colony enters or leaves the World slot as Cargo of a Move with Range 1, in its own Star too, see [[Move]]
@@ -409,7 +420,16 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     place(state, uid, { zone: 'slot', star: dest.id, row, index });
   }
   const to = two(player, (sees) => groupNote(state, dest.id, travellers, player, sees));
-  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to), req };
+  // the Goods arrive once the Cargo is in, its Structures add to the Star Capacity: `, 2g@S00 -> S01`
+  if (goods) {
+    const room = starCapacity(state, dest.id) - goodsAt(state, dest.id) + (pool.spend.goods[dest.id] ?? 0);
+    check(goods <= room, `S${dest.id} has room for ${Math.max(0, room)} Goods, not ${goods}: its Star Capacity`);
+    state.stars[decl.source].goods = goodsAt(state, decl.source) - goods;
+    if (!state.stars[decl.source].goods) delete state.stars[decl.source].goods;
+    dest.goods = goodsAt(state, dest.id) + goods;
+  }
+  const carried = goods ? lit(`, ${goods}g@S${decl.source} -> S${dest.id}`) : '';
+  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, carried), req };
 }
 
 // --- Explore

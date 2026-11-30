@@ -174,7 +174,7 @@ describe('turn', () => {
     expect(s.log.at(-1)).toEqual({ turn: 1, play: 1, player: 'p1', text: 'Takeoff: S1s/2m -> S21u1' });
   });
 
-  it('a Tool takes off only as Cargo of a Ship whose Class handles it', () => {
+  it('a Tool takes off only as Cargo of a Ship, of any Class', () => {
     let s = game();
     clearHands(s);
     const tool = toHand(s, 'p1', 'Tool 1M');
@@ -183,8 +183,9 @@ describe('turn', () => {
     const hero = toHand(s, 'p1', 'Hero 2P');
     expect(err(s, 'p1', { type: 'takeoff', card: tool, star: '21', end: 'strong' })).toMatch(/only as Cargo of a Ship/);
     const cargo = { card: tool, end: 'strong' as const };
-    expect(err(s, 'p1', { type: 'takeoff', card: warship, star: '21', end: 'strong', cargo })).toMatch(/M Ship doesn't carry a Tool/);
     expect(err(s, 'p1', { type: 'takeoff', card: hero, star: '21', end: 'strong', cargo })).toMatch(/only a Ship/);
+    // a warship carries a Tool as well as a freighter, see [[Tool]] 4
+    expect(apply(s, 'p1', { type: 'takeoff', card: warship, star: '21', end: 'strong', cargo }).ok).toBe(true);
     s = ok(s, 'p1', { type: 'takeoff', card: freighter, star: '21', end: 'strong', cargo });
     // the Tool goes first: after the Ship it would overlap it
     expect(locate(s, freighter)).toMatchObject({ zone: 'slot', star: '21', row: 'units', index: 1 });
@@ -349,6 +350,47 @@ describe('Move', () => {
     expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '12', row: 'units' });
     expect(at(tool)).toBeLessThan(at(freighter));
     expect(isOverlapped(s, freighter)).toBe(false);
+  });
+
+  it('any Ship carries a Tool in a Move, a Hidden one too', () => {
+    const s = duel();
+    open(s);
+    const tool = toSlot(s, 'p1', 'Tool 1S', '21');
+    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [tool] }));
+    // a Hidden Ship moves with Range 1, a Hand card adds the rest, see [[Hidden]] 3.2
+    s.cards[warship].face = 'hidden';
+    const tug = toHand(s, 'p1', 'Ship 1M');
+    const tugged = [{ card: warship }, { card: tug, end: 'strong' as const, use: 'range' as const }];
+    ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: tugged, cargo: [tool] }));
+  });
+
+  it('any Ship carries the Goods of an own Star to another, within the Capacity and the Star Capacity', () => {
+    let s = duel();
+    open(s);
+    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const starter = toHand(s, 'p1', 'Ship 1C');
+    const move = (goods: number, more: Partial<ActionDecl> = {}) => action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], goods, ...more });
+    s.stars['21'].goods = 3;
+    expect(err(s, 'p1', move(1))).toMatch(/S12 has room for 0 Goods, not 1/);
+    toSlot(s, 'p1', 'Base 2P', '12');
+    expect(err(s, 'p1', move(3))).toMatch(/cargo Size 3 is over the group Capacity 2/);
+    expect(err(s, 'p1', move(2, { destination: '21' }))).toMatch(/Goods are carried to another Star/);
+    expect(err(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', goods: 1 }))).toMatch(/select the cards that move/);
+    s.stars['21'].goods = 1;
+    expect(err(s, 'p1', move(2))).toMatch(/not enough Goods at S21 to carry: 2 of 1/);
+    s.stars['21'].goods = 3;
+    // a Capacity boost by a Goods of the Source carries one more, the rest arrive
+    const boosted = move(2, { participants: [{ card: warship, boost: goods(1, '21', 'capacity') }] });
+    expect(err(s, 'p1', move(3, { participants: [{ card: warship, boost: goods(1, '21', 'capacity') }] }))).toMatch(/not enough Goods at S21 to carry: 3 of 2/);
+    const plain = ok(s, 'p1', move(2));
+    expect([plain.stars['21'].goods, plain.stars['12'].goods]).toEqual([1, 2]);
+    expect(plain.log.at(-1)!.text).toBe('Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> S12 << 2r2l');
+    s = ok(s, 'p1', boosted);
+    expect(s.stars['21'].goods).toBeUndefined();
+    expect(s.stars['12'].goods).toBe(2);
+    expect(s.log.at(-1)!.text).toMatch(/, 2g@S21 -> S12 << /);
   });
 
   it('moves a group within Range with cargo carried by the right Ship', () => {

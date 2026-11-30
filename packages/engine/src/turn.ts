@@ -14,7 +14,7 @@ import {
   starTechs,
 } from './board';
 import { addTokens, boostNote, checkTokens, goodsAt, noSpend, spendTokens, starCapacity, tokensOf } from './boost';
-import { allCardDefs, capacityOf, cardDef, carries, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
+import { allCardDefs, capacityOf, cardDef, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
 import { check } from './errors';
 import { bareNote, cardName, markOf, noteAt, placeNote } from './notation';
 import { cat, joinTwo, lit, record, two } from './record';
@@ -118,8 +118,8 @@ function takeoffCargo(state: State, player: PlayerId, ship: string, star: string
   check(state.homes[player].hand.includes(cargo.card), 'the Cargo comes from your Hand');
   const t = card(state, cargo.card);
   check(isTool(t), 'only a Tool takes off as Cargo');
+  // any Ship carries a Tool, its Class doesn't matter, see [[Tool]] 4
   check(typeOf(s) === 'Ship', 'only a Ship takes off with Cargo');
-  check(carries(s, endOf(s).klass, t), `${s.face === 'hidden' ? 'a Hidden Ship' : `a ${endOf(s).klass} Ship`} doesn't carry a Tool`);
   t.end = cargo.end;
   const index = freeSlot(state.stars[star], 'units', cargo.slot);
   check(index >= 0, `no free Unit Slot at ${star} for the Tool`);

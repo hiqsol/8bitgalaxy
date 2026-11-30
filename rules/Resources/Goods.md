@@ -8,8 +8,12 @@ tags: [topic/economy]
 1. **Goods** is stockable [[Resource]]
 2. **Goods** is a [[Token]] in a [[Star]], the same [[Token]] in
    [[Hand]] is [[Energy]], see [[Component]]
-3. Carried as [[Cargo]] of a [[Move]] by any [[Ship]], a [[Token]]
-   weighs 1
+3. Carried as [[Cargo]] of a [[Move]] by any [[Ship]], a [[Hidden]]
+   one too, a [[Token]] weighs 1:
+	1. From the [[Source]], a [[Star]] [[ControlledBy]] own
+	   [[Faction]], to another [[Star]], the [[Destination]]
+	2. Up to the **Star Capacity** of the [[Destination]], with the
+	   [[Structure]]s carried there
 4. Can be used to [[Boost]] an [[Action]] or a [[Takeoff]]
 5. Spent only from its [[Star]]:
 	1. In an [[Action]] starting or finishing there: at its

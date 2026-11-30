@@ -64,8 +64,9 @@ export const HANDLES: Record<CardType, Klass[]> = {
   Tool: ['P', 'S'],
 };
 
-/** [[Move]] 5: a Ship carries the cargo its Class handles, a Hidden Ship has no known Class */
+/** [[Move]] 5: a Ship carries the cargo its Class handles, a Hidden Ship has no known Class; any Ship carries a Tool, see [[Tool]] 4 */
 export function carries(ship: Card, klass: Klass, cargo: Card): boolean {
+  if (isTool(cargo)) return true;
   if (ship.face === 'hidden') return false;
   return HANDLES[typeOf(cargo)].includes(klass);
 }

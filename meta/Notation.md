@@ -224,6 +224,13 @@ place it goes to, see [[Star]] 4:
     S1c@Hand:1c + S4s@S12u1:4r4l2s = 4r4l1c2s; S1c->Discard
 ```
 
+[[Move]] [[Goods]] as [[Cargo]]: the [[Goods]] of the [[Source]] go
+to the [[Destination]], see [[Goods#3]]:
+```text
+2.3 A Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> S12 << 2r2l
+    S1c@Hand:1c + S2m@S21u1:Retreat+2r1m = 2r1m1c; S1c->Discard
+```
+
 [[Explore]] [[Space]]:
 ```text
 3.1 A Explore with Survey: S00o3 => Space+2r << 2r3s

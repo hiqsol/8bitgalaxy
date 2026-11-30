@@ -444,6 +444,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
         else if (slot !== undefined) map[u] = slot;
       });
       if (Object.keys(map).length) decl.slots = map;
+      // then the Goods carried: `, 2g@S00 -> S01`, see [[Goods]] 3
+      for (const c of cs.slice(1)) {
+        const what = c.lists[0][0];
+        const m = what?.t === 'amount' ? /^(\d+)g(@|$)/.exec(what.text) : null;
+        if (m) decl.goods = Number(m[1]);
+      }
     }
     // `-> S01[A1,A3]`: the Ancients defend, a conquest, see [[Wild]] 3
     const ancient = (t: Term) => t.t === 'card' && /^A(\d+|\?)$/.test(t.name);
