@@ -192,7 +192,7 @@ in the [[Backlog]], to be answered in [[Guidance]].
 |---|---|---|---|
 | Overlap direction | RG4-2, RG5-4, RG6-2 | [[Slot]] k is overlapped while [[Slot]] k-1 holds a [[Card]], s1 never | I:97 |
 | [[Asteroids]] ExtraPrice by [[Length]] | RG4-3, RG5-2, RG6-1 | three different splits of "1 on 7, 2 on 6" | I:98 |
-| Setup: piles, starting [[Slot]]s, [[Energy]] | RG4-1, RG5-3, RG5-5, RG6-3, RG6-4 | each player orders its open piles and picks the [[Slot]]s; [[Energy]] 0 | I:99 |
+| [[Setup]]: piles, starting [[Slot]]s, [[Energy]] | RG4-1, RG5-3, RG5-5, RG6-3, RG6-4 | each player orders its open piles and picks the [[Slot]]s; [[Energy]] 0 | I:99 |
 | Starting [[Ship]]s' [[Weak]] [[End]]s | RG5-1 | the [[Deck]] text over the list; resolved, the list rules | – |
 | [[Explore]] [[Range]] to a bordering [[Hidden]] [[Space]] | RG4-7, RG6-6 | read two ways: no [[Range]]; the laid [[Tile]]'s [[Length]] | I:101 |
 | [[Class]] of the [[Starter]] | RG4-6, RG5-10 | any [[Actor]] starts any [[Action]], only [[Manage]] and Receive take its [[Class]] | I:102 |
