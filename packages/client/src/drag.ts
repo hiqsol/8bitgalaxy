@@ -377,9 +377,10 @@ function fieldIntents(uid: string, t: Target): Intent[] {
   const star = t.star;
   if (!star) return [];
   if (star !== from) return [moveTo(uid, star, t.slot && freeSlot(t) && t.slot.row === rowOf(uid) ? t.slot.index : undefined)];
-  // within its Star: to a free Slot of its row, see [[Manage]]
+  // within its Star: to a free Slot of its row, an Actor by a Move, a Structure by a Manage Shift, see [[Move]] 2.1, [[Manage]] 2.2
   if (!t.slot || !freeSlot(t) || t.slot.row !== rowOf(uid)) return [];
   const slot = t.slot.index;
+  if (isActor(c)) return [moveTo(uid, star, slot)];
   return [intent('manage', () => {
     const x = draftOf('manage');
     x.manage!.push({ op: 'shift', card: uid, slot });
