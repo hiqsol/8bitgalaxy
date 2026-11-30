@@ -16,6 +16,8 @@ export const game = reactive({
   error: '',
   /** hot-seat: the screen is covered until the next player is ready */
   cover: false,
+  /** hot-seat: the cover came from a move on this screen, Cancel takes it back */
+  cancelable: false,
   /** hot-seat: no secrets, both Hands and Hidden cards are open */
   openHands: false,
   roomId: '',
@@ -23,6 +25,8 @@ export const game = reactive({
 });
 
 let local: State | null = null;
+/** hot-seat: the state before the move that passed the screen, for Cancel */
+let beforeCover: State | null = null;
 let online: Online | null = null;
 
 function refresh(): void {
@@ -52,6 +56,8 @@ function openLocal(openHands: boolean): void {
   game.openHands = openHands;
   game.seat = actingPlayer(local!);
   game.cover = !openHands;
+  game.cancelable = false;
+  beforeCover = null;
   game.error = '';
   refresh();
   save();
@@ -105,13 +111,35 @@ export async function send(move: Move): Promise<string | null> {
     return res.error;
   }
   game.error = '';
+  const before = local;
   local = res.state;
   const next = actingPlayer(local);
-  if (next !== game.seat && !game.openHands && !local.winner) game.cover = true;
+  if (next !== game.seat && !game.openHands && !local.winner) {
+    game.cover = true;
+    game.cancelable = true;
+    beforeCover = before;
+  }
   game.seat = next;
   refresh();
   save();
   return null;
+}
+
+/** Passes the hot-seat cover to the next player */
+export function passCover(): void {
+  game.cover = false;
+  game.cancelable = false;
+  beforeCover = null;
+}
+
+/** Hot-seat: takes back the move that passed the screen, say a Ctrl-Enter by accident, back to its player */
+export function cancelCover(): void {
+  if (!game.cover || !beforeCover) return;
+  local = beforeCover;
+  game.seat = actingPlayer(local);
+  passCover();
+  refresh();
+  save();
 }
 
 export async function startOnline(name: string, roomId?: string, rejoin = false): Promise<void> {

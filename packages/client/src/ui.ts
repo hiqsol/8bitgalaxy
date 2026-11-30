@@ -33,7 +33,7 @@ import { ACTION_KINDS } from './components/actions';
 import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes';
 import { cardName } from './format';
 import { PP } from './look';
-import { game, send } from './session';
+import { cancelCover, game, passCover, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
 export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift';
@@ -711,7 +711,7 @@ function escape(): boolean {
 /** The keys, as the ? list shows them */
 export const KEYS: [string, string][] = [
   ['Enter', 'perform the action, Takeoff or discard; pass the hot-seat cover'],
-  ['Esc', 'put back a cube a pile click took; cancel the action, Takeoff or Table mode; clear the selection'],
+  ['Esc', 'take back the move that passed the hot-seat cover; put back a cube a pile click took; cancel the action, Takeoff or Table mode; clear the selection'],
   ['1-9', 'run the action of the selection menu by its number'],
   // only the pixel perfect look shows a Hand card turned
   ...(PP ? [['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'] as [string, string]] : []),
@@ -727,11 +727,12 @@ export const KEYS: [string, string][] = [
   ['?', 'show or hide this list'],
 ];
 
-/** Runs the key, true when it did something; nothing but passing works under the hot-seat cover */
+/** Runs the key, true when it did something; nothing but passing or Cancel works under the hot-seat cover */
 function runKey(e: KeyboardEvent, v: View): boolean {
   if (game.cover) {
+    if (e.key === 'Escape' && game.cancelable) return (cancelCover(), true);
     if (e.key !== 'Enter' && e.key !== ' ') return false;
-    game.cover = false;
+    passCover();
     return true;
   }
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
