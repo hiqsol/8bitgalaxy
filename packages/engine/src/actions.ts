@@ -29,9 +29,9 @@ import { distance, distances, isRevealed, neighbours, type RouteRules } from './
 import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, tileNote, tileSpec } from './notation';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
-import { GALAXY } from './scenario';
+import { CACHE_GOODS, GALAXY } from './scenario';
 import { show, showFor } from './tech';
-import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Resource, State, SupportUse } from './types';
+import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Resource, Space, State, SupportUse } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -114,7 +114,7 @@ export function prepareAction(state: State, player: PlayerId, decl: ActionDecl):
 }
 
 /** Goods pay at the Source or the Destination, the Attacker's at its Source, see [[Goods]] 5 */
-export const payingStars = (decl: ActionDecl): string[] => (decl.kind === 'attack' ? [decl.source] : [...new Set([decl.source, decl.destination])]);
+export const payingStars = (decl: ActionDecl): string[] => (decl.kind === 'attack' ? [decl.source] : [...new Set([decl.source, decl.destination, ...(decl.to ? [decl.to] : [])])]);
 
 /**
  * The Power the drafted Action costs, for the action panel: its resolver runs on a copy with no
@@ -301,8 +301,9 @@ export function deplete(state: State, uid: string): void {
   delete c.known;
 }
 
-export function routeRules(state: State, player: PlayerId, pool: Pool, pinning: boolean): RouteRules {
-  const rules: RouteRules = { navigation: hasTech(pool, 'Navigation') };
+/** The rules of the Action's routes: Navigation, Pinning; a route of moving Cards can't pass a [[Black hole]] */
+export function routeRules(state: State, player: PlayerId, pool: Pool, pinning: boolean, moving = pinning): RouteRules {
+  const rules: RouteRules = { navigation: hasTech(pool, 'Navigation'), moving };
   // Hidden cards neither pin nor get pinned, see [[Pinning]] 3
   const movers = pool.contributions.filter((c) => c.from !== 'hand' && c.mode === 'direct');
   if (pinning && movers.some((c) => !c.hidden)) rules.pins = pinsFor(state, player);
@@ -398,7 +399,18 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     const range = pool.contributions.filter((c) => (c.from === 'hand' ? c.group : c.from) === decl.source).reduce((n, c) => n + c.range + (c.boost?.to === 'range' ? tokensOf(c.boost.tokens) : 0), 0);
     check(range >= 1, `the World slot is entered or left with Range 1, the movers give ${range}`);
   }
-  const req = worldMove && decl.source === decl.destination ? `1r${size ? `${size}l` : ''}` : withRange(state, pool, decl, rules, size ? `${size}l` : '');
+  // the moving Group's route passes a Quasar, the Goods carried turn into Energy there, see [[Quasar]]
+  let via = 0;
+  if (decl.quasar) {
+    const q = state.spaces[decl.quasar];
+    check(q?.revealed && q.type === 'quasar', `${tileNote(decl.quasar)} is no revealed Quasar`);
+    check(goods > 0, 'a Quasar turns the Goods carried into Energy: carry some');
+    const g = pool.groups.find((x) => x.star === decl.source);
+    via = distance(state, decl.source, q.id, rules) + distance(state, q.id, decl.destination, rules);
+    check(via <= (g?.range ?? 0), `the group at ${decl.source} can't pass ${tileNote(q.id)} on its way to ${decl.destination}: distance ${fmt(via)}, Range ${g?.range ?? 0}`);
+  }
+  const viaReq = via > rangeNeeded(state, pool, decl.destination, rules) ? `${via}r${size}l` : undefined;
+  const req = worldMove && decl.source === decl.destination ? `1r${size ? `${size}l` : ''}` : (viaReq ?? withRange(state, pool, decl, rules, size ? `${size}l` : ''));
 
   const travellers = [...movers.map((m) => m.card), ...cargo];
   const from = two(player, (sees) => groupNote(state, decl.source, travellers, player, sees));
@@ -420,6 +432,13 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     place(state, uid, { zone: 'slot', star: dest.id, row, index });
   }
   const to = two(player, (sees) => groupNote(state, dest.id, travellers, player, sees));
+  if (decl.quasar) {
+    // `, 2g@S21 -> S21o3 => 2e`: the Goods leave the Source and come to Hand as Energy
+    state.stars[decl.source].goods = goodsAt(state, decl.source) - goods;
+    if (!state.stars[decl.source].goods) delete state.stars[decl.source].goods;
+    const sold = lit(`, ${goods}g@S${decl.source} -> ${tileNote(decl.quasar)} => ${goods}e`);
+    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, sold), req, energy: goods };
+  }
   // the Goods arrive once the Cargo is in, its Structures add to the Star Capacity: `, 2g@S00 -> S01`
   if (goods) {
     const room = starCapacity(state, dest.id) - goodsAt(state, dest.id) + (pool.spend.goods[dest.id] ?? 0);
@@ -471,8 +490,15 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = `${range ? `${range}r` : ''}${cost}${k.toLowerCase()}`;
 
   if (t.kind === 'tile') {
-    state.spaces[t.id].revealed = true;
-    return { keep: new Set(), outcome: lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`), req };
+    const space = state.spaces[t.id];
+    space.revealed = true;
+    const laid = lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`);
+    if (space.type !== 'cache') return { keep: new Set(), outcome: laid, req };
+    // a Cache gives its explorer Goods at the Source, then it is a plain Space, see [[Cache]]
+    space.type = 'normal';
+    const gain = Math.min(CACHE_GOODS, goodsRoom(state, decl.source));
+    if (gain) state.stars[decl.source].goods = goodsAt(state, decl.source) + gain;
+    return { keep: new Set(), outcome: cat(laid, `, +${gain}g@S${decl.source}`), req };
   }
   const c = card(state, t.card);
   const hidden = two(player, (sees) => noteAt(state, t.card, player, sees));
@@ -731,8 +757,19 @@ export function deposits(state: State, player: PlayerId, starId: string, resourc
 
 export const energyDeposits = (state: State, player: PlayerId, starId: string) => deposits(state, player, starId, 'energy');
 
+/** A revealed Space Deposit of no Faction: a [[Belt]] or a [[Nebula]] */
+export function spaceDeposit(state: State, id: string): Space['deposit'] {
+  const space = state.spaces[id];
+  return space?.revealed ? space.deposit : undefined;
+}
+
+/** The Star a trip through a Space Deposit ends at: the one picked, the Source by default, see [[Belt]] 3 */
+export const tripEnd = (decl: ActionDecl): string => decl.to ?? decl.source;
+
 /** The Resource an Extract takes: the one it names, else Energy when the Destination has its Deposit, else Goods */
 export function extractResource(state: State, player: PlayerId, decl: ActionDecl): Resource {
+  const space = spaceDeposit(state, decl.destination);
+  if (space) return space.resource;
   if (decl.resource) return decl.resource;
   return deposits(state, player, decl.destination, 'energy').length || !deposits(state, player, decl.destination, 'goods').length ? 'energy' : 'goods';
 }
@@ -746,17 +783,19 @@ export const goodsRoom = (state: State, star: string): number => (state.stars[st
  */
 export function extractGain(state: State, player: PlayerId, decl: ActionDecl, power: number) {
   const resource = extractResource(state, player, decl);
-  const from = deposits(state, player, decl.destination, resource);
+  const space = spaceDeposit(state, decl.destination);
+  const from = space ? [{ uid: decl.destination, n: space.n }] : deposits(state, player, decl.destination, resource);
   const total = from.reduce((n, d) => n + d.n, 0);
-  const room = resource === 'goods' ? goodsRoom(state, decl.source) : Infinity;
+  // the Goods of a Space Deposit go to the Star the trip ends at, see [[Belt]] 3.2
+  const room = resource === 'goods' ? goodsRoom(state, space ? tripEnd(decl) : decl.source) : Infinity;
   return { resource, deposits: from, total, room, gain: Math.min(power, total, room) };
 }
 
 /** [[Extract]]: Power converts into Energy to Hand or Goods to the Source one to one, up to the Deposits at the Destination */
 function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   check(hasTech(pool, 'Extract'), 'Extract needs a participant with Extract');
-  // ASSUMPTION: no Space holds [[Asteroids]] yet, so only the Field cards of a Star are Deposits
-  check(state.stars[decl.destination], 'Extract from a Star: no Space holds Asteroids yet');
+  if (state.spaces[decl.destination]) return resolveSpaceExtract(state, player, decl, pool);
+  check(!decl.to, 'only an Extract from a Space is a trip to a Star');
   const klass = pool.klass!;
   requirePower(pool, klass, 1, 'Extract');
   const x = extractGain(state, player, decl, pool.power[klass]);
@@ -771,6 +810,37 @@ function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: 
   // Goods go to the Source, see [[Extract]] 4.3
   state.stars[decl.source].goods = goodsAt(state, decl.source) + x.gain;
   return { keep: new Set(), outcome: lit(`+${x.gain}g@S${decl.source} from ${from}`), req };
+}
+
+/**
+ * [[Extract]] from a [[Belt]] or a [[Nebula]]: a trip from each Group's Star through the Space on to a Star,
+ * the Source by default; Goods go to that Star, Energy to Hand, see [[Belt]] 3, [[Nebula]] 4
+ */
+function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  const space = state.spaces[decl.destination];
+  const deposit = spaceDeposit(state, space.id);
+  check(deposit, `${tileNote(space.id)} is no Deposit: only a revealed Belt or Nebula`);
+  const end = tripEnd(decl);
+  check(deposit!.resource === 'goods' || end === decl.source, 'the trip from a Nebula goes back to the Source');
+  check(state.stars[end] && controller(state, end) === player, 'the trip ends at a Star you control');
+  const klass = pool.klass!;
+  requirePower(pool, klass, 1, 'Extract');
+  const x = extractGain(state, player, decl, pool.power[klass]);
+  check(x.room > 0, `no room for Goods at ${end}: its Star Capacity is ${starCapacity(state, end)}`);
+  // the trip moves: no Black hole on the way, a Nebula only with Navigation
+  const rules = routeRules(state, player, pool, false, true);
+  const groups = pool.groups.length ? pool.groups : [{ star: decl.source, range: 0, cards: [] }];
+  let range = 0;
+  for (const g of groups) {
+    const d = distance(state, g.star, space.id, rules) + distance(state, space.id, end, rules);
+    check(d <= g.range, `the group at ${g.star} can't go to ${tileNote(space.id)} and on to ${end}: distance ${fmt(d)}, Range ${g.range}`);
+    range = Math.max(range, d);
+  }
+  const req = `${range ? `${range}r` : ''}${x.gain}${klass.toLowerCase()}`;
+  const from = tileNote(space.id);
+  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}`), req, energy: x.gain };
+  state.stars[end].goods = goodsAt(state, end) + x.gain;
+  return { keep: new Set(), outcome: lit(`+${x.gain}g@S${end} from ${from}`), req };
 }
 
 // --- Recycle

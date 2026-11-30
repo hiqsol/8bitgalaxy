@@ -1,5 +1,5 @@
 // [[Field]] geometry: Stars, Space tiles, routes and [[Distance]].
-import type { PlayerId, State } from './types';
+import type { PlayerId, Space, State } from './types';
 
 /** Side of a Star: o'clock bearings on it and the shared bearings of the neighbour */
 const SIDES = [
@@ -73,6 +73,8 @@ export function neighbours(state: State, id: string): string[] {
   }
   const space = state.spaces[id];
   const res = new Set<string>();
+  // all laid Hyper passes connect to each other, wherever they lie, see [[HyperPass]]
+  if (space.type === 'hyperpass' && space.revealed) for (const sp of Object.values(state.spaces)) if (sp.type === 'hyperpass' && sp.revealed && sp.id !== id) res.add(sp.id);
   for (const side of space.sides) {
     res.add(side.star);
     for (const b of [side.bearing - 1, side.bearing + 1]) {
@@ -96,22 +98,30 @@ export function isRevealed(state: State, id: string): boolean {
   return !!state.stars[id] || state.spaces[id].revealed;
 }
 
-/** Length of a tile: Star 1, Space its length */
+/** Length of a tile: Star 1, Space its length, a [[Black hole]] none */
 const tileLength = (state: State, id: string) => (state.stars[id] ? 1 : state.spaces[id].length);
 
 export interface RouteRules {
-  /** [[Navigation]]: may pass [[Void]] */
+  /** [[Navigation]]: may pass [[Void]], pass or enter a [[Nebula]] */
   navigation?: boolean;
+  /** the route moves Cards: it can't pass a [[Black hole]] */
+  moving?: boolean;
   /** [[Pinning]] applies: the moving player, Stars with rival Military Actors stop the route */
   pinnedFor?: PlayerId;
   /** Star tiles a route can't pass, it can only end there */
   pins?: Set<string>;
 }
 
+/** A route can't pass or enter the Space: a [[Void]] or a [[Nebula]] without Navigation, a [[Black hole]] when it moves Cards */
+export function blocks(space: Space, rules: RouteRules): boolean {
+  if ((space.type === 'void' || space.type === 'nebula') && !rules.navigation) return true;
+  return space.type === 'blackhole' && !!rules.moving;
+}
+
 /**
  * [[Distance]] of the shortest route from one tile to every reachable one:
  * the sum of lengths of all its tiles but the first. A route can't pass a
- * hidden Space, nor a [[Void]] without Navigation.
+ * hidden Space, nor a Space that [[blocks]] it.
  */
 export function distances(state: State, from: string, rules: RouteRules = {}): Map<string, number> {
   const dist = new Map<string, number>([[from, 0]]);
@@ -124,7 +134,7 @@ export function distances(state: State, from: string, rules: RouteRules = {}): M
     for (const next of neighbours(state, id)) {
       if (!isRevealed(state, next)) continue;
       const space = state.spaces[next];
-      if (space?.type === 'void' && !rules.navigation) continue;
+      if (space && blocks(space, rules)) continue;
       const nd = d + tileLength(state, next);
       if (nd < (dist.get(next) ?? Infinity)) {
         dist.set(next, nd);

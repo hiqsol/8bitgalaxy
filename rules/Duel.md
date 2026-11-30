@@ -19,14 +19,8 @@ scope: duel
 	1. The 8 [[Void]]s of [[Length]] 1 around `11`, at 1, 4, 5, 6, 7,
 	   10, 11 and 12 o'clock, are placed as in `game.png`, the other
 	   52 [[Space]]s are [[Hidden]]
-	2. The [[Space bag]] holds 52 [[Tile]]s, halving by [[Type]] and
-	   by [[Length]], see the table below; their [[Type]] pages are
-	   played, `advanced` ones too
-	3. Revealing a [[Hidden]] [[Space]] draws 2 [[Tile]]s from the
-	   [[Space bag]], the last one if only one is left: the player
-	   picks one to lay, its [[Price]] is the [[Cost]] of an
-	   [[Explore]], the other goes back into the bag; a failed
-	   [[Explore]] lays none, both go back
+	2. The [[Space bag]] holds their 52 [[Tile]]s, see [[SpaceBag]];
+	   their [[Type]] pages are played, `advanced` ones too
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
    [[Homeworld]], see [[Setup]]. Other [[Star]]s are [[Wild]]
 8. [[Ancient]] deck: 12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of
@@ -54,15 +48,6 @@ scope: duel
 		    ╲   ╱ ╲   ╱
 		     ╲ ╱   ╲ ╱
 ```
-
-| [[Type]] | [[ExtraPrice]] | [[Tile]]s | [[Length]] 1 | 2 | 3 | 4 | 5 | 6 |
-|------|-----|----|----|----|---|---|---|---|
-| Normal | 1 | 26 | 12 | 7 | 3 | 2 | 2 | - |
-| [[Asteroids]] | 1 on 7, 2 on 6 | 13 | 7 | 3 | 2 | 1 | - | - |
-| [[Void]] | 0 | 7 | 4 | 2 | 1 | - | - | - |
-| [[BlackHole\|Black hole]] | 2 | 4 | 1 | 1 | 1 | - | - | 1 |
-| [[HyperPass\|Hyper pass]] | 4 | 2 | 2 | - | - | - | - | - |
-| All | | 52 | 26 | 13 | 7 | 3 | 2 | 1 |
 
 #### Notes
 

@@ -1,7 +1,7 @@
 ---
 status: polish
 scope: core
-aliases: [InterStellar Space, Length, Space bag]
+aliases: [InterStellar Space, Length]
 tags: [topic/movement]
 ---
 
@@ -23,26 +23,29 @@ tags: [topic/movement]
 4. A **Space** is [[Hidden]] until its [[Tile]] is laid:
 	1. At the beginning of the game only the [[Tile]]s the
 	   [[Scenario]] places lie on the [[Field]]
-	2. The other **Space** [[Tile]]s are in the **Space bag**
+	2. The other **Space** [[Tile]]s are in the [[Space bag]]
 	3. Revealing a [[Hidden]] **Space** lays a [[Tile]] drawn at
 	   random from the **Space bag**, the [[Scenario]] sets how
 5. [[Card]]s can't stop in a **Space**, and a route can't pass a
    [[Hidden]] one, see [[Distance]]
 6. **Space** [[Tile]]s have multiple [[Property|Properties]]:
-	1. [[ExtraPrice]] - printed on the [[Front]], the [[Price]] is
-	   **Length** + [[ExtraPrice]]
+	1. [[Price]] - printed on the [[Front]], at least 1
 	2. **Type**
 	3. **Length** - 1 to 8, the **Space**'s [[Level]], independent of
 	   [[Type]]
-	4. [[Ability]] - given by its [[Type]]
+	4. [[Ability]] - given by its [[Type]], e.g. a [[Deposit]]
 7. [[Type]]s of **Space**:
-	1. Normal
-	2. [[Asteroids]]
-	3. [[BlackHole|Black hole]]
-	4. [[Void]]
-	5. [[Supernova]]
+	1. Plain, with no [[Ability]]
+	2. [[Belt]]
+	3. [[Nebula]]
+	4. [[Quasar]]
+	5. [[Pulsar]]
 	6. [[HyperPass|Hyper pass]]
-	7. [[Relic]]
+	7. [[Cache]]
+	8. [[Void]]
+	9. [[BlackHole|Black hole]]
+	10. [[Supernova]]
+	11. [[Relic]]
 
 #### Notes
 
@@ -52,8 +55,9 @@ tags: [topic/movement]
    **Spaces** are rare, as high [[Level]]s in the [[Deck]]
 3. Routes go around a [[Star]] through **Spaces** alone: passing a
    [[Star]] costs its [[Level]], going around costs the **Spaces**
-4. A **Space** [[Tile]] is a pressboard piece, the **Space bag** holds
+4. A **Space** [[Tile]] is a pressboard piece, the [[Space bag]] holds
    the ones not laid
-5. Better [[Type]]s cost more to [[Explore]]: a higher [[ExtraPrice]]
+5. A more useful **Space** costs more to [[Explore]]: a shorter one, a
+   [[Deposit]], see [[SpaceBag]]
 6. No [[Class]]: a **Space** is valued by its **Length** and its
    [[Type]] alone

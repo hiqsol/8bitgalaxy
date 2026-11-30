@@ -51,36 +51,42 @@ Reopen one only with evidence from a played game, not from a review.
 18. **Victory points**: the current [[Level]]s of controlled
     non-[[Damaged]] [[Social]] [[Card]]s; no win by [[Objective]]
     points (I:43b)
-19. **Space length**: the printed [[Length]] whatever the [[Type]];
-    P:24 [[BlackHole|Black hole]] a, b and [[Void]] b rejected, see
+19. **Space length**: the printed [[Length]] whatever the [[Type]], a
+    [[BlackHole|Black hole]] prints none; P:24
+    [[BlackHole|Black hole]] a, b and [[Void]] b rejected, see
     [[Distance]]
 20. **Void**: a route can't pass it, [[Navigation]] can (P:24 [[Void]]
     c), see [[Void]]
-21. **Asteroids**: only [[Extract]] (P:24 [[Asteroids]] b-d)
+21. **Belt**, was Asteroids: only [[Extract]] (P:24 Asteroids b-d),
+    a trip there and back, see [[Belt]]
 22. **Duel Space tiles**: every revealed position takes a [[Tile]]
     (P:35a), see [[Duel]]
 23. **Symmetric Human and Alien** decks, asymmetry is for later
     [[Faction]]s, see [[Faction]]
 24. **Piles**: their order is a subgame (P:27e), see [[Laboratory]]
-25. **Black hole**: passable both ways (P:24 [[BlackHole|Black hole]]
-    c), see [[BlackHole]]
+25. **Pulsar**, was [[BlackHole|Black hole]]: passable both ways (P:24
+    [[BlackHole|Black hole]] c), see [[Pulsar]]; the new
+    [[BlackHole|Black hole]] stops moving [[Card]]s only
 26. **Routes**: [[Tile]]s connect at an edge or a corner, a route may
     go around a [[Star]] (S:71), see [[Space]]
 27. **Distance**: all [[Tile]]s but the first, a [[Star]] by its
     [[Level]], see [[Distance]]
 28. **Space Length** up to 8, the [[Scenario]] sets the [[Space bag]]
     (P:67a, P:67b)
-29. **Space Price**: [[Length]] plus the printed [[ExtraPrice]] (P:24
-    Normal b), see [[Price]]
+29. **Space Price**: printed, by use to the explorer, at least 1: a
+    shorter [[Space]] and a [[Deposit]] cost more, see [[SpaceBag]]
 30. **No Space Class**: a [[Star]] takes its [[World]]'s, see
     [[Space]]
 31. **Jamming**: one modifier stops rival routes through and around
     its [[Star]], see [[Jamming]]
 32. **Space types**: [[HyperPass|Hyper pass]] a wormhole pair, a
     [[Relic]] draws an [[Event]], a [[Supernova]] +1 [[Power]] beside
-    it (P:24 HyperPass a, c, [[Relic]] a, b)
-33. **Duel Space bag**: halved by [[Type]] and [[Length]]
-    (P:35b, P:35c), see [[Duel]]
+    it (P:24 HyperPass a, c, [[Relic]] a, b); a [[Belt]] and a
+    [[Nebula]] are far [[Deposit]]s, a [[Quasar]] turns [[Goods]] into
+    [[Energy]], a [[Cache]] gives 2 [[Goods]] once
+33. **Duel Space bag**: 52 [[Tile]]s, their number and [[Price]] by
+    [[Type]] and [[Length]], the [[Length]]s roughly halving (P:35b,
+    P:35c), see [[SpaceBag]]
 34. **Conquest**: the [[Ancient deck]], as many [[Ancient]]s as the
     [[World]]'s [[Price]] (S:60), see [[Ancient]]
 35. **Destroy**: a player [[Card]], a [[Tool]] too, to the top of a
@@ -133,9 +139,6 @@ Reopen one only with evidence from a played game, not from a review.
 Rulings and findings of [[SecondDuelPlaytest]], RG numbers of its
 games.
 
-- [ ] **I:98. Asteroids ExtraPrice**: the [[Duel]] bag's "1 on 7, 2 on
-  6" doesn't say which [[Length]]s; three games, three splits (RG4-3,
-  RG5-2, RG6-1).
 - [ ] **I:101. Explore Range to a bordering Hidden Space**, read two
   ways: none (RG4-7), or the laid [[Tile]]'s [[Length]] (RG6-6), see
   [[Explore#5]].
@@ -171,7 +174,11 @@ games.
   participants by [[Level]] up to the [[Advantage]], only direct
   participants are [[Damaged]], no Rout, against [[Combat]] 9-12 and
   [[Defense]] 3; a [[Takeoff]] goes only to a controlled [[Star]], not
-  a [[Disputed]] one, against [[ActiveFor]].
+  a [[Disputed]] one, against [[ActiveFor]]; the [[SpaceBag]] lays
+  the [[Tile]] drawn, no pick of 2; a [[Pulsar]] neither
+  [[Deplete]]s nor gives [[Science power]]; the client has no control
+  yet for the [[Star]] a [[Belt]] trip ends at or a [[Quasar]] sale,
+  the [[Notation]] plays them.
 
 ## Watch in playtest
 
@@ -290,6 +297,7 @@ by their numbers so the refs to them resolve.
 - [x] **I:95. Culture finish.**
 - [x] **I:96. Archive is a working name.**
 - [x] **I:97. Overlap direction**, see [[Slot#5]].
+- [x] **I:98. Asteroids ExtraPrice**, see [[SpaceBag]].
 - [x] **I:99. Pile visibility**, see [[Factory#4]], [[Laboratory#5]].
 - [x] **I:102. Class of the Starter**, see [[Deck#Notes#11]].
 - [x] **I:104. Recycle cost**, see [[Recycle#4]].

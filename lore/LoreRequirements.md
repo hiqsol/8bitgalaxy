@@ -65,7 +65,7 @@ their Laws tables by number.
    [[Space]] nobody has explored is unknown, its [[Length]] too.
    Exploring finds its [[Length]], [[Type]] and [[Price]] together.
 	1. Follows: [[Space]] types are features found by exploring, e.g.
-	   a [[Void]] can't be passed, [[Asteroids]] yield [[Goods]]
+	   a [[Void]] can't be passed, [[Belt]]s yield [[Goods]]
 5. **A group reaches farther**. [[Range#4]]. A [[Group]]'s [[Range]]
    is the sum of its [[Card]]s' [[Range]]s, so a fleet reaches farther
    than its fastest ship.

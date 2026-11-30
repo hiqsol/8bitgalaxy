@@ -43,7 +43,12 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
       });
     }
   }
-  for (const space of Object.values(v.spaces)) if (!space.revealed) space.type = 'normal';
+  // a Hidden Space is unknown, its Length, Type and Price come together when its Tile is laid, see [[Space]]
+  for (const space of Object.values(v.spaces)) {
+    if (space.revealed) continue;
+    Object.assign(space, { type: 'normal', length: 1, cost: 1 });
+    delete space.deposit;
+  }
   // the World and Ancient decks lie face down: only how many are left is seen, see [[World]] 7, [[Ancient]] 3
   if (v.worldDeck) v.worldDeck = v.worldDeck.map(() => '?World');
   if (v.ancients) v.ancients.deck = v.ancients.deck.map(() => 0);

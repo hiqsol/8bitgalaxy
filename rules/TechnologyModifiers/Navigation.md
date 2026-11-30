@@ -5,8 +5,8 @@ tags: [tech/modifier, class/science, on/hero, on/base, topic/movement]
 ---
 
 1. **Navigation** is [[Science]] [[TechnologyModifier]]
-2. With **Navigation** any route of the [[Action]] can pass [[Void]]
-   [[Space]]
+2. With **Navigation** any route of the [[Action]] can pass a
+   [[Void]] [[Space]], and pass or enter a [[Nebula]]
 
 #### Notes
 

@@ -2,7 +2,7 @@
 import { card, locate } from './board';
 import { allCardDefs, cardDef, isUnit, isUnknown, isWorld, UNKNOWN_UNIT, worldDefs } from './cards';
 import { GALAXY, HOME_WORLD } from './scenario';
-import type { Card, CardDef, EndName, Location, LogEntry, PlayerId, State } from './types';
+import type { Card, CardDef, EndName, Location, LogEntry, PlayerId, Space, SpaceType, State } from './types';
 
 /** Card [[Type]] letters, a World is `W` */
 export const LETTER: Record<string, string> = { Ship: 'S', Hero: 'H', Base: 'B', Colony: 'C', Hyperstructure: 'HS', Tool: 'T' };
@@ -138,12 +138,31 @@ export function tileNote(id: string): string {
   return bearing === undefined ? `S${star}` : `S${star}o${bearing}`;
 }
 
-/** What a tile is: a Star by its World, `Wild` without one; a revealed Space `Space+2r`, `Void+1r` */
+/** Space types in [[Notation]]: the plain one is just Space */
+export const SPACE_NAMES: Record<SpaceType, string> = {
+  normal: 'Space',
+  belt: 'Belt',
+  nebula: 'Nebula',
+  quasar: 'Quasar',
+  pulsar: 'Pulsar',
+  hyperpass: 'HyperPass',
+  cache: 'Cache',
+  void: 'Void',
+  blackhole: 'BlackHole',
+};
+
+/** A Space Tile: its Type and the Range its Length takes, then its Deposit: `Space2r`, `Belt2r+2g`, a Black hole has no Length */
+export function spaceSpec(space: Pick<Space, 'type' | 'length' | 'deposit'>): string {
+  if (space.type === 'blackhole') return SPACE_NAMES.blackhole;
+  const deposit = space.deposit ? `+${space.deposit.n}${space.deposit.resource === 'energy' ? 'e' : 'g'}` : '';
+  return `${SPACE_NAMES[space.type]}${space.length}r${deposit}`;
+}
+
+/** What a tile is: a Star by its World, `Wild` without one; a revealed Space `Space2r`, `Void1r`, `Belt2r+2g` */
 export function tileSpec(state: State, id: string): string {
   const star = state.stars[id];
   if (star) return star.world ? cardName(card(state, star.world).def, card(state, star.world).end) : 'Wild';
-  const space = state.spaces[id];
-  return `${space.type === 'void' ? 'Void' : 'Space'}+${space.length}r`;
+  return spaceSpec(state.spaces[id]);
 }
 
 /** Number of a log entry: the Turn, the play, the Combat round: `3.1`, `1.0`, `7.2.1` */

@@ -6,13 +6,16 @@ tags: [topic/movement]
 ---
 
 1. **Black hole** is a [[Space]] type
-2. A [[Group]] passing a revealed **Black hole** [[Deplete]]s one of
-   its [[Card]]s, its player chooses which
-3. A [[Science]] [[Action]] started in a [[Star]] bordering a revealed
-   **Black hole** gets +1 [[Science power]]
+2. No [[Card]] moves through a **Black hole**: a route of moving
+   [[Card]]s can't pass it, of a [[Move]], an [[Attack]], an
+   [[Intercept]] or the trip of an [[Extract]], see [[Belt#3]]
+3. A route that moves no [[Card]] passes it, e.g. of an [[Explore]]
+   or a [[Support]] [[Group]]
+4. A **Black hole** prints no [[Length]]: a route passing it counts 0
 
 #### Notes
 
-1. A gravity well: crossing it costs a [[Card]], working next to it
-   pays the scientists
-2. Passable both ways, like any revealed [[Space]]
+1. A gravitational lens: light bends around it and the far side looks
+   near, a ship falls in
+2. A wall for the fleets, a window for the scientists: it splits the
+   [[Field]] for [[Move]]s only

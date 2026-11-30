@@ -109,7 +109,8 @@ export interface Star {
   goods?: number;
 }
 
-export type SpaceType = 'normal' | 'void';
+/** [[Space]] types, see [[SpaceBag]]: `normal` is the plain Space */
+export type SpaceType = 'normal' | 'belt' | 'nebula' | 'quasar' | 'pulsar' | 'hyperpass' | 'cache' | 'void' | 'blackhole';
 
 /** [[Space]] tile, shared by the Stars it borders */
 export interface Space {
@@ -118,8 +119,12 @@ export interface Space {
   sides: { star: string; bearing: number }[];
   revealed: boolean;
   type: SpaceType;
+  /** a [[Black hole]] has none: 0 */
   length: number;
+  /** the printed [[Price]], the Cost of its [[Explore]] */
   cost: number;
+  /** a Deposit of no Faction: `Belt2r+2g`, `Nebula3r+1e`, see [[Belt]], [[Nebula]] */
+  deposit?: { resource: Resource; n: number };
 }
 
 /** The two basic [[Faction]]s of a [[Duel]]: the first player is the Human, the other the Alien */
@@ -199,6 +204,10 @@ export interface ActionDecl {
   cargo?: string[];
   /** move: Goods carried from the Source to the Destination, see [[Goods]] 3 */
   goods?: number;
+  /** move: the [[Quasar]] the route passes, the Goods carried turn into Energy there */
+  quasar?: string;
+  /** extract: the Star the trip through a Space Deposit ends at, the Source by default, see [[Belt]] 3 */
+  to?: string;
   /** move, create: destination slot per card, else the first free */
   slots?: Record<string, number>;
   /** move: the Cargo Colony that goes into the destination's empty [[World slot]], see [[Move]] */

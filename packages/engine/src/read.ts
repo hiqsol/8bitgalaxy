@@ -8,9 +8,9 @@ export type Term =
   | { t: 'group'; at: string; items: Term[]; sep: ' + ' | ',' }
   /** `S21u1`, `S00o3`, `B.Discard`, `Fac2` */
   | { t: 'place'; place: string }
-  /** `S11o1=Void+1r` */
+  /** `S11o1=Void1r` */
   | { t: 'tile'; tile: string; spec: string }
-  /** `Space+2r`, `Void+1r`, `Asteroids+1r` */
+  /** `Space2r`, `Void1r`, `Belt2r+2g`, `BlackHole`, the older `Space+2r` */
   | { t: 'spec'; text: string }
   /** `3r2s`, `+1e`, `*2s`, `5`, `?s`, a Star split `3+1`, Goods at a place `2g@S21`, a score `27-20` */
   | { t: 'amount'; text: string }
@@ -52,7 +52,8 @@ const BOOST = String.raw`[eg]\d+[a-z](?:@${STAR})?`;
 // `1power`: a Plus of any Class, see [[WorldDeck]]
 const ITEM = String.raw`(?:[A-Z][A-Za-z]*|\d+power|\*?\d+[a-z*](?:\d+[a-z*])*|${BOOST})`;
 const GIVES = String.raw`\+?${ITEM}(?:\+${ITEM})*`;
-const SPEC = String.raw`[A-Z][A-Za-z]*\+\d+r`;
+// a Space Tile: `Space2r`, `Belt2r+2g`, `BlackHole`; the older `Space+2r` reads too
+const SPEC = String.raw`(?:[A-Z][A-Za-z]*\+?\d+r(?:\+\d+[eg])?|BlackHole)`;
 
 const CARD_RE = new RegExp(`^(?:(${MARK})\\.)?(${NAME})(?:@(${PLACE}))?(?::(${GIVES}))?$`);
 const PLACE_RE = new RegExp(`^${PLACE}$`);

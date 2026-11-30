@@ -22,6 +22,7 @@ import {
   scenario,
   type PlayerId,
   restorable,
+  spaceSpec,
   tileNote,
   type View,
   worldDeckDefs,
@@ -102,9 +103,10 @@ export function render(v: View): string {
   const spaces = Object.values(v.spaces);
   const sides = (sp: (typeof spaces)[number]) => sp.sides.map((x) => `S${x.star}`).join('-');
   const revealed = spaces.filter((sp) => sp.revealed && sp.type !== 'void');
-  out.push(`Spaces revealed: ${revealed.map((sp) => `${tileNote(sp.id)}=Space+${sp.length}r (${sides(sp)})`).join(', ') || 'none'}`);
+  out.push(`Spaces revealed: ${revealed.map((sp) => `${tileNote(sp.id)}=${spaceSpec(sp)} (${sides(sp)})`).join(', ') || 'none'}`);
+  // a Hidden Space's Tile and Price are found when it is laid, see [[SpaceBag]]
   const open = spaces.filter((sp) => !sp.revealed).map((sp) => `${tileNote(sp.id)} (${sides(sp)})`);
-  out.push(`Spaces hidden, Explore cost ${spaces.find((sp) => !sp.revealed)?.cost ?? '-'}: ${open.join(', ')}`);
+  out.push(`Spaces hidden, Explore cost unknown, 1 to 5: ${open.join(', ')}`);
   out.push(`Voids: ${spaces.filter((sp) => sp.type === 'void').map((sp) => tileNote(sp.id)).join(', ')}`);
   for (const s of Object.values(v.stars)) {
     if (controller(v, s.id) !== me) continue;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { controller, isDisputed, isOverlapped, isWild, type Row, starCenter, type Star } from '@8bitgalaxy/engine';
+import { controller, isDisputed, isOverlapped, isWild, type Row, type Space, spaceSpec, starCenter, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, slotPicked, ui } from '../ui';
@@ -97,6 +97,9 @@ const slotPos = (id: string, row: Row, i: number) => ({
 });
 
 const tileClass = (id: string) => ({ destination: ui.draft?.destination === id });
+/** A revealed Space shows its Tile, `Belt2r+2g`, a plain one only a Length other than 1, see [[SpaceBag]] */
+const tileText = (sp: Space) => (!sp.revealed ? '' : sp.type === 'normal' || sp.type === 'void' ? (sp.length !== 1 ? `${sp.length}` : '') : spaceSpec(sp));
+const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(sp)}, Price ${sp.cost}` : 'hidden'}`;
 </script>
 
 <template>
@@ -125,9 +128,9 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
         :transform="`translate(${t.x} ${t.y}) rotate(${t.angle})`"
         @click.stop="clickTile(t.sp.id)"
       >
-        <title>Space {{ t.sp.id }}: {{ t.sp.revealed ? t.sp.type : 'hidden' }}, length {{ t.sp.length }}, cost {{ t.sp.cost }}</title>
+        <title>{{ tileTitle(t.sp) }}</title>
         <polygon :points="TILE_SHAPE" />
-        <text v-if="t.sp.length !== 1" y="11" class="tile-text">{{ t.sp.length }}</text>
+        <text v-if="tileText(t.sp)" y="11" class="tile-text">{{ tileText(t.sp) }}</text>
       </g>
     </svg>
     <!-- Goods at the top of a Star, see adr/0003-boost.md -->
@@ -180,9 +183,16 @@ const tileClass = (id: string) => ({ destination: ui.draft?.destination === id }
 .tile polygon { fill: #1f2626; stroke: rgba(200, 210, 210, 0.3); stroke-width: 3; filter: drop-shadow(0 0 6px #000); }
 .tile.normal polygon { fill: url(#space-image); stroke: rgba(255, 255, 255, 0.7); }
 .tile.void polygon { fill: #000; stroke: #333; }
+.tile.blackhole polygon { fill: #000; stroke: #b07cff; stroke-width: 6; }
+.tile.belt polygon { fill: #5a4632; stroke: rgba(255, 220, 160, 0.7); }
+.tile.nebula polygon { fill: #4a2a5e; stroke: rgba(220, 160, 255, 0.7); }
+.tile.quasar polygon { fill: #5e5420; stroke: rgba(255, 240, 140, 0.8); }
+.tile.pulsar polygon { fill: #1d4a5e; stroke: rgba(140, 220, 255, 0.8); }
+.tile.hyperpass polygon { fill: #5e1d4a; stroke: rgba(255, 140, 220, 0.8); }
+.tile.cache polygon { fill: #26502a; stroke: rgba(160, 255, 170, 0.8); }
 .tile.destination polygon { stroke: var(--warn); stroke-width: 10; }
 .tile:hover polygon { stroke: #fff; filter: drop-shadow(0 0 20px #fff); }
-.tile-text { text-anchor: middle; fill: #fff; font-family: var(--font-title); font-size: 30px; pointer-events: none; }
+.tile-text { text-anchor: middle; fill: #fff; font-family: var(--font-title); font-size: 24px; pointer-events: none; }
 
 .goods { position: absolute; z-index: 30; transform: translateX(-50%); font-size: 64px; }
 .slot { position: absolute; border-radius: 20px; }

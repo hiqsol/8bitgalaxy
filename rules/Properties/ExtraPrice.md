@@ -4,8 +4,8 @@ scope: core
 tags: [topic/build]
 ---
 
-1. **Extra price** is [[Explicit]] [[Component]] [[Property]], of a
-   [[Card]] [[End]] or a [[Space]]
+1. **Extra price** is [[Explicit]] [[Component]] [[Property]] of a
+   [[Card]] [[End]]
 2. Printed after the [[Level]] at each [[Card]] [[End]]: `2+1` is
    [[Level]] 2, **Extra price** 1
 3. A [[Card]]'s **extra price** can be negative, printed as `2-1`: its

@@ -5,7 +5,7 @@ import { playerMarks } from './notation';
 import { lit, record } from './record';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
-import { FIELD_ROWS, HOME_STARS, SPACE, STAR_SLOTS, START, VOIDS } from './scenario';
+import { FIELD_ROWS, HOME_STARS, SPACE, SPACE_BAG, STAR_SLOTS, START, VOIDS } from './scenario';
 import { drawCards } from './turn';
 import { type Card, type Home, type PlayerId, type State } from './types';
 
@@ -67,15 +67,21 @@ function setupField(state: State): void {
       };
     }),
   );
+  // the Space bag is shuffled on a stream of its own: the Decks deal as before, see [[SpaceBag]]
+  const bag = shuffle(
+    { rng: (state.rng ^ 0x2545f491) | 0 } as State,
+    SPACE_BAG.flatMap(({ n, ...tile }) => Array.from({ length: n }, () => tile)),
+  );
   for (const seed of buildSpaces(FIELD_ROWS)) {
     const isVoid = seed.sides.some((s) => VOIDS[s.star]?.includes(s.bearing));
-    state.spaces[seed.id] = {
-      ...seed,
-      revealed: isVoid,
-      type: isVoid ? 'void' : 'normal',
-      length: SPACE.length,
-      cost: SPACE.cost,
-    };
+    if (isVoid) {
+      state.spaces[seed.id] = { ...seed, revealed: true, type: 'void', length: SPACE.length, cost: SPACE.cost };
+      continue;
+    }
+    // ASSUMPTION: a Hidden Space lays the Tile drawn for it, no pick of 2, see [[SpaceBag]] 3
+    const tile = bag.pop();
+    check(tile, 'the Space bag holds a Tile for every Hidden Space');
+    state.spaces[seed.id] = { ...seed, revealed: false, type: tile!.type, length: tile!.length, cost: tile!.price, ...(tile!.deposit ? { deposit: { ...tile!.deposit } } : {}) };
   }
 }
 

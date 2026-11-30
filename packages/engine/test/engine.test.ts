@@ -23,12 +23,17 @@ import {
   moveCard,
   offeredActions,
   place,
+  parseLine,
+  printLine,
   readMove,
   restorable,
+  spaceSpec,
+  tileNote,
   viewFor,
   type ActionDecl,
   type Boost,
   type Move,
+  type Space,
   type State,
   type Tokens,
 } from '../src';
@@ -38,7 +43,7 @@ import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
 import { drawWorld, placeWorld } from '../src/conquest';
 import { damage } from '../src/combat';
-import { GALAXY } from '../src/scenario';
+import { GALAXY, SPACE_BAG } from '../src/scenario';
 import { action, clearHands, conquer, energy, err, game, goods, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 const docs = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
@@ -1240,6 +1245,134 @@ describe('more rules', () => {
   });
 });
 
+describe('Space bag, see [[SpaceBag]]', () => {
+  const lay = (s: State, star: string, bearing: number, tile: Partial<Space>) => {
+    const id = spaceAt(s, star, bearing)!;
+    Object.assign(s.spaces[id], { revealed: true, ...tile });
+    return id;
+  };
+
+  it('lays the 52 Tiles of the bag on the Hidden Spaces, a view sees none of them', () => {
+    const s = createGame({ seed: 7, players: [{ name: 'A' }, { name: 'B' }] });
+    const hidden = Object.values(s.spaces).filter((sp) => !sp.revealed);
+    expect(hidden.length).toBe(52);
+    const count = (type: string) => hidden.filter((sp) => sp.type === type).length;
+    expect(SPACE_BAG.reduce((n, r) => n + r.n, 0)).toBe(52);
+    for (const type of ['normal', 'belt', 'nebula', 'quasar', 'pulsar', 'hyperpass', 'cache', 'void', 'blackhole'])
+      expect(count(type), type).toBe(SPACE_BAG.filter((r) => r.type === type).reduce((n, r) => n + r.n, 0));
+    expect(Math.min(...hidden.map((sp) => sp.cost))).toBeGreaterThanOrEqual(1);
+    // the same seed lays the same Tiles
+    expect(createGame({ seed: 7, players: [{ name: 'A' }, { name: 'B' }] }).spaces).toEqual(s.spaces);
+    const v = viewFor(s, 'p1');
+    for (const sp of Object.values(v.spaces).filter((x) => !x.revealed)) expect([sp.type, sp.length, sp.cost, sp.deposit]).toEqual(['normal', 1, 1, undefined]);
+  });
+
+  it('names a Tile by its Type, the Range its Length takes and its Deposit', () => {
+    expect(spaceSpec({ type: 'normal', length: 2 })).toBe('Space2r');
+    expect(spaceSpec({ type: 'belt', length: 3, deposit: { resource: 'goods', n: 2 } })).toBe('Belt3r+2g');
+    expect(spaceSpec({ type: 'nebula', length: 3, deposit: { resource: 'energy', n: 1 } })).toBe('Nebula3r+1e');
+    expect(spaceSpec({ type: 'blackhole', length: 0 })).toBe('BlackHole');
+    for (const text of ['3.1 A Explore: S00o3 => Belt2r+2g << 2r4s', '3.2 A Explore: S00o3 => BlackHole << 2s', '3.3 A Explore: S00o3 => Space+2r << 2r2s'])
+      expect(printLine(parseLine(text))).toBe(text);
+  });
+
+  it('a Void or a Nebula stops a route without Navigation, a Black hole a route of moving cards only', () => {
+    const s = game();
+    for (const id of Object.keys(s.spaces)) s.spaces[id].revealed = true;
+    const base = distance(s, '21', '12');
+    const both = [spaceAt(s, '21', 1)!, spaceAt(s, '21', 2)!];
+    for (const id of both) Object.assign(s.spaces[id], { type: 'nebula', length: 2, deposit: { resource: 'energy', n: 1 } });
+    expect(distance(s, '21', both[0])).toBe(Infinity);
+    expect(distance(s, '21', both[0], { navigation: true })).toBe(2);
+    for (const id of both) Object.assign(s.spaces[id], { type: 'blackhole', length: 0 });
+    // a Black hole counts 0 for a route that moves nothing, see [[BlackHole]] 4
+    expect(distance(s, '21', '12')).toBe(1);
+    expect(distance(s, '21', '12', { moving: true })).toBeGreaterThan(base);
+  });
+
+  it('all laid Hyper passes connect to each other', () => {
+    const s = game();
+    lay(s, '21', 3, { type: 'hyperpass', length: 1 });
+    lay(s, '00', 9, { type: 'hyperpass', length: 1 });
+    expect(distance(s, '21', '00')).toBe(3);
+  });
+
+  it('a Cache gives its explorer 2 Goods at the Source, then it is a plain Space', () => {
+    let s = duel();
+    const id = spaceAt(s, '21', 1)!;
+    Object.assign(s.spaces[id], { type: 'cache', length: 1, cost: 1 });
+    const explore = action({ kind: 'explore', starter: toHand(s, 'p1', 'Hero 2M'), starterUse: 'secondary', source: '21', destination: id, target: { kind: 'tile', id }, participants: [{ card: toHand(s, 'p1', 'Ship 2M'), use: 'primary', end: 'strong' }] });
+    s = ok(s, 'p1', explore);
+    expect(s.stars['21'].goods).toBe(2);
+    expect(s.spaces[id].type).toBe('normal');
+    expect(s.log.at(-1)!.text).toBe(`Explore: ${tileNote(id)} => Cache1r, +2g@S21 << 1m`);
+  });
+
+  it('an Extract from a Belt is a trip there and back, or on to another own Star, the Goods go where it ends', () => {
+    const s = duel();
+    const belt = lay(s, '21', 1, { type: 'belt', length: 1, cost: 4, deposit: { resource: 'goods', n: 1 } });
+    const extract = (more: Partial<ActionDecl> = {}, range = true) =>
+      action({
+        kind: 'extract',
+        starter: toHand(s, 'p1', 'Ship 2P'),
+        starterUse: 'secondary',
+        source: '21',
+        destination: belt,
+        participants: [{ card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' }, ...(range ? [{ card: toHand(s, 'p1', 'Ship 2M'), use: 'range' as const, end: 'strong' as const }] : [])],
+        ...more,
+      });
+    expect(err(s, 'p1', extract({}, false))).toMatch(`can't go to ${tileNote(belt)} and on to 21: distance 2, Range 0`);
+    const back = ok(s, 'p1', extract());
+    expect(back.stars['21'].goods).toBe(1);
+    expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileNote(belt)} << 2r1p`);
+    expect(err(s, 'p1', extract({ to: '12' }))).toMatch(/the trip ends at a Star you control/);
+    conquer(s, '12');
+    toSlot(s, 'p1', 'Base 2P', '12');
+    const on = ok(s, 'p1', extract({ to: '12' }));
+    expect([on.stars['21'].goods, on.stars['12'].goods]).toEqual([undefined, 1]);
+    expect(on.log.at(-1)!.text).toBe(`Extract: +1g@S12 from ${tileNote(belt)} << 2r1p`);
+  });
+
+  it('an Extract from a Nebula needs Navigation, goes back to the Source, the Energy comes to Hand', () => {
+    const s = duel();
+    const nebula = lay(s, '21', 1, { type: 'nebula', length: 2, cost: 4, deposit: { resource: 'energy', n: 1 } });
+    const extract = (navigation: boolean, more: Partial<ActionDecl> = {}) =>
+      action({
+        kind: 'extract',
+        starter: toHand(s, 'p1', 'Ship 2P'),
+        starterUse: 'secondary',
+        source: '21',
+        destination: nebula,
+        participants: [
+          { card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' },
+          { card: toHand(s, 'p1', 'Ship 2M'), use: 'range', end: 'strong' },
+          { card: toHand(s, 'p1', 'Ship 1M'), use: 'range', end: 'strong' },
+          ...(navigation ? [{ card: toHand(s, 'p1', 'Hero 4S'), use: 'secondary' as const, end: 'strong' as const }] : []),
+        ],
+        ...more,
+      });
+    expect(err(s, 'p1', extract(false))).toMatch(/distance no route/);
+    expect(err(s, 'p1', extract(true, { to: '12' }))).toMatch(/goes back to the Source/);
+    const after = ok(s, 'p1', extract(true));
+    expect(after.homes.p1.energy).toBe(1);
+    expect(after.log.at(-1)!.text).toBe(`Extract: +1e from ${tileNote(nebula)} << 3r1p`);
+  });
+
+  it('a Move passing a Quasar turns the Goods it carries into Energy', () => {
+    let s = duel();
+    const quasar = lay(s, '21', 1, { type: 'quasar', length: 1, cost: 4 });
+    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    s.stars['21'].goods = 2;
+    const move = (dest: string) => action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: dest, participants: [{ card: warship }], goods: 2, quasar });
+    expect(err(s, 'p1', action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: warship }], quasar }))).toMatch(/carry some/);
+    s = ok(s, 'p1', move('12'));
+    expect(s.stars['21'].goods).toBeUndefined();
+    expect(s.stars['12'].goods).toBeUndefined();
+    expect(s.homes.p1.energy).toBe(2);
+    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> ${tileNote(quasar)} => 2e << 2r2l`);
+  });
+});
+
 describe('Extract, see ADR 0004', () => {
   /** a Hand card gives one Ability: the Extract card gives Extract, a `S1p` the Power */
   const extract = (s: State, a: Partial<ActionDecl> = {}, power = ['Ship 1P']) =>
@@ -1291,7 +1424,7 @@ describe('Extract, see ADR 0004', () => {
     expect(err(s, 'p1', extract(s, { starterUse: 'primary' }))).toMatch(/Extract needs a participant with Extract/);
     expect(err(s, 'p1', extract(s, {}, []))).toMatch(/Extract costs 1 P power, the participants give 0/);
     expect(err(s, 'p1', extract(s, { destination: '00' }))).toMatch(/no Energy Deposit of yours at 00/);
-    expect(err(s, 'p1', extract(s, { destination: spaceAt(s, '21', 1)! }))).toMatch(/no Space holds Asteroids yet/);
+    expect(err(s, 'p1', extract(s, { destination: spaceAt(s, '21', 1)! }))).toMatch(/is no Deposit: only a revealed Belt or Nebula/);
   });
 
   it('reads the notation it writes', () => {

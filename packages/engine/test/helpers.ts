@@ -6,7 +6,17 @@ import { GALAXY } from '../src/scenario';
 export function game(seed = 1): State {
   const s = createGame({ seed, players: [{ name: 'Ann' }, { name: 'Bob' }] });
   s.turn.player = 'p1';
+  plainSpaces(s);
   return s;
+}
+
+/** Every Hidden Space a plain Space1r of Price 1, as the first duel laid them: the tests count on it, see [[SpaceBag]] */
+export function plainSpaces(s: State): void {
+  for (const sp of Object.values(s.spaces)) {
+    if (sp.revealed) continue;
+    Object.assign(sp, { type: 'normal', length: 1, cost: 1 });
+    delete sp.deposit;
+  }
 }
 
 export function uid(state: State, player: PlayerId, def: string): string {

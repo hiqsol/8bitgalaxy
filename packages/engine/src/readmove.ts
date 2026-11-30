@@ -324,6 +324,17 @@ function firstThatWorks(state: State, player: PlayerId, decls: ActionDecl[]): Mo
 const controlled = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => controller(state, s) === player);
 const hubStars = (state: State, player: PlayerId, tech: string) => controlled(state, player).filter((s) => starTechs(state, s, player).includes(tech));
 
+/** A tile by its name: a Star `S12`, a Space `S00o3`, a shared one by either of its names */
+function tileOf(state: State, tile: string): string {
+  const m = /^S((?:[+-]?\d){2})(?:o(\d+))?$/.exec(tile);
+  if (!m) throw new NotationError(`a tile, \`S12\` or \`S00o3\`, not "${tile}"`);
+  const id = m[2] ? `${m[1]}.${m[2]}` : m[1];
+  const ids = m[2] ? [id, ...Object.keys(state.spaces).filter((sp) => state.spaces[sp].sides.some((x) => `${x.star}.${x.bearing}` === id))] : [id];
+  const real = ids.find((x) => state.spaces[x] || state.stars[x]);
+  if (!real) throw new NotationError(`no tile ${tile}`);
+  return real;
+}
+
 /** Sources to try: the Star of a Field starter, the Stars of the Field participants, then any controlled */
 function sources(state: State, player: PlayerId, parts: ReturnType<typeof participantsOf>, prefer: string[] = []): string[] {
   const field = parts.filter((p) => !p.hand).map((p) => p.from);
@@ -444,11 +455,14 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
         else if (slot !== undefined) map[u] = slot;
       });
       if (Object.keys(map).length) decl.slots = map;
-      // then the Goods carried: `, 2g@S00 -> S01`, see [[Goods]] 3
+      // then the Goods carried: `, 2g@S00 -> S01`, see [[Goods]] 3; sold at a Quasar: `, 2g@S00 -> S00o3 => 2e`
       for (const c of cs.slice(1)) {
         const what = c.lists[0][0];
         const m = what?.t === 'amount' ? /^(\d+)g(@|$)/.exec(what.text) : null;
-        if (m) decl.goods = Number(m[1]);
+        if (!m) continue;
+        decl.goods = Number(m[1]);
+        const at = c.lists[1]?.[0];
+        if (at?.t === 'place' && /o\d+$/.test(at.place)) decl.quasar = tileOf(state, at.place);
       }
     }
     // `-> S01[A1,A3]`: the Ancients defend, a conquest, see [[Wild]] 3
@@ -459,13 +473,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (kind === 'explore') {
     const t = main.lists[0][0];
     if (t.t === 'place' || t.t === 'tile') {
-      const tile = t.t === 'place' ? t.place : t.tile;
-      const m = /^S((?:[+-]?\d){2})(?:o(\d+))?$/.exec(tile);
-      if (!m) throw new NotationError(`Explore: a tile, \`S12\` or \`S00o3\`, not "${tile}"`);
-      const id = m[2] ? `${m[1]}.${m[2]}` : m[1];
-      const ids = m[2] ? [id, ...Object.keys(state.spaces).filter((sp) => state.spaces[sp].sides.some((x) => `${x.star}.${x.bearing}` === id))] : [id];
-      const real = ids.find((x) => state.spaces[x] || state.stars[x]);
-      if (!real) throw new NotationError(`no tile ${tile}`);
+      const real = tileOf(state, t.t === 'place' ? t.place : t.tile);
       decl.target = { kind: 'tile', id: real };
       return withStars(sources(state, player, parts), [real]);
     }
@@ -475,6 +483,16 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     return withStars(sources(state, player, parts), [star.zone === 'slot' ? star.star : '']);
   }
   if (kind === 'extract') {
+    // from a Space Deposit: `Extract: +2g@S12 from S21o3`, the Goods tell the Star the trip ends at, see [[Belt]] 3
+    const tile = main.lists.flat().find((t) => t.t === 'place' && /o\d+$/.test(t.place));
+    if (tile?.t === 'place') {
+      const space = tileOf(state, tile.place);
+      const gain = main.lists.flat().find((t) => t.t === 'amount' && /^\+?\d+g@/.test(t.text));
+      const end = gain?.t === 'amount' ? /@S((?:[+-]?\d){2})$/.exec(gain.text)?.[1] : undefined;
+      return withStars(sources(state, player, parts), [space], (d) => {
+        if (end && end !== d.source) d.to = end;
+      });
+    }
     // `Extract: +1e from W6s@S12w`, `+2g@S00 from W4c@S12w`: the gain tells the Resource, the Deposits the Destination
     const dep = main.lists.flat().find((t) => t.t === 'card');
     if (!dep) throw new NotationError('Extract: the gain and its Deposits, `Extract: +1e from W6s@S12w`');

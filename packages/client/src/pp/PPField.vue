@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { controller, isWild, type Row, type Space, type Star } from '@8bitgalaxy/engine';
+import { controller, isWild, type Row, type Space, spaceSpec, type SpaceType, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { act, clickSlot, clickTile, clickWorldSlot, slotPicked, ui, worldPicked } from '../ui';
@@ -36,9 +36,12 @@ const tileStyle = (bearing: number) => {
   const p = spaceAt(bearing);
   return { ...px(p), transform: p.rotate ? `rotate(${p.rotate}deg)` : undefined };
 };
+/** The legacy pictures of a Space: plain, two more skies, asteroids, nebula, black */
+const LEGACY_TYPE: Record<SpaceType, string> = { normal: 'Type1', quasar: 'Type2', cache: 'Type2', pulsar: 'Type3', hyperpass: 'Type3', belt: 'Type4', nebula: 'Type5', void: 'Type6', blackhole: 'Type6' };
 const tileClass = (sp: Space, bearing: number) => [
   `oclock${bearing}`,
-  sp.type === 'void' ? 'Type6' : 'Type1',
+  sp.revealed ? LEGACY_TYPE[sp.type] : 'Type1',
+  `sp-${sp.type}`,
   { even: bearing % 2 === 0, Turned: !sp.revealed, 'pp-dest': ui.draft?.destination === sp.id },
 ];
 
@@ -60,7 +63,7 @@ const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
 ];
 
 const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.value, s.id) ? 'Wild' : s.world ? 'World' : 'no World'}, ${s.def.units}+${s.def.structures}`;
-const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? sp.type : 'hidden'}, length ${sp.length}, cost ${sp.cost}`;
+const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(sp)}, Price ${sp.cost}` : 'hidden'}`;
 </script>
 
 <template>

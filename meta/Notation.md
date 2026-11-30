@@ -43,10 +43,12 @@ scope: playtest
 	4. `S00w` - [[World slot]] at S00
 	5. `S00o3` - [[Space]] [[Tile]] at 3 o'clock of S00
 		1. A shared [[Tile]] has two names: `S00o3` is `S01o10`
-		2. A revealed [[Tile]] with specs [[Type]]+[[Length]]:
-		   `S11o1=Void+1r`
-		3. Normal [[Space]] type is just [[Space]]: `S00o3=Space+2r`,
-		   the others by name: `Asteroids+1r`, `BlackHole+3r`
+		2. A revealed [[Tile]] with its [[Type]], the [[Range]] its
+		   [[Length]] takes and its [[Deposit]]: `S11o1=Void1r`,
+		   `S00o3=Belt2r+2g`
+		3. A plain [[Space]] is just `Space2r`, the others by name:
+		   `Nebula3r+1e`, `Quasar1r`; a [[BlackHole|Black hole]] has
+		   no [[Length]]: `BlackHole`; the older `Space+2r` reads too
 	6. `@s1` - at [[Structure]] [[Slot]]-1
 	7. `@u1` - at [[Unit]] [[Slot]]-1
 	8. `@w` - at the [[World slot]]
@@ -231,11 +233,23 @@ to the [[Destination]], see [[Goods#3]]:
     S1c@Hand:1c + S2m@S21u1:Retreat+2r1m = 2r1m1c; S1c->Discard
 ```
 
+[[Move]] [[Goods]] past a [[Quasar]]: they turn into [[Energy]] in
+[[Hand]], none arrive:
+```text
+2.4 A Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> S21o1 => 2e << 2r2l
+    S1c@Hand:1c + S2m@S21u1:Retreat+2r1m = 2r1m1c; S1c->Discard
+```
+
 [[Explore]] [[Space]]:
 ```text
-3.1 A Explore with Survey: S00o3 => Space+2r << 2r3s
+3.1 A Explore with Survey: S00o3 => Space2r << 2r2s
     Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s+e1s = 3r3s
     S2s,S3m->Discard, C2s=>C1s
+```
+
+[[Explore]] of a [[Cache]], its [[Goods]] go to the [[Source]]:
+```text
+3.2 A Explore: S21o1 => Cache1r, +2g@S21 << 4m
 ```
 
 [[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
@@ -318,6 +332,13 @@ another [[Star]], the [[World]] goes to the [[World]] discard, see
 ```text
 13.2 A Extract: +1g@S12 from W4c@S12w << 1p
      Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard
+```
+
+[[Extract]] from a [[Belt]], a trip through it on to an own [[Star]],
+the [[Goods]] go there, see [[Belt#3]]:
+```text
+13.3 A Extract: +1g@S12 from S21o1 << 2r1p
+     Hand[S2p:Extract + S1p:1p + S2m:2r] = 2r1p; S2p,S1p,S2m->Discard
 ```
 
 [[Recycle]] of a [[Tool]], its [[Level]] turns into [[Goods]] in its
@@ -421,7 +442,7 @@ Player B: Bob, Alien, home S21
 
 5.0 A Energy: 1
 5.1 A Takeoff: S2m -> S00u2
-5.2 A Explore with Survey: S00o3 => Space+2r << 2r3s
+5.2 A Explore with Survey: S00o3 => Space2r << 2r2s
     Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s+e1s = 3r3s
     S2s,S3m->Discard, C2s=>C1s
 5.3 A Discard: S1c -> Discard
