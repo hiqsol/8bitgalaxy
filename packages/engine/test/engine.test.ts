@@ -1077,6 +1077,29 @@ describe('more rules', () => {
     expect(s.cards[rival].end).toBe('weak');
   });
 
+  it('Shift moves any card within its row, a Unit too, for 1 power: a rival one with Hijack, to overlap it', () => {
+    let s = duel();
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21', 0);
+    toHand(s, 'p1', 'Ship 1M');
+    expect(() => readMove(s, 'p1', 'Manage: S2m@S21u1 -> S21s3\n    S1m@Hand:1m')).toThrow(/a card shifts to a Slot of its row/);
+    s = ok(s, 'p1', readMove(s, 'p1', 'Manage: S2m@S21u1 -> S21u3\n    S1m@Hand:1m'));
+    expect(locate(s, ship)).toEqual({ zone: 'slot', star: '21', row: 'units', index: 2 });
+    expect(s.log.at(-1)!.text).toBe('Manage: S2m@S21u1 -> S21u3 << 1m');
+
+    revealBetween(s, '21', [1]);
+    const rival = toSlot(s, 'p2', 'Ship 2P', '12', 0);
+    toSlot(s, 'p2', 'Hero 2M', '12', 2);
+    const hijacker = toSlot(s, 'p1', 'Base 2M', '21'); // strong: Hijack
+    const helper = toSlot(s, 'p1', 'Ship 2P', '21');
+    const shift = (slot: number) =>
+      action({ kind: 'manage', starter: toHand(s, 'p1', 'Ship 1P'), source: '21', destination: '12', participants: [{ card: hijacker }, { card: helper }], manage: [{ op: 'shift', card: rival, slot }] });
+    expect(err(s, 'p1', shift(2))).toMatch(/the Slot is taken/);
+    expect(isOverlapped(s, rival)).toBe(false);
+    s = ok(s, 'p1', shift(1));
+    expect(locate(s, rival)).toMatchObject({ star: '12', row: 'units', index: 1 });
+    expect(isOverlapped(s, rival)).toBe(true);
+  });
+
   it('Cargo goes by Class handling: a Hero on a Military Ship, not on a Production or a Hidden one', () => {
     let s = duel();
     revealBetween(s, '21', [1]);

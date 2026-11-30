@@ -324,7 +324,7 @@ function handIntents(uid: string, t: Target): Intent[] {
 /**
  * A Field card to a Factory pile is Recycled; a Unit onto a rival card Attacks, onto a Hidden one or
  * a hidden Space Explores; to another Star it Moves, the rival decides on Combat; to a free Slot of
- * its own Star it is Shifted; a Tool or Colony onto a Ship of the drafted Move is its Cargo
+ * its own Star an Actor Moves or is Shifted, a Structure is Shifted; a Tool or Colony onto a Ship of the drafted Move is its Cargo
  */
 function fieldIntents(uid: string, t: Target): Intent[] {
   const v = view();
@@ -377,15 +377,15 @@ function fieldIntents(uid: string, t: Target): Intent[] {
   const star = t.star;
   if (!star) return [];
   if (star !== from) return [moveTo(uid, star, t.slot && freeSlot(t) && t.slot.row === rowOf(uid) ? t.slot.index : undefined)];
-  // within its Star: to a free Slot of its row, an Actor by a Move, a Structure by a Manage Shift, see [[Move]] 2.1, [[Manage]] 2.2
+  // within its Star: to a free Slot of its row by a Manage Shift, an Actor by a Move first, see [[Move]] 2.1, [[Manage]] 2.2.1
   if (!t.slot || !freeSlot(t) || t.slot.row !== rowOf(uid)) return [];
   const slot = t.slot.index;
-  if (isActor(c)) return [moveTo(uid, star, slot)];
-  return [intent('manage', () => {
+  const shift = intent('manage', () => {
     const x = draftOf('manage');
     x.manage!.push({ op: 'shift', card: uid, slot });
     x.destination = star;
-  }, 'Manage: Shift')];
+  }, 'Manage: Shift');
+  return isActor(c) ? [moveTo(uid, star, slot), shift] : [shift];
 }
 
 const rowOf = (uid: string): Row | undefined => {

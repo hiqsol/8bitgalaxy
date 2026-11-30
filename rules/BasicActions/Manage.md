@@ -8,9 +8,9 @@ aliases: [Rotate, Shift]
 2. **Manage** changes [[Card]]s:
 	1. **Rotate**: to the other [[End]]
 	2. **Shift**:
-		1. A [[Structure]] to another [[Structure]] [[Slot]] of its
-		   [[Star]], never into or out of the [[World slot]], see
-		   [[Star]] 4
+		1. A [[Card]] to another [[Slot]] of its row in its [[Star]],
+		   a [[Unit]] too, never into or out of the [[World slot]],
+		   see [[Star]] 4
 		2. A [[Card]] to another pile of its [[Laboratory]] or
 		   [[Factory]] row, directed to a [[Hub]] that takes it
 3. **Direction**: any [[Star]] to the [[Card]]'s [[Star]], or to a
@@ -20,3 +20,10 @@ aliases: [Rotate, Shift]
    handles, see [[Class#5]]
 6. **Manage** works on own [[Card]]s, on rival ones with [[Hijack]]
    for their [[Level]]
+
+#### Notes
+
+1. An own [[Actor]] with [[Range]] changes [[Slot]] by a [[Move]] at
+   no [[Power]]; a **Shift** reaches one with [[Range]] 0 and a rival
+   one with [[Hijack]]: put above another [[Card]], the rival one is
+   overlapped and loses its [[SecondaryAbility]], see [[Slot]] 5

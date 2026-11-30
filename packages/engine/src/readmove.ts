@@ -562,9 +562,9 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const to = c.lists[1]?.[0];
     if (c.arrows[0] === '=>') ops.push({ op: 'rotate', card: f.uid });
     else if (to?.t === 'place' && loc.zone === 'slot') {
-      const s = /s(\d+)$/.exec(to.place);
-      if (!s) throw new NotationError('Manage: a Structure shifts to a Structure Slot, `C4m@S00s2 -> S00s4`');
-      ops.push({ op: 'shift', card: f.uid, slot: Number(s[1]) - 1 });
+      const s = /([us])(\d+)$/.exec(to.place);
+      if (!s || s[1] !== loc.row[0]) throw new NotationError('Manage: a card shifts to a Slot of its row, `C4m@S00s2 -> S00s4`, `S2m@S00u1 -> S00u3`');
+      ops.push({ op: 'shift', card: f.uid, slot: Number(s[2]) - 1 });
     } else if (to?.t === 'place' && (loc.zone === 'laboratory' || loc.zone === 'factory')) {
       const p = /^(?:Lab|Fac)(\d+)$/.exec(to.place);
       if (!p) throw new NotationError('Manage: a pile goes to another pile, `H4s@Lab2 -> Lab1`');

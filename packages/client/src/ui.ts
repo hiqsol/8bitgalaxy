@@ -52,7 +52,7 @@ export const ui = reactive({
   takeoff: { card: '', end: 'strong' as EndName, hidden: false, star: '', slot: -1, cargo: '', energy: 0, boost: [] as Tokens[] },
   draft: null as ActionDecl | null,
   pick: 'participant' as Pick,
-  /** Manage Shift: the Structure waiting for its new Slot */
+  /** Manage Shift: the card waiting for its new Slot of its row */
   shiftCard: '',
   /** table mode: the card to put somewhere */
   manualCard: '',
@@ -595,6 +595,9 @@ export async function clickSlot(star: string, row: Row, index: number): Promise<
   }
   if (ui.mode === 'action' && ui.draft) {
     if (ui.pick === 'shift' && ui.shiftCard) {
+      // a card shifts within its row, see [[Manage]] 2.2.1
+      const loc = where(ui.shiftCard);
+      if (loc?.zone !== 'slot' || loc.row !== row) return;
       ui.draft.manage ??= [];
       ui.draft.manage.push({ op: 'shift', card: ui.shiftCard, slot: index });
       ui.shiftCard = '';

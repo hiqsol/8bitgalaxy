@@ -880,12 +880,15 @@ function manageOne(
       c.end = c.end === 'strong' ? 'weak' : 'strong';
       return `${before} => ${bareNote(state, op.card, player)}`;
     }
-    check(isStructure(c), 'only Structures shift between Slots, Actors Move');
     // a Colony enters or leaves the World slot only by a Move, see [[Manage]] 2.2.1
-    check(locate(state, op.card).zone === 'slot', 'a Shift never leaves the World slot: a Move with Range 1 does');
+    const loc = locate(state, op.card);
+    check(loc.zone === 'slot', 'a Shift never leaves the World slot: a Move with Range 1 does');
+    // any card shifts within its row, a Unit too, see [[Manage]] 2.2.1
     const star = state.stars[decl.destination];
-    check(star.structures[op.slot] === null, 'the Slot is taken');
-    moveCard(state, op.card, { zone: 'slot', star: star.id, row: 'structures', index: op.slot });
+    const row = rowFor(c);
+    check(op.slot >= 0 && op.slot < star[row].length, `no ${row === 'units' ? 'Unit' : 'Structure'} Slot ${op.slot + 1} at ${star.id}`);
+    check(star[row][op.slot] === null, 'the Slot is taken');
+    moveCard(state, op.card, { zone: 'slot', star: star.id, row, index: op.slot });
     return `${before} -> ${placeNote(state, locate(state, op.card), player)}`;
   }
   const zone = op.op === 'labShift' ? 'laboratory' : 'factory';
