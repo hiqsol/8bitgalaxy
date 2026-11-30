@@ -3,6 +3,7 @@ import { type Ability, type CardDef, type EndName, isSocialType, type Klass } fr
 import { cardWord, isClassless, wordScale } from '../format';
 import { computed } from 'vue';
 import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
+import { CLASS_SYMBOLS, symbolBox } from '../skin/symbols';
 import { KLASS_NAMES, M, SPEC_FONT, SPEC_WIDTH, typeImage } from './legacy';
 
 // The legacy Card as CardDrawer, SpecsDrawer and SpecDrawer draw it, the legacy CSS styles it:
@@ -23,17 +24,23 @@ const props = defineProps<{
 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */
 const plus = (v: string) => (v.length === 1 ? `+${v}` : v);
+/** a Power of the End's Class, given or a Plus: the badge skin prints its Class symbol after the number */
+const isClassPower = (a: Ability) => a.kind === 'power' || (a.kind === 'plus' && a.what === 'power');
+/** the symbol's width in letters of the badge skin's font, for its fit */
+const SYMBOL_LETTERS = 2;
 /** each Ability apart: a Plus of no Class prints in black, not in its End's color; a long word is smaller */
 function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
   return list.map((a, i) => {
     const word = list.length === 1 ? decorate(cardWord(a, klass)) : cardWord(a, klass);
     const scale = wordScale(word);
+    const sym = isClassPower(a) ? klass : undefined;
     return {
       text: (i ? ' ' : '') + word,
       /** the width in letters of the font */
       ems: (i ? 1 : 0) + word.length * scale,
       /** the width in letters unscaled: the badge skin's narrow font prints a long word whole, skin/badge.css */
-      letters: (i ? 1 : 0) + word.length,
+      letters: (i ? 1 : 0) + word.length + (sym ? SYMBOL_LETTERS : 0),
+      sym,
       style: scale < 1 ? { fontSize: `${scale}em` } : undefined,
       cls: isClassless(a) ? 'Classless' : undefined,
       tech: a.kind === 'tech' ? a.tech : undefined,
@@ -56,6 +63,11 @@ function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end
   };
   if (ems * SPEC_FONT[spec][shape] > room) style.fontSize = `${Math.floor(room / ems)}px`;
   return style;
+}
+/** a Class symbol in em of its text: its ink as high as the digits, on them */
+function symbolStyle(klass: Klass) {
+  const { size, lift } = symbolBox(klass);
+  return { width: `${size}em`, height: `${size}em`, verticalAlign: `${lift}em` };
 }
 
 /**
@@ -120,6 +132,10 @@ const NOTES = {
     </div>
     <div class="Name"><div class="Value">{{ def?.id ?? 'Name' }}</div></div>
     <svg v-if="shape" class="Watermark" viewBox="0 0 60 60" aria-hidden="true">
+      <template v-if="shape.under">
+        <path :d="shape.under.outline" />
+        <path v-if="shape.under.shade" class="Badge-shade" :d="shape.under.shade" />
+      </template>
       <path :d="shape.outline" />
       <path v-if="shape.shade" class="Badge-shade" :d="shape.shade" />
       <path v-if="shape.lines" class="Badge-lines" :d="shape.lines" />
@@ -130,10 +146,22 @@ const NOTES = {
           <svg :viewBox="`0 0 ${BADGE_W} ${BADGE_H}`" aria-hidden="true">
             <mask :id="`${uid}-${end}`" maskUnits="userSpaceOnUse" x="0" y="0" :width="BADGE_W" :height="BADGE_H">
               <rect :width="BADGE_W" :height="BADGE_H" fill="#fff" />
-              <g :transform="SHAPE_TRANSFORM"><path class="Badge-gap" :d="shape.outline" fill="#000" stroke="#000" /></g>
+              <g :transform="SHAPE_TRANSFORM">
+                <path class="Badge-gap" :d="shape.outline" fill="#000" stroke="#000" />
+                <path v-if="shape.under" class="Badge-gap" :d="shape.under.outline" fill="#000" stroke="#000" />
+              </g>
+            </mask>
+            <!-- the part under the outline loses the gap where the outline crosses it -->
+            <mask v-if="shape.under" :id="`${uid}-${end}-under`" maskUnits="userSpaceOnUse" x="-20" y="-20" width="100" height="100">
+              <rect x="-20" y="-20" width="100" height="100" fill="#fff" />
+              <path class="Badge-gap" :d="shape.outline" fill="#000" stroke="#000" />
             </mask>
             <path class="Badge-klass" :class="KLASS_NAMES[def[end].klass]" :d="shape.klass" :mask="`url(#${uid}-${end})`" />
             <g :transform="SHAPE_TRANSFORM">
+              <g v-if="shape.under" :mask="`url(#${uid}-${end}-under)`">
+                <path class="Badge-type" :d="shape.under.outline" />
+                <path v-if="shape.under.shade" class="Badge-shade" :d="shape.under.shade" />
+              </g>
               <path class="Badge-type" :d="shape.outline" />
               <path v-if="shape.shade" class="Badge-shade" :d="shape.shade" />
               <path v-if="shape.lines" class="Badge-lines" :d="shape.lines" />
@@ -163,7 +191,7 @@ const NOTES = {
         <div v-if="def[end].primary.length" class="Spec Power">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].primary, def[end].klass), 'Power', end, givesPlus(def[end].primary) ? 1 : 0)">
             <span v-if="givesPlus(def[end].primary)" class="Badge-plus">+</span>
-            <span v-for="(w, i) in pieces(def[end].primary, def[end].klass)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}</span>
+            <span v-for="(w, i) in pieces(def[end].primary, def[end].klass)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg></span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>
@@ -171,7 +199,7 @@ const NOTES = {
         </div>
         <div v-if="def[end].secondary.length" class="Spec Cooperation">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].secondary, def[end].klass, plus), 'Cooperation', end)">
-            <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}</span>
+            <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg></span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Secondary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>

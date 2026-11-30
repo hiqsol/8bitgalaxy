@@ -189,7 +189,7 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 | [[Type]] | [[Origin]] | Shape | Darker drawing |
 |---|---|---|---|
 | [[Ship]] | [[Industrial]] | arrowhead, pointing right, a notch at the tail, 10% higher than the box, its sharp corners look smaller | the lower wing, a paper plane |
-| [[Tool]] | [[Industrial]] | gear of eight teeth | a hub ring |
+| [[Tool]] | [[Industrial]] | a double open ended spanner over a claw hammer, crossed, the spanner to the top right; the spanner cuts a gap out of the hammer | the spanner's groove, the hammer's face and grip |
 | [[Base]] | [[Industrial]] | hexagon: a cube turned a little off the isometric view | its 12 edges, a wire cube |
 | [[Hero]] | [[Social]] | Font Awesome `user-large`: a round head over the shoulders | the shoulders |
 | [[Colony]] | [[Social]] | circle | a globe: the rim, meridians, equator and parallels |
@@ -198,10 +198,34 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 
 1. The star is drawn to the full height of its box, it looks smaller
    than a circle of the same size
-2. The [[Hero]] is Font Awesome Free, CC BY 4.0: the credit goes with
+2. The Class color runs to the [[Tool]]'s left edge, never past it,
+   into the notch left of the crossing
+3. The [[Hero]] is Font Awesome Free, CC BY 4.0: the credit goes with
    the other image credits
-3. Drawings: the design canvas "PP Client Redesign", boards
-   `Card design v2` and `Hero variants`; `shapes.ts` is the reference
+4. Drawings: the design canvas "PP Client Redesign", boards
+   `Card design v2` and `Hero variants`, the [[Tool]] on the canvas
+   "Class Symbols"; `shapes.ts` is the reference
+
+#### Class symbols
+
+| [[Class]] | Symbol | Ink in the 60 box |
+|---|---|---|
+| [[Military]] | sight: a ring of radius 21 cut in four, the cross through the gaps, a dot | 0 to 60 |
+| [[Culture]] | laurel: five fat leaves a side along an arc, four inward between them, a tip leaf, open at the top | 4.8 to 56.1 |
+| [[Production]] | cog: the eight-teeth gear, a hole of radius 9 | 0.3 to 59.7 |
+| [[Science]] | atom: three orbits 27 by 10 turned 60° apart, a nucleus | 4.1 to 55.9 |
+
+1. A [[Power]] or a [[Plus]] of [[Power]] in the Primary or the
+   Secondary prints its symbol after the number, in the Class text
+   color: `skin/symbols.ts`, `PPFace.vue`
+2. The size and the place are in em of the text, so they follow the
+   fitted font: the ink is 1.03 times as high as Barlow Condensed's
+   digits, 0.705 em, measured in a browser; its middle 0.03 em above
+   theirs, centered on them it looks low
+3. The symbol counts as two letters when the line is fitted to its
+   room
+4. Drawings: the design canvas "Class Symbols", boards `v2 symbols`,
+   `v2 Culture laurels` and `v2 cards`
 
 ## Alternatives
 

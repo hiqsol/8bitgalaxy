@@ -4,7 +4,8 @@
 
 :root:not([data-skin="badge"]) .Card .Badge,
 :root:not([data-skin="badge"]) .Card .Watermark,
-:root:not([data-skin="badge"]) .Card .Badge-plus { display: none; }
+:root:not([data-skin="badge"]) .Card .Badge-plus,
+:root:not([data-skin="badge"]) .Card .Badge-sym { display: none; }
 
 /* The sizes, in one place to try them in the browser's inspector: select <html> and edit them */
 :root[data-skin="badge"] {
@@ -115,6 +116,10 @@
 [data-skin="badge"] .Card .Spec .Value.Colonization { color: var(--text-c); }
 [data-skin="badge"] .Card .Spec .Value.Production { color: var(--text-p); }
 [data-skin="badge"] .Card .Spec .Value.Science { color: var(--text-s); }
+/* a Power's Class symbol after its number, in its color: sized and lifted in em by skin/symbols.ts */
+[data-skin="badge"] .Card .Badge-sym { margin-left: 0.04em; overflow: visible; }
+[data-skin="badge"] .Card .Badge-sym path { fill: currentColor; }
+[data-skin="badge"] .Card .Badge-sym .Badge-sym-line { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Prerequisites: the legacy boxes at the left edge, a pale tint of their Class */
 [data-skin="badge"] .Card .Spec[class*="Require"] .Value {

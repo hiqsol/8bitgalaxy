@@ -65,7 +65,7 @@ fonts.
 Easily distinguishable symbols, like card suits: a [[Type]] tells
 apart by its outline alone, at a corner's size.
 
-- [[Tool]] - cog (gear)
+- [[Tool]] - claw hammer and spanner, crossed
 - [[Ship]] - arrowhead
 - [[Hero]] - user
 - [[Base]] - cube frame
@@ -80,8 +80,24 @@ apart by its outline alone, at a corner's size.
 
 ## Icons for powers
 
-Not drawn yet: a [[Power]] given by a card should read as a symbol,
-the same way as a [[Type]].
+A [[Power]] reads as its [[Class]] symbol, the way a [[Type]] reads as
+its shape:
+
+- [[Military]] - sight: a ring cut in four by the cross
+- [[Culture]] - laurel of fat leaves, open at the top: [[Culture]]
+  wins [[VictoryPoints]] too, and the laurel is their usual mark
+- [[Production]] - cog
+- [[Science]] - atom: three orbits round a nucleus
+
+1. The symbol follows the number of a [[Power]] or a [[Plus]] of
+   [[Power]], in the [[Class]] color: `+2` and a cog is `+2p`; a
+   [[Plus]] of no [[Class]], `+1range`, stays a word
+2. The badge stays color only: the symbol is for the amounts, and for
+   other places that name a [[Class]]
+3. The symbol is as high as the digits and stands on them: a symbol
+   smaller or lower than the number reads as a footnote
+4. Every symbol tells apart from the others and from the [[Type]]
+   shapes by its outline alone, in black and white too
 
 ## Card anatomy
 

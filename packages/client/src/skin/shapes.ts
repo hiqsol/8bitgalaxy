@@ -20,6 +20,8 @@ export interface Shape {
   /** the inner image in the 60 x 60 box, a darker tone of the Origin: areas filled, lines stroked */
   shade?: string;
   lines?: string;
+  /** a part under the outline, drawn first: the outline cuts the gap out of it where they cross */
+  under?: { outline: string; shade?: string };
 }
 
 type Pt = [number, number];
@@ -56,22 +58,72 @@ function klass(pts: Pt[]): string {
 /** a shape that covers its middle column from top to bottom: the Class color runs to the middle, the shape hides the rest */
 const HALF: Pt[] = [[-50, 0], [30, 0], [30, 60], [-50, 60]];
 
-const shape = (outline: string, area: Pt[], inner: { shade?: string; lines?: string } = {}): Shape => ({
+const shape = (outline: string, area: Pt[], inner: { shade?: string; lines?: string; under?: Shape['under'] } = {}): Shape => ({
   outline,
   klass: klass(area),
   ...inner,
 });
 
-function gear(): string {
-  const n = 8;
-  const w = Math.PI / n;
-  const pts: Pt[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = -Math.PI / 2 + i * 2 * w;
-    pts.push(polar(23.5, a - w * 0.6), polar(30, a - w * 0.36), polar(30, a + w * 0.36), polar(23.5, a + w * 0.6));
+/**
+ * A path turned by deg about the box's middle and scaled by s there, as SVG's rotate(deg 30 30) scale(s):
+ * the absolute commands M L H V Q C A Z only; H and V become L.
+ */
+function turned(d: string, deg: number, s: number): string {
+  const a = (deg * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(a), Math.sin(a)];
+  const at = (x: number, y: number) => {
+    const [u, v] = [(x - 30) * s, (y - 30) * s];
+    return `${r1(30 + u * cos - v * sin)} ${r1(30 + u * sin + v * cos)}`;
+  };
+  let [x, y] = [0, 0];
+  let out = '';
+  for (const [, cmd, args] of d.matchAll(/([MLHVQCAZ])([^MLHVQCAZ]*)/g)) {
+    const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    if (cmd === 'Z') out += 'Z';
+    else if (cmd === 'H' || cmd === 'V') {
+      for (const v of n) [x, y] = cmd === 'H' ? [v, y] : [x, v];
+      out += `L${at(x, y)}`;
+    } else if (cmd === 'A') {
+      for (let i = 0; i < n.length; i += 7) {
+        [x, y] = [n[i + 5], n[i + 6]];
+        out += `A${r1(n[i] * s)} ${r1(n[i + 1] * s)} ${r1(n[i + 2] + deg)} ${n[i + 3]} ${n[i + 4]} ${at(x, y)}`;
+      }
+    } else {
+      const pts: string[] = [];
+      for (let i = 0; i < n.length; i += 2) pts.push(at(n[i], n[i + 1]));
+      [x, y] = [n[n.length - 2], n[n.length - 1]];
+      out += cmd + pts.join(' ');
+    }
   }
-  return path(pts);
+  return out;
 }
+/** an open jaw: a disk of radius r at c, a slot of half width h opening toward deg, its bottom db past the middle */
+function jaw(cx: number, cy: number, r: number, h: number, db: number, deg: number): string {
+  const a = (deg * Math.PI) / 180;
+  const [u, v] = [[Math.cos(a), Math.sin(a)], [-Math.sin(a), Math.cos(a)]];
+  const s = Math.sqrt(r * r - h * h);
+  const p = (pv: number, pu: number) => `${r1(cx + v[0] * pv + u[0] * pu)} ${r1(cy + v[1] * pv + u[1] * pu)}`;
+  return `M${p(h, s)}L${p(h, -db)}L${p(-h, -db)}L${p(-h, s)}A${r} ${r} 0 1 0 ${p(h, s)}Z`;
+}
+/**
+ * The Tool: a double open ended spanner, its jaws turned 15°, over a claw hammer, crossed: both drawn upright
+ * in the 60 box, the spanner turned 45° to the top right, the hammer -45° to the top left, both scaled by 1.08
+ */
+const TOOL_SCALE = 1.08;
+const SPANNER = jaw(30, 11, 11.5, 4.8, 1, -75) + 'M25.5 19Q30 21.5 34.5 19L33.6 41Q30 38.5 26.4 41Z' + jaw(30, 49, 11.5, 4.8, 1, 105);
+const SPANNER_GROOVE = 'M29 23H31V37H29Z';
+/** the face, the neck, the head, the claw curving to the handle, the handle */
+const HAMMER = 'M12 4H18V6H23V4Q23 2 25 2H37Q45 2 48 9Q50 14 49 20Q45 12 37 13V16H34V57Q34 60 31 60H29Q26 60 26 57V16H25Q23 16 23 14V11H18V13H12Z';
+const HAMMER_SHADE = 'M12 4H18V13H12Z' + 'M26 42H34V57Q34 60 31 60H29Q26 60 26 57Z';
+/**
+ * The Class color runs to the Tool's left edge, never past it: the edge row by row from the shape's pixels,
+ * 2.5 inside it, the least of ±4 rows so it doesn't run into the lower jaw; measured in a browser
+ */
+const TOOL_EDGE: Pt[] = [
+  [15.7, 0], [13.7, 2], [11.7, 4], [9.7, 6], [7.7, 8], [6.5, 10], [6.5, 12], [6.5, 14], [2.7, 16], [2.5, 18], [2.5, 20],
+  [2.5, 22], [2.5, 24], [2.5, 26], [2.5, 28], [2.5, 30], [3, 32], [5, 34], [6.4, 36], [5.8, 38], [5.6, 40], [5.6, 42],
+  [5.6, 44], [5.6, 46], [5.6, 48], [11.8, 50], [11.8, 52], [0, 54], [0, 56], [0, 58], [0, 60],
+];
 /** a fat star: tips reach the top and the bottom of the box, so it looks as big as the others */
 const SR = 33.2;
 const STAR = Array.from({ length: 10 }, (_, i) => polar(i % 2 ? SR * 0.5 : SR, -Math.PI / 2 + (i * Math.PI) / 5, 30, SR));
@@ -131,8 +183,11 @@ export const SHAPES: Record<CardType | 'World', Shape> = {
    * the box, its sharp corners make it look smaller than the others, the tail runs below the Class color
    */
   Ship: shape('M2 0 L60 33 L2 66 L18 33Z', [[-50, 0], [2, 0], [18, 33], [2, 66], [-50, 66]], { shade: 'M18 33 L60 33 L2 66Z' }),
-  /** a hub ring */
-  Tool: shape(gear(), HALF, { shade: circle(12) + circle(5) }),
+  /** a claw hammer under a double open ended spanner, crossed: the spanner's groove, the hammer's face and grip darker */
+  Tool: shape(turned(SPANNER, 45, TOOL_SCALE), [[-50, 0], ...TOOL_EDGE, [-50, 60]], {
+    shade: turned(SPANNER_GROOVE, 45, TOOL_SCALE),
+    under: { outline: turned(HAMMER, -45, TOOL_SCALE), shade: turned(HAMMER_SHADE, -45, TOOL_SCALE) },
+  }),
   /** a wire cube, its outline a hexagon */
   Base: shape(CUBE.outline, HALF, { lines: CUBE.lines }),
   /** Font Awesome Free user-large (CC BY 4.0, fontawesome.com/license/free) in the 60 box: the head, the body darker */
