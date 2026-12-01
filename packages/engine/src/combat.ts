@@ -7,6 +7,7 @@ import {
   freeSlot,
   isActiveFor,
   isWild,
+  jammedFor,
   locate,
   moveCard,
   onField,
@@ -200,7 +201,8 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
       entry = { card: move.card, side: player, mode: 'direct', end: c.end, secret: c.face === 'hidden', boost };
     } else {
       check(move.use, 'a remote supporter needs the ability it gives');
-      const d = distance(state, star, combat.target);
+      // a rival's Jamming stops the route, see [[Jamming]] 3
+      const d = distance(state, star, combat.target, { jammed: jammedFor(state, player) });
       const range = isActor(c) ? endOf(c).level : 0;
       check(d <= range, `${publicName(state, move.card)} can't reach ${combat.target}`);
       entry = { card: move.card, side: player, mode: 'support', use: move.use, end: c.end, secret: c.face === 'hidden', boost };

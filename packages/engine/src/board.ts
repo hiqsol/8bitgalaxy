@@ -189,6 +189,15 @@ export function starTechs(state: State, star: string, player: PlayerId): string[
   return techs;
 }
 
+/** The Stars a face-up card with [[Jamming]] holds against the player: its controller is a rival, see [[Jamming]] 2 */
+export function jammedFor(state: State, player: PlayerId): Set<string> {
+  const out = new Set<string>();
+  for (const star of Object.keys(state.stars)) {
+    if (state.players.some((p) => p.id !== player && starTechs(state, star, p.id).includes('Jamming'))) out.add(star);
+  }
+  return out;
+}
+
 /** [[Wild]]: no Structure in the Star, its World slot included, see [[Wild]] 2 */
 export const isWild = (state: State, star: string): boolean => !state.stars[star].world && state.stars[star].structures.every((u) => u === null);
 

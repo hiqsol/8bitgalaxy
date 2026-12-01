@@ -9,6 +9,7 @@ import {
   isActiveFor,
   isStarActiveFor,
   isWild,
+  jammedFor,
   locate,
   moveCard,
   onField,
@@ -25,7 +26,7 @@ import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, i
 import { destroy, startCombat } from './combat';
 import { discardWorld } from './conquest';
 import { check, PowerError } from './errors';
-import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
+import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
 import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
@@ -333,6 +334,9 @@ export function deplete(state: State, uid: string): void {
 /** The rules of the Action's routes: Navigation, Pinning; a route of moving Cards can't pass a [[Black hole]] */
 export function routeRules(state: State, player: PlayerId, pool: Pool, pinning: boolean, moving = pinning): RouteRules {
   const rules: RouteRules = { navigation: hasTech(pool, 'Navigation'), moving };
+  // every Range check obeys a rival's Jamming, see [[Jamming]] 3
+  const jammed = jammedFor(state, player);
+  if (jammed.size) rules.jammed = jammed;
   // Hidden cards neither pin nor get pinned, see [[Pinning]] 3
   const movers = pool.contributions.filter((c) => c.from !== 'hand' && c.mode === 'direct');
   if (pinning && movers.some((c) => !c.hidden)) rules.pins = pinsFor(state, player);
@@ -427,7 +431,16 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     check(cargo.includes(decl.world) && typeOf(card(state, decl.world)) === 'Colony', 'only a Colony carried as Cargo goes into the World slot');
     check(dest.world === null || cargo.includes(dest.world), `the World slot at ${dest.id} is taken`);
   }
-  const rules = routeRules(state, player, pool, true);
+  let rules = routeRules(state, player, pool, true);
+  // [[Jump]]: a Group out of Range passes one Hidden Space, it gets revealed
+  let jumped: string | null = null;
+  if (hasTech(pool, 'Jump') && decl.source !== decl.destination) {
+    const g = pool.groups.find((x) => x.star === decl.source);
+    if (g && distance(state, decl.source, decl.destination, rules) > g.range) {
+      rules = { ...rules, jump: true };
+      jumped = jumpedSpace(state, decl.source, decl.destination, rules);
+    }
+  }
   if (decl.source !== decl.destination) checkGroups(state, pool, decl.destination, rules);
   else if (worldMove) {
     const range = pool.contributions.filter((c) => (c.from === 'hand' ? c.group : c.from) === decl.source).reduce((n, c) => n + c.range + (c.boost?.to === 'range' ? tokensOf(c.boost.tokens) : 0), 0);
@@ -466,12 +479,13 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     place(state, uid, { zone: 'slot', star: dest.id, row, index });
   }
   const to = two(player, (sees) => groupNote(state, dest.id, travellers, player, sees));
+  const jump = jumped ? lit(`, ${tileNote(jumped)} => ${revealJumped(state, jumped)}`) : '';
   if (decl.quasar) {
     // `, 2g@S21 -> S21o3 => 2e`: the Goods leave the Source and come to Hand as Energy
     state.stars[decl.source].goods = goodsAt(state, decl.source) - goods;
     if (!state.stars[decl.source].goods) delete state.stars[decl.source].goods;
     const sold = lit(`, ${goods}g@S${decl.source} -> ${tileNote(decl.quasar)} => ${goods}e`);
-    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, sold), req, energy: goods };
+    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, sold), req, energy: goods, label: jumped ? ' with Jump' : '' };
   }
   // the Goods arrive once the Cargo is in, its Structures add to the Star Capacity: `, 2g@S00 -> S01`
   if (goods) {
@@ -482,7 +496,14 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     dest.goods = goodsAt(state, dest.id) + goods;
   }
   const carried = goods ? lit(`, ${goods}g@S${decl.source} -> S${dest.id}`) : '';
-  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, carried), req };
+  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, carried), req, label: jumped ? ' with Jump' : '' };
+}
+
+/** The Hidden Space a [[Jump]] passed is revealed with its own Tile, the bag reshuffled: its spec */
+function revealJumped(state: State, id: string): string {
+  state.spaces[id].revealed = true;
+  backToBag(state, id, []);
+  return tileSpec(state, id);
 }
 
 /**

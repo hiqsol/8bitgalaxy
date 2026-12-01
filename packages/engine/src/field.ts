@@ -112,6 +112,10 @@ export interface RouteRules {
   pins?: Set<string>;
   /** a route that keeps off the revealed [[Pulsar]]s */
   pulsar?: boolean;
+  /** [[Jamming]]: Stars the route can't pass, a Space bordering one it passes only into or out of that Star */
+  jammed?: Set<string>;
+  /** [[Jump]]: the route may pass one [[Hidden]] Space */
+  jump?: boolean;
 }
 
 /** A route can't pass or enter the Space: a [[Void]] or a [[Nebula]] without Navigation, a [[Black hole]] when it moves Cards */
@@ -121,35 +125,60 @@ export function blocks(space: Space, rules: RouteRules): boolean {
   return space.type === 'blackhole' && !!rules.moving;
 }
 
+/** The shortest route to a tile: its Distance, the Hidden Space a [[Jump]] passes */
+interface Reach {
+  d: number;
+  hop: string | null;
+}
+
 /**
- * [[Distance]] of the shortest route from one tile to every reachable one:
- * the sum of lengths of all its tiles but the first. A route can't pass a
- * hidden Space, nor a Space that [[blocks]] it.
+ * The shortest routes from one tile to every reachable one, by [[Distance]]: the sum of lengths of all its
+ * tiles but the first. A route can't pass a hidden Space, but one with [[Jump]], nor a Space that [[blocks]]
+ * it; it ends at a pinned or [[Jamming|jammed]] Star, passes a Space bordering a jammed Star only into or out of it
  */
-export function distances(state: State, from: string, rules: RouteRules = {}): Map<string, number> {
-  const dist = new Map<string, number>([[from, 0]]);
-  const queue: [string, number][] = [[from, 0]];
+function routes(state: State, from: string, rules: RouteRules): Map<string, Reach> {
+  const jammedBy = (id: string) => (rules.jammed?.size && state.spaces[id] ? state.spaces[id].sides.map((s) => s.star).filter((st) => rules.jammed!.has(st)) : []);
+  // a node is a tile, the Hidden Space passed, and the tile before when the rule of a jammed Star needs it
+  const best = new Map<string, number>();
+  const out = new Map<string, Reach>();
+  const queue: { id: string; d: number; hop: string | null; prev: string | null }[] = [{ id: from, d: 0, hop: null, prev: null }];
   while (queue.length) {
-    queue.sort((a, b) => a[1] - b[1]);
-    const [id, d] = queue.shift()!;
-    if (d > (dist.get(id) ?? Infinity)) continue;
-    if (id !== from && rules.pins?.has(id)) continue; // can finish there, not pass
-    for (const next of neighbours(state, id)) {
-      if (!isRevealed(state, next)) continue;
+    queue.sort((a, b) => a.d - b.d || Number(!!a.hop) - Number(!!b.hop));
+    const n = queue.shift()!;
+    const was = out.get(n.id);
+    if (isRevealed(state, n.id) && (!was || n.d < was.d)) out.set(n.id, { d: n.d, hop: n.hop });
+    if (n.id !== from && (rules.pins?.has(n.id) || rules.jammed?.has(n.id))) continue; // can finish there, not pass
+    const jams = n.id !== from ? jammedBy(n.id) : [];
+    for (const next of neighbours(state, n.id)) {
+      if (jams.length && !(n.prev && jams.includes(n.prev)) && !jams.includes(next)) continue;
+      const hidden = !isRevealed(state, next);
+      if (hidden && (!rules.jump || n.hop)) continue;
       const space = state.spaces[next];
       if (space && blocks(space, rules)) continue;
-      const nd = d + tileLength(state, next);
-      if (nd < (dist.get(next) ?? Infinity)) {
-        dist.set(next, nd);
-        queue.push([next, nd]);
+      const nd = n.d + tileLength(state, next);
+      const hop = hidden ? next : n.hop;
+      const key = `${next}|${hop ?? ''}|${jammedBy(next).length ? n.id : ''}`;
+      if (nd < (best.get(key) ?? Infinity)) {
+        best.set(key, nd);
+        queue.push({ id: next, d: nd, hop, prev: n.id });
       }
     }
   }
-  return dist;
+  return out;
+}
+
+/** [[Distance]] of the shortest route from one tile to every reachable one */
+export function distances(state: State, from: string, rules: RouteRules = {}): Map<string, number> {
+  return new Map([...routes(state, from, rules)].map(([id, r]) => [id, r.d]));
 }
 
 export function distance(state: State, from: string, to: string, rules: RouteRules = {}): number {
   return distances(state, from, rules).get(to) ?? Infinity;
+}
+
+/** The Hidden Space the shortest route passes with [[Jump]], null when it passes none */
+export function jumpedSpace(state: State, from: string, to: string, rules: RouteRules): string | null {
+  return routes(state, from, rules).get(to)?.hop ?? null;
 }
 
 /** Hex center of a Star in field units, for clients */

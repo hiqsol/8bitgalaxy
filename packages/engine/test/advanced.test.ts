@@ -1,7 +1,7 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the Hero limit and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { combatTotals, controller, deposits, locate, restorable, type ActionDecl, type State } from '../src';
+import { combatTotals, controller, deposits, distance, jammedFor, locate, restorable, tileNote, type ActionDecl, type State } from '../src';
 import { activeHeroes, heroLimit } from '../src/actions';
 import { hyperstructures } from '../src/goal';
 import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
@@ -208,5 +208,33 @@ describe('Attacks of Technologies and Boarding, see [[Siege]], [[Raid]], [[Decap
     if (s.combat) s = ok(s, 'p1', { type: 'combatDestroy', cards: [] });
     expect(locate(s, prey)).toMatchObject({ zone: 'factory', player: 'p2' });
     expect(locate(s, copy)).toEqual({ zone: 'discard', player: 'p1' });
+  });
+});
+
+describe('routes: Jamming and Jump, see [[Jamming]], [[Jump]]', () => {
+  const between = (s: State, a: string, b: string) => Object.values(s.spaces).find((sp) => sp.sides.some((x) => x.star === a) && sp.sides.some((x) => x.star === b))!.id;
+
+  it('Jamming: a rival route ends at the jammed Star, it never passes it', () => {
+    const s = duel();
+    for (const [a, b] of [['21', '12'], ['12', '01']]) s.spaces[between(s, a, b)].revealed = true;
+    expect(distance(s, '21', '01')).toBe(4);
+    toSlot(s, 'p2', 'Hyperstructure 6M', '12');
+    expect(jammedFor(s, 'p1')).toEqual(new Set(['12']));
+    expect(jammedFor(s, 'p2').size).toBe(0);
+    const rules = { jammed: jammedFor(s, 'p1') };
+    expect(distance(s, '21', '12', rules)).toBe(2);
+    expect(distance(s, '21', '01', rules)).toBe(Infinity);
+  });
+
+  it('Jump: a Move out of Range passes one Hidden Space, which is revealed', () => {
+    let s = duel();
+    const space = between(s, '21', '12');
+    const ship = toSlot(s, 'p1', 'Ship 6M', '21');
+    s.cards[ship].end = 'weak'; // 3s, Jump
+    const move = action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: '12', participants: [{ card: ship }] });
+    s = ok(s, 'p1', move);
+    expect(locate(s, ship)).toMatchObject({ zone: 'slot', star: '12' });
+    expect(s.spaces[space].revealed).toBe(true);
+    expect(s.log.at(-1)!.text).toBe(`Move with Jump: S5s@S21u1 -> S5s@S12u1, ${tileNote(space)} => Space1r << 2r`);
   });
 });
