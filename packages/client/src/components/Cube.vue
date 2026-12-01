@@ -4,7 +4,7 @@ import { PP } from '../look';
 import { skin } from '../skin/skin';
 
 // A white glassy cube, Energy and Goods tokens, see adr/0003-boost.md: a pixel sprite in the 8-bit look,
-// a smooth glass cube in the badge skin of the pp look, adr/0005-card-skin.md.
+// a glass chip in the badge skin of the pp look, adr/0005-card-skin.md.
 const SPRITE = [
   '.....oo.....',
   '...oowwoo...',
@@ -30,32 +30,18 @@ const PATHS = Object.entries(COLORS).map(([ch, fill]) => ({
   d: SPRITE.flatMap((row, y) => [...row].flatMap((c, x) => (c === ch ? [`M${x} ${y}h1v1h-1z`] : []))).join(''),
 }));
 
-/**
- * The glass cube in the same 12 x 13 box: three faces see-through, lit from the top left, the three back
- * edges show through the glass, the front edges catch the light.
- */
-const T = '6 0.6', L = '0.6 3.6', R = '11.4 3.6', C = '6 6.6', BL = '0.6 9.4', BR = '11.4 9.4', B = '6 12.4';
-const GLASS = {
-  top: `M${T}L${R}L${C}L${L}Z`,
-  left: `M${L}L${C}L${B}L${BL}Z`,
-  right: `M${C}L${R}L${BR}L${B}Z`,
-  outline: `M${T}L${R}L${BR}L${B}L${BL}L${L}Z`,
-  back: `M${C}L${T}M${C}L${BL}M${C}L${BR}`,
-  front: `M${L}L${C}L${R}M${C}L${B}`,
-  glint: 'M3.4 3.6L6 2.2',
-};
+/** the badge skin draws a chip, a square of glass: see-through, a white line between two black ones,
+    so it shows on a white card, a black one and the board alike, adr/0005-card-skin.md */
+const CHIP = { edge: 'M1.2 1.2h7.6v7.6h-7.6z', glint: 'M3 3.1h2.3' };
 const smooth = computed(() => PP && skin.value === 'badge');
 </script>
 
 <template>
-  <svg v-if="smooth" class="cube" viewBox="0 0 12 13" aria-hidden="true">
-    <path :d="GLASS.top" fill="#ffffff" fill-opacity="0.24" />
-    <path :d="GLASS.left" fill="#d6e0f2" fill-opacity="0.14" />
-    <path :d="GLASS.right" fill="#8f9dbb" fill-opacity="0.2" />
-    <path :d="GLASS.back" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.35" stroke-dasharray="0.7 0.5" />
-    <path :d="GLASS.front" fill="none" stroke="#ffffff" stroke-opacity="0.95" stroke-width="0.45" stroke-linejoin="round" />
-    <path :d="GLASS.outline" fill="none" stroke="#1b2030" stroke-width="0.6" stroke-linejoin="round" />
-    <path :d="GLASS.glint" fill="none" stroke="#ffffff" stroke-width="0.7" stroke-linecap="round" />
+  <svg v-if="smooth" class="cube chip" viewBox="0 0 10 10" aria-hidden="true">
+    <path :d="CHIP.edge" fill="#fff" fill-opacity="0.16" stroke="#000" stroke-width="2.1" stroke-linejoin="round" />
+    <path :d="CHIP.edge" fill="none" stroke="#fff" stroke-width="0.95" stroke-linejoin="round" />
+    <path :d="CHIP.glint" stroke="#000" stroke-width="2" stroke-linecap="round" />
+    <path :d="CHIP.glint" stroke="#fff" stroke-width="0.9" stroke-linecap="round" />
   </svg>
   <svg v-else class="cube" viewBox="0 0 12 13" shape-rendering="crispEdges" aria-hidden="true">
     <path v-for="p in PATHS" :key="p.ch" :d="p.d" :fill="p.fill" :fill-opacity="p.glass ? 0.88 : 1" />
@@ -64,4 +50,5 @@ const smooth = computed(() => PP && skin.value === 'badge');
 
 <style scoped>
 .cube { display: block; width: 1em; height: 1.083em; image-rendering: pixelated; }
+.cube.chip { width: 0.66em; height: 0.66em; }
 </style>

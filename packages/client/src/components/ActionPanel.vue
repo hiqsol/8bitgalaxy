@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, deposits, isWild, onField, distance, type EndName, extractGain, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
-import { boostable, cubes, ENERGY, setBoostTo, takeCube, tintOf, tokensOn } from '../cubes';
-import { cardName, ENDS, KLASS_NAMES, USES, useText } from '../format';
+import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
+import { KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, isRemote, reset, setSettler, submitAction, ui, where } from '../ui';
+import { actionError, handEnd, isRemote, pickPile, reset, setSettler, submitAction, ui, where } from '../ui';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
+import CardHeader from './CardHeader.vue';
+import ClassSymbol from './ClassSymbol.vue';
 import CubePile from './CubePile.vue';
 
-// The Action panel of adr/0003-boost.md: the route, what the Action needs against what it is
-// given, what the boosts spend, a row a participant with its boost; cubes are dragged onto them.
+// The Action panel of adr/0003-boost.md, laid out as a card: the corner in the Class of the Action's
+// Power with what it needs, a row a participant shown by its card header with what it provides of
+// what the Action uses, the total line of what is provided against what is needed, then the picks
+// of the Action, Perform green when it is ready. Only the Power of the Action's Class counts.
 const view = computed(() => game.view!);
 const seat = computed(() => game.seat!);
 const d = computed(() => ui.draft!);
-const name = (uid: string) => cardName(view.value.cards[uid]);
 const plain = () => JSON.parse(JSON.stringify(d.value));
 
 /** What the participants give, also when the boosts don't pay yet */
@@ -38,39 +41,66 @@ const choosesConquest = computed(() => {
 watch(choosesConquest, (on) => {
   if (!on && ui.draft) delete ui.draft.conquest;
 });
-const klass = computed(() => pool.value?.klass ?? null);
-
+/** the Class of the Action's Power, null for a Move */
+const klass = computed<Klass | null>(() => pool.value?.klass ?? need.value?.klass ?? estimate.value?.klass ?? (d.value.kind === 'research' ? 'S' : d.value.kind === 'attack' ? 'M' : null));
+/** the Power the Action needs: the engine's, else what the picks tell */
+const cost = computed(() => need.value?.cost ?? estimate.value?.cost ?? null);
+/** an Attack is settled by Combat, it has no cost */
+const costless = computed(() => d.value.kind === 'attack' || d.value.kind === 'move');
+const moving = computed(() => d.value.source !== d.value.destination);
+const cargo = computed(() => (d.value.kind === 'move' ? (d.value.cargo ?? []) : []));
+/** a Move carries Goods of the Source to another Star, a token weighs 1, see [[Goods]] 3 */
+const carried = computed(() => (d.value.kind === 'move' ? (d.value.goods ?? 0) : 0));
+const sourceGoods = computed(() => goodsAt(view.value, d.value.source));
+function carryGoods(delta: number) {
+  const n = Math.max(0, Math.min(sourceGoods.value, carried.value + delta));
+  if (n) d.value.goods = n;
+  else delete d.value.goods;
+}
 const fmtD = (n: number) => (n === Infinity ? '∞' : n);
-const mark = (ok: boolean) => (ok ? '✓' : '✗');
+const dist = computed(() => (moving.value ? distance(view.value, d.value.source, d.value.destination) : 0));
 
-/** The requirements of the Action, needed against given: Power of its Class, Range of each Group, Capacity for Cargo */
-const needs = computed(() => {
+interface Line {
+  what: string;
+  have: number;
+  need: number | null;
+  klass?: Klass;
+  at?: string;
+}
+/** The total: what the Action needs against what is provided, its Class's Power, Range a Group, Capacity for Cargo */
+const lines = computed<Line[]>(() => {
   const p = pool.value;
-  if (!p) return [];
-  const list: { text: string; ok: boolean; klass?: string }[] = [];
-  const n = need.value;
-  if (n) list.push({ text: `${n.klass} ${p.power[n.klass]} / ${n.cost}`, ok: p.power[n.klass] >= n.cost, klass: n.klass });
-  if (d.value.source !== d.value.destination)
+  const list: Line[] = [];
+  if (klass.value && !costless.value) list.push({ what: KLASS_NAMES[klass.value], have: p?.power[klass.value] ?? 0, need: cost.value, klass: klass.value });
+  // no Group yet, the participants don't add up: the Range the Destination needs, nothing provided
+  if (moving.value && !p?.groups.length) list.push({ what: 'Range', have: 0, need: dist.value });
+  if (moving.value && p)
     for (const g of p.groups) {
-      const dist = distance(view.value, g.star, d.value.destination);
-      list.push({ text: `range ${g.range} / ${fmtD(dist)}${p.groups.length > 1 ? ` at ${g.star}` : ''}`, ok: dist <= g.range });
+      const n = distance(view.value, g.star, d.value.destination);
+      list.push({ what: 'Range', have: g.range, need: n, at: p.groups.length > 1 ? g.star : undefined });
     }
-  const cargo = d.value.kind === 'move' ? (d.value.cargo ?? []) : [];
-  if (cargo.length) {
-    const size = cargo.reduce((s, uid) => s + sizeOf(view.value.cards[uid]), 0);
-    list.push({ text: `capacity ${p.capacity} / ${size}`, ok: p.capacity >= size });
-  }
+  if ((cargo.value.length || carried.value) && p) list.push({ what: 'Capacity', have: p.capacity, need: cargo.value.reduce((s, uid) => s + sizeOf(view.value.cards[uid]), carried.value) });
   return list;
 });
+const okOf = (l: Line) => (l.need === null ? null : l.have >= l.need);
 
-/** What the boosts spend: `⚡2 ▣1 S21` */
+/** The corner: the Power the Action needs, in its Class; a Move the Range */
+const corner = computed(() => {
+  if (klass.value && !costless.value) return { klass: klass.value, n: cost.value === null ? '?' : `${cost.value}`, what: '' };
+  if (klass.value) return { klass: klass.value, n: '', what: '' };
+  if (d.value.kind !== 'move') return { klass: null, n: '?', what: '' };
+  return { klass: null, n: moving.value ? `${fmtD(dist.value)}` : '?', what: 'range' };
+});
+
+/** What the boosts spend: cubes of Energy and of the Goods of a Star */
 const spends = computed(() => {
   const s = pool.value?.spend;
   if (!s) return [];
-  return [...(s.energy ? [{ o: ENERGY, n: s.energy, text: '' }] : []), ...Object.entries(s.goods).map(([star, n]) => ({ o: star, n, text: `S${star}` }))];
+  return [...(s.energy ? [{ o: ENERGY, n: s.energy, text: 'Energy' }] : []), ...Object.entries(s.goods).map(([star, n]) => ({ o: star, n, text: `Goods S${star}` }))];
 });
 
 const error = computed(() => actionError());
+const status = computed(() => cubes.error || error.value);
 
 /** participants that can Settle into their Star */
 const settlers = computed(() => d.value.participants.map((p) => p.card).filter((uid) => canSettle(view.value, seat.value, uid)));
@@ -81,17 +111,15 @@ interface RowView {
   starter: boolean;
   /** `hand` or the Star */
   from: string;
-  /** a Hand card: End and use in one select */
   hand: boolean;
   remote: boolean;
   hidden: boolean;
-  end?: EndName;
   use?: SupportUse;
 }
 
 const rows = computed<RowView[]>(() => {
   const r = d.value;
-  const row = (uid: string, starter: boolean, end?: EndName, use?: SupportUse): RowView => {
+  const row = (uid: string, starter: boolean, use?: SupportUse): RowView => {
     const loc = where(uid);
     const hand = loc?.zone === 'hand';
     return {
@@ -101,75 +129,124 @@ const rows = computed<RowView[]>(() => {
       hand,
       remote: !starter && !hand && isRemote({ card: uid }),
       hidden: view.value.cards[uid]?.face === 'hidden',
-      end,
       use,
     };
   };
-  return [
-    ...(r.starter ? [row(r.starter, true, r.starterEnd, r.starterUse)] : []),
-    ...r.participants.map((p) => row(p.card, false, p.end, p.use)),
-  ];
+  return [...(r.starter ? [row(r.starter, true, r.starterUse)] : []), ...r.participants.map((p) => row(p.card, false, p.use))];
 });
 
-/** The End and use of a Hand card in one select: `Strong·2p` */
-const handOptions = (uid: string) =>
-  ENDS.flatMap((end) => USES.map((use) => ({ value: `${end}|${use}`, text: `${end === 'strong' ? 'Strong' : 'Weak'}·${useText(view.value, uid, end, use)}` }))).filter(
-    (o) => !o.text.includes('·no '),
-  );
+const participant = (uid: string) => d.value.participants.find((x) => x.card === uid);
+/** the End a row plays with: a Hand card's as turned, a Field card's up */
+const endOf = (r: RowView): EndName | undefined => (r.hand ? handEnd(r.uid) : undefined);
 
-function setHand(row: RowView, value: string) {
-  const [end, use] = value.split('|') as [EndName, SupportUse];
-  if (row.starter) {
-    d.value.starterEnd = end;
+/** The abilities a card can give with its End up, the End is the card's: shift-click turns a Hand card */
+function uses(r: RowView) {
+  return USES.map((use) => ({ use, text: useText(view.value, r.uid, endOf(r), use) }))
+    .filter((o) => !o.text.startsWith('no '))
+    .map((o) => ({ use: o.use, label: (o.use === 'primary' || o.use === 'secondary') && !/^[+\d]/.test(o.text) ? o.text.toLowerCase() : o.use, title: o.text }));
+}
+
+function setUse(r: RowView, use: SupportUse) {
+  if (r.starter) {
     d.value.starterUse = use;
     return;
   }
-  const p = d.value.participants.find((x) => x.card === row.uid);
-  if (p) Object.assign(p, { end, use });
-}
-
-function setUse(uid: string, use: SupportUse) {
-  const p = d.value.participants.find((x) => x.card === uid);
+  const p = participant(r.uid);
   if (p) p.use = use;
 }
 
-const participant = (uid: string) => d.value.participants.find((x) => x.card === uid);
-
-function removeRow(row: RowView) {
-  if (row.starter) {
+function removeRow(r: RowView) {
+  if (r.starter) {
     d.value.starter = '';
     d.value.starterBoost = undefined;
     return;
   }
-  const i = d.value.participants.findIndex((p) => p.card === row.uid);
+  const i = d.value.participants.findIndex((p) => p.card === r.uid);
   if (i >= 0) d.value.participants.splice(i, 1);
 }
 
 const boostOf = (uid: string) => (d.value.starter === uid ? d.value.starterBoost : participant(uid)?.boost);
+const cubesOn = (uid: string) => tokensOn(uid).reduce((n, t) => n + t.n, 0);
+const boostTo = (uid: string, to: BoostTo) => (boostOf(uid)?.to === to ? cubesOn(uid) : 0);
 const TO_TEXT: Record<BoostTo, string> = { power: 'power', range: 'range', capacity: 'capacity' };
-const toText = (to: BoostTo) => (to === 'power' ? (klass.value ?? 'power') : TO_TEXT[to]);
-const boostColor = (uid: string) => (boostOf(uid)?.to === 'power' || !boostOf(uid) ? (klass.value ?? undefined) : undefined);
 
-function onBoostTo(uid: string, e: Event) {
-  setBoostTo(uid, (e.target as HTMLSelectElement).value as BoostTo);
+/** What a row provides of what the Action uses: Power of its Class, Range when it goes, Capacity for Cargo */
+function provides(uid: string): { n: number; what: 'power' | 'range' | 'capacity' }[] {
+  const c: Contribution | undefined = pool.value?.contributions.find((x) => x.card === uid);
+  if (!c) return [];
+  const out: { n: number; what: 'power' | 'range' | 'capacity' }[] = [];
+  if (klass.value && d.value.kind !== 'move') {
+    const any = c.abilities.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'anypower' ? a.n : 0), 0);
+    const n = (c.klass === klass.value ? c.power : 0) + any + boostTo(uid, 'power');
+    if (n) out.push({ n, what: 'power' });
+  }
+  if (moving.value && c.range + boostTo(uid, 'range')) out.push({ n: c.range + boostTo(uid, 'range'), what: 'range' });
+  if (cargo.value.length && c.capacity + boostTo(uid, 'capacity')) out.push({ n: c.capacity + boostTo(uid, 'capacity'), what: 'capacity' });
+  return out;
 }
 
-const status = computed(() => cubes.error || error.value);
-
-const KIND_TITLES: Partial<Record<string, string>> = {
-  move: 'Cargo',
-  explore: 'Target',
-  research: 'Laboratory',
-  create: 'Factory',
-  upgrade: 'Upgrade',
-  recover: 'Recover',
-  extract: 'Deposits',
-  recycle: 'Recycle',
-  manage: 'Operations',
+const home = computed(() => view.value.homes[seat.value]);
+const topOf = (zone: 'factory' | 'laboratory', pile: number, depth = 0) => {
+  const cards = home.value[zone][pile]?.cards ?? [];
+  return cards[cards.length - 1 - depth] as string | undefined;
+};
+const costOfCard = (uid: string | undefined) => {
+  const def = uid ? view.value.cards[uid]?.def : undefined;
+  return def && !isUnknown(def) ? costOf(cardDef(def)) : null;
+};
+/** Create: the card each picked Factory pile builds, a pile picked twice its second card the second time */
+const builds = computed(() =>
+  (d.value.create?.piles ?? []).map((p, i, all) => {
+    const uid = topOf('factory', p, all.slice(0, i).filter((x) => x === p).length);
+    return { pile: p, i, uid, cost: costOfCard(uid) };
+  }),
+);
+/** Research: the open Laboratory tops, the picked one, a top the Power doesn't reach dimmed */
+const labTops = computed(() => home.value.laboratory.map((_, i) => ({ i, uid: topOf('laboratory', i), cost: costOfCard(topOf('laboratory', i)) })));
+const collected = computed(() => (klass.value && pool.value ? pool.value.power[klass.value] : 0));
+const defOfCard = (uid: string | undefined): CardDef | null => {
+  const def = uid ? view.value.cards[uid]?.def : undefined;
+  return def && !isUnknown(def) ? cardDef(def) : null;
 };
 
+/**
+ * The Class of the player's Hub that builds a card type: a card on the Field with the End up that gives
+ * Academy or Shipyard in a Class that handles the type, not Military, the one in the Source first
+ */
+function hubClass(type: CardType): Klass | null {
+  const tech = hubTech(type);
+  const found: { klass: Klass; star: string }[] = [];
+  for (const star of Object.values(view.value.stars))
+    for (const uid of [...star.units, ...star.structures, star.world]) {
+      const c = uid ? view.value.cards[uid] : undefined;
+      const def = c && c.owner === seat.value && c.face === 'front' ? defOfCard(uid!) : null;
+      const e = def?.[c!.end];
+      if (!e || e.klass === 'M' || !HANDLES[type].includes(e.klass)) continue;
+      if ([...e.primary, ...e.secondary].some((a) => a.kind === 'tech' && a.tech === tech)) found.push({ klass: e.klass, star: star.id });
+    }
+  return (found.find((f) => f.star === d.value.source) ?? found[0])?.klass ?? null;
+}
+
+/**
+ * What the picks tell before the participants add up, the engine's need wins once it knows: a Create
+ * costs its cards and takes the Class of the Hub that builds the first, a Research the cost of its top
+ */
+const estimate = computed<{ klass: Klass | null; cost: number } | null>(() => {
+  const r = d.value;
+  if (r.kind === 'create' && r.create && !r.create.settler && builds.value.length) {
+    if (builds.value.some((b) => b.cost === null)) return null;
+    const first = defOfCard(builds.value[0].uid);
+    return { klass: first ? hubClass(first.type) : null, cost: builds.value.reduce((n, b) => n + b.cost!, 0) };
+  }
+  if (r.kind === 'research' && r.research) {
+    const top = labTops.value[r.research.pile];
+    return top?.cost == null ? null : { klass: 'S', cost: top.cost };
+  }
+  return null;
+});
+
 /** The Deposits at the Destination of the Resource taken and the gain: the Power of the Action's Class, up to them, Goods up to the room at the Source */
-const extracted = computed(() => extractGain(view.value, seat.value, plain(), pool.value && klass.value ? pool.value.power[klass.value] : 0));
+const extracted = computed(() => extractGain(view.value, seat.value, plain(), collected.value));
 /** Energy and Goods Deposits at the Destination: the player picks the Resource, see [[Extract]] 4.1 */
 const bothResources = computed(() => (['energy', 'goods'] as const).every((r) => deposits(view.value, seat.value, d.value.destination, r).length));
 
@@ -182,7 +259,6 @@ const recycled = computed(() => {
   const own = view.value.cards[uid].owner === seat.value;
   return { uid, refusal, star, own, level: refusal ? 0 : recycleLevel(view.value, uid), goods: refusal ? 0 : recycleGoods(view.value, uid) };
 });
-/** The Factory pile an own recycled card goes to, of the player's choice, by default the first, see [[Destroy]] 1.1 */
 const recycleTo = computed(() => {
   const r = recycled.value;
   if (!r || r.refusal) return 0;
@@ -204,78 +280,107 @@ function setResearchTo(e: Event) {
 function setRecycleTo(e: Event) {
   if (d.value.recycle) d.value.recycle.to = Number((e.target as HTMLSelectElement).value);
 }
+const starOf = (uid: string) => {
+  const loc = where(uid);
+  return loc && onField(loc) ? loc.star : '';
+};
+
+const SECTIONS: Partial<Record<string, string>> = {
+  move: 'Cargo',
+  explore: 'Target',
+  research: 'Laboratory',
+  create: 'Factory builds',
+  upgrade: 'Upgrade',
+  recover: 'Recover',
+  extract: 'Deposits',
+  recycle: 'Recycle',
+  manage: 'Operations',
+};
 </script>
 
 <template>
-  <div class="panel action-panel">
-    <div class="title">
-      <h2>{{ ACTION_KINDS[d.kind].toUpperCase() }}<template v-if="klass"> · <span :class="`k-${klass}`">{{ KLASS_NAMES[klass] }}</span></template></h2>
-      <button class="close" title="Esc" @click="reset">✕</button>
+  <div class="panel action-panel" :class="corner.klass ? `on-${corner.klass}` : 'no-power'">
+    <div class="head">
+      <span class="corner" :title="corner.klass ? `${KLASS_NAMES[corner.klass]}${corner.n ? ' needed' : ''}` : corner.what ? 'no Power: the Range needed' : 'the Class comes with the starter'">
+        <template v-if="corner.klass"><span v-if="corner.n" class="ccost">{{ corner.n }}</span><ClassSymbol :klass="corner.klass" :px="corner.n ? 26 : 30" /></template>
+        <template v-else><span class="ccost">{{ corner.n }}</span><span v-if="corner.what" class="cwhat">{{ corner.what }}</span></template>
+      </span>
+      <span class="kind" :title="ACTION_HINTS[d.kind]">
+        {{ ACTION_KINDS[d.kind] }}
+        <small>{{ klass ? KLASS_NAMES[klass] : d.kind === 'move' ? 'needs no Power' : 'pick the starter' }}</small>
+      </span>
+      <span class="route">
+        <button :class="{ on: ui.pick === 'source' }" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
+        →
+        <button :class="{ on: ui.pick === 'destination' }" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
+      </span>
+      <button class="close" title="Esc" aria-label="cancel" @click="reset">✕</button>
     </div>
-    <p class="hint muted">{{ ACTION_HINTS[d.kind] }}</p>
 
-    <div class="route">
-      <button :class="{ on: ui.pick === 'source' }" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
-      <span>━━▶</span>
-      <button :class="{ on: ui.pick === 'destination' }" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
-    </div>
-    <div v-if="choosesConquest" class="row" title="a Wild Star: attack the rival's cards there, or conquer it against the Ancients">
+    <div v-if="choosesConquest" class="choice" title="a Wild Star: attack the rival's cards there, or conquer it against the Ancients">
       attack
       <label><input type="radio" :checked="!d.conquest" @change="d.conquest = undefined" /> the rival</label>
-      <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Ancients: conquest</label>
-    </div>
-    <div class="needs">
-      <span v-for="(n, i) in needs" :key="i" :class="n.ok ? 'ok' : 'error'">
-        <span :class="n.klass ? `k-${n.klass}` : ''">{{ n.text }}</span> {{ mark(n.ok) }}
-      </span>
-      <span v-if="!needs.length" class="muted">needs: pick the starter and the target</span>
-    </div>
-    <div v-if="spends.length" class="spends">
-      spends
-      <span v-for="s in spends" :key="s.o" class="spend"><CubePile :n="s.n" :tint="tintOf(s.o)" /> {{ s.text }}</span>
+      <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Ancients</label>
     </div>
 
-    <div class="rows" :class="{ pick: ui.pick === 'participant' }" title="click your cards on the Field or in Hand to add them" @click="ui.pick = 'participant'">
-      <div v-for="r in rows" :key="r.uid" class="prow" :data-boost="r.uid">
-        <span class="star-mark">{{ r.starter ? '★' : '' }}</span>
-        <span class="pname">{{ name(r.uid) }}</span>
-        <span class="from muted">{{ r.from }}</span>
-        <span class="gives">
-          <select v-if="r.hand" :value="`${r.end}|${r.use}`" title="End and what it gives" @click.stop @change="setHand(r, ($event.target as HTMLSelectElement).value)">
-            <option v-for="o in handOptions(r.uid)" :key="o.value" :value="o.value">{{ o.text }}</option>
+    <div class="rows" :class="{ pick: ui.pick === 'participant' }" @click="ui.pick = 'participant'">
+      <div v-for="r in rows" :key="r.uid" class="prow" :class="{ starter: r.starter }" :data-boost="r.uid" :title="r.starter ? 'the starter' : undefined">
+        <span class="pcard"><CardHeader :uid="r.uid" /></span>
+        <span class="from">{{ r.from }}</span>
+        <span class="use">
+          <select v-if="r.hand || r.remote" :value="r.use" title="the ability it gives; shift-click a Hand card to turn it" @click.stop @change="setUse(r, ($event.target as HTMLSelectElement).value as SupportUse)">
+            <option v-for="o in uses(r)" :key="o.use" :value="o.use" :title="o.title">{{ o.label }}</option>
           </select>
-          <select v-else-if="r.remote" :value="participant(r.uid)?.use" title="what it gives" @click.stop @change="setUse(r.uid, ($event.target as HTMLSelectElement).value as SupportUse)">
-            <option v-for="u in USES" :key="u" :value="u">{{ useText(view, r.uid, undefined, u) }}</option>
-          </select>
-          <span v-else class="muted">{{ r.hidden ? 'hidden' : 'direct' }}</span>
+          <template v-else>{{ r.hidden ? 'hidden' : 'direct' }}</template>
           <select v-if="!r.starter && r.hand && participant(r.uid)?.use === 'range'" v-model="participant(r.uid)!.group" title="the group it adds Range to" @click.stop>
             <option :value="undefined">group at {{ d.source }}</option>
             <option v-for="s in handStars.slice(1)" :key="s" :value="s">group at {{ s }}</option>
           </select>
-        </span>
-        <span class="boost">
-          <span v-for="t in tokensOn(r.uid)" :key="t.goods ?? 'e'" class="bpile" title="click to take a cube back" @click.stop="takeCube(r.uid)">
-            <CubePile :n="t.n" :tint="tintOf(t.goods ?? ENERGY)" :letter="boostColor(r.uid)" />
-          </span>
-          <select v-if="boostable(r.uid).length > 1" :value="boostOf(r.uid)?.to ?? boostable(r.uid)[0]" title="what the cubes boost" @click.stop @change="onBoostTo(r.uid, $event)">
-            <option v-for="to in boostable(r.uid)" :key="to" :value="to">{{ toText(to) }}</option>
+          <select v-if="cubesOn(r.uid) && boostable(r.uid).length > 1" :value="boostOf(r.uid)?.to ?? boostable(r.uid)[0]" title="what the cubes boost" @click.stop @change="setBoostTo(r.uid, ($event.target as HTMLSelectElement).value as BoostTo)">
+            <option v-for="to in boostable(r.uid)" :key="to" :value="to">cubes: {{ TO_TEXT[to] }}</option>
           </select>
-          <span v-else-if="tokensOn(r.uid).length" class="muted">{{ toText(boostOf(r.uid)!.to) }}</span>
-          <span v-else class="muted">·</span>
         </span>
-        <button class="x" title="take it out of the Action" @click.stop="removeRow(r)">✕</button>
+        <span class="gives">
+          <template v-for="g in provides(r.uid)" :key="g.what">
+            <b v-if="g.what === 'power'" class="amount kc">+{{ g.n }}<ClassSymbol :klass="klass!" /></b>
+            <span v-else class="word"><b>+{{ g.n }}</b>{{ g.what }}</span>
+          </template>
+        </span>
+        <button class="x" title="take it out of the Action" aria-label="take it out" @click.stop="removeRow(r)">✕</button>
       </div>
-      <div v-if="!d.starter" class="muted">click an Actor in your Hand or a Field card with Starter</div>
-      <div v-else-if="!d.participants.length" class="muted">click your cards on the Field or in Hand to add them</div>
+      <div class="hint">
+        <template v-if="!d.starter">click an Actor in your Hand or a Field card with Starter</template>
+        <template v-else>click your cards on the Field or in Hand to add them; shift-click a Hand card to turn it</template>
+      </div>
     </div>
 
-    <div v-if="KIND_TITLES[d.kind]" class="section">
-      <div class="stitle">{{ KIND_TITLES[d.kind] }}</div>
+    <div v-if="lines.length" class="total">
+      <div v-for="(l, i) in lines" :key="i" class="tline">
+        <span class="label">{{ l.what }} provided<template v-if="l.at"> at {{ l.at }}</template></span>
+        <b class="big" :class="{ kc: l.klass }">{{ l.have }}<ClassSymbol v-if="l.klass" :klass="l.klass" /></b>
+        <span class="need">/ {{ l.need === null ? '?' : fmtD(l.need) }}</span>
+        <span class="mark" :class="okOf(l) === null ? 'unknown' : okOf(l) ? 'ok' : 'bad'">{{ okOf(l) === null ? '?' : okOf(l) ? '✓' : '✗' }}</span>
+      </div>
+    </div>
+
+    <div v-if="SECTIONS[d.kind]" class="section">
+      <div class="stitle">{{ SECTIONS[d.kind] }}</div>
 
       <template v-if="d.kind === 'move'">
+        <div v-for="uid in d.cargo ?? []" :key="uid" class="srow">
+          <span class="lab">↳</span><CardHeader :uid="uid" bare /><span class="cost"><small>size</small>{{ sizeOf(view.cards[uid]) }}</span>
+          <button class="x" aria-label="unload" @click="d.cargo!.splice(d.cargo!.indexOf(uid), 1)">✕</button>
+        </div>
         <div class="field-row">
-          <button :class="{ on: ui.pick === 'cargo' }" @click="ui.pick = 'cargo'">pick</button>
-          <span class="muted">{{ d.cargo?.map(name).join(', ') || 'no Cargo' }}</span>
+          <button :class="{ on: ui.pick === 'cargo' }" @click="ui.pick = 'cargo'">pick Cargo</button>
+          <span v-if="!d.cargo?.length && !carried" class="muted">no Cargo</span>
+        </div>
+        <div v-if="sourceGoods || carried" class="field-row" title="any Ship carries Goods of the Source to the Destination, each weighs 1">
+          <span>Goods from {{ d.source }}</span>
+          <button aria-label="fewer Goods" :disabled="!carried" @click="carryGoods(-1)">−</button>
+          <b>{{ carried }}</b>
+          <button aria-label="more Goods" :disabled="carried >= sourceGoods" @click="carryGoods(1)">+</button>
+          <span class="muted">of {{ sourceGoods }}</span>
         </div>
       </template>
 
@@ -284,7 +389,7 @@ function setRecycleTo(e: Event) {
           <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick a hidden card</button>
           <span v-if="d.target?.kind === 'tile'">tile {{ d.target.id }}</span>
           <template v-else-if="d.target?.kind === 'card'">
-            {{ name(d.target.card) }}
+            <CardHeader :uid="d.target.card" bare />
             <label><input v-model="d.target.reveal" type="checkbox" /> reveal to all</label>
           </template>
           <span v-else class="muted">or click a hidden tile</span>
@@ -292,11 +397,24 @@ function setRecycleTo(e: Event) {
       </template>
 
       <template v-if="d.kind === 'research' && d.research">
+        <div class="tops">
+          <button
+            v-for="t in labTops"
+            :key="t.i"
+            class="top"
+            :class="{ on: d.research.pile === t.i, short: t.cost !== null && t.cost > collected }"
+            :disabled="!t.uid"
+            :title="t.cost !== null && t.cost > collected ? 'costs more than the Power collected' : 'research it'"
+            @click="pickPile(seat, 'laboratory', t.i)"
+          >
+            <span class="tcap"><span class="lab">L{{ t.i + 1 }}</span><b v-if="t.cost !== null" class="kc">{{ t.cost }}<ClassSymbol klass="S" /></b></span>
+            <CardHeader v-if="t.uid" :uid="t.uid" bare />
+          </button>
+        </div>
         <div class="field-row">
-          pile {{ d.research.pile + 1 }}
           <select :value="researchTo" title="the pile the card goes to" @change="setResearchTo">
-            <option v-for="(_, i) in view.homes[seat].factory" :key="`f${i}`" :value="`f${i}`">to Factory {{ i + 1 }}</option>
-            <option v-for="(_, i) in view.homes[seat].laboratory" :key="`l${i}`" :value="`l${i}`" :disabled="i === d.research.pile">to Laboratory {{ i + 1 }}</option>
+            <option v-for="(_, i) in home.factory" :key="`f${i}`" :value="`f${i}`">the card goes to Factory {{ i + 1 }}</option>
+            <option v-for="(_, i) in home.laboratory" :key="`l${i}`" :value="`l${i}`" :disabled="i === d.research.pile">the card goes to Laboratory {{ i + 1 }}</option>
           </select>
         </div>
       </template>
@@ -305,25 +423,30 @@ function setRecycleTo(e: Event) {
         <div v-if="settlers.length || d.create.settler" class="field-row">
           <select :value="d.create.settler ?? ''" title="a Ship with Settle turns into a Colony or a Base in its Star, no Hub" @change="setSettler(($event.target as HTMLSelectElement).value || undefined)">
             <option value="">at a Hub</option>
-            <option v-for="uid in settlers" :key="uid" :value="uid">Settle {{ name(uid) }}</option>
+            <option v-for="uid in settlers" :key="uid" :value="uid">Settle the Ship at S{{ starOf(uid) }}</option>
           </select>
           <select v-if="d.create.settler" v-model="d.create.settlerTo" title="the Factory pile the Ship goes to">
-            <option v-for="(_, i) in view.homes[seat].factory" :key="i" :value="i === 0 ? undefined : i">Ship → Factory {{ i + 1 }}</option>
+            <option v-for="(_, i) in home.factory" :key="i" :value="i === 0 ? undefined : i">Ship → Factory {{ i + 1 }}</option>
           </select>
         </div>
-        <div class="field-row">
-          <span v-for="(p, i) in d.create.piles" :key="i">Factory {{ p + 1 }} <button @click="d.create.piles.splice(i, 1)">✕</button></span>
-          <span v-if="!d.create.piles.length" class="muted">click Factory piles</span>
+        <div v-for="b in builds" :key="b.i" class="srow">
+          <span class="lab">F{{ b.pile + 1 }}</span>
+          <CardHeader v-if="b.uid" :uid="b.uid" bare /><span v-else class="muted">empty</span>
+          <span class="cost kc"><small>cost</small>{{ b.cost ?? '?' }}<ClassSymbol v-if="klass" :klass="klass" /></span>
+          <button class="x" aria-label="drop the pile" @click="d.create.piles.splice(b.i, 1)">✕</button>
         </div>
+        <div class="hint">click Factory piles; the cards go to your Discard</div>
       </template>
 
       <template v-if="d.kind === 'upgrade'">
         <div class="field-row">
-          <button :class="{ on: ui.pick === 'old' }" @click="ui.pick = 'old'">pick</button>
-          <span>{{ d.upgrade?.old ? name(d.upgrade.old) : 'the old card on the Field' }}</span>
-          <span v-if="d.upgrade">from Factory {{ d.upgrade.pile + 1 }}</span>
-          <select v-if="d.upgrade?.old" v-model="d.upgrade.oldTo" title="the Factory pile the old card goes to">
-            <option v-for="(_, i) in view.homes[seat].factory" :key="i" :value="i === 0 ? undefined : i">old → Factory {{ i + 1 }}</option>
+          <button :class="{ on: ui.pick === 'old' }" @click="ui.pick = 'old'">pick the old card</button>
+          <CardHeader v-if="d.upgrade?.old" :uid="d.upgrade.old" bare />
+          <template v-if="d.upgrade && topOf('factory', d.upgrade.pile)">→ <CardHeader :uid="topOf('factory', d.upgrade.pile)!" bare /><span class="muted">F{{ d.upgrade.pile + 1 }}</span></template>
+        </div>
+        <div v-if="d.upgrade?.old" class="field-row">
+          <select v-model="d.upgrade.oldTo" title="the Factory pile the old card goes to">
+            <option v-for="(_, i) in home.factory" :key="i" :value="i === 0 ? undefined : i">old → Factory {{ i + 1 }}</option>
           </select>
         </div>
       </template>
@@ -331,7 +454,8 @@ function setRecycleTo(e: Event) {
       <template v-if="d.kind === 'recover'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'recover' }" @click="ui.pick = 'recover'">pick</button>
-          <span>{{ d.recover ? name(d.recover.card) : 'a Damaged card' }}</span>
+          <CardHeader v-if="d.recover" :uid="d.recover.card" bare />
+          <span v-else class="muted">a Damaged card</span>
         </div>
       </template>
 
@@ -341,12 +465,12 @@ function setRecycleTo(e: Event) {
           <label><input type="radio" :checked="extracted.resource === 'energy'" @change="d.resource = 'energy'" /> Energy</label>
           <label><input type="radio" :checked="extracted.resource === 'goods'" @change="d.resource = 'goods'" /> Goods</label>
         </div>
-        <div class="field-row">
-          <span v-for="x in extracted.deposits" :key="x.uid">{{ name(x.uid) }} +{{ x.n }}{{ extracted.resource === 'energy' ? 'e' : 'g' }}</span>
-          <span v-if="!extracted.deposits.length" class="muted">no Deposit of yours at the Destination</span>
+        <div v-for="x in extracted.deposits" :key="x.uid" class="srow">
+          <span class="lab" /><CardHeader :uid="x.uid" bare /><span class="cost">+{{ x.n }}<small>{{ extracted.resource === 'energy' ? 'Energy' : 'Goods' }}</small></span><span />
         </div>
-        <div v-if="extracted.deposits.length" class="field-row">
-          <template v-if="extracted.resource === 'energy'">⚡ +{{ extracted.gain }} of {{ extracted.total }}</template>
+        <div v-if="!extracted.deposits.length" class="muted">no Deposit of yours at the Destination</div>
+        <div v-else class="field-row">
+          <template v-if="extracted.resource === 'energy'">+{{ extracted.gain }} Energy of {{ extracted.total }}</template>
           <template v-else>+{{ extracted.gain }} Goods of {{ extracted.total }} to S{{ d.source }}, room {{ extracted.room }}</template>
         </div>
       </template>
@@ -354,9 +478,10 @@ function setRecycleTo(e: Event) {
       <template v-if="d.kind === 'recycle'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'recycle' }" @click="ui.pick = 'recycle'">pick</button>
-          <span>{{ recycled ? name(recycled.uid) : 'a card on the Field, a wreck' }}</span>
+          <CardHeader v-if="recycled" :uid="recycled.uid" bare />
+          <span v-else class="muted">a card on the Field, a wreck</span>
           <select v-if="recycled?.own && !recycled.refusal" :value="recycleTo" title="the Factory pile it goes to" @change="setRecycleTo">
-            <option v-for="(_, i) in view.homes[seat].factory" :key="i" :value="i">→ Factory {{ i + 1 }}</option>
+            <option v-for="(_, i) in home.factory" :key="i" :value="i">→ Factory {{ i + 1 }}</option>
           </select>
         </div>
         <div v-if="recycled?.refusal" class="field-row error">{{ recycled.refusal }}</div>
@@ -372,48 +497,112 @@ function setRecycleTo(e: Event) {
           <button :class="{ on: ui.pick === 'shift' }" @click="ui.pick = 'shift'">shift</button>
         </div>
         <div v-for="(op, i) in d.manage" :key="i" class="field-row">
-          <span v-if="op.op === 'rotate'">rotate {{ name(op.card) }}</span>
-          <span v-else-if="op.op === 'shift'">shift {{ name(op.card) }} to slot {{ op.slot + 1 }}</span>
+          <template v-if="op.op === 'rotate'">rotate <CardHeader :uid="op.card" bare /></template>
+          <template v-else-if="op.op === 'shift'">shift <CardHeader :uid="op.card" bare /> to slot {{ op.slot + 1 }}</template>
           <span v-else>{{ op.op === 'labShift' ? 'Laboratory' : 'Factory' }} pile {{ op.from + 1 }} → {{ op.to < 0 ? '(click a pile)' : op.to + 1 }}</span>
-          <button @click="d.manage!.splice(i, 1)">✕</button>
+          <button class="x" aria-label="drop it" @click="d.manage!.splice(i, 1)">✕</button>
         </div>
-        <div class="muted">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles</div>
+        <div class="hint">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles</div>
       </template>
     </div>
 
     <div class="footer">
-      <span class="status" :class="status ? 'error' : 'ok'">{{ status ? `✗ ${status}` : '✓ ready' }}</span>
-      <button class="primary" :disabled="!!error" title="Enter" @click="submitAction">Perform ⏎</button>
+      <span class="status">
+        <span v-for="s in spends" :key="s.o" class="spend">spends <CubePile :n="s.n" :tint="tintOf(s.o)" /> {{ s.text }}</span>
+        <span v-if="status" class="why"><span class="bad">✗</span> {{ status }}</span>
+      </span>
+      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">Perform ⏎</button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.action-panel { position: relative; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding-top: 16px; }
-/* the title breaks the top border */
-.title { position: absolute; left: 10px; right: 10px; top: -10px; line-height: 20px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.title > * { pointer-events: auto; background: var(--bg, #000); padding: 0 6px; }
-.title h2 { margin: 0; font-size: 14px; line-height: 20px; }
-.close { padding: 0 6px; }
-.hint { margin: 0; font-size: 15px; }
-.route { display: flex; gap: 6px; align-items: center; }
-.route button { min-width: 3em; }
-.needs { display: flex; gap: 14px; flex-wrap: wrap; font-size: 1.1em; }
-.spends { display: flex; gap: 8px; align-items: center; font-size: 20px; }
-.spend { display: inline-flex; gap: 4px; align-items: center; font-size: 16px; }
-.spends :deep(.cube-pile) { font-size: 22px; }
-.rows { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 4px 0; display: flex; flex-direction: column; gap: 3px; }
-.rows.pick { box-shadow: inset 2px 0 0 var(--ok); }
-.prow { display: grid; grid-template-columns: 1em minmax(4em, auto) 2.6em 1fr auto auto; gap: 4px; align-items: center; border-radius: 3px; }
-.prow:hover { background: rgba(255, 255, 255, 0.05); }
-.from { font-size: 0.9em; }
-.gives { display: flex; gap: 4px; flex-wrap: wrap; }
-.boost { display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
-.bpile { cursor: pointer; font-size: 20px; }
-.x { padding: 0 4px; }
-.section { position: relative; border-bottom: 1px solid var(--line); padding: 10px 0 6px; display: flex; flex-direction: column; gap: 4px; }
-.stitle { position: absolute; top: -0.7em; left: 10px; background: var(--bg, #000); padding: 0 6px; color: var(--muted); }
-.field-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.status { min-height: 1.2em; }
+/* dark glass, Barlow: the condensed face of the cards for names and amounts, plain Barlow for the text */
+.panel.action-panel {
+  --fg: #edf0f7; --dim: #9aa3b8; --rule: rgba(255, 255, 255, 0.11);
+  --row-a: rgba(255, 255, 255, 0.02); --row-b: rgba(255, 255, 255, 0.065); --row-st: rgba(255, 255, 255, 0.14);
+  --ctl: #1c2438; --ctl-line: #3a4868; --off: #3a4256; --off-fg: #8c95aa;
+  --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', Arial, sans-serif;
+  position: relative; display: flex; flex-direction: column; gap: 8px;
+  padding: 0 10px 10px; border: 1px solid #33405e; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(21, 28, 44, 0.96), rgba(13, 18, 29, 0.96));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.3;
+}
+/* the Class: the corner in the card's Class colour, the name and the amounts in a light tone of it */
+.on-M { --kfill: #ff6f69; --kc: #ff7f79; } .on-C { --kfill: #43cc77; --kc: #4fd884; }
+.on-P { --kfill: #ffc62e; --kc: #ffc62e; } .on-S { --kfill: #6e9bff; --kc: #86abff; }
+.no-power { --kfill: var(--off); --kc: var(--fg); }
+.kc { color: var(--kc); }
+
+.action-panel button, .action-panel select, .action-panel input { font-family: var(--body); }
+.action-panel button { font-family: var(--head); font-weight: 600; font-size: 14px; color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 8px; letter-spacing: 0.02em; }
+.action-panel button.on { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
+.action-panel select { font-size: 13px; font-weight: 500; color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 3px; max-width: 100%; }
+.action-panel button.x, .action-panel button.close { background: none; border: 0; color: var(--dim); padding: 0 2px; font-family: var(--body); font-size: 14px; }
+.action-panel button.x:hover, .action-panel button.close:hover { color: var(--fg); }
+
+.head { display: flex; align-items: stretch; gap: 10px; margin: 0 -10px; min-height: 46px; }
+/* the corner: what the Action needs, the number then the Class symbol, as a card's Level on its Class colour */
+.corner { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 56px; padding: 0 10px; border-radius: 13px 0 16px 0; background: var(--kfill); color: #111; font-family: var(--head); font-weight: 800; }
+.ccost { font-size: 32px; line-height: 1; }
+.cwhat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.no-power .corner { color: var(--fg); }
+.kind { align-self: center; flex: 1; min-width: 0; color: var(--kc); font-family: var(--head); font-weight: 800; font-size: 25px; line-height: 1; cursor: help; }
+.kind small { display: block; margin-top: 2px; color: var(--dim); font-family: var(--body); font-weight: 500; font-size: 12px; }
+.route { align-self: center; display: flex; align-items: center; gap: 4px; color: var(--dim); }
+.route button { font-size: 15px; font-weight: 700; padding: 0 6px; }
+.close { align-self: center; padding-right: 10px !important; font-size: 16px !important; }
+.choice { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--dim); }
+
+/* a row a card: header, place, direct or the ability, what it provides; alternate shades, the starter first and the most shaded */
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.rows.pick { box-shadow: -3px 0 0 var(--ok); }
+.prow, .srow { display: grid; align-items: center; gap: 5px; padding: 3px 5px; border-radius: 6px; background: var(--row-a); }
+.prow { grid-template-columns: 119px 30px minmax(0, 1fr) 46px 12px; }
+.prow:nth-child(even), .srow:nth-of-type(odd) { background: var(--row-b); }
+.prow.starter { background: var(--row-st); }
+.pcard { display: flex; justify-content: flex-end; }
+.from { font-family: var(--head); font-weight: 600; font-size: 14px; color: var(--dim); white-space: nowrap; }
+.use { min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--dim); font-size: 13px; }
+.use select { width: 100%; text-overflow: ellipsis; }
+.gives { display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.05; white-space: nowrap; }
+.amount { font-family: var(--head); font-weight: 800; font-size: 21px; }
+.word { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; font-weight: 600; color: var(--dim); }
+.word b { font-family: var(--head); font-size: 19px; font-weight: 800; color: var(--fg); line-height: 1; }
+.hint { padding: 1px 5px 0; font-size: 12.5px; color: var(--dim); }
+
+/* the total line: what is provided over what is needed */
+.total { display: flex; flex-direction: column; gap: 3px; margin: 0 5px; padding-top: 4px; border-top: 2px solid var(--fg); }
+.tline { display: flex; align-items: baseline; gap: 8px; }
+.tline .label { flex: 1; font-size: 13px; color: var(--dim); }
+.big { font-family: var(--head); font-weight: 800; font-size: 30px; line-height: 1; }
+.need { font-family: var(--head); font-weight: 700; font-size: 20px; color: var(--dim); }
+.mark { width: 14px; text-align: center; font-weight: 800; font-size: 19px; }
+.mark.ok, .footer .ok { color: #5fe08a; } .mark.bad, .bad { color: #ff6a4d; } .mark.unknown { color: var(--dim); }
+
+.section { display: flex; flex-direction: column; gap: 3px; padding-top: 7px; border-top: 1px solid var(--rule); }
+.stitle { padding: 0 5px 2px; font-family: var(--head); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.srow { grid-template-columns: 30px 119px 1fr 12px; }
+.srow > :deep(.ch) { justify-self: end; }
+.lab { font-family: var(--head); font-weight: 700; font-size: 15px; color: var(--dim); }
+.cost { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; font-family: var(--head); font-weight: 800; font-size: 20px; }
+.cost small { font-family: var(--body); font-weight: 500; font-size: 12.5px; color: var(--dim); margin-right: 2px; }
+.field-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 0 5px; }
+.tops { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 5px; }
+.action-panel button.top { display: flex; flex-direction: column; gap: 2px; padding: 3px 4px 4px; background: transparent; border: 1px solid transparent; border-radius: 6px; }
+.action-panel button.top.on { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
+.top.short { opacity: 0.4; }
+.tcap { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-weight: 800; font-size: 17px; }
+
+.footer { display: flex; align-items: center; gap: 10px; padding-top: 9px; border-top: 1px solid var(--rule); }
+.status { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--dim); }
+.spend { display: inline-flex; align-items: center; gap: 4px; }
+.spend :deep(.cube-pile) { font-size: 18px; }
+.why { color: var(--fg); }
+/* Perform: green when the Action is ready, grey else */
+.action-panel button.perform { font-family: var(--head); font-weight: 800; font-size: 17px; padding: 7px 16px; border: 0; border-radius: 8px; background: #1fae50; color: #fff; box-shadow: 0 2px 0 #137535; }
+.action-panel button.perform:hover:not(:disabled) { background: #25c25c; }
+.action-panel button.perform:disabled { opacity: 1; background: var(--off); color: var(--off-fg); box-shadow: none; cursor: not-allowed; }
 </style>

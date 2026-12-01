@@ -227,6 +227,43 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 4. Drawings: the design canvas "Class Symbols", boards `v2 symbols`,
    `v2 Culture laurels` and `v2 cards`
 
+#### Board and interface
+
+No 8-bit left in the badge skin; the legacy skin keeps all of it.
+
+1. Panels and controls in dark glass, Barlow for the text, Barlow
+   Condensed for titles, buttons and amounts: `skin/ui.css`
+2. The board, `skin/board.css`: pile names, Star numbers, Space
+   lengths and the Show box notes in Barlow Condensed; pile frames
+   as thin lines; Space tiles as in the legacy. The page as large as
+   the board, no legacy canvas to scroll over; the card shown on a
+   hover right of the Scoreboard, not over its labels
+3. A card back is one design, half hatched: turned, the hatched half
+   marks the End that is off, the lower half of a hidden card, the
+   upper half of a damaged one, with the legacy stripes of the deck
+4. Layout A, `pp/badge.ts`: the legacy corners with the folded piles
+   fanned twice as far, 1.8 units, the rows, the Discard and the
+   Reserve; the piles of a row a hairline apart as in the legacy.
+   The columns widen, the board grows from 82 to 84 units and the
+   Field moves to its middle, the Scoreboard 40 px lower. Along the
+   Hand row the Reserve, the Energy in the middle of the row, then
+   the Hand; the Reserve ends with the Hand at the board's edge, the
+   Discard beyond it. Ann's Home is Bob's turned half round, so the
+   Hand rows are as near the Field
+5. Titles over the piles: Laboratory and Factory with the row's
+   cards, Reserve, Discard, Hand and Energy with their counts, in the
+   player's tint; no name inside a frame, no count over the cards,
+   the Energy cubes without their number, centred under its title
+6. Energy and Goods as glass chips, `components/Cube.vue`: a
+   see-through square, a white line between two black ones, so the
+   one chip shows on the board, a white card and a black one; two to
+   a row from the top, up to ten, `CubePile.vue`. On a card the boost
+   is its count and one chip, `+2▢`, in the second row under the Type
+   badge, a pile for each origin; on the top row it would cover the
+   Primary
+7. Drawings: the artifacts "8bitgalaxy pile layouts" and
+   "8bitgalaxy Energy tokens"
+
 ## Alternatives
 
 1. **A third build, `VITE_LOOK=badge`**: rejected, comparing would

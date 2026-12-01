@@ -3,6 +3,8 @@ import { controller, isWild, type Row, type Space, spaceSpec, type SpaceType, ty
 import { computed } from 'vue';
 import { game } from '../session';
 import { act, clickSlot, clickTile, clickWorldSlot, slotPicked, ui, worldPicked } from '../ui';
+import { BADGE_FIELD } from './badge';
+import { skin } from '../skin/skin';
 import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import PPCard from './PPCard.vue';
@@ -67,7 +69,7 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(s
 </script>
 
 <template>
-  <div class="Field" :style="px(FIELD)">
+  <div class="Field" :style="px(skin === 'badge' ? BADGE_FIELD : FIELD)">
     <svg class="pp-areas">
       <polygon v-for="star in stars" :key="star.id" class="pp-area" :class="areaClass(star)" :points="hexPoints(star)" :data-star="star.id" @click.stop="clickTile(star.id)">
         <title>{{ starTitle(star) }}</title>

@@ -5,6 +5,7 @@
 @import '../base.css';
 @import './card.css';
 @import '../skin/badge.css';
+@import '../skin/board.css';
 
 /* the Factory and Lab piles of the lower Home turn a Unit the other way than the legacy, -90deg as
    the upper Home does: the Strong End is on the left on every card lying across, the same place */
@@ -32,8 +33,9 @@
 /* a cube can go on the card, the boost on its upper row, see adr/0003-boost.md */
 .Card.pp-takes { border: 3px solid #fff; box-shadow: 0 0 40px 14px rgba(255, 255, 255, 0.75); }
 .Card .pp-cubes { top: 4px; right: 8px; font-size: 40px; }
-/* the badge skin: bigger, right after the Type badge, the Primary shows through the glass */
-[data-skin="badge"] .Card .pp-cubes { top: 0; left: 112px; right: auto; font-size: var(--cube); }
+/* the badge skin: `+2▢` in the second row under the Type badge, as CardHeader.vue, the Secondary shows through the chip */
+[data-skin="badge"] .Card .pp-cubes { top: 60px; left: 10px; right: auto; height: 52px; align-items: center; font-size: 46px; }
+[data-skin="badge"] .Card .pp-cubes .num { font-family: var(--font-title); font-weight: 800; -webkit-text-stroke: 0.04em #111; paint-order: stroke fill; }
 .Slot.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 .Pile.pp-picked { box-shadow: 0 0 30px 10px var(--warn); }
 /* drag and drop, see drag.ts: the card follows the pointer, a target that takes the drop glows */

@@ -1,5 +1,6 @@
 /* Tokens and controls of both looks, the page itself is styled by the look */
 @import './tints.css';
+@import './skin/ui.css';
 
 :root {
   --bg: #07080f;

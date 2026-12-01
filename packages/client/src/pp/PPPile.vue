@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { type Dir, pileOffset, px } from './legacy';
+import { BADGE_FAN } from './badge';
+import { skin } from '../skin/skin';
 import PPCard from './PPCard.vue';
 
-// The legacy Pile of PileDrawer: folded, it unfolds on hover, except the Reserve.
+// The legacy Pile of PileDrawer: folded, it unfolds on hover, except the Reserve. Folded, the badge
+// skin fans it twice as far, pp/badge.ts.
 const props = defineProps<{ name: string; dir: Dir; at: { x: number; y: number }; cards: string[]; picked?: boolean }>();
 
 const folded = ref(true);
@@ -23,7 +26,7 @@ function out() {
 }
 
 const offset = (k: number) => {
-  const d = `${pileOffset(k, props.cards.length, folded.value)}px`;
+  const d = `${pileOffset(k, props.cards.length, folded.value, skin.value === 'badge' ? BADGE_FAN : undefined)}px`;
   return { left: d, top: d };
 };
 </script>

@@ -1,0 +1,63 @@
+/* The board in the badge skin, see adr/0005-card-skin.md: no 8-bit left, the pile names, Star
+   numbers, Space lengths, titles and the Show box notes in Barlow Condensed, the cards' own face;
+   frames as thin lines instead of the legacy glow. The layout is pp/badge.ts. Board
+   pixels, the board is zoomed to 0.3. The legacy skin keeps the legacy styles: every rule is under
+   [data-skin="badge"], the titles exist in the badge skin only. */
+
+[data-skin="badge"] body { font-family: var(--font-title); }
+
+/* a pile and the Hand: a thin frame, its name in small capitals, muted */
+[data-skin="badge"] .Pile,
+[data-skin="badge"] .Home .Slots { box-shadow: none; outline: 4px solid rgba(160, 178, 220, 0.28); outline-offset: -2px; background: rgba(10, 14, 24, 0.35); }
+[data-skin="badge"] .Home .Slot { box-shadow: none; }
+[data-skin="badge"] .Pile .Name .Value,
+[data-skin="badge"] .Home .Slots .Name .Value {
+  font-family: var(--font-title); font-weight: 700; font-size: 44px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(190, 202, 230, 0.55);
+}
+
+/* a card back, one design for both ways up: half of it hatched with the legacy stripes, so the
+   half up shows which End is off, the lower half of a hidden card, the upper half of a damaged one,
+   as the legacy back; not dimmed as a whole, a ring in the middle of both */
+[data-skin="badge"] .Card.Turned { filter: none; }
+[data-skin="badge"] .Card.Human.Turned {
+  background: radial-gradient(circle, transparent 0 49px, rgba(20, 30, 60, 0.14) 49px 55px, transparent 56px), linear-gradient(160deg, #d9dfec, #b9c2d6);
+}
+[data-skin="badge"] .Card.Alien.Turned {
+  background: radial-gradient(circle, transparent 0 49px, rgba(170, 190, 255, 0.12) 49px 55px, transparent 56px), linear-gradient(160deg, #23283a, #0d1019);
+}
+
+/* a Star: its number, the lengths of its Spaces */
+[data-skin="badge"] .Star .Id { font-family: var(--font-title); font-weight: 700; font-size: 46px; letter-spacing: 0.04em; color: rgba(170, 185, 220, 0.55); }
+[data-skin="badge"] .Space:not(.Turned) .Type { font-family: var(--font-title); font-weight: 800; font-size: 48px; top: 122px; text-shadow: 0 0 8px #000; }
+/* a Space tile keeps the legacy look, space.css */
+
+/* the Energy: its count in the title over it, pp/badge.ts, the cubes alone and centred under it; the arrows only in Table mode */
+[data-skin="badge"] .Counter { justify-content: center; font-family: var(--font-title); font-weight: 800; color: #7d88a6; }
+[data-skin="badge"] .Counter .num { display: none; }
+[data-skin="badge"] .Counter .pp-energy { padding: 0; }
+[data-skin="badge"] .Counter .pp-hidden { display: none; }
+.pp-title.pp-centred { text-align: center; }
+
+/* the titles over the piles and rows, pp/badge.ts, in the tint of the player, the count in white */
+.pp-title {
+  position: absolute; z-index: 6; pointer-events: none; white-space: nowrap;
+  font-family: var(--font-title); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.pp-title b { font-weight: 800; letter-spacing: 0.04em; margin-left: 4px; color: #fff; }
+.Home[race="Human"] .pp-title { color: #ffe9a8; }
+.Home[race="Alien"] .pp-title { color: #b9f0c9; }
+/* the title says what a pile is: no name inside its frame, no count over its cards */
+[data-skin="badge"] .Pile .Name .Value,
+[data-skin="badge"] .Home .Slots .Name .Value { color: transparent; }
+[data-skin="badge"] .Pile .Size { display: none; }
+/* the Scoreboard under Bob's Laboratory and its title, longer with the doubled fan */
+[data-skin="badge"] div.Scoreboard { top: 590px; }
+
+/* the page as large as the board: no legacy canvas to scroll over, the background over the window */
+[data-skin="badge"] #myCanvas { display: none; }
+:root[data-skin="badge"] { min-height: 100%; }
+/* the card shown on a hover right of the Scoreboard, not over its labels */
+[data-skin="badge"] #Show { left: 160px; }
+
+/* the Show box notes: what each place of a card is, in the panels' face */
+[data-skin="badge"] .Note .Text { font-family: var(--font-title); font-weight: 700; font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; }

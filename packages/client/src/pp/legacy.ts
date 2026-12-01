@@ -115,10 +115,11 @@ export function spaceAt(bearing: number): At & { rotate: number } {
   return { x, y, rotate };
 }
 
-/** Card offsets in a pile (legacy/src/assets/_pile.scss): folded a little, fanned on hover */
-export function pileOffset(k: number, n: number, folded: boolean): number {
+/** Card offsets in a pile (legacy/src/assets/_pile.scss): folded a little, `spread` units across
+    the pile, fanned on hover */
+export function pileOffset(k: number, n: number, folded: boolean, spread = 0.9): number {
   if (!folded) return k * M;
-  return n > 1 ? k * (0.9 / (n - 1)) * M : 0;
+  return n > 1 ? k * (spread / (n - 1)) * M : 0;
 }
 
 export const KLASS_NAMES = { M: 'Attack', C: 'Colonization', P: 'Production', S: 'Science' } as const;
