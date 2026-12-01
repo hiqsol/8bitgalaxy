@@ -360,18 +360,35 @@ describe('Move', () => {
     expect(isOverlapped(s, freighter)).toBe(false);
   });
 
-  it('any Ship carries a Tool in a Move, a Hidden one too', () => {
+  it('a Hidden Ship takes off with no Tool, it carries as a Hero', () => {
+    const s = game();
+    clearHands(s);
+    toSlot(s, 'p1', 'Hero 4M', '21'); // strong: Stealth for the Hidden End
+    const tool = toHand(s, 'p1', 'Tool 1M');
+    const ship = toHand(s, 'p1', 'Ship 2M');
+    const cargo = { card: tool, end: 'strong' as const };
+    expect(err(s, 'p1', { type: 'takeoff', card: ship, star: '21', end: 'strong', hidden: true, cargo })).toMatch(/carries as a Hero: no Tool/);
+    expect(apply(s, 'p1', { type: 'takeoff', card: ship, star: '21', end: 'strong', hidden: true }).ok).toBe(true);
+  });
+
+  it('any face-up Ship carries a Tool in a Move, a Hidden card carries as a Hero', () => {
     const s = duel();
     open(s);
     const tool = toSlot(s, 'p1', 'Tool 1S', '21');
     const warship = toSlot(s, 'p1', 'Ship 2M', '21');
     const starter = toHand(s, 'p1', 'Ship 1C');
     ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [tool] }));
-    // a Hidden Ship moves with Range 1, a Hand card adds the rest, see [[Hidden]] 3.2
+    // a Hidden Ship moves with Range 1, a Hand card adds the rest, but it carries nothing, see [[Hidden]] 3.2
     s.cards[warship].face = 'hidden';
     const tug = toHand(s, 'p1', 'Ship 1M');
     const tugged = [{ card: warship }, { card: tug, end: 'strong' as const, use: 'range' as const }];
-    ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: tugged, cargo: [tool] }));
+    expect(err(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: tugged, cargo: [tool] }))).toMatch(/no Ship in the group carries Tool 1S/);
+    s.stars['21'].goods = 1;
+    toSlot(s, 'p1', 'Base 2P', '12');
+    expect(err(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: tugged, goods: 1 }))).toMatch(/only a face-up Ship carries Goods/);
+    // its Capacity 1 adds to a Group a face-up Ship carries in
+    const freighter = toSlot(s, 'p1', 'Ship 1P', '21');
+    ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: freighter }, ...tugged], cargo: [tool], goods: 1 }));
   });
 
   it('any Ship carries the Goods of an own Star to another, within the Capacity and the Star Capacity', () => {

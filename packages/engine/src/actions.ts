@@ -356,14 +356,15 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   const movers = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && isActor(card(state, c.card)));
   const cargo = decl.cargo ?? [];
   check(movers.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
-  const ships = movers.filter((m) => typeOf(card(state, m.card)) === 'Ship' || m.hidden);
+  // a Hidden card carries as a Hero: only a face-up Ship carries, see [[Hidden]] 3.2
+  const ships = movers.filter((m) => typeOf(card(state, m.card)) === 'Ship' && !m.hidden);
   let size = 0;
   for (const uid of cargo) {
     const c = card(state, uid);
     check(starOf(state, uid) === decl.source, 'cargo is taken from the source');
     // anybody's wreck is cargo, see [[Damaged]] 8: the movers make the source active for the player
     check(c.face === 'damaged' || isActiveFor(state, uid, player), `cargo ${publicName(state, uid)} is not active for you`);
-    // a Hidden card has no known Size, see [[Hidden]] 3.4
+    // a Hidden card is never cargo, see [[Hidden]] 3.4
     check(c.face !== 'hidden', `a Hidden card is never cargo: reveal ${publicName(state, uid)} first`);
     check(!pool.contributions.some((p) => p.card === uid), 'cargo is a target, not a participant');
     size += sizeOf(c);
@@ -374,7 +375,7 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   if (goods) {
     check(Number.isInteger(goods) && goods > 0, 'carry a whole number of Goods');
     check(decl.source !== decl.destination, 'Goods are carried to another Star');
-    check(ships.length > 0, 'only a Ship carries Goods: select one in the source');
+    check(ships.length > 0, 'only a face-up Ship carries Goods: select one in the source');
     check(controller(state, decl.source) === player, `S${decl.source} is not yours: its Goods don't go`);
     const left = goodsAt(state, decl.source) - (pool.spend.goods[decl.source] ?? 0);
     check(goods <= left, `not enough Goods at S${decl.source} to carry: ${goods} of ${left}`);

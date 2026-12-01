@@ -13,8 +13,9 @@ scope: duel
    [[Takeoff]]: the [[Ship]]'s [[Capacity]] holds the **Tool**'s
    [[Size]], the **Tool** takes another free [[Unit]] [[Slot]] of the
    [[Star]]
-5. Any [[Ship]] carries a **Tool**, its [[Class]] doesn't matter, a
-   [[Hidden]] one too: at [[Takeoff]] and as [[Cargo]] of a [[Move]]
+5. Any face-up [[Ship]] carries a **Tool**, its [[Class]] doesn't
+   matter, not a [[Hidden]] one: at [[Takeoff]] and as [[Cargo]] of
+   a [[Move]]
 
 #### Notes
 

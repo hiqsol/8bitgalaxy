@@ -19,8 +19,8 @@ tags: [topic/movement]
 	   [[Capacity]]
 	2. Every **Cargo** [[Card]] needs a [[Ship]] in the [[Group]]
 	   that carries it, see [[Card#3]]
-	3. A [[Hidden]] [[Ship]] has no known [[Class]]: alone it carries
-	   no **Cargo** a [[Class]] handles, but adds its [[Capacity]]
+	3. A [[Hidden]] [[Card]] carries as a [[Hero]]: no **Cargo**, but
+	   it adds its [[Capacity]], see [[Hidden]] 3.2
 	4. Anybody's [[Damaged]] [[Card]] is **Cargo** too, see
 	   [[Damaged#8]]
 	5. A [[Colony]] enters or leaves the [[World slot]] only as

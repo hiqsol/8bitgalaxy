@@ -128,6 +128,11 @@ Reopen one only with evidence from a played game, not from a review.
     [[Upgrade]]d, a [[NovaBomb|Nova Bomb]] or a [[Scuttle]]
     [[Damaged|Damages]] one; a controlled rival one counts toward
     [[KardashevAscension|Kardashev Ascension]], see [[Hyperstructure]]
+43. **Hidden values**: a [[Hidden]] [[Card]] acts with the worst
+    values its [[Back]] allows that still move: [[Range]] 1,
+    [[Capacity]] 1, carries as a [[Hero]], never [[Cargo]]; S:68's
+    "[[Level]] 1 of its [[Role]]" rejected, it made a hidden heavy
+    [[Card]] light cargo, see [[Hidden#3]]
 
 ## Next step
 
@@ -265,8 +270,6 @@ clear; the full text is in git. RG, PR and F numbers are of
 - [ ] **S:65. Range and Capacity aren't the one Ability** of a
   [[Supporter]], or a [[Hand]] [[Card]] gives neither.
 - [ ] **S:67. Immediate is a technology**, not an [[Action]].
-- [ ] **S:68. Hidden in one rule, in `duel`**: a [[Hidden]] [[Card]]
-  counts as a [[Level]] 1 [[Card]] of its [[Role]].
 - [ ] **S:72. Two Turn phases**: **Play**, then **End**.
 - [ ] **S:73h.** The LevelClasses and [[Type]]s of the [[Technology]]
   catalog go, the [[Deck]] holds the assignments, checkdocs drops the
@@ -327,6 +330,7 @@ by their numbers so the refs to them resolve.
 - [x] **S:60. Conquest without loops.**
 - [x] **S:61. Attack is a Move that must win.**
 - [x] **S:62. Move within a Star for every card.**
+- [x] **S:68. Hidden in one rule**, see [[Hidden#3]].
 - [x] **S:69. Derived Defense.**
 - [x] **S:70. One sealed Combat round.**
 - [x] **S:71. Distance counts Spaces only.**

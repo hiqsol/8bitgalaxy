@@ -64,10 +64,10 @@ export const HANDLES: Record<CardType, Klass[]> = {
   Tool: ['P', 'S'],
 };
 
-/** [[Move]] 5: a Ship carries the cargo its Class handles, a Hidden Ship has no known Class; any Ship carries a Tool, see [[Tool]] 4 */
+/** [[Move]] 5: a face-up Ship carries the cargo its Class handles, any one a Tool, see [[Tool]] 5; a Hidden card carries as a Hero, see [[Hidden]] 3.2 */
 export function carries(ship: Card, klass: Klass, cargo: Card): boolean {
-  if (isTool(cargo)) return true;
   if (ship.face === 'hidden') return false;
+  if (isTool(cargo)) return true;
   return HANDLES[typeOf(cargo)].includes(klass);
 }
 
@@ -78,7 +78,7 @@ export function endOf(card: Card, end: EndName = card.end): EndDef {
 /** [[Cost]] = strong End Level + its ExtraCost, at least 1 */
 export const costOf = (def: CardDef) => Math.max(1, def.strong.level + def.strong.extraCost);
 
-/** [[Size]] = current Level + ExtraCost, Level for a Hero, at least 1; a Hidden card has none known, it is no cargo, see [[Hidden]] 3.4 */
+/** [[Size]] = current Level + ExtraCost, Level for a Hero, at least 1; a Hidden card is never cargo, see [[Hidden]] 3.4 */
 export function sizeOf(card: Card, end: EndName = card.end): number {
   // a wreck weighs as its Weak End, see [[Damaged]] 8
   const e = endOf(card, card.face === 'damaged' ? 'weak' : end);

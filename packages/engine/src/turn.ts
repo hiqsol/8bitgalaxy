@@ -118,8 +118,9 @@ function takeoffCargo(state: State, player: PlayerId, ship: string, star: string
   check(state.homes[player].hand.includes(cargo.card), 'the Cargo comes from your Hand');
   const t = card(state, cargo.card);
   check(isTool(t), 'only a Tool takes off as Cargo');
-  // any Ship carries a Tool, its Class doesn't matter, see [[Tool]] 4
+  // any face-up Ship carries a Tool, its Class doesn't matter, a Hidden card carries as a Hero, see [[Tool]] 5, [[Hidden]] 3.2
   check(typeOf(s) === 'Ship', 'only a Ship takes off with Cargo');
+  check(s.face !== 'hidden', 'a Hidden card carries as a Hero: no Tool at Takeoff');
   t.end = cargo.end;
   const index = freeSlot(state.stars[star], 'units', cargo.slot);
   check(index >= 0, `no free Unit Slot at ${star} for the Tool`);
