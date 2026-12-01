@@ -379,12 +379,41 @@ player, or `-> Hand`, `-> Reserve`; the others go to the [[Discard]]:
      S1c@Hand:1c + W6p@S12w:Teleport = 1c; S1c->Discard, W6p=>W5p
 ```
 
+The [[Technology]] plays of the [[Deck]], each by its page:
+```text
+16.1 A Research with Invent at Shipyard: S4m@Lab1 -> Fac1 << 5s
+16.2 A Create at Academy: HS6c@Fac1 -> S21 << 6c
+16.3 A Create at Shipyard: HS6c@Fac1 -> S21s1 << 5p
+16.4 A Move with Jump: S5s@S21u1 -> S5s@S12u1, S12o7 => Space1r
+16.5 A Explore with Recon: B.C2c@S00w => Hand[B.S2c] << 2r3m
+16.6 A Barrier: S21o1 Space1r => Hidden << 1s
+16.7 A Defection: B.H4m@S12u1 Damaged -> B.Fac1, H4m@Lab2 -> Discard << 2r4m
+16.8 A Contact: S12 => W2m@S12w << 2r6c
+16.9 A PlusPile: HS6s@S21s1 -> Lab6
+```
+
+1. A [[Hyperstructure]] is built by two [[Create]]s: the [[Social]]
+   one names its [[Star]] only, the [[Card]] stays in its
+   [[Factory]] pile, the [[Industrial]] one puts it into its [[Slot]]
+2. A [[Contact]] that stops writes `Contact: S12 => none,
+   W2m->WorldDiscard`, the [[World]] line after the Participants
+3. An [[Intercept]] after the [[Action]] that brought the rival
+   [[Card]]s in: `Intercept: S12[S4m@u2]`, then a [[Combat]] where
+   its player attacks, or `Intercept: none`
+4. An [[Immediate]] the rival answers: `Counterintelligence:
+   H8s@Hand -> Discard` cancels it, `Counterintelligence: none` lets
+   it be
+
 ## Combat
 
 1. An [[Attack]] names the direct [[Participants]] of both sides, in
    brackets when several share a [[Star]]:
    `Attack: S2m@S00u1 -> B.S1p@S01u2`; its outcome comes after the
-   [[Combat]]
+   [[Combat]]; one a [[Technology]] gives names it: `Attack with
+   Siege:`, `Attack with Raid on Structures:`, `Attack with
+   Decapitation:`; a won [[Raid]] writes `Raid: 2g@S12 -> S21` after
+   the moves, [[Boarding]] its copy taken, `Boarding: S4p@Lab3 ->
+   Discard`, in the `Outcome`
 2. Then a line per addition or pass, in [[Combat]] order, numbered by
    its [[Combat round]]: `7.2.1 B adds: S2m@Hand:2d`,
    `7.2.1 A passes`

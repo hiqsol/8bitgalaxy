@@ -184,12 +184,12 @@ games.
   boosts it at the selection (RG4-12).
 - [ ] **I:118. The engine lags the rules**: its [[Combat]],
   [[Defense]], Rout, a [[Takeoff]] into a [[Disputed]] [[Star]], the
-  [[SpaceBag]]'s pick of 2 and the [[Pulsar]] follow the rules now;
-  left: the client has no control yet for the [[Star]] an [[Extract]]
-  route from a [[Space]] ends at or a [[Quasar]] sale, the
-  [[Notation]] plays them; an [[Explore]] commits no more [[Card]]s
-  once the [[Tile]]s are drawn, see [[Explore]] 7; a [[Pulsar]]
-  [[Deplete]]s a [[Card]] only of a [[Move]]'s moving [[Group]].
+  [[SpaceBag]]'s pick of 2 and the [[Pulsar]] follow the rules now,
+  so do the [[Goal]], [[Intercept]], the [[Hero limit]], the
+  [[Hyperstructure]] build and every [[Technology]] of the [[Deck]];
+  left: [[EngineGaps]] lists what it doesn't play and the readings it
+  chose; a [[Pulsar]] [[Deplete]]s a [[Card]] only of a [[Move]]'s
+  moving [[Group]].
 
 ## Watch in playtest
 

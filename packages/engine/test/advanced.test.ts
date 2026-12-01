@@ -270,6 +270,7 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     s = ok(s, 'p1', action({ kind: 'defection', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: hero }], defection: { card: rival } }));
     expect(locate(s, rival)).toMatchObject({ zone: 'factory', player: 'p2' });
     expect(locate(s, copy)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(s.log.at(-1)!.text).toMatch(/^Defection: B.H4m@S12u1 Damaged -> B.Fac1, H4m@Lab2 -> Discard << /);
   });
 });
 
