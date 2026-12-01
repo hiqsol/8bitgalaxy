@@ -1,6 +1,6 @@
 // [[TechLevel|Tech level]]: the cards a player shows for [[Prerequisites]] and [[Singularity]].
 import { card, cardController } from './board';
-import { endOf } from './cards';
+import { endOf, techsOf } from './cards';
 import { noteAt } from './notation';
 import { shuffle } from './rng';
 import type { EndName, Klass, PlayerId, State } from './types';
@@ -46,8 +46,11 @@ function showable(state: State, player: PlayerId): Showable[] {
   return out;
 }
 
+/** An End with [[UnifiedTheory]] provides its Level in any Class for [[Prerequisites]], see [[UnifiedTheory]] 2-3 */
+const unifies = (e: ReturnType<typeof endOf>) => techsOf([...e.primary, ...e.secondary]).includes('UnifiedTheory');
+
 /** A separate card for each Need, one End each, see [[TechLevel]] 6 */
-function match(needs: Need[], cards: Showable[], state: State): Shown[] | null {
+function match(needs: Need[], cards: Showable[], state: State, prerequisites: boolean): Shown[] | null {
   const used = new Set<string>();
   const picks: Shown[] = [];
   const assign = (i: number): boolean => {
@@ -56,7 +59,7 @@ function match(needs: Need[], cards: Showable[], state: State): Shown[] | null {
       if (used.has(c.uid)) continue;
       for (const end of c.ends) {
         const e = endOf(card(state, c.uid), end);
-        if (e.klass !== needs[i].klass || e.level < needs[i].level) continue;
+        if ((e.klass !== needs[i].klass && !(prerequisites && unifies(e))) || e.level < needs[i].level) continue;
         used.add(c.uid);
         picks.push({ uid: c.uid, end, need: needs[i] });
         if (assign(i + 1)) return true;
@@ -69,11 +72,14 @@ function match(needs: Need[], cards: Showable[], state: State): Shown[] | null {
   return assign(0) ? picks : null;
 }
 
-/** The cards a player shows to meet the Needs, null when the Tech level doesn't: the ones the rivals know first */
-export function showFor(state: State, player: PlayerId, needs: Need[]): Shown[] | null {
+/**
+ * The cards a player shows to meet the Needs, null when the Tech level doesn't: the ones the rivals know first;
+ * `prerequisites` lets [[UnifiedTheory]] count, never for [[Singularity]]
+ */
+export function showFor(state: State, player: PlayerId, needs: Need[], prerequisites = false): Shown[] | null {
   const cards = showable(state, player);
   const known = cards.filter((c) => c.known);
-  return match(needs, known, state) ?? match(needs, [...known, ...cards.filter((c) => !c.known)], state);
+  return match(needs, known, state, prerequisites) ?? match(needs, [...known, ...cards.filter((c) => !c.known)], state, prerequisites);
 }
 
 /**

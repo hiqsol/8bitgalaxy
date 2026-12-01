@@ -1,10 +1,10 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the Hero limit and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { locate, type State } from '../src';
+import { controller, deposits, locate, restorable, type State } from '../src';
 import { activeHeroes, heroLimit } from '../src/actions';
 import { hyperstructures } from '../src/goal';
-import { action, clearHands, energy, err, game, ok, put, toHand, uid } from './helpers';
+import { action, clearHands, conquer, energy, err, game, ok, put, toHand, toSlot, uid } from './helpers';
 
 function duel(): State {
   const s = game();
@@ -64,5 +64,78 @@ describe('Hero limit, see [[Hero]] 5', () => {
     // a Hero in History is not active
     put(s, 'p1', 'Hero 2M', { zone: 'history', player: 'p1' });
     expect(activeHeroes(s, 'p1')).toBe(1);
+  });
+});
+
+describe('advanced Technologies of the Deck, see [[Duel]] 10', () => {
+  it('Unified Theory: a card gives its Level in any Class for Prerequisites', () => {
+    let s = duel();
+    const hs = put(s, 'p1', 'Hyperstructure 6M', { zone: 'laboratory', player: 'p1', pile: 0 });
+    s.homes.p1.energy = 2;
+    // Hero 6S gives 4s, nobody shows *4m
+    const research = (starter: string, boost: number) =>
+      action({ kind: 'research', starter, source: '21', destination: '21', research: { pile: 0, toFactory: 0 }, starterBoost: energy(boost) });
+    expect(err(s, 'p1', research(toHand(s, 'p1', 'Hero 6S'), 2))).toMatch(/needs \*4m/);
+    // Hero 8S at its Strong End, 5s and Unified Theory, shows *4m as Science 8
+    s = ok(s, 'p1', research(toHand(s, 'p1', 'Hero 8S'), 1));
+    expect(locate(s, hs)).toMatchObject({ zone: 'factory', pile: 0 });
+    expect(s.log.at(-1)!.lines!.some((l) => /^Shown: H8s@Hand:\*4m$/.test(l))).toBe(true);
+  });
+
+  it('Invent: Research takes any card of a Laboratory pile, for the same Cost', () => {
+    let s = duel();
+    const deep = put(s, 'p1', 'Ship 4M', { zone: 'laboratory', player: 'p1', pile: 0 });
+    put(s, 'p1', 'Ship 4P', { zone: 'laboratory', player: 'p1', pile: 0 });
+    s.homes.p1.energy = 1;
+    // Hero 6S gives Invent as its Secondary, Hero 4S 3s, Ship 2S 1s and a boost of 1: the Price 5 of Ship 4M
+    const research = (invent: boolean) =>
+      action({
+        kind: 'research',
+        starter: toHand(s, 'p1', 'Hero 6S'),
+        starterUse: invent ? 'secondary' : 'primary',
+        source: '21',
+        destination: '21',
+        participants: [
+          { card: toHand(s, 'p1', 'Hero 4S'), use: 'primary', end: 'strong', boost: energy(1) },
+          { card: toHand(s, 'p1', 'Ship 2S'), use: 'primary', end: 'strong' },
+        ],
+        research: { pile: 0, card: deep, toFactory: 0 },
+      });
+    expect(err(s, 'p1', research(false))).toMatch(/only the top card of a Laboratory pile is available/);
+    s = ok(s, 'p1', research(true));
+    expect(locate(s, deep)).toMatchObject({ zone: 'factory', pile: 0 });
+    expect(s.log.at(-1)!.text).toMatch(/^Research with Invent at Shipyard: S4m@Lab1 -> Fac1/);
+  });
+
+  it('Field Repair: the Restore flips an own Damaged Industrial card in its Star face up', () => {
+    let s = duel();
+    // the Ship in the first Slot: a card in the next one would overlap the Hero's Secondary, see [[Slot]] 5
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21', 0);
+    const hero = toSlot(s, 'p1', 'Hero 6S', '21', 1);
+    s.cards[hero].end = 'weak'; // 4p, Field Repair
+    s.cards[ship].face = 'damaged';
+    expect(restorable(s, 'p1')).toContain(ship);
+    s = ok(s, 'p1', { type: 'endTurn', restore: ship });
+    expect(s.cards[ship].face).toBe('front');
+  });
+
+  it('Dyson Collector: 1 more Energy among 3 Ready own Structures of its Star', () => {
+    const s = duel();
+    const dyson = toSlot(s, 'p1', 'Hyperstructure 6P', '21', 0);
+    // the Academy, the Shipyard and the Hyperstructure: +1e and 1 more
+    expect(deposits(s, 'p1', '21', 'energy').find((d) => d.uid === dyson)?.n).toBe(2);
+    s.cards[uid(s, 'p1', 'Base 2P')].end = 'weak';
+    expect(deposits(s, 'p1', '21', 'energy').find((d) => d.uid === dyson)?.n).toBe(1);
+    s.cards[dyson].end = 'weak';
+    expect(deposits(s, 'p1', '21', 'energy').find((d) => d.uid === dyson)).toBeUndefined();
+  });
+
+  it('Envoy: a face-up card with Envoy gives no Control', () => {
+    const s = duel();
+    conquer(s, '12');
+    const envoy = toSlot(s, 'p1', 'Hero 6C', '12');
+    expect(controller(s, '12')).toBeNull();
+    s.cards[envoy].end = 'weak'; // Defection, no Envoy
+    expect(controller(s, '12')).toBe('p1');
   });
 });

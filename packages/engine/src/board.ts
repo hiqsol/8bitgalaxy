@@ -103,6 +103,8 @@ export function controlLevel(state: State, star: string, player: PlayerId): numb
   let level = 0;
   for (const c of fieldCardsIn(state, star)) {
     if (c.owner !== player || c.face === 'damaged') continue;
+    // a face-up card with [[Envoy]] comes in peace: no Control
+    if (c.face === 'front' && techsOf([...endOf(c).primary, ...endOf(c).secondary]).includes('Envoy')) continue;
     level = Math.max(level, isUnit(c) ? 2 : 1);
   }
   return level;

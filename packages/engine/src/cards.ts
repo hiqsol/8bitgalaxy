@@ -104,7 +104,7 @@ export function capacityOf(card: Card, end: EndName = card.end): number {
  * The `advanced` Technologies printed on the [[Deck]] the engine plays by their pages, see [[Duel]] 10;
  * the others are blank until it does, see meta/EngineGaps.md
  */
-export const PLAYED_ADVANCED = new Set<string>(['Triumvirate', 'StellarForge', 'Heritage']);
+export const PLAYED_ADVANCED = new Set<string>(['Triumvirate', 'StellarForge', 'Heritage', 'UnifiedTheory', 'Invent', 'FieldRepair', 'DysonCollector', 'Envoy']);
 
 /** A printed technology the engine plays: of the `core` and `duel` scopes, or an `advanced` one it plays */
 export function isPlayable(ability: Ability): boolean {

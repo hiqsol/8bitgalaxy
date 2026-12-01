@@ -64,7 +64,7 @@ export function drawWorld(state: State, player: string): WorldDraw {
       shuffled = true;
     }
     const def = deck.pop()!;
-    const met = showFor(state, player, cardDef(def).prerequisites);
+    const met = showFor(state, player, cardDef(def).prerequisites, true);
     if (met) {
       world = def;
       shown = met;

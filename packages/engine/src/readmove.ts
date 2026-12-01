@@ -575,12 +575,14 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const stars = controlled(state, player);
   if (kind === 'research') {
     if (targetLoc.zone !== 'laboratory') throw new NotationError('Research: a card of a Laboratory pile, `S4m@Lab1 -> Fac1`');
-    const step = (pile: number, place: string | undefined): ResearchMove => {
+    const step = (pile: number, place: string | undefined, uid?: string): ResearchMove => {
       const lab = place ? /^Lab(\d+)$/.exec(place) : null;
       const fac = place ? /^Fac(\d+)$/.exec(place) : null;
-      return { pile, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}), ...(fac ? { toFactory: Number(fac[1]) - 1 } : {}) };
+      // with Invent a card below the top, see [[Invent]]
+      const deep = uid && words.includes('Invent') && state.homes[player].laboratory[pile]?.cards.at(-1) !== uid ? { card: uid } : {};
+      return { pile, ...deep, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}), ...(fac ? { toFactory: Number(fac[1]) - 1 } : {}) };
     };
-    decl.research = step(targetLoc.pile, rightPlace);
+    decl.research = step(targetLoc.pile, rightPlace, target);
     // more cards of one Research, in order: `S4m@Lab1 -> Lab2, S3p@Lab1 -> Fac1`, a pile by its top card then
     const then: ResearchMove[] = [];
     for (const c of cs.slice(1)) {
@@ -588,7 +590,8 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       const at = t?.t === 'card' ? /^Lab(\d+)$/.exec(t.at ?? '') : null;
       if (!at) continue;
       const r = c.lists[1]?.[0];
-      then.push(step(Number(at[1]) - 1, r?.t === 'place' ? r.place : r?.t === 'card' ? r.at : undefined));
+      const named = words.includes('Invent') ? findCard(state, player, t, used).uid : undefined;
+      then.push(step(Number(at[1]) - 1, r?.t === 'place' ? r.place : r?.t === 'card' ? r.at : undefined, named));
     }
     if (then.length) decl.research.then = then;
     const hub = hubTech(typeOf(card(state, target)));

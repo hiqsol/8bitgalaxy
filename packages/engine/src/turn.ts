@@ -14,7 +14,7 @@ import {
   starTechs,
 } from './board';
 import { addTokens, boostNote, checkTokens, goodsAt, noSpend, spendTokens, starCapacity, tokensOf } from './boost';
-import { allCardDefs, capacityOf, cardDef, endOf, isActor, isHero, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
+import { allCardDefs, capacityOf, cardDef, endOf, isActor, isHero, isSocialType, isStructure, isTool, printsTech, sizeOf, typeOf } from './cards';
 import { check } from './errors';
 import { bareNote, cardName, markOf, noteAt, placeNote } from './notation';
 import { cat, joinTwo, lit, record, two } from './record';
@@ -141,7 +141,10 @@ export function reveal(state: State, player: PlayerId, uid: string): void {
   record(state, player, lit(`Reveal: ${noteAt(state, uid, player)}`));
 }
 
-/** Structures the player may [[Restore]] at the end of the Turn */
+/**
+ * Cards the player may [[Restore]] at the end of the Turn: its Depleted Structures; with a face-up
+ * [[FieldRepair|Field Repair]] it controls, an own Damaged Industrial card in that Star, flipped face up
+ */
 export function restorable(state: State, player: PlayerId): string[] {
   const res: string[] = [];
   for (const star of Object.keys(state.stars)) {
@@ -149,6 +152,8 @@ export function restorable(state: State, player: PlayerId): string[] {
     for (const c of fieldCardsIn(state, star)) {
       if (isStructure(c) && c.face === 'front' && c.end === 'weak' && cardController(state, c.uid) === player) res.push(c.uid);
     }
+    if (!starTechs(state, star, player).includes('FieldRepair')) continue;
+    for (const c of fieldCardsIn(state, star)) if (c.face === 'damaged' && c.owner === player && !isSocialType(typeOf(c))) res.push(c.uid);
   }
   return res;
 }
@@ -162,7 +167,8 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
 
   const candidates = restorable(state, player);
   if (restore) check(candidates.includes(restore), 'restore a Depleted Structure you control');
-  const restored = restore ?? candidates.sort((a, b) => endOf(card(state, b), 'strong').level - endOf(card(state, a), 'strong').level)[0];
+  // by default the highest Depleted Structure, a repair only when picked
+  const restored = restore ?? candidates.filter((uid) => card(state, uid).face === 'front').sort((a, b) => endOf(card(state, b), 'strong').level - endOf(card(state, a), 'strong').level)[0];
   // no income: a Resource comes only from an Action that takes it, see [[Deposit]] 4
   // Check: the Goal, see [[Turn]] 4
   const leader = hasLeader(state, player);
@@ -182,7 +188,8 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   // Restore: after the Draw, the player sees the next Hand, see [[Turn]] 6
   if (restored) {
     const before = noteAt(state, restored, player);
-    card(state, restored).end = 'strong';
+    if (card(state, restored).face === 'damaged') card(state, restored).face = 'front';
+    else card(state, restored).end = 'strong';
     record(state, player, lit(`Restore: ${before} => ${bareNote(state, restored, player)}`));
   }
 

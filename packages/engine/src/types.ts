@@ -222,6 +222,8 @@ export type Tile = Pick<Space, 'type' | 'length' | 'cost' | 'deposit'>;
 /** One card a [[Research]] moves: the top of a Laboratory pile to a Factory pile or another Laboratory pile */
 export interface ResearchMove {
   pile: number;
+  /** with [[Invent]] any card of the pile, not only its top one */
+  card?: string;
   toLab?: number;
   toFactory?: number;
 }

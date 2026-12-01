@@ -21,7 +21,7 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, typeOf } from './cards';
+import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { destroy, startCombat } from './combat';
 import { discardWorld } from './conquest';
 import { check, PowerError } from './errors';
@@ -659,11 +659,19 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
   const shown: Shown[] = [];
   let cost = 0;
   let pre = '';
+  let invented = false;
   // each move takes the top card of its pile as the moves before left it, see [[Laboratory]] 3
   for (const r of [first, ...then]) {
     const pile = home.laboratory[r.pile];
     check(pile && pile.cards.length, `Laboratory ${r.pile + 1} is empty`);
-    const uid = pile.cards[pile.cards.length - 1];
+    const top = pile.cards[pile.cards.length - 1];
+    // [[Invent]] takes any card of any own Laboratory pile, the Cost stays
+    const uid = r.card ?? top;
+    if (uid !== top) {
+      check(pile.cards.includes(uid), `${publicName(state, uid)} is not in Laboratory ${r.pile + 1}`);
+      check(hasTech(pool, 'Invent'), 'only the top card of a Laboratory pile is available, any one with Invent');
+      invented = true;
+    }
     const def = defOf(card(state, uid));
     const hub = hubTech(def.type);
     // the Hub is only the Destination, it needn't take part, see [[Research]] 4
@@ -679,7 +687,7 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
       continue;
     }
     // the player shows the Tech level, the Participants give the power only, see [[Research]] 5
-    const need = showFor(state, player, def.prerequisites);
+    const need = showFor(state, player, def.prerequisites, true);
     check(need, `${def.id} needs ${def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}: a separate card for each to show, on the Field, in Hand, Discard, Reserve or History`);
     for (const s of need) if (!shown.some((x) => x.uid === s.uid && x.need.level === s.need.level && x.need.klass === s.need.klass)) shown.push(s);
     cost += costOf(def);
@@ -695,7 +703,7 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
   // the Cost is the sum of the moves, see [[Research]] 6
   requirePower(pool, 'S', cost, 'Research');
   const note = shown.length ? show(state, player, shown) : undefined;
-  return { keep: new Set(), outcome: joinTwo(moved, ', '), req: withRange(state, pool, decl, rules, `${cost}s${pre}`), label: ` at ${[...hubs].join(', ')}`, shown: note };
+  return { keep: new Set(), outcome: joinTwo(moved, ', '), req: withRange(state, pool, decl, rules, `${cost}s${pre}`), label: `${invented ? ' with Invent' : ''} at ${[...hubs].join(', ')}`, shown: note };
 }
 
 // --- Create
@@ -972,10 +980,13 @@ export function deposits(state: State, player: PlayerId, starId: string, resourc
   const star = state.stars[starId];
   if (!star) return [];
   const out: { uid: string; n: number }[] = [];
+  // [[DysonCollector|Dyson Collector]]: 1 more Energy while Ready among 3 Ready own Structures of its Star
+  const ready = fieldCardsIn(state, starId).filter((c) => isStructure(c) && c.face === 'front' && c.end === 'strong' && cardController(state, c.uid) === player);
   for (const c of fieldCardsIn(state, starId)) {
     if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
     const e = endOf(c);
-    out.push({ uid: c.uid, n: plusOf([...e.primary, ...e.secondary], resource) });
+    const dyson = resource === 'energy' && ready.length >= 3 && ready.includes(c) && techsOf([...e.primary, ...e.secondary]).includes('DysonCollector') ? 1 : 0;
+    out.push({ uid: c.uid, n: plusOf([...e.primary, ...e.secondary], resource) + dyson });
   }
   return out.filter((d) => d.n > 0);
 }
