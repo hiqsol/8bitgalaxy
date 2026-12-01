@@ -18,3 +18,5 @@ tags: [topic/deck]
 
 1. Acting in the same [[Turn]] means nobody has to remember which
    [[Card]]s took off
+2. [[Landing]] is the reverse: an [[Action]] puts own [[Unit]]s from
+   the [[Field]] into [[Discard]]

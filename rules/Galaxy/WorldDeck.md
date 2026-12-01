@@ -48,7 +48,7 @@ scope: duel
 
 1× W6+1m/5+1m: Disrupt      / -          << *4m
 1× W6+1c/5+1c: +1Draw       / -          << *4c
-1× W6+1p/5+1p: TBD          / -          << *4p
+1× W6+1p/5+1p: Teleport     / -          << *4p
 1× W6+1s/5+1s: +1energy     / -          << *4s
 ```
 

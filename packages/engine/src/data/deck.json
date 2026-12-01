@@ -65,7 +65,7 @@
   {"id":"World 4S","type":"Colony","strong":{"level":4,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"range","n":3}],"secondary":[]},"weak":{"level":3,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"range","n":2}],"secondary":[]},"prerequisites":[{"level":2,"klass":"S"}],"culturePoints":0,"copies":2},
   {"id":"World 6M","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"M","primary":[{"kind":"tech","tech":"Disrupt"}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"M","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"M"}],"culturePoints":0,"copies":1},
   {"id":"World 6C","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"draw","n":1}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"C","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"C"}],"culturePoints":0,"copies":1},
-  {"id":"World 6P","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"P","primary":[],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"P","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"P"}],"culturePoints":0,"copies":1},
+  {"id":"World 6P","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"P","primary":[{"kind":"tech","tech":"Teleport"}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"P","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"P"}],"culturePoints":0,"copies":1},
   {"id":"World 6S","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"energy","n":1}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"S","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"S"}],"culturePoints":0,"copies":1}
  ],
  "techScopes": {
@@ -121,6 +121,7 @@
   "FieldRepair": "advanced",
   "FloatingFactory": "advanced",
   "Retool": "advanced",
+  "Teleport": "duel",
   "StellarForge": "advanced",
   "Forecast": "advanced",
   "Recycle": "duel",

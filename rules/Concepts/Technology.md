@@ -169,49 +169,52 @@ scope: core
     moves with the [[Ship]]
 52. [[Retool]]: 6p - Modifier - [[Hero]] - Player - advanced
     [[Enhance]] turns a [[Tool]] on the [[Field]] into a [[Ship]]
-53. [[StellarForge]]: 8p - Modifier - [[Hyperstructure]] - Player -
+53. [[Teleport]]: 6p - Modifier - [[Colony]] - [[Galaxy]] - duel A
+    [[Landing]] puts one [[Unit]] anywhere: into [[Hand]], on top of
+    the [[Reserve]], into any [[Star]] or [[Discard]]
+54. [[StellarForge]]: 8p - Modifier - [[Hyperstructure]] - Player -
     advanced The [[Social]] half of a [[Hyperstructure]] is built at
     an [[Industrial]] [[Hub]], paid in [[Production]]
-54. [[Forecast]]: 1s - [[Immediate]] - [[Tool]] - Player - advanced
+55. [[Forecast]]: 1s - [[Immediate]] - [[Tool]] - Player - advanced
     looks at the top 3 [[Card]]s of the [[Reserve]], puts
     them back in any order
-55. [[Recycle]]: 2s 4p - [[Action]] - [[Hero]], [[Base]] - Player -
+56. [[Recycle]]: 2s 4p - [[Action]] - [[Hero]], [[Base]] - Player -
     duel Converts a [[Card]] to [[Goods]] for its [[Level]] in
     [[Power]], the [[Card]] is Destroyed
-56. [[Exhaust]]: 4s - Modifier - [[Ship]] - Player - advanced
+57. [[Exhaust]]: 4s - Modifier - [[Ship]] - Player - advanced
     Overloads a [[Card]]: all its [[Ability|Abilities]] as a
     [[Supporter]], then it is Destroyed or [[Damaged]]
-57. [[Scan]]: 4s - Modifier - [[Ship]] - Player - advanced [[Explore]]
+58. [[Scan]]: 4s - Modifier - [[Ship]] - Player - advanced [[Explore]]
     also reveals a [[Hidden]] [[Tile]] bordering the target
-58. [[Standby]]: 4s - Modifier - [[Base]] - Player - advanced
+59. [[Standby]]: 4s - Modifier - [[Base]] - Player - advanced
     One unused [[Card]] stays in [[Hand]] at [[Draw]]
-59. [[Xenoarchaeology]]: 4s - Modifier - [[Colony]] - [[Galaxy]] -
+60. [[Xenoarchaeology]]: 4s - Modifier - [[Colony]] - [[Galaxy]] -
     advanced A conquest picks its [[World]] among the top 3 of the
     [[WorldDeck|World deck]]
-60. [[Espionage]]: 6s - Modifier - [[Tool]] - Player - advanced Use a
+61. [[Espionage]]: 6s - Modifier - [[Tool]] - Player - advanced Use a
     rival's **Technology** in the same [[Star]], paying its [[Cost]]
     in [[Science power]]
-61. [[GreatLibrary]]: 6s - Modifier - [[Hyperstructure]] - Player -
+62. [[GreatLibrary]]: 6s - Modifier - [[Hyperstructure]] - Player -
     advanced -[[Prerequisites]]: [[Research]] ignores them for a
     [[Card]] a rival has on the [[Field]]
-62. [[Invent]]: 6s - [[Action]] - [[Hero]] - Player - advanced
+63. [[Invent]]: 6s - [[Action]] - [[Hero]] - Player - advanced
     [[Research]] takes any [[Card]] from any own [[Laboratory]] pile
-63. [[Jump]]: 6s - Modifier - [[Ship]] - Player - advanced
+64. [[Jump]]: 6s - Modifier - [[Ship]] - Player - advanced
     A [[Move]] passes one [[Hidden]] [[Space]] and reveals it
-64. [[MinusRequirement]]: 6s - Modifier - [[Hero]] - Player - advanced
+65. [[MinusRequirement]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Prerequisites]]: [[Research]] ignores one pair of them
-65. [[SensorArray]]: 6s - Modifier - [[Hero]] - Player - advanced
+66. [[SensorArray]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Hidden]]: rival [[Card]]s in its [[Star]] can't stay [[Hidden]]
-66. [[Barrier]]: 8s - [[Action]] - [[Ship]] - Player - advanced
+67. [[Barrier]]: 8s - [[Action]] - [[Ship]] - Player - advanced
     +[[Hidden]]: turns a revealed [[Space]] next to the [[Source]]
     face down again
-67. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
+68. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
     +[[Class]]: its [[Card]] provides its [[Level]] in one more
     [[Class]] too, for [[Prerequisites]] only
-68. [[Legacy]]: 4c - [[Immediate]] - [[Colony]] - Player - objectives
+69. [[Legacy]]: 4c - [[Immediate]] - [[Colony]] - Player - objectives
     +[[History]]: a [[Card]] from the [[Discard]] goes to
     [[History]]
-69. [[NovaBomb]]: 8m - [[Action]] - [[Ship]] - [[Galaxy]] - events
+70. [[NovaBomb]]: 8m - [[Action]] - [[Ship]] - [[Galaxy]] - events
     [[Destroy]]s every [[Card]] in a [[Star]] for their total
     [[Level]], its own [[Card]] too
 
