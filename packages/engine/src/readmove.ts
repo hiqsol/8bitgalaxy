@@ -326,6 +326,25 @@ function firstThatWorks(state: State, player: PlayerId, decls: ActionDecl[]): Mo
 const controlled = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => controller(state, s) === player);
 const hubStars = (state: State, player: PlayerId, tech: string) => controlled(state, player).filter((s) => starTechs(state, s, player).includes(tech));
 
+/**
+ * The Explore with the cards its Participants line commits after the Cost is known, see [[Explore]] 7:
+ * the declared ones as declared, their boosts as read; undefined when it commits no more
+ */
+function committedMore(state: State, player: PlayerId, text: string): ActionDecl | undefined {
+  const was = (state.pending as Extract<State['pending'], { kind: 'tile' }>).decl;
+  const read = readMove({ ...state, pending: null }, player, text);
+  if (read.type !== 'action') return undefined;
+  const now = read.action;
+  const added = now.participants.filter((p) => p.card !== was.starter && !was.participants.some((w) => w.card === p.card));
+  const boosted = (b: Boost | undefined, r: Boost | undefined) => (r ? { boost: r } : b ? { boost: b } : {});
+  const kept = was.participants.map(({ boost, ...w }) => ({ ...w, ...boosted(boost, now.participants.find((p) => p.card === w.card)?.boost) }));
+  const starterBoost = now.starter === was.starter ? (now.starterBoost ?? was.starterBoost) : was.starterBoost;
+  const grew = added.length || JSON.stringify(starterBoost) !== JSON.stringify(was.starterBoost) || JSON.stringify(kept) !== JSON.stringify(was.participants);
+  if (!grew) return undefined;
+  const { starterBoost: _, ...rest } = was;
+  return { ...rest, ...(starterBoost ? { starterBoost } : {}), participants: [...kept, ...added] };
+}
+
 /** A tile by its name: a Star `S12`, a Space `S00o3`, a shared one by either of its names */
 function tileOf(state: State, tile: string): string {
   const m = /^S((?:[+-]?\d){2})(?:o(\d+))?$/.exec(tile);
@@ -364,7 +383,10 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   // an Explore waiting for its Tile: the line names the one laid, see [[SpaceBag]] 3
   if (state.pending?.kind === 'tile' && state.pending.player === player && name === 'Explore') {
     const laid = cs[0]?.lists[1]?.[0];
-    if (laid?.t === 'spec' || (laid?.t === 'word' && laid.text === 'none')) return { type: 'pickTile', lay: laid.text };
+    if (laid?.t === 'spec' || (laid?.t === 'word' && laid.text === 'none')) {
+      const committed = more.length ? committedMore(state, player, text) : undefined;
+      return { type: 'pickTile', lay: laid.text, ...(committed ? { action: committed } : {}) };
+    }
     throw new NotationError('Explore: the Tile laid of the 2 drawn, `Explore: S12o3 => Space2r`, or `=> none`');
   }
 

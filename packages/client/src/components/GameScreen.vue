@@ -3,7 +3,7 @@ import { culturePoints, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
-import { act, endTurn, inMyHand, menu, onKey, reset, startManual, ui } from '../ui';
+import { act, endTurn, exploring, inMyHand, menu, onKey, reset, startManual, ui } from '../ui';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
 import CubeHand from './CubeHand.vue';
@@ -101,7 +101,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
     <aside class="side">
       <div v-if="game.error" class="panel error-bar error" @click="game.error = ''">{{ game.error }}</div>
-      <PendingPanel v-if="view.pending" />
+      <PendingPanel v-if="view.pending && !exploring()" />
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
       <TakeoffPanel v-else-if="ui.mode === 'takeoff'" />

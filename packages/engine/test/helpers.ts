@@ -79,7 +79,7 @@ export function readsAsWritten(before: State, player: PlayerId, move: Move, afte
   const fresh = after.log.slice(before.log.length);
   const own = fresh.find((e) => e.player === player);
   if (!own) return;
-  const text = [own.text, ...(move.type === 'action' && own.lines ? [own.lines[0]] : [])].join('\n');
+  const text = [own.text, ...((move.type === 'action' || (move.type === 'pickTile' && move.action)) && own.lines ? [own.lines[0]] : [])].join('\n');
   let read: Move;
   try {
     read = readMove(before, player, text);

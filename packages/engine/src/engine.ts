@@ -37,7 +37,7 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
     case 'discard':
       return discard(state, player, move.card);
     case 'pickTile':
-      return pickTile(state, player, move.lay);
+      return pickTile(state, player, move.lay, move.action);
     case 'reveal':
       return reveal(state, player, move.card);
     case 'endTurn':

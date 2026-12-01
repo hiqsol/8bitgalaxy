@@ -3,7 +3,7 @@ import {
   type ActionDecl,
   type ActionKind,
   canSettle,
-  cardDef,
+  contribution,
   controller,
   deposits,
   endOf,
@@ -31,7 +31,7 @@ import {
   landingRefusal,
   validate,
 } from '@8bitgalaxy/engine';
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
 import { ACTION_KINDS } from './components/actions';
 import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes';
 import { cardName } from './format';
@@ -106,21 +106,34 @@ export const inMyHand = (uid: string) => !!view().homes[seat()]?.hand.includes(u
 
 const turnedEnd = (uid: string): EndName => ui.handEnds[uid] ?? 'strong';
 
-/** The use of a Hand card that gives a Technology: a Hand card gives one Ability, see [[Support]] */
-function techUse(uid: string, end: EndName, tech: string): SupportUse | undefined {
-  const c = view().cards[uid];
-  if (!c || isUnknown(c.def)) return undefined;
-  const e = cardDef(c.def)[end];
-  const has = (list: typeof e.primary) => list.some((a) => a.kind === 'tech' && a.tech === tech);
-  return has(e.primary) ? 'primary' : has(e.secondary) ? 'secondary' : undefined;
+/** The Technologies a Hand starter gives the Action by: a Hand card gives one Ability, see [[Support]] */
+const STARTER_TECHS: Partial<Record<ActionKind, string[]>> = {
+  explore: ['Explore'],
+  upgrade: ['Upgrade'],
+  recover: ['Recover'],
+  extract: ['Extract'],
+  recycle: ['Recycle'],
+  create: ['Shipyard', 'Academy'],
+};
+
+/**
+ * The use a Hand starter plays with: the Ability that gives the Action's Technology, else the one
+ * with more Power for an Action of a Class, else its primary
+ */
+function starterUseFor(kind: ActionKind, uid: string, end: EndName): SupportUse {
+  const c = uid ? view().cards[uid] : undefined;
+  if (!c || isUnknown(c.def)) return 'primary';
+  const gives = (use: SupportUse) => contribution(view(), uid, 'support', 'hand', { end, use });
+  const [primary, secondary] = [gives('primary'), gives('secondary')];
+  const techs = STARTER_TECHS[kind];
+  if (techs) {
+    if (techs.some((t) => primary.techs.includes(t))) return 'primary';
+    if (techs.some((t) => secondary.techs.includes(t))) return 'secondary';
+  }
+  if (kind === 'move' || kind === 'landing') return 'primary';
+  const power = (x: typeof primary) => x.power + x.abilities.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'anypower' ? a.n : 0), 0);
+  return power(secondary) > power(primary) ? 'secondary' : 'primary';
 }
-
-/** The Technology an Action kind needs a participant to give: a Hand starter gives it, not its Power */
-const KIND_TECH: Partial<Record<ActionKind, string>> = { extract: 'Extract', recycle: 'Recycle' };
-
-/** The use a Hand starter plays with: the one that gives the Action's Technology, else its primary */
-const starterUseFor = (kind: ActionKind, uid: string, end: EndName): SupportUse =>
-  (KIND_TECH[kind] && uid && techUse(uid, end, KIND_TECH[kind]!)) || 'primary';
 
 /** The card a Recycle turns into Goods: it doesn't take part, see [[Recycle]] 2 */
 export function setRecycled(uid: string): void {
@@ -162,11 +175,16 @@ export function handEnd(uid: string): EndName {
 /** Shift-click on a Hand card: turns it to the other End, for the role it has and the actions after */
 export function rotateHand(uid: string): boolean {
   if (!inMyHand(uid)) return false;
+  // a committed card plays with the End it was declared with
+  if (committed(uid)) return true;
   const end: EndName = handEnd(uid) === 'strong' ? 'weak' : 'strong';
   if (end === 'weak') ui.handEnds[uid] = end;
   else delete ui.handEnds[uid];
   const d = ui.draft;
-  if (d?.starter === uid) d.starterEnd = end;
+  if (d?.starter === uid) {
+    d.starterEnd = end;
+    d.starterUse = starterUseFor(d.kind, uid, end);
+  }
   const p = d?.participants.find((x) => x.card === uid);
   if (p?.end) p.end = end;
   if (ui.takeoff.card === uid) ui.takeoff.end = end;
@@ -297,6 +315,44 @@ export async function useImmediate(x: Immediate): Promise<void> {
 /** Does the game wait for the seat's choice: to discard, see [[Disrupt]], or to pick a Tile, see [[SpaceBag]] 3 */
 export const mustDiscard = () => view().pending?.player === seat();
 
+/** The seat's Explore waits for its Tile: the draft goes on, the seat commits more and picks, see [[Explore]] 7 */
+export const exploring = (): boolean => {
+  const p = game.view?.pending;
+  return p?.kind === 'tile' && p.player === game.seat;
+};
+
+/** The declared Explore the Tile pick goes on with */
+const declared = () => (game.view?.pending?.kind === 'tile' ? game.view.pending.decl : null);
+
+/** Is the card committed to the declared Explore: it stays as it is, see [[PerformAction]] 5.2 */
+export const committed = (uid: string): boolean => {
+  const d = exploring() ? declared() : null;
+  return !!d && (d.starter === uid || d.participants.some((p) => p.card === uid));
+};
+
+/** The draft of the declared Explore, as the engine holds it: the Tiles drawn show in the action panel */
+function resumeExplore(): void {
+  const decl = declared()!;
+  reset();
+  ui.mode = 'action';
+  ui.draft = JSON.parse(JSON.stringify(decl));
+  ui.pick = 'participant';
+}
+
+// a reload or a reconnect finds the Explore waiting too
+watch(exploring, (on) => {
+  if (on && !(ui.mode === 'action' && ui.draft?.kind === 'explore')) resumeExplore();
+});
+
+/** Lay the picked Tile, `none` stops: the Explore fails, its participants Deplete, see [[SpaceBag]] 3 */
+export async function pickTile(lay: string): Promise<void> {
+  const action = ui.draft && JSON.parse(JSON.stringify(ui.draft));
+  if (action && (await fadeThen(() => act({ type: 'pickTile', lay, action })))) reset();
+}
+
+/** The Tile picked of the 2 drawn */
+export const laid = (): string | undefined => (ui.draft?.target?.kind === 'tile' ? ui.draft.target.lay : undefined);
+
 export async function confirmDiscard(): Promise<void> {
   if (ui.discard && (await act({ type: 'discard', card: ui.discard }))) reset();
 }
@@ -351,6 +407,7 @@ export async function combatAdd(): Promise<void> {
 
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
 function picks(kind: ActionKind): Pick[] {
+  if (exploring()) return ['participant'];
   const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'] };
   return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
 }
@@ -374,7 +431,7 @@ function takeBack(): boolean {
   else if ((ui.pick === 'rotate' || ui.pick === 'shift') && d.manage?.length) d.manage.pop();
   else if (ui.pick === 'teleport' && d.teleport) delete d.teleport;
   else if (ui.pick === 'land' && d.land?.length) setLanded(d.land.at(-1)!);
-  else if (d.participants.length) d.participants.pop();
+  else if (d.participants.length && !committed(d.participants.at(-1)!.card)) d.participants.pop();
   else if (d.cargo?.length) d.cargo.pop();
   else if (d.manage?.length) d.manage.pop();
   else if (d.create?.piles.length) d.create.piles.pop();
@@ -459,7 +516,7 @@ function toggleParticipant(uid: string): void {
   }
   const i = d.participants.findIndex((p) => p.card === uid);
   if (i >= 0) {
-    d.participants.splice(i, 1);
+    if (!committed(uid)) d.participants.splice(i, 1);
     return;
   }
   if (!d.starter && canStart(uid)) {
@@ -508,7 +565,7 @@ export function clickCard(uid: string): void {
     ui.manualCard = ui.manualCard === uid ? '' : uid;
     return;
   }
-  if (v.pending) {
+  if (v.pending && !exploring()) {
     if (v.pending.kind === 'discard' && mustDiscard() && inMyHand(uid)) ui.discard = ui.discard === uid ? '' : uid;
     return;
   }
@@ -688,7 +745,7 @@ export function clickTile(id: string): void {
     ui.draft!.destination = id;
     return;
   }
-  if (ui.mode !== 'action' || !ui.draft) return;
+  if (ui.mode !== 'action' || !ui.draft || exploring()) return;
   const d = ui.draft;
   if (ui.pick === 'source') {
     if (v.stars[id]) d.source = id;
@@ -778,8 +835,13 @@ export async function act(move: Move): Promise<boolean> {
 }
 
 /** The rule the drafted action breaks, null when it is ready */
-export const actionError = (): string | null =>
-  ui.draft ? validate(view(), seat(), { type: 'action', action: JSON.parse(JSON.stringify(ui.draft)) }) : 'no action';
+export function actionError(): string | null {
+  if (!ui.draft) return 'no action';
+  const action = JSON.parse(JSON.stringify(ui.draft));
+  if (!exploring()) return validate(view(), seat(), { type: 'action', action });
+  const lay = laid();
+  return lay ? validate(view(), seat(), { type: 'pickTile', lay, action }) : 'pick a Tile drawn, or stop';
+}
 
 /** The rule the Takeoff breaks, null when it is ready */
 export const takeoffError = (): string | null =>
@@ -790,7 +852,7 @@ function escape(): boolean {
   if (ui.help) ui.help = false;
   else if (ui.choices.length) ui.choices = [];
   else if (cubes.origin) drop();
-  else if (ui.mode !== 'idle') reset();
+  else if (ui.mode !== 'idle' && !exploring()) reset();
   else if (ui.selected.length || ui.combat.card || ui.saved.length || ui.discard) {
     ui.selected = [];
     ui.combat.card = '';
@@ -878,8 +940,17 @@ export function onKey(e: KeyboardEvent): void {
 }
 
 export async function submitAction(): Promise<void> {
+  if (exploring()) {
+    const lay = laid();
+    if (lay) await pickTile(lay);
+    return;
+  }
   const action = ui.draft && JSON.parse(JSON.stringify(ui.draft));
-  if (action && (await fadeThen(() => act({ type: 'action', action })))) reset();
+  // an Explore of a Hidden Space goes on: the Tiles drawn show, see [[Explore]] 7
+  if (action && (await fadeThen(() => act({ type: 'action', action })))) {
+    if (exploring()) resumeExplore();
+    else reset();
+  }
 }
 
 export const isUnitCard = (v: View, uid: string) => isActor(v.cards[uid]);

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, spaceSpec, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, handEnd, isRemote, pickPile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
+import { actionError, committed, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
+import { tileSvg } from '../spaceLook';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
 import ClassSymbol from './ClassSymbol.vue';
@@ -48,6 +49,8 @@ const cost = computed(() => need.value?.cost ?? estimate.value?.cost ?? null);
 /** an Attack is settled by Combat, it has no cost */
 const costless = computed(() => d.value.kind === 'attack' || d.value.kind === 'move' || d.value.kind === 'landing');
 const moving = computed(() => d.value.source !== d.value.destination);
+/** the total Range line: an Explore of a Hidden Space takes no Range to it, the engine checks the tiles bordering it, see [[Explore]] 5.1 */
+const ranged = computed(() => moving.value && d.value.target?.kind !== 'tile');
 const cargo = computed(() => (d.value.kind === 'move' ? (d.value.cargo ?? []) : []));
 /** a Move carries Goods of the Source to another Star, a token weighs 1, see [[Goods]] 3 */
 const carried = computed(() => (d.value.kind === 'move' ? (d.value.goods ?? 0) : 0));
@@ -73,8 +76,8 @@ const lines = computed<Line[]>(() => {
   const list: Line[] = [];
   if (klass.value && !costless.value) list.push({ what: KLASS_NAMES[klass.value], have: p?.power[klass.value] ?? 0, need: cost.value, klass: klass.value });
   // no Group yet, the participants don't add up: the Range the Destination needs, nothing provided
-  if (moving.value && !p?.groups.length) list.push({ what: 'Range', have: 0, need: dist.value });
-  if (moving.value && p)
+  if (ranged.value && !p?.groups.length) list.push({ what: 'Range', have: 0, need: dist.value });
+  if (ranged.value && p)
     for (const g of p.groups) {
       const n = distance(view.value, g.star, d.value.destination);
       list.push({ what: 'Range', have: g.range, need: n, at: p.groups.length > 1 ? g.star : undefined });
@@ -82,6 +85,19 @@ const lines = computed<Line[]>(() => {
   if ((cargo.value.length || carried.value) && p) list.push({ what: 'Capacity', have: p.capacity, need: cargo.value.reduce((s, uid) => s + sizeOf(view.value.cards[uid]), carried.value) });
   return list;
 });
+/** The Tiles drawn for the declared Explore, each drawn as printed, see [[SpaceBag]] 3 */
+const offer = computed(() => {
+  const p = view.value.pending;
+  if (!exploring() || p?.kind !== 'tile') return [];
+  return p.offer.map((t) => {
+    const spec = spaceSpec(t);
+    const deposit = t.deposit ? `+${t.deposit.n}${t.deposit.resource === 'energy' ? 'e' : 'g'}` : undefined;
+    return { spec, cost: t.cost, svg: tileSvg({ type: t.type, length: t.length, deposit, price: t.cost }) };
+  });
+});
+function layTile(spec: string) {
+  if (d.value.target?.kind === 'tile') d.value.target.lay = d.value.target.lay === spec ? undefined : spec;
+}
 const okOf = (l: Line) => (l.need === null ? null : l.have >= l.need);
 
 /** The corner: the Power the Action needs, in its Class; a Move the Range */
@@ -238,6 +254,9 @@ const estimate = computed<{ klass: Klass | null; cost: number } | null>(() => {
     const first = defOfCard(builds.value[0].uid);
     return { klass: first ? hubClass(first.type) : null, cost: builds.value.reduce((n, b) => n + b.cost!, 0) };
   }
+  // the Price of the Tile picked is the Cost, see [[SpaceBag]] 3
+  const tile = offer.value.find((t) => t.spec === laid());
+  if (tile) return { klass: pool.value?.klass ?? null, cost: tile.cost };
   if (r.kind === 'research' && r.research) {
     const top = labTops.value[r.research.pile];
     return top?.cost == null ? null : { klass: 'S', cost: top.cost };
@@ -288,6 +307,7 @@ const starOf = (uid: string) => {
 const SECTIONS: Partial<Record<string, string>> = {
   move: 'Cargo',
   explore: 'Target',
+  drawn: 'Tiles drawn',
   research: 'Laboratory',
   create: 'Factory builds',
   upgrade: 'Upgrade',
@@ -331,11 +351,11 @@ function setTeleported(e: Event) {
         <small>{{ klass ? KLASS_NAMES[klass] : d.kind === 'move' ? 'needs no Power' : 'pick the starter' }}</small>
       </span>
       <span class="route">
-        <button :class="{ on: ui.pick === 'source' }" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
+        <button :class="{ on: ui.pick === 'source' }" :disabled="exploring()" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
         →
-        <button :class="{ on: ui.pick === 'destination' }" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
+        <button :class="{ on: ui.pick === 'destination' }" :disabled="exploring()" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
       </span>
-      <button class="close" title="Esc" aria-label="cancel" @click="reset">✕</button>
+      <button v-if="!exploring()" class="close" title="Esc" aria-label="cancel" @click="reset">✕</button>
     </div>
 
     <div v-if="choosesConquest" class="choice" title="a Wild Star: attack the rival's cards there, or conquer it against the Ancients">
@@ -349,7 +369,7 @@ function setTeleported(e: Event) {
         <span class="pcard"><CardHeader :uid="r.uid" /></span>
         <span class="from">{{ r.from }}</span>
         <span class="use">
-          <select v-if="r.hand || r.remote" :value="r.use" title="the ability it gives; shift-click a Hand card to turn it" @click.stop @change="setUse(r, ($event.target as HTMLSelectElement).value as SupportUse)">
+          <select v-if="r.hand || r.remote" :value="r.use" :disabled="committed(r.uid)" title="the ability it gives; shift-click a Hand card to turn it" @click.stop @change="setUse(r, ($event.target as HTMLSelectElement).value as SupportUse)">
             <option v-for="o in uses(r)" :key="o.use" :value="o.use" :title="o.title">{{ o.label }}</option>
           </select>
           <template v-else>{{ r.hidden ? 'hidden' : 'direct' }}</template>
@@ -367,10 +387,12 @@ function setTeleported(e: Event) {
             <span v-else class="word"><b>+{{ g.n }}</b>{{ g.what }}</span>
           </template>
         </span>
-        <button class="x" title="take it out of the Action" aria-label="take it out" @click.stop="removeRow(r)">✕</button>
+        <span v-if="committed(r.uid)" class="x" title="committed: it stays">•</span>
+        <button v-else class="x" title="take it out of the Action" aria-label="take it out" @click.stop="removeRow(r)">✕</button>
       </div>
       <div class="hint">
         <template v-if="!d.starter">click an Actor in your Hand or a Field card with Starter</template>
+        <template v-else-if="exploring()">the Cost is known: add cards and boosts, pick a Tile to lay</template>
         <template v-else>click your cards on the Field or in Hand to add them; shift-click a Hand card to turn it</template>
       </div>
     </div>
@@ -385,7 +407,7 @@ function setTeleported(e: Event) {
     </div>
 
     <div v-if="SECTIONS[d.kind]" class="section">
-      <div class="stitle">{{ SECTIONS[d.kind] }}</div>
+      <div class="stitle">{{ SECTIONS[exploring() ? 'drawn' : d.kind] }}</div>
 
       <template v-if="d.kind === 'move'">
         <div v-for="uid in d.cargo ?? []" :key="uid" class="srow">
@@ -405,7 +427,26 @@ function setTeleported(e: Event) {
         </div>
       </template>
 
-      <template v-if="d.kind === 'explore'">
+      <template v-if="d.kind === 'explore' && exploring()">
+        <div class="tops">
+          <button
+            v-for="t in offer"
+            :key="t.spec"
+            class="top drawn"
+            :class="{ on: laid() === t.spec, short: t.cost > collected }"
+            :title="`${t.spec}, Price ${t.cost}${t.cost > collected ? ': costs more than the Power collected' : ''}`"
+            @click="layTile(t.spec)"
+          >
+            <span class="tsvg" v-html="t.svg" />
+            <code>{{ t.spec }}</code>
+          </button>
+        </div>
+        <div class="field-row">
+          <button title="lay none: the Explore fails, its participants Deplete" @click="pickTile('none')">Stop</button>
+          <span class="muted">the other Tile goes back into the bag</span>
+        </div>
+      </template>
+      <template v-else-if="d.kind === 'explore'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick a hidden card</button>
           <span v-if="d.target?.kind === 'tile'">tile {{ d.target.id }}</span>
@@ -555,7 +596,7 @@ function setTeleported(e: Event) {
         <span v-for="s in spends" :key="s.o" class="spend">spends <CubePile :n="s.n" :tint="tintOf(s.o)" /> {{ s.text }}</span>
         <span v-if="status" class="why"><span class="bad">✗</span> {{ status }}</span>
       </span>
-      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">Perform ⏎</button>
+      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">{{ exploring() ? 'Lay' : 'Perform' }} ⏎</button>
     </div>
   </div>
 </template>
@@ -638,6 +679,11 @@ function setTeleported(e: Event) {
 .action-panel button.top { display: flex; flex-direction: column; gap: 2px; padding: 3px 4px 4px; background: transparent; border: 1px solid transparent; border-radius: 6px; }
 .action-panel button.top.on { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
 .top.short { opacity: 0.4; }
+/* a Tile drawn, as printed: the Price in its coin */
+.top.drawn { align-items: center; }
+.top.drawn.short { opacity: 0.6; }
+.tsvg :deep(svg) { display: block; width: 44px; height: 135px; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.5)); }
+.top.drawn code { font-size: 11px; color: var(--dim); }
 .tcap { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-weight: 800; font-size: 17px; }
 
 .footer { display: flex; align-items: center; gap: 10px; padding-top: 9px; border-top: 1px solid var(--rule); }

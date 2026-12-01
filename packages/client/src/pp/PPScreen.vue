@@ -12,7 +12,7 @@ import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { downloadLocal, game, importLocal, leave } from '../session';
 import { skin, toggleSkin } from '../skin/skin';
-import { act, endTurn, menu, onKey, reset, startManual, ui } from '../ui';
+import { act, endTurn, exploring, menu, onKey, reset, startManual, ui } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPHome from './PPHome.vue';
@@ -90,7 +90,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
     <aside class="pp-ui pp-side" @click.stop>
       <div v-if="game.error" class="panel error" @click="game.error = ''">{{ game.error }}</div>
-      <PendingPanel v-if="view.pending" />
+      <PendingPanel v-if="view.pending && !exploring()" />
       <!-- a drop that allows more than one action: the player picks, see drag.ts -->
       <div v-if="ui.choices.length" class="panel">
         <h2>Start</h2>

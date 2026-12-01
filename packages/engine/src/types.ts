@@ -358,7 +358,8 @@ export type Move =
   | { type: 'combatAdd'; card: string; end?: EndName; use?: SupportUse; boost?: number; goods?: number }
   | { type: 'combatPass' }
   | { type: 'combatRetreat' }
-  | { type: 'pickTile'; lay: string }
+  /** the Tile laid of the 2 drawn; `action` the Explore with more committed, the declared cards and boosts stay, see [[Explore]] 7 */
+  | { type: 'pickTile'; lay: string; action?: ActionDecl }
   | { type: 'combatDamage'; cards: string[] }
   | { type: 'combatDestroy'; cards: string[] }
   /** [[Immediate]]: show a card from Hand with an End, or one on the Field */

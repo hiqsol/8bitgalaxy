@@ -315,6 +315,7 @@ describe('Explore', () => {
     let s = duel();
     const hero = toHand(s, 'p1', 'Hero 2M');
     const ship = toHand(s, 'p1', 'Ship 2M');
+    const more = toHand(s, 'p1', 'Ship 4M');
     const space = spaceAt(s, '21', 1)!;
     // a dear Tile on the Space, cheap ones on all the others
     for (const sp of Object.values(s.spaces)) if (!sp.revealed) Object.assign(sp, { type: 'normal', length: 3, cost: 1 });
@@ -335,6 +336,14 @@ describe('Explore', () => {
     expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/pick a Tile/);
     expect(err(s, 'p1', { type: 'pickTile', lay: 'Space1r' })).toMatch(/costs 3 M power/);
     expect(err(s, 'p1', { type: 'pickTile', lay: 'Space2r' })).toMatch(/lay one of the Tiles drawn: Space1r or Space3r/);
+    // knowing the Cost, the explorer commits more cards, the declared ones stay, see [[Explore]] 7
+    const decl = (explore as { action: ActionDecl }).action;
+    const added = { ...decl, participants: [...decl.participants, { card: more, use: 'primary' as const, end: 'strong' as const }] };
+    const dear = ok(s, 'p1', { type: 'pickTile', lay: 'Space1r', action: added });
+    expect(dear.spaces[space]).toMatchObject({ revealed: true, length: 1, cost: 3 });
+    expect(dear.homes.p1.discard).toEqual(expect.arrayContaining([hero, ship, more]));
+    expect(err(s, 'p1', { type: 'pickTile', lay: 'Space1r', action: { ...added, participants: [added.participants[1]] } })).toMatch(/committed card stays/);
+    expect(err(s, 'p1', { type: 'pickTile', lay: 'Space1r', action: { ...added, source: '12' } })).toMatch(/declared Explore stays/);
     // a failed Explore lays none, its participants Deplete, see [[SpaceBag]] 3
     const failed = ok(s, 'p1', { type: 'pickTile', lay: 'none' });
     expect(failed.spaces[space].revealed).toBe(false);

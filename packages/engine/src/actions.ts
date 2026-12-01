@@ -598,10 +598,12 @@ function layTile(state: State, id: string, spec: string): void {
   if (pick === 0) return;
   // the Space takes the picked Tile, the bag gives it up and takes the Space's own back
   const rest = hiddenSpaces(state, id);
-  const from = rest.find((s) => spaceSpec(s) === spec && s.cost === offer[pick].cost)!;
+  const from = rest.find((s) => spaceSpec(s) === spec && s.cost === offer[pick].cost);
   const own = tileOf(state.spaces[id]);
   Object.assign(state.spaces[id], offer[pick]);
   if (!offer[pick].deposit) delete state.spaces[id].deposit;
+  // a player's view doesn't know the bag: the Tile is laid, the bag stays as it is seen
+  if (!from) return;
   Object.assign(from, own);
   if (!own.deposit) delete from.deposit;
 }
@@ -617,14 +619,33 @@ function backToBag(state: State, id: string, apart: string[]): void {
   });
 }
 
-/** The explorer picks the Tile to lay of the 2 drawn, `none` fails the Explore: the Action goes on, see [[SpaceBag]] 3 */
-export function pickTile(state: State, player: PlayerId, lay: string): void {
+/**
+ * The explorer picks the Tile to lay of the 2 drawn, `none` fails the Explore: the Action goes on, see
+ * [[SpaceBag]] 3; knowing the Cost, the explorer commits more cards and boosts first, see [[Explore]] 7
+ */
+export function pickTile(state: State, player: PlayerId, lay: string, more?: ActionDecl): void {
   const p = state.pending;
   check(p?.kind === 'tile' && p.player === player, 'no Tile to pick');
-  const decl = { ...p.decl, target: { ...(p.decl.target as Extract<ExploreTarget, { kind: 'tile' }>), lay } };
+  if (more) checkCommitted(p.decl, more);
+  const decl = { ...(more ?? p.decl), target: { ...(p.decl.target as Extract<ExploreTarget, { kind: 'tile' }>), lay } };
   check(lay === 'none' || p.offer.some((x) => spaceSpec(x) === lay), `lay one of the Tiles drawn: ${p.offer.map(spaceSpec).join(' or ')}, or none`);
   performAction(state, player, decl);
   state.pending = null;
+}
+
+const boostSize = (b?: { tokens: { n: number }[] }) => (b?.tokens ?? []).reduce((n, t) => n + t.n, 0);
+
+/** Commit goes on, see [[PerformAction]] 5.2: the declared Action, its cards and their Abilities stay, a boost only grows */
+function checkCommitted(was: ActionDecl, now: ActionDecl): void {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const fixed = ['kind', 'starter', 'starterEnd', 'starterUse', 'source', 'destination'] as const;
+  check(fixed.every((k) => same(was[k], now[k])) && now.target?.kind === 'tile' && same(now.target.id, (was.target as { id: string }).id), 'the declared Explore stays: commit more cards to it');
+  check(boostSize(now.starterBoost) >= boostSize(was.starterBoost), 'a committed boost stays');
+  for (const w of was.participants) {
+    const n = now.participants.find((x) => x.card === w.card);
+    check(n && same(n.use, w.use) && same(n.end, w.end) && same(n.group, w.group), `a committed card stays as it is: ${w.card}`);
+    check(boostSize(n.boost) >= boostSize(w.boost), 'a committed boost stays');
+  }
 }
 
 // --- Research
