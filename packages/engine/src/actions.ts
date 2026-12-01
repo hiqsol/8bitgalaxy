@@ -556,9 +556,9 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   } else {
     const c = card(state, t.card);
     const star = starOf(state, t.card);
-    check(star && c.face === 'hidden' && c.owner !== player, 'the target must be a rival Hidden card on the Field');
-    checkGroups(state, pool, star, rules);
-    range = rangeNeeded(state, pool, star, rules);
+    check(star && ((c.face === 'hidden' && c.owner !== player) || reconOf(state, player, pool, t.card)), 'the target must be a rival Hidden card on the Field, or with Recon a rival Academy');
+    checkGroups(state, pool, star!, rules);
+    range = rangeNeeded(state, pool, star!, rules);
   }
   const cost = exploreCost(state, decl);
   // the Class of the End that gives Explore, see [[PerformAction]] 1.2
@@ -579,6 +579,13 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     return { keep: new Set(), outcome: cat(laid, `, +${gain}g@S${decl.source}`), req };
   }
   const c = card(state, t.card);
+  if (c.face !== 'hidden') {
+    // Recon of a rival Academy looks at that rival's Hand, see [[Explore]] 9
+    const rival = cardController(state, t.card)!;
+    const hand = state.homes[rival].hand.map((uid) => bareNote(state, uid, player, player)).join(',');
+    const academy = noteAt(state, t.card, player);
+    return { keep: new Set(), outcome: { own: `${academy} => Hand[${hand}]`, pub: `${academy} => Hand` }, req, label: ' with Recon' };
+  }
   const hidden = two(player, (sees) => noteAt(state, t.card, player, sees));
   if (t.reveal) c.face = 'front';
   else c.known = [...new Set([...(c.known ?? []), player])];
@@ -586,6 +593,14 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const after = two(player, (sees) => bareNote(state, t.card, player, sees));
   const outcome = t.reveal ? cat(hidden, ' => ', after) : { own: `${hidden.own} => ${after.own}`, pub: hidden.pub };
   return { keep: new Set(), outcome, req };
+}
+
+/** Is the target a face-up Academy a rival controls, explored by a Military Explore, a Recon, see [[Explore]] 9 */
+function reconOf(state: State, player: PlayerId, pool: Pool, uid: string): boolean {
+  const c = card(state, uid);
+  const owner = cardController(state, uid);
+  if (c.face !== 'front' || !owner || owner === player || pool.klass !== 'M') return false;
+  return techsOf([...endOf(c).primary, ...endOf(c).secondary]).includes('Academy');
 }
 
 /** The Range an Explore of a Hidden Space needs: to the revealed Tile it borders, none for itself, see [[Explore]] 5.1 */

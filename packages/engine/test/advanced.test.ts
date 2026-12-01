@@ -1,7 +1,7 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the Hero limit and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, tileNote, type ActionDecl, type State } from '../src';
+import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, tileNote, viewFor, type ActionDecl, type State } from '../src';
 import { activeHeroes, heroLimit } from '../src/actions';
 import { hyperstructures } from '../src/goal';
 import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
@@ -270,5 +270,19 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     s = ok(s, 'p1', action({ kind: 'defection', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: hero }], defection: { card: rival } }));
     expect(locate(s, rival)).toMatchObject({ zone: 'factory', player: 'p2' });
     expect(locate(s, copy)).toEqual({ zone: 'discard', player: 'p1' });
+  });
+});
+
+describe('Recon of an Academy, see [[Explore]] 9', () => {
+  it("a Military Explore of a rival Academy looks at the rival's Hand, for the Academy's Price", () => {
+    let s = duel();
+    const between = Object.values(s.spaces).find((sp) => sp.sides.some((x) => x.star === '01') && sp.sides.some((x) => x.star === '00'))!.id;
+    s.spaces[between].revealed = true;
+    const hero = toSlot(s, 'p1', 'Hero 2M', '01'); // 2m, Recon
+    const academy = uid(s, 'p2', 'Colony 2C');
+    toHand(s, 'p2', 'Ship 2C');
+    s = ok(s, 'p1', action({ kind: 'explore', starter: toHand(s, 'p1', 'Ship 1M'), source: '01', destination: '00', participants: [{ card: hero }], target: { kind: 'card', card: academy, reveal: true } }));
+    expect(s.log.at(-1)!.text).toBe('Explore with Recon: B.C2c@S00w => Hand[B.S2c] << 2r3m');
+    expect(viewFor(s, 'p2').log.at(-1)!.text).toBe('Explore with Recon: B.C2c@S00w => Hand << 2r3m');
   });
 });

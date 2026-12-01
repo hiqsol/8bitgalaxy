@@ -531,7 +531,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const f = findCard(state, player, t, new Set());
     decl.target = { kind: 'card', card: f.uid, reveal: main.arrows[0] === '=>' };
     const star = locate(state, f.uid);
-    return withStars(sources(state, player, parts), [star.zone === 'slot' ? star.star : '']);
+    return withStars(sources(state, player, parts), [onField(star) ? star.star : '']);
   }
   if (kind === 'extract') {
     // from a Space Deposit, the Star the route ends at, see [[Extract]] 3: the Goods tell it, `+2g@S12 from S21o3`,
