@@ -65,13 +65,16 @@ export function grabPile(e: PointerEvent, player: PlayerId, zone: PileZone, pile
   if (uid && el) grab(e, { kind: 'pile', zone, pile, uid }, el);
 }
 
+/** The grab holds the pointer: no text selected under it, no native drag of an image */
 function grab(e: PointerEvent, src: Source, el: HTMLElement): void {
   e.stopPropagation();
+  e.preventDefault();
   Object.assign(drag, { src, el, start: { x: e.clientX, y: e.clientY }, moving: false });
   addEventListener('pointermove', onMove);
   addEventListener('pointerup', onUp, { once: true });
   addEventListener('pointercancel', onCancel, { once: true });
   addEventListener('dragstart', noNative);
+  addEventListener('selectstart', noNative);
 }
 
 const noNative = (e: Event) => e.preventDefault();
@@ -113,6 +116,7 @@ function end(): void {
   removeEventListener('pointermove', onMove);
   removeEventListener('pointercancel', onCancel);
   removeEventListener('dragstart', noNative);
+  removeEventListener('selectstart', noNative);
   drag.over?.classList.remove('pp-drop');
   drag.over = null;
   if (drag.moving) land();
