@@ -9,9 +9,6 @@ tags: [topic/economy, topic/movement]
 3. A **Nebula** is an [[Energy]] [[Deposit]] of the amount it prints,
    `Nebula3r+1e` is one of 1, of no [[Faction]]: any player's
    [[Extract]] takes from it
-4. An [[Extract]] from a **Nebula** is a trip there and back, as from
-   a [[Belt]], see [[Belt#3]]: it ends at the [[Source]], the
-   [[Energy]] comes to [[Hand]]
 
 #### Notes
 

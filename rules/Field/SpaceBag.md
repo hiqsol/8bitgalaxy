@@ -48,7 +48,8 @@ tags: [topic/movement]
    one, a wall the least; of the 2 drawn the player lays a good
    [[Tile]] or a cheap one
 2. A [[Deposit]] lies farther: a [[Belt]] or a [[Nebula]] is longer
-   and its [[Extract]] goes there and back, see [[Belt#3]]
+   and its [[Extract]] moves there and on to a [[Star]], see
+   [[Extract#3]]
 3. A long [[Belt]] gives no more than 2: `Belt3r+2g` takes 3 + 1
    [[Range]] for 2 [[Goods]]
 4. 52 [[Tile]]s fill all the [[Hidden]] [[Space]]s of the [[Duel]],

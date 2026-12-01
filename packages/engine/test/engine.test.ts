@@ -1308,7 +1308,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.log.at(-1)!.text).toBe(`Explore: ${tileNote(id)} => Cache1r, +2g@S21 << 1m`);
   });
 
-  it('an Extract from a Belt is a trip there and back, or on to another own Star, the Goods go where it ends', () => {
+  it('an Extract from a Belt moves by a route through it to any Star, the Goods go where it ends', () => {
     const s = duel();
     const belt = lay(s, '21', 1, { type: 'belt', length: 1, cost: 4, deposit: { resource: 'goods', n: 1 } });
     const extract = (more: Partial<ActionDecl> = {}, range = true) =>
@@ -1325,15 +1325,15 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const back = ok(s, 'p1', extract());
     expect(back.stars['21'].goods).toBe(1);
     expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileNote(belt)} << 2r1p`);
-    expect(err(s, 'p1', extract({ to: '12' }))).toMatch(/the trip ends at a Star you control/);
-    conquer(s, '12');
+    // a Star of no room takes no Goods, whoever controls it, see [[Goods]] 6
+    expect(err(s, 'p1', extract({ to: '12' }))).toMatch(/no room for Goods at 12/);
     toSlot(s, 'p1', 'Base 2P', '12');
     const on = ok(s, 'p1', extract({ to: '12' }));
     expect([on.stars['21'].goods, on.stars['12'].goods]).toEqual([undefined, 1]);
     expect(on.log.at(-1)!.text).toBe(`Extract: +1g@S12 from ${tileNote(belt)} << 2r1p`);
   });
 
-  it('an Extract from a Nebula needs Navigation, goes back to the Source, the Energy comes to Hand', () => {
+  it('an Extract from a Nebula needs Navigation, its route ends at any Star, the Energy comes to Hand', () => {
     const s = duel();
     const nebula = lay(s, '21', 1, { type: 'nebula', length: 2, cost: 4, deposit: { resource: 'energy', n: 1 } });
     const extract = (navigation: boolean, more: Partial<ActionDecl> = {}) =>
@@ -1352,10 +1352,12 @@ describe('Space bag, see [[SpaceBag]]', () => {
         ...more,
       });
     expect(err(s, 'p1', extract(false))).toMatch(/distance no route/);
-    expect(err(s, 'p1', extract(true, { to: '12' }))).toMatch(/goes back to the Source/);
     const after = ok(s, 'p1', extract(true));
     expect(after.homes.p1.energy).toBe(1);
     expect(after.log.at(-1)!.text).toBe(`Extract: +1e from ${tileNote(nebula)} << 3r1p`);
+    const on = ok(s, 'p1', extract(true, { to: '12' }));
+    expect(on.homes.p1.energy).toBe(1);
+    expect(on.log.at(-1)!.text).toMatch(new RegExp(`^Extract: \\+1e from ${tileNote(nebula)} -> S12 << \\dr1p$`));
   });
 
   it('a Move passing a Quasar turns the Goods it carries into Energy', () => {

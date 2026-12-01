@@ -483,12 +483,14 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     return withStars(sources(state, player, parts), [star.zone === 'slot' ? star.star : '']);
   }
   if (kind === 'extract') {
-    // from a Space Deposit: `Extract: +2g@S12 from S21o3`, the Goods tell the Star the trip ends at, see [[Belt]] 3
+    // from a Space Deposit, the Star the route ends at, see [[Extract]] 3: the Goods tell it, `+2g@S12 from S21o3`,
+    // or an arrow, `+1e from S21o3 -> S12`
     const tile = main.lists.flat().find((t) => t.t === 'place' && /o\d+$/.test(t.place));
     if (tile?.t === 'place') {
       const space = tileOf(state, tile.place);
       const gain = main.lists.flat().find((t) => t.t === 'amount' && /^\+?\d+g@/.test(t.text));
-      const end = gain?.t === 'amount' ? /@S((?:[+-]?\d){2})$/.exec(gain.text)?.[1] : undefined;
+      const after = main.lists[1]?.[0];
+      const end = gain?.t === 'amount' ? /@S((?:[+-]?\d){2})$/.exec(gain.text)?.[1] : after?.t === 'place' ? /^S((?:[+-]?\d){2})$/.exec(after.place)?.[1] : undefined;
       return withStars(sources(state, player, parts), [space], (d) => {
         if (end && end !== d.source) d.to = end;
       });

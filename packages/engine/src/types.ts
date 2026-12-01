@@ -206,7 +206,7 @@ export interface ActionDecl {
   goods?: number;
   /** move: the [[Quasar]] the route passes, the Goods carried turn into Energy there */
   quasar?: string;
-  /** extract: the Star the trip through a Space Deposit ends at, the Source by default, see [[Belt]] 3 */
+  /** extract: the Star the route through a Space Deposit ends at, the Source by default, see [[Extract]] 3 */
   to?: string;
   /** move, create: destination slot per card, else the first free */
   slots?: Record<string, number>;

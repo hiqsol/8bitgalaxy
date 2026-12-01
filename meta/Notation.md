@@ -334,8 +334,10 @@ another [[Star]], the [[World]] goes to the [[World]] discard, see
      Hand[S2p:Extract + S1p:1p] = 1p; S2p,S1p->Discard
 ```
 
-[[Extract]] from a [[Belt]], a trip through it on to an own [[Star]],
-the [[Goods]] go there, see [[Belt#3]]:
+[[Extract]] from a [[Belt]], a route through it on to a [[Star]], the
+[[Goods]] go there, see [[Extract#3]]; from a [[Nebula]] an arrow
+tells the [[Star]] the route ends at, `+1e from S21o1 -> S12`, none
+the [[Source]]:
 ```text
 13.3 A Extract: +1g@S12 from S21o1 << 2r1p
      Hand[S2p:Extract + S1p:1p + S2m:2r] = 2r1p; S2p,S1p,S2m->Discard

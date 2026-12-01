@@ -763,8 +763,8 @@ export function spaceDeposit(state: State, id: string): Space['deposit'] {
   return space?.revealed ? space.deposit : undefined;
 }
 
-/** The Star a trip through a Space Deposit ends at: the one picked, the Source by default, see [[Belt]] 3 */
-export const tripEnd = (decl: ActionDecl): string => decl.to ?? decl.source;
+/** The Star the route of an Extract from a Space ends at: the one picked, the Source by default, see [[Extract]] 3 */
+export const routeEnd = (decl: ActionDecl): string => decl.to ?? decl.source;
 
 /** The Resource an Extract takes: the one it names, else Energy when the Destination has its Deposit, else Goods */
 export function extractResource(state: State, player: PlayerId, decl: ActionDecl): Resource {
@@ -786,8 +786,8 @@ export function extractGain(state: State, player: PlayerId, decl: ActionDecl, po
   const space = spaceDeposit(state, decl.destination);
   const from = space ? [{ uid: decl.destination, n: space.n }] : deposits(state, player, decl.destination, resource);
   const total = from.reduce((n, d) => n + d.n, 0);
-  // the Goods of a Space Deposit go to the Star the trip ends at, see [[Belt]] 3.2
-  const room = resource === 'goods' ? goodsRoom(state, space ? tripEnd(decl) : decl.source) : Infinity;
+  // the Goods of a Space Deposit go to the Star the route ends at, see [[Extract]] 4.3
+  const room = resource === 'goods' ? goodsRoom(state, space ? routeEnd(decl) : decl.source) : Infinity;
   return { resource, deposits: from, total, room, gain: Math.min(power, total, room) };
 }
 
@@ -795,7 +795,7 @@ export function extractGain(state: State, player: PlayerId, decl: ActionDecl, po
 function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   check(hasTech(pool, 'Extract'), 'Extract needs a participant with Extract');
   if (state.spaces[decl.destination]) return resolveSpaceExtract(state, player, decl, pool);
-  check(!decl.to, 'only an Extract from a Space is a trip to a Star');
+  check(!decl.to, 'only an Extract from a Space goes on to a Star');
   const klass = pool.klass!;
   requirePower(pool, klass, 1, 'Extract');
   const x = extractGain(state, player, decl, pool.power[klass]);
@@ -813,21 +813,22 @@ function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: 
 }
 
 /**
- * [[Extract]] from a [[Belt]] or a [[Nebula]]: a trip from each Group's Star through the Space on to a Star,
- * the Source by default; Goods go to that Star, Energy to Hand, see [[Belt]] 3, [[Nebula]] 4
+ * [[Extract]] from a [[Belt]] or a [[Nebula]]: each Group moves by a route from its Star through the Space on
+ * to a Star, any one, the Source by default, its Range the Distance of the route; Goods go to that Star, Energy
+ * to Hand, see [[Extract]] 3-4
  */
 function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const space = state.spaces[decl.destination];
   const deposit = spaceDeposit(state, space.id);
   check(deposit, `${tileNote(space.id)} is no Deposit: only a revealed Belt or Nebula`);
-  const end = tripEnd(decl);
-  check(deposit!.resource === 'goods' || end === decl.source, 'the trip from a Nebula goes back to the Source');
-  check(state.stars[end] && controller(state, end) === player, 'the trip ends at a Star you control');
+  const end = routeEnd(decl);
+  check(state.stars[end], `the route from ${tileNote(space.id)} goes on to a Star`);
   const klass = pool.klass!;
   requirePower(pool, klass, 1, 'Extract');
   const x = extractGain(state, player, decl, pool.power[klass]);
   check(x.room > 0, `no room for Goods at ${end}: its Star Capacity is ${starCapacity(state, end)}`);
-  // the trip moves: no Black hole on the way, a Nebula only with Navigation
+  // the route moves the Groups: no Black hole on the way, a Nebula only with Navigation; the cheapest one
+  // through the Space, from the Group's Star to it and on from it, the Space counted once, see [[Distance]] 1
   const rules = routeRules(state, player, pool, false, true);
   const groups = pool.groups.length ? pool.groups : [{ star: decl.source, range: 0, cards: [] }];
   let range = 0;
@@ -838,7 +839,8 @@ function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, p
   }
   const req = `${range ? `${range}r` : ''}${x.gain}${klass.toLowerCase()}`;
   const from = tileNote(space.id);
-  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}`), req, energy: x.gain };
+  // the Energy comes to Hand, the route's end tells where the Groups went: `+1e from S21o1 -> S12`
+  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}${end === decl.source ? '' : ` -> S${end}`}`), req, energy: x.gain };
   state.stars[end].goods = goodsAt(state, end) + x.gain;
   return { keep: new Set(), outcome: lit(`+${x.gain}g@S${end} from ${from}`), req };
 }

@@ -57,8 +57,8 @@ Reopen one only with evidence from a played game, not from a review.
     [[Distance]]
 20. **Void**: a route can't pass it, [[Navigation]] can (P:24 [[Void]]
     c), see [[Void]]
-21. **Belt**, was Asteroids: only [[Extract]] (P:24 Asteroids b-d),
-    a trip there and back, see [[Belt]]
+21. **Belt**, was [[Asteroids]]: only [[Extract]] (P:24 [[Asteroids]]
+    b-d), moving by a route through it, see [[Extract#3]]
 22. **Duel Space tiles**: every revealed position takes a [[Tile]]
     (P:35a), see [[Duel]]
 23. **Symmetric Human and Alien** decks, asymmetry is for later
@@ -177,7 +177,8 @@ games.
   a [[Disputed]] one, against [[ActiveFor]]; the [[SpaceBag]] lays
   the [[Tile]] drawn, no pick of 2; a [[Pulsar]] neither
   [[Deplete]]s nor gives [[Science power]]; the client has no control
-  yet for the [[Star]] a [[Belt]] trip ends at or a [[Quasar]] sale,
+  yet for the [[Star]] an [[Extract]] route from a [[Space]] ends at
+  or a [[Quasar]] sale,
   the [[Notation]] plays them.
 
 ## Watch in playtest

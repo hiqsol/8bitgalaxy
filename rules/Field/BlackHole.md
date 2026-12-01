@@ -8,7 +8,8 @@ tags: [topic/movement]
 1. **Black hole** is a [[Space]] type
 2. No [[Card]] moves through a **Black hole**: a route of moving
    [[Card]]s can't pass it, of a [[Move]], an [[Attack]], an
-   [[Intercept]] or the trip of an [[Extract]], see [[Belt#3]]
+   [[Intercept]] or an [[Extract]] from a [[Space]], see
+   [[Extract#3]]
 3. A route that moves no [[Card]] passes it, e.g. of an [[Explore]]
    or a [[Support]] [[Group]]
 4. A **Black hole** prints no [[Length]]: a route passing it counts 0
