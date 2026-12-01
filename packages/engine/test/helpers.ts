@@ -71,7 +71,7 @@ export function ok(state: State, player: PlayerId, move: Move): State {
 }
 
 /** Moves a player writes in [[Notation]]: the first line of the record, an Action with its Participants line */
-const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'combatDamage', 'combatDestroy']);
+const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'contact', 'combatDamage', 'combatDestroy']);
 
 /** The record of a move, read back as a move, plays the same record, see [[Notation]] Reading */
 export function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {
@@ -79,7 +79,7 @@ export function readsAsWritten(before: State, player: PlayerId, move: Move, afte
   const fresh = after.log.slice(before.log.length);
   const own = fresh.find((e) => e.player === player);
   if (!own) return;
-  const text = [own.text, ...((move.type === 'action' || (move.type === 'pickTile' && move.action)) && own.lines ? [own.lines[0]] : [])].join('\n');
+  const text = [own.text, ...((move.type === 'action' || ((move.type === 'pickTile' || move.type === 'contact') && move.action)) && own.lines ? [own.lines[0]] : [])].join('\n');
   let read: Move;
   try {
     read = readMove(before, player, text);

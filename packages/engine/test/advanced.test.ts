@@ -315,3 +315,36 @@ describe('Intercept, see [[Intercept]]', () => {
     expect(s.log.at(-1)!.text).toBe('Intercept: none');
   });
 });
+
+describe('Contact, see [[Contact]]', () => {
+  const declared = () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    s.worldDeck = ['World 2M'];
+    s.homes.p1.energy = 1;
+    const colony = toSlot(s, 'p1', 'Colony 4C', '21'); // Contact, +4c
+    // a Ship from Hand gives the Range 2 to S12
+    const scout = { card: toHand(s, 'p1', 'Ship 2C'), use: 'range' as const, end: 'strong' as const };
+    s = ok(s, 'p1', action({ kind: 'contact', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: colony }, scout], starterBoost: energy(1) }));
+    return { s, colony };
+  };
+
+  it('draws the World, its Cost twice the Price comes after, then the World goes into the Star with no Combat', () => {
+    const { s: waiting } = declared();
+    expect(waiting.pending).toMatchObject({ kind: 'world', player: 'p1', world: 'World 2M' });
+    expect(err(waiting, 'p1', { type: 'endTurn' })).toMatch(/pay the Contact or stop/);
+    const s = ok(waiting, 'p1', { type: 'contact', go: true });
+    expect(s.stars['12'].world).toBeTruthy();
+    expect(s.cards[s.stars['12'].world!].def).toBe('World 2M');
+    expect(s.log.at(-1)!.text).toBe('Contact: S12 => W2m@S12w << 2r6c');
+    expect(s.combat).toBeNull();
+  });
+
+  it('a stop sends the World to the World discard, the participants Deplete', () => {
+    const { s: waiting, colony } = declared();
+    const s = ok(waiting, 'p1', { type: 'contact', go: false });
+    expect(s.stars['12'].world).toBeNull();
+    expect(s.worldDiscard).toEqual(['World 2M']);
+    expect(s.cards[colony].end).toBe('weak');
+  });
+});

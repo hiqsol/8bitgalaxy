@@ -22,9 +22,9 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
+import { capacityOf, cardDef, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { destroy, startCombat } from './combat';
-import { discardWorld } from './conquest';
+import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
@@ -50,6 +50,7 @@ export const ACTIONS = {
   landing: 'Landing',
   barrier: 'Barrier',
   defection: 'Defection',
+  contact: 'Contact',
 } as const;
 
 export { HANDLES };
@@ -105,6 +106,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     landing: landable,
     barrier: techs.has('Barrier'),
     defection: techs.has('Defection'),
+    contact: techs.has('Contact'),
   };
   if (!others) return tools ? ['move', 'landing'] : [];
   return (Object.keys(ACTIONS) as ActionKind[]).filter((k) => needs[k]);
@@ -157,6 +159,8 @@ export interface Resolved {
   shown?: string;
   /** [[Energy]] taken from a [[Deposit]]: it comes after the Action, see [[Energy]] 3 */
   energy?: number;
+  /** the Worlds a [[Contact]] drew: `World: W2m->WorldDiscard, W4c` */
+  worldLine?: string;
 }
 
 export function performAction(state: State, player: PlayerId, decl: ActionDecl): void {
@@ -169,6 +173,8 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
     if (none) record(state, player, none.first, playLines(parts, finishAction(state, player, decl, pool, new Set()), none.world), { klass: pool.klass });
     return;
   }
+  // a Contact draws the World, its Cost comes with it, the game waits for the player, see [[Contact]] 5
+  if (decl.kind === 'contact' && !decl.contact) return declareContact(state, player, decl, pool, parts);
   // an Explore of a Hidden Space draws 2 Tiles, the game waits for the pick, see [[SpaceBag]] 3
   if (decl.target?.kind === 'tile' && decl.kind === 'explore' && !decl.target.lay) {
     exploreRange(state, player, decl, pool);
@@ -182,7 +188,8 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const lost = gainEnergy(state, player, res.energy ?? 0);
   const outcome = lost ? cat(res.outcome, `, ${lost}e lost`) : res.outcome;
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
-  record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined), { klass: pool.klass });
+  const world = res.worldLine ? [lit(`World: ${res.worldLine}`)] : [];
+  record(state, player, first, playLines(parts, deplete, ...world, ...(res.shown ? [lit(`Shown: ${res.shown}`)] : [])), { klass: pool.klass });
   // the rival that controlled a Star the cards came into may intercept them, see [[Intercept]]
   offerIntercept(state, player, was, hasTech(pool, 'Envoy'));
 }
@@ -214,6 +221,7 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   landing: resolveLanding,
   barrier: resolveBarrier,
   defection: resolveDefection,
+  contact: resolveContact,
 };
 
 /** Spend the boosts, reveal Hidden participants, deplete all but `keep`: the Deplete line */
@@ -685,7 +693,8 @@ const boostSize = (b?: { tokens: { n: number }[] }) => (b?.tokens ?? []).reduce(
 function checkCommitted(was: ActionDecl, now: ActionDecl): void {
   const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   const fixed = ['kind', 'starter', 'starterEnd', 'starterUse', 'source', 'destination'] as const;
-  check(fixed.every((k) => same(was[k], now[k])) && now.target?.kind === 'tile' && same(now.target.id, (was.target as { id: string }).id), 'the declared Explore stays: commit more cards to it');
+  const target = (d: ActionDecl) => (d.target?.kind === 'tile' ? d.target.id : d.target);
+  check(fixed.every((k) => same(was[k], now[k])) && same(target(was), target(now)), `the declared ${ACTIONS[was.kind]} stays: commit more cards to it`);
   check(boostSize(now.starterBoost) >= boostSize(was.starterBoost), 'a committed boost stays');
   for (const w of was.participants) {
     const n = now.participants.find((x) => x.card === w.card);
@@ -1381,4 +1390,57 @@ function resolveDefection(state: State, player: PlayerId, decl: ActionDecl, pool
   const from = noteAt(state, copy!, player);
   moveCard(state, copy!, { zone: 'discard', player });
   return { keep: new Set(), outcome: lit(`${before} -> ${to}, ${from} -> ${placeNote(state, locate(state, copy!), player)}`), req };
+}
+
+// --- Contact
+
+/**
+ * [[Contact]] declared: a Wild Star in Range, no Ancients come; the World is drawn as for a conquest, see [[Wild]] 3.
+ * None met fails the Contact at once, else the game waits: the player learns the Cost, twice the World's Price
+ */
+function declareContact(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {
+  check(hasTech(pool, 'Contact'), 'Contact needs a participant with Contact');
+  const star = state.stars[decl.destination];
+  check(star && isWild(state, star.id), 'Contact goes to a Wild Star');
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, star.id, rules);
+  const draw = drawWorld(state, player);
+  const under = draw.unmet.map((def) => cardName(def));
+  if (draw.world) {
+    const shown = draw.shown.length ? show(state, player, draw.shown) : '';
+    state.pending = { kind: 'world', player, decl, world: draw.world, shown, unmet: under };
+    return;
+  }
+  state.turn.played++;
+  const deplete = finishAction(state, player, decl, pool, new Set());
+  record(state, player, lit(`Contact: S${star.id} => none`), playLines(parts, deplete, lit(`World: ${[...under.map((n) => `${n}->WorldDiscard`), 'none met'].join(', ')}`)), { klass: pool.klass });
+}
+
+/** The player that learned the Cost of its [[Contact]] pays it, or stops: the World goes to the World discard */
+export function contact(state: State, player: PlayerId, go: boolean, more?: ActionDecl): void {
+  const p = state.pending;
+  check(p?.kind === 'world' && p.player === player, 'no Contact waits');
+  if (more) checkCommitted(p.decl, more);
+  const decl = { ...(more ?? p.decl), contact: { world: p.world, go } };
+  performAction(state, player, decl);
+  state.pending = null;
+}
+
+/** [[Contact]] 5-6: twice the World's Price in Culture, the World goes into the Star; stopped, it goes to the World discard */
+function resolveContact(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  const { world, go } = decl.contact!;
+  const p = state.pending?.kind === 'world' ? state.pending : null;
+  const lines = [...(p?.unmet ?? []).map((n) => `${n}->WorldDiscard`), cardName(world)];
+  const shown = p?.shown || undefined;
+  if (!go) {
+    toDiscard(state, [world]);
+    return { keep: new Set(), outcome: lit(`S${decl.destination} => none, ${cardName(world)}->WorldDiscard`), shown, worldLine: lines.join(', ') };
+  }
+  const cost = 2 * costOf(cardDef(world));
+  const k = pool.klass!;
+  requirePower(pool, k, cost, 'Contact');
+  const rules = routeRules(state, player, pool, false);
+  const req = withRange(state, pool, decl, rules, `${cost}${k.toLowerCase()}`);
+  placeWorld(state, decl.destination, world);
+  return { keep: new Set(), outcome: lit(`S${decl.destination} => ${cardName(world)}@S${decl.destination}w`), req, shown, worldLine: lines.join(', ') };
 }

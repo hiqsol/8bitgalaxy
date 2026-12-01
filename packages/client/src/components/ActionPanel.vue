@@ -4,7 +4,7 @@ import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, committed, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
+import { actionError, committed, contactGo, contacting, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
 import { tileSvg } from '../spaceLook';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
@@ -116,6 +116,11 @@ const offer = computed(() => {
     const deposit = t.deposit ? `+${t.deposit.n}${t.deposit.resource === 'energy' ? 'e' : 'g'}` : undefined;
     return { spec, cost: t.cost, svg: tileSvg({ type: t.type, length: t.length, deposit, price: t.cost }) };
   });
+});
+/** The World a declared Contact drew, its Cost twice its Price */
+const drawnWorld = computed(() => {
+  const p = view.value.pending;
+  return contacting() && p?.kind === 'world' ? { def: p.world, name: p.world, cost: 2 * costOf(cardDef(p.world)) } : null;
 });
 function layTile(spec: string) {
   if (d.value.target?.kind === 'tile') d.value.target.lay = d.value.target.lay === spec ? undefined : spec;
@@ -276,6 +281,8 @@ const estimate = computed<{ klass: Klass | null; cost: number } | null>(() => {
     const first = defOfCard(builds.value[0].uid);
     return { klass: first ? hubClass(first.type) : null, cost: builds.value.reduce((n, b) => n + b.cost!, 0) };
   }
+  // a Contact costs twice the Price of the World drawn, see [[Contact]] 5
+  if (drawnWorld.value) return { klass: pool.value?.klass ?? null, cost: drawnWorld.value.cost };
   // the Price of the Tile picked is the Cost, see [[SpaceBag]] 3
   const tile = offer.value.find((t) => t.spec === laid());
   if (tile) return { klass: pool.value?.klass ?? null, cost: tile.cost };
@@ -330,6 +337,7 @@ const SECTIONS: Partial<Record<string, string>> = {
   move: 'Cargo',
   explore: 'Target',
   drawn: 'Tiles drawn',
+  contact: 'World drawn',
   research: 'Laboratory',
   create: 'Factory builds',
   upgrade: 'Upgrade',
@@ -338,6 +346,8 @@ const SECTIONS: Partial<Record<string, string>> = {
   recycle: 'Recycle',
   manage: 'Operations',
   landing: 'Landing',
+  barrier: 'Barrier',
+  defection: 'Defection',
 };
 /** A participant gives [[Teleport]]: one landed Unit may go elsewhere than Discard */
 const teleports = computed(() => !!pool.value?.techs.has('Teleport'));
@@ -427,7 +437,7 @@ function setTeleported(e: Event) {
       </div>
       <div class="hint">
         <template v-if="!d.starter">click an Actor in your Hand or a Field card with Starter</template>
-        <template v-else-if="exploring()">the Cost is known: add cards and boosts, pick a Tile to lay</template>
+        <template v-else-if="exploring()">the Cost is known: add cards and boosts, {{ d.kind === 'explore' ? 'pick a Tile to lay' : 'then pay or stop' }}</template>
         <template v-else>click your cards on the Field or in Hand to add them; shift-click a Hand card to turn it</template>
       </div>
     </div>
@@ -442,7 +452,7 @@ function setTeleported(e: Event) {
     </div>
 
     <div v-if="SECTIONS[d.kind]" class="section">
-      <div class="stitle">{{ SECTIONS[exploring() ? 'drawn' : d.kind] }}</div>
+      <div class="stitle">{{ SECTIONS[exploring() && d.kind === 'explore' ? 'drawn' : d.kind] }}</div>
 
       <template v-if="d.kind === 'move'">
         <div v-for="uid in d.cargo ?? []" :key="uid" class="srow">
@@ -480,6 +490,16 @@ function setTeleported(e: Event) {
           <button title="lay none: the Explore fails, its participants Deplete" @click="pickTile('none')">Stop</button>
           <span class="muted">the other Tile goes back into the bag</span>
         </div>
+      </template>
+      <template v-else-if="d.kind === 'contact'">
+        <div v-if="drawnWorld" class="field-row">
+          <b :title="drawnWorld.def">{{ drawnWorld.name }}</b>
+          <span class="muted">costs {{ drawnWorld.cost }}, twice its Price</span>
+        </div>
+        <div v-if="drawnWorld" class="field-row">
+          <button title="the Contact fails: the World goes to the World discard, the participants Deplete" @click="contactGo(false)">Stop</button>
+        </div>
+        <div v-else class="muted">the World is drawn when the Contact is declared, its Cost comes with it</div>
       </template>
       <template v-else-if="d.kind === 'explore'">
         <div class="field-row">
@@ -646,7 +666,7 @@ function setTeleported(e: Event) {
         <span v-for="s in spends" :key="s.o" class="spend">spends <CubePile :n="s.n" :tint="tintOf(s.o)" /> {{ s.text }}</span>
         <span v-if="status" class="why"><span class="bad">✗</span> {{ status }}</span>
       </span>
-      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">{{ exploring() ? 'Lay' : 'Perform' }} ⏎</button>
+      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">{{ exploring() ? (d.kind === 'explore' ? 'Lay' : 'Pay') : 'Perform' }} ⏎</button>
     </div>
   </div>
 </template>

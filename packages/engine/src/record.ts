@@ -31,8 +31,9 @@ export function record(state: State, player: PlayerId, first: Two, lines: Two[] 
 }
 
 /** The lines of a play after the first: the Participants, the cards Shown, then the Depletes, on one line when short */
-export function playLines(parts: Two | null, deplete: Two | null, shown?: Two): Two[] {
-  if (shown) return [parts, shown, deplete?.own ? deplete : null].filter((l): l is Two => !!l);
+export function playLines(parts: Two | null, deplete: Two | null, ...extra: (Two | undefined)[]): Two[] {
+  const more = extra.filter((l): l is Two => !!l);
+  if (more.length) return [parts, ...more, deplete?.own ? deplete : null].filter((l): l is Two => !!l);
   if (!parts) return deplete ? [deplete] : [];
   if (!deplete || !deplete.own) return [parts];
   return parts.own.length + deplete.own.length < 68 ? [cat(parts, '; ', deplete)] : [parts, deplete];

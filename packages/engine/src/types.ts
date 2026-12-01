@@ -176,7 +176,8 @@ export type ActionKind =
   | 'recycle'
   | 'landing'
   | 'barrier'
-  | 'defection';
+  | 'defection'
+  | 'contact';
 
 /** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
 export type BoostTo = 'power' | 'range' | 'capacity';
@@ -280,6 +281,8 @@ export interface ActionDecl {
   /** recycle: the card that turns into Goods, the Factory pile an own card goes to */
   recycle?: { card: string; to?: number };
   manage?: ManageOp[];
+  /** contact: the World drawn and whether the player pays for it, set when the Cost is known, see [[Contact]] 5 */
+  contact?: { world: string; go: boolean };
   /** defection: the rival Damaged Hero the own copy replaces, see [[Defection]] */
   defection?: { card: string };
   /** landing: own Units of the Destination that go to Discard, see [[Landing]] */
@@ -379,6 +382,8 @@ export type Move =
   | { type: 'combatRetreat' }
   /** the Tile laid of the 2 drawn; `action` the Explore with more committed, the declared cards and boosts stay, see [[Explore]] 7 */
   | { type: 'pickTile'; lay: string; action?: ActionDecl }
+  /** a [[Contact]] that learned its Cost: `go` pays it, else it fails; `action` the Contact with more committed */
+  | { type: 'contact'; go: boolean; action?: ActionDecl }
   /** [[Intercept]] the cards selected of those that came in, none lets them stay */
   | { type: 'intercept'; cards: string[] }
   | { type: 'combatDamage'; cards: string[] }
@@ -435,6 +440,18 @@ export type Pending =
       decl: ActionDecl;
       /** the Tiles drawn, the Space's own first; the rivals see none */
       offer: Tile[];
+    }
+  | {
+      /** a [[Contact]] waits: the World drawn tells its Cost, the player commits more or stops, see [[Contact]] 5 */
+      kind: 'world';
+      player: PlayerId;
+      decl: ActionDecl;
+      /** the World's card definition */
+      world: string;
+      /** the cards shown for its Prerequisites: `C2s@S21s1:*2s` */
+      shown: string;
+      /** the Worlds drawn before it that the Tech level doesn't meet */
+      unmet: string[];
     }
   | {
       /** the controller before may [[Intercept]] the rival cards that came into its Star */

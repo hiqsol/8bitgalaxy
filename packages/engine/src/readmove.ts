@@ -331,7 +331,7 @@ const hubStars = (state: State, player: PlayerId, tech: string) => controlled(st
  * the declared ones as declared, their boosts as read; undefined when it commits no more
  */
 function committedMore(state: State, player: PlayerId, text: string): ActionDecl | undefined {
-  const was = (state.pending as Extract<State['pending'], { kind: 'tile' }>).decl;
+  const was = (state.pending as Extract<State['pending'], { kind: 'tile' | 'world' }>).decl;
   const read = readMove({ ...state, pending: null }, player, text);
   if (read.type !== 'action') return undefined;
   const now = read.action;
@@ -388,6 +388,14 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       return { type: 'pickTile', lay: laid.text, ...(committed ? { action: committed } : {}) };
     }
     throw new NotationError('Explore: the Tile laid of the 2 drawn, `Explore: S12o3 => Space2r`, or `=> none`');
+  }
+
+  // a Contact that learned its Cost: `Contact: S12 => W4c@S12w`, or it stops: `=> none`, see [[Contact]] 5
+  if (state.pending?.kind === 'world' && state.pending.player === player && name === 'Contact') {
+    const out = cs[0]?.lists[1]?.[0];
+    const go = !(out?.t === 'word' && out.text === 'none');
+    const committed = more.length ? committedMore(state, player, text) : undefined;
+    return { type: 'contact', go, ...(committed ? { action: committed } : {}) };
   }
 
   if (name === 'Takeoff') {
@@ -577,6 +585,13 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     decl.land = [...landed];
     const at = decl.land.length ? locate(state, decl.land[0]) : null;
     return withStars(sources(state, player, parts), [at?.zone === 'slot' ? at.star : '']);
+  }
+  if (kind === 'contact') {
+    // `Contact: S12 => W4c@S12w`: the Wild Star
+    const t = main.lists[0][0];
+    const star = t?.t === 'place' ? /^S((?:[+-]?\d){2})$/.exec(t.place)?.[1] : undefined;
+    if (!star) throw new NotationError('Contact: the Wild Star, `Contact: S12 => W4c@S12w`');
+    return withStars(sources(state, player, parts), [star]);
   }
   if (kind === 'barrier') {
     // `Barrier: S21o1 Space1r => Hidden`

@@ -25,6 +25,10 @@ const where = computed(() => (pending.value.kind === 'tile' && pending.value.dec
       <h2>Explore of {{ where }}</h2>
       <p class="muted">waiting for {{ name(pending.player) }} to pick a Tile</p>
     </template>
+    <template v-else-if="pending.kind === 'world'">
+      <h2>Contact of S{{ pending.decl.destination }}</h2>
+      <p class="muted">{{ pending.world }} drawn, waiting for {{ name(pending.player) }} to pay or stop</p>
+    </template>
     <template v-else-if="pending.kind === 'intercept'">
       <h2>Intercept at S{{ pending.star }}</h2>
       <template v-if="pending.player === game.seat">

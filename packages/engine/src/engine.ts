@@ -1,5 +1,5 @@
 // The only entry point that changes a game: apply(state, player, move).
-import { performAction, pickTile } from './actions';
+import { contact, performAction, pickTile } from './actions';
 import { dropExcessGoods } from './boost';
 import { combatAdd, combatDamage, combatDestroy, combatPass, combatRetreat } from './combat';
 import { check, RuleError } from './errors';
@@ -14,7 +14,7 @@ export type Result = { ok: true; state: State } | { ok: false; error: string };
 /** Moves that reveal nothing and draw nothing can be taken back in the same Turn */
 function undoable(move: Move): boolean {
   if (move.type === 'takeoff' || move.type === 'manual') return true;
-  return move.type === 'action' && move.action.kind !== 'explore' && move.action.kind !== 'attack';
+  return move.type === 'action' && move.action.kind !== 'explore' && move.action.kind !== 'attack' && move.action.kind !== 'contact';
 }
 
 function dispatch(state: State, player: PlayerId, move: Move): void {
@@ -41,6 +41,8 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
       return pickTile(state, player, move.lay, move.action);
     case 'intercept':
       return intercept(state, player, move.cards);
+    case 'contact':
+      return contact(state, player, move.go, move.action);
     case 'reveal':
       return reveal(state, player, move.card);
     case 'endTurn':
@@ -64,8 +66,8 @@ export function apply(state: State, player: PlayerId, move: Move): Result {
     const pending = state.pending;
     if (pending && move.type !== 'concede') {
       const who = state.players.find((p) => p.id === pending.player)!.name;
-      const answer = pending.kind === 'tile' ? 'pickTile' : pending.kind === 'intercept' ? 'intercept' : 'discard';
-      const what = pending.kind === 'tile' ? 'pick a Tile' : pending.kind === 'intercept' ? 'intercept or let the cards stay' : 'discard a card';
+      const answer = { tile: 'pickTile', intercept: 'intercept', world: 'contact', discard: 'discard' }[pending.kind];
+      const what = { tile: 'pick a Tile', intercept: 'intercept or let the cards stay', world: 'pay the Contact or stop', discard: 'discard a card' }[pending.kind];
       check(move.type === answer && player === pending.player, `waiting for ${who} to ${what}`);
     }
     // a saved game of an older version has no redo stack

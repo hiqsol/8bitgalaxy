@@ -109,6 +109,7 @@ const turnedEnd = (uid: string): EndName => ui.handEnds[uid] ?? 'strong';
 /** The Technologies a Hand starter gives the Action by: a Hand card gives one Ability, see [[Support]] */
 const STARTER_TECHS: Partial<Record<ActionKind, string[]>> = {
   explore: ['Explore'],
+  contact: ['Contact'],
   upgrade: ['Upgrade'],
   recover: ['Recover'],
   extract: ['Extract'],
@@ -260,6 +261,7 @@ export interface MenuItem {
 /** The Technologies that set an Action's Class, see [[PerformAction]] 1.2: a build takes its Hub's */
 const CLASS_TECHS: Partial<Record<ActionKind, string[]>> = {
   explore: ['Explore'],
+  contact: ['Contact'],
   barrier: ['Barrier'],
   defection: ['Defection'],
   recover: ['Recover'],
@@ -319,14 +321,23 @@ export async function useImmediate(x: Immediate): Promise<void> {
 /** Does the game wait for the seat's choice: to discard, see [[Disrupt]], or to pick a Tile, see [[SpaceBag]] 3 */
 export const mustDiscard = () => view().pending?.player === seat();
 
-/** The seat's Explore waits for its Tile: the draft goes on, the seat commits more and picks, see [[Explore]] 7 */
+/**
+ * The seat's declared Action learned its Cost and goes on: an Explore waits for its Tile, see [[Explore]] 7, a
+ * [[Contact]] for the World drawn to be paid; the seat commits more and picks
+ */
 export const exploring = (): boolean => {
   const p = game.view?.pending;
-  return p?.kind === 'tile' && p.player === game.seat;
+  return (p?.kind === 'tile' || p?.kind === 'world') && p.player === game.seat;
 };
 
-/** The declared Explore the Tile pick goes on with */
-const declared = () => (game.view?.pending?.kind === 'tile' ? game.view.pending.decl : null);
+/** The seat's Contact waits: the World drawn tells its Cost, see [[Contact]] 5 */
+export const contacting = (): boolean => exploring() && game.view?.pending?.kind === 'world';
+
+/** The declared Action the pick goes on with */
+const declared = () => {
+  const p = game.view?.pending;
+  return p?.kind === 'tile' || p?.kind === 'world' ? p.decl : null;
+};
 
 /** Is the card committed to the declared Explore: it stays as it is, see [[PerformAction]] 5.2 */
 export const committed = (uid: string): boolean => {
@@ -345,8 +356,14 @@ function resumeExplore(): void {
 
 // a reload or a reconnect finds the Explore waiting too
 watch(exploring, (on) => {
-  if (on && !(ui.mode === 'action' && ui.draft?.kind === 'explore')) resumeExplore();
+  if (on && !(ui.mode === 'action' && ui.draft?.kind === declared()?.kind)) resumeExplore();
 });
+
+/** Pay the Contact or stop: the World goes to the World discard, the participants Deplete, see [[Contact]] */
+export async function contactGo(go: boolean): Promise<void> {
+  const action = ui.draft && JSON.parse(JSON.stringify(ui.draft));
+  if (action && (await fadeThen(() => act({ type: 'contact', go, action })))) reset();
+}
 
 /** Lay the picked Tile, `none` stops: the Explore fails, its participants Deplete, see [[SpaceBag]] 3 */
 export async function pickTile(lay: string): Promise<void> {
@@ -480,7 +497,7 @@ export function startAction(kind: ActionKind): void {
   // a selected Ship with Settle makes the Create a Settle into its Star
   const settler = kind === 'create' ? picked.find((uid) => canSettle(v, seat(), uid)) : undefined;
   if (settler) setSettler(settler);
-  ui.pick = kind === 'defection' ? 'target' : kind === 'explore' || kind === 'attack' || kind === 'move' || kind === 'barrier' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
+  ui.pick = kind === 'defection' ? 'target' : kind === 'explore' || kind === 'attack' || kind === 'move' || kind === 'barrier' || kind === 'contact' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
 }
 
 /** Create by [[Settle]] of the Ship, or at a Hub without it */
@@ -850,6 +867,7 @@ export function actionError(): string | null {
   if (!ui.draft) return 'no action';
   const action = JSON.parse(JSON.stringify(ui.draft));
   if (!exploring()) return validate(view(), seat(), { type: 'action', action });
+  if (contacting()) return validate(view(), seat(), { type: 'contact', go: true, action });
   const lay = laid();
   return lay ? validate(view(), seat(), { type: 'pickTile', lay, action }) : 'pick a Tile drawn, or stop';
 }
@@ -951,6 +969,7 @@ export function onKey(e: KeyboardEvent): void {
 }
 
 export async function submitAction(): Promise<void> {
+  if (contacting()) return contactGo(true);
   if (exploring()) {
     const lay = laid();
     if (lay) await pickTile(lay);
