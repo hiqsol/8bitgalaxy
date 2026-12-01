@@ -9,7 +9,8 @@ tags: [tech/modifier, class/production, on/colony, planned, galaxy, topic/deck, 
    goes where the player chooses:
 	1. Into [[Hand]]
 	2. On top of the [[Reserve]]
-	3. Into a free [[Slot]] of any [[Star]]
+	3. Into a free [[Slot]] of any [[Star]] [[ActiveFor]] own
+	   [[Faction]], as by [[Takeoff]]
 	4. Into [[Discard]]
 3. **Teleport** has no route: [[Range]], [[Pinning]], [[Intercept]]
    and the [[Tile]]s between don't stop it
@@ -17,7 +18,7 @@ tags: [tech/modifier, class/production, on/colony, planned, galaxy, topic/deck, 
 #### Notes
 
 1. The technology of the [[Ancient]]s, far ahead of Warp, see
-   [[Lore]]: a [[Unit]] goes anywhere, no route, no [[Warp orbit]]s
+   [[Lore]]: a [[Unit]] goes with no route, no [[Warp orbit]]s
    on the way
 2. Into [[Hand]]: a [[Takeoff]] puts it on the [[Field]] again and it
    acts in the same [[Turn]], or it starts or supports an [[Action]];

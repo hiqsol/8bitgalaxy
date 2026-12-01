@@ -21,7 +21,7 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, sizeOf, typeOf } from './cards';
+import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, typeOf } from './cards';
 import { destroy, startCombat } from './combat';
 import { discardWorld } from './conquest';
 import { check, PowerError } from './errors';
@@ -45,6 +45,7 @@ export const ACTIONS = {
   recover: 'Recover',
   extract: 'Extract',
   recycle: 'Recycle',
+  landing: 'Landing',
 } as const;
 
 export { HANDLES };
@@ -52,7 +53,7 @@ export { HANDLES };
 /**
  * Actions the picked cards could take part in together, for a menu: what they
  * provide with all their abilities against what each action needs at least.
- * Field Tools alone are offered only a Move, as its Cargo.
+ * Field Tools alone are offered only a Move, as its Cargo, and a Landing; a Landing needs an own Field Unit picked.
  * Targets, Range, costs and the starter are checked when the action is declared.
  */
 export function offeredActions(state: State, player: PlayerId, picks: { card: string; end?: EndName }[]): ActionKind[] {
@@ -61,6 +62,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
   let actor = false;
   let military = false;
   let settle = false;
+  let landable = false;
   let tools = 0;
   let others = 0;
   for (const p of picks) {
@@ -68,6 +70,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     const c = card(state, p.card);
     if (c.face === 'damaged') continue;
     const star = starOf(state, p.card);
+    if (star && !landingRefusal(state, player, p.card)) landable = true;
     if (isTool(c)) {
       // a Tool takes part, it starts nothing and doesn't move on its own: alone it is only Cargo, see [[Tool]]
       if (star) tools++;
@@ -94,8 +97,10 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     extract: techs.has('Extract'),
     recycle: techs.has('Recycle'),
     manage: Object.values(power).some((n) => n > 0),
+    // Range only: any starter lands the own Units picked, see [[Landing]] 4
+    landing: landable,
   };
-  if (!others) return tools ? ['move'] : [];
+  if (!others) return tools ? ['move', 'landing'] : [];
   return (Object.keys(ACTIONS) as ActionKind[]).filter((k) => needs[k]);
 }
 
@@ -197,6 +202,7 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   extract: resolveExtract,
   recycle: resolveRecycle,
   manage: resolveManage,
+  landing: resolveLanding,
 };
 
 /** Spend the boosts, reveal Hidden participants, deplete all but `keep`: the Deplete line */
@@ -1100,4 +1106,74 @@ function manageOne(
   const before = noteAt(state, uid, player);
   moveCard(state, uid, { zone, player, pile: op.to });
   return `${before} -> ${placeNote(state, locate(state, uid), player)}`;
+}
+
+// --- Landing
+
+/** Why the player can't land the card, undefined when it can: an own Unit on the Field, not Damaged, see [[Landing]] 2, 5 */
+export function landingRefusal(state: State, player: PlayerId, uid: string): string | undefined {
+  if (!state.cards[uid]) return 'select a Unit to land';
+  const c = card(state, uid);
+  if (locate(state, uid).zone !== 'slot' || !isUnit(c)) return 'Landing takes Units on the Field';
+  const name = publicName(state, uid);
+  if (c.owner !== player) return `${name} isn't yours to land`;
+  if (c.face === 'damaged') return `${name} is Damaged: a wreck doesn't land`;
+  return undefined;
+}
+
+/** A card taken off the Field into a pile of its owner, as a fresh card there: face up, its Strong End, see [[Deplete]] */
+function intoPile(state: State, uid: string, zone: 'hand' | 'reserve' | 'discard'): void {
+  const c = card(state, uid);
+  // the top of the Reserve is its last card
+  place(state, uid, { zone, player: c.owner });
+  c.face = 'front';
+  c.end = 'strong';
+  delete c.known;
+}
+
+/**
+ * [[Landing]]: own Units of the Destination go to Discard, they are Targets, not Participants: a Hidden one
+ * stays Hidden. With [[Teleport]] one of them goes into Hand, on top of the Reserve or into a free Unit Slot
+ * of a Star active for the player, with no route
+ */
+function resolveLanding(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  const land = [...new Set(decl.land ?? [])];
+  check(land.length, 'select the Units to land');
+  for (const uid of land) {
+    const refusal = landingRefusal(state, player, uid);
+    check(!refusal, refusal!);
+    check(starOf(state, uid) === decl.destination, 'direct Landing to the Star of its Units');
+    check(!pool.contributions.some((c) => c.card === uid), `${publicName(state, uid)} takes part in the Landing, it can't land`);
+  }
+  const tp = decl.teleport;
+  if (tp) {
+    check(hasTech(pool, 'Teleport'), 'Teleport needs a participant with Teleport');
+    check(land.includes(tp.card), 'Teleport sends one of the landed Units');
+  }
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, decl.destination, rules);
+  const req = withRange(state, pool, decl, rules);
+  const notes = new Map(land.map((uid) => [uid, two(player, (sees) => noteAt(state, uid, player, sees))]));
+  const away = tp && tp.to.zone !== 'discard' ? tp.card : undefined;
+  const discarded = land.filter((uid) => uid !== away);
+  // all of them leave first: the Star the teleported one goes to is active for the player without them
+  for (const uid of land) remove(state, uid);
+  for (const uid of discarded) intoPile(state, uid, 'discard');
+  const parts: Two[] = [];
+  if (away) {
+    const to = tp!.to;
+    if (to.zone === 'slot') {
+      const star = state.stars[to.star];
+      check(star && isStarActiveFor(state, to.star, player), 'Teleport goes to a Star active for you: one you control or dispute');
+      const index = freeSlot(star, 'units', to.index);
+      check(index >= 0, `no free Unit Slot at ${to.star}`);
+      place(state, away, { zone: 'slot', star: to.star, row: 'units', index });
+    } else intoPile(state, away, to.zone);
+    parts.push(cat(notes.get(away)!, ` -> ${placeNote(state, locate(state, away), player)}`));
+  }
+  if (discarded.length) {
+    const to = placeNote(state, { zone: 'discard', player }, player);
+    parts.push(cat(joinTwo(discarded.map((uid) => notes.get(uid)!), ','), ` -> ${to}`));
+  }
+  return { keep: new Set(), outcome: joinTwo(parts, ', '), req, label: tp ? ' with Teleport' : '' };
 }

@@ -152,7 +152,8 @@ export type ActionKind =
   | 'upgrade'
   | 'recover'
   | 'extract'
-  | 'recycle';
+  | 'recycle'
+  | 'landing';
 
 /** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
 export type BoostTo = 'power' | 'range' | 'capacity';
@@ -186,6 +187,9 @@ export type ManageOp =
   | { op: 'shift'; card: string; slot: number }
   | { op: 'labShift'; from: number; to: number }
   | { op: 'factoryShift'; from: number; to: number };
+
+/** Where [[Teleport]] sends a landed Unit: Hand, the top of the Reserve, Discard or a free Unit Slot of a Star active for the player */
+export type TeleportTo = { zone: 'hand' | 'reserve' | 'discard' } | { zone: 'slot'; star: string; index?: number };
 
 /** A Hidden Space, `lay` the Tile picked of the 2 drawn by its spec, `none` for a failed Explore; without it the game waits for the pick, see [[SpaceBag]] 3 */
 export type ExploreTarget = { kind: 'tile'; id: string; lay?: string } | { kind: 'card'; card: string; reveal: boolean };
@@ -242,6 +246,10 @@ export interface ActionDecl {
   /** recycle: the card that turns into Goods, the Factory pile an own card goes to */
   recycle?: { card: string; to?: number };
   manage?: ManageOp[];
+  /** landing: own Units of the Destination that go to Discard, see [[Landing]] */
+  land?: string[];
+  /** landing with [[Teleport]]: one of the landed Units goes elsewhere */
+  teleport?: { card: string; to: TeleportTo };
 }
 
 export interface CombatEntry {

@@ -365,6 +365,20 @@ the [[Source]]:
      Hand[H2s:Recycle + S1s:1s] = 1s; H2s,S1s->Discard
 ```
 
+[[Landing]] of own [[Unit]]s, they go to the [[Discard]]:
+```text
+15.1 A Landing: S2m@S21u1,T1m@S21u2 -> Discard
+     S1s@Hand:1s = 1s; S1s->Discard
+```
+
+[[Landing]] with [[Teleport]] of the [[World]] in its [[Star]]: the
+[[Unit]] goes into a free [[Slot]] of a [[Star]] active for the
+player, or `-> Hand`, `-> Reserve`; the others go to the [[Discard]]:
+```text
+15.2 A Landing with Teleport: S1m@S12u2 -> S21u3
+     S1c@Hand:1c + W6p@S12w:Teleport = 1c; S1c->Discard, W6p=>W5p
+```
+
 ## Combat
 
 1. An [[Attack]] names the direct [[Participants]] of both sides, in

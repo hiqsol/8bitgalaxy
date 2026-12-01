@@ -102,6 +102,8 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
     case 'research':
       return 'S';
     case 'manage':
+    case 'landing':
+      // a Basic action of any Class, see [[Manage]] 1, [[Landing]] 1
       return x.starter;
     case 'explore':
       return of('Explore');

@@ -360,14 +360,14 @@ describe('Move', () => {
     revealBetween(s, '21', [1]);
   }
 
-  it('a Tool alone offers only a Move, as its Cargo, and a Ship must carry it', () => {
+  it('a Tool alone offers only a Move, as its Cargo, and a Landing, and a Ship must carry it', () => {
     let s = duel();
     open(s);
     const tool = toSlot(s, 'p1', 'Tool 1S', '21');
     const inHand = toHand(s, 'p1', 'Tool 1P');
-    expect(offeredActions(s, 'p1', [{ card: tool }])).toEqual(['move']);
+    expect(offeredActions(s, 'p1', [{ card: tool }])).toEqual(['move', 'landing']);
     expect(offeredActions(s, 'p1', [{ card: inHand, end: 'strong' }])).toEqual([]);
-    expect(offeredActions(s, 'p1', [{ card: tool, end: 'strong' }, { card: inHand, end: 'strong' }])).toEqual(['move']);
+    expect(offeredActions(s, 'p1', [{ card: tool, end: 'strong' }, { card: inHand, end: 'strong' }])).toEqual(['move', 'landing']);
     // a Tool carries nothing: Capacity 0, see [[Card]]
     expect(capacityOf(s.cards[tool])).toBe(0);
     expect(capacityOf(s.cards[inHand])).toBe(0);
@@ -1868,5 +1868,89 @@ describe('World Abilities read back, see [[Notation]] Reading', () => {
     placeWorld(s, '12', 'World 6C');
     expect(readMove(s, 'p1', 'Draw: W6c@S12w')).toEqual({ type: 'immediate', tech: 'Draw', card: 'w12' });
     expect(() => readMove(s, 'p1', 'Draw: S1p,S2m')).toThrow(/the card shown/);
+  });
+});
+
+describe('Landing and Teleport', () => {
+  /** a Landing by a Hand starter: its Range only, no Power, see [[Landing]] 4 */
+  const landing = (s: State, land: string[], a: Partial<ActionDecl> = {}) =>
+    action({ kind: 'landing', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: '21', land, ...a });
+
+  it('puts own Units of the Destination into Discard, the starter Depletes', () => {
+    let s = duel();
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const tool = toSlot(s, 'p1', 'Tool 1M', '21');
+    expect(offeredActions(s, 'p1', [{ card: tool }])).toContain('landing');
+    const move = landing(s, [ship, tool]);
+    s = ok(s, 'p1', move);
+    expect(locate(s, ship)).toMatchObject({ zone: 'discard', player: 'p1' });
+    expect(locate(s, tool)).toMatchObject({ zone: 'discard', player: 'p1' });
+    expect(s.homes.p1.discard).toContain((move as { action: ActionDecl }).action.starter);
+    expect(s.log.at(-1)!.text).toMatch(/^Landing: S2m@S21u\d,T1m@S21u\d -> Discard$/);
+  });
+
+  it('leaves a Hidden Unit Hidden: a Target takes no part, the rival sees no name', () => {
+    const s = duel();
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    s.cards[ship].face = 'hidden';
+    const after = ok(s, 'p1', landing(s, [ship]));
+    expect(after.cards[ship]).toMatchObject({ face: 'front', end: 'strong' });
+    expect(after.log.at(-1)!.seen?.text).toMatch(/^Landing: Hidden Unit@S21u\d -> Discard$/);
+  });
+
+  it('refuses a wreck, a rival or Hand card, a participant and another Star than the Destination', () => {
+    const s = duel();
+    const wreck = toSlot(s, 'p1', 'Ship 2M', '21');
+    s.cards[wreck].face = 'damaged';
+    expect(err(s, 'p1', landing(s, [wreck]))).toMatch(/Damaged: a wreck doesn't land/);
+    expect(err(s, 'p1', landing(s, [toSlot(s, 'p2', 'Ship 1M', '00')], { destination: '00' }))).toMatch(/isn't yours to land/);
+    expect(err(s, 'p1', landing(s, [toHand(s, 'p1', 'Ship 4M')]))).toMatch(/Landing takes Units on the Field/);
+    const ship = toSlot(s, 'p1', 'Ship 1M', '21');
+    expect(err(s, 'p1', landing(s, [ship], { participants: [{ card: ship }] }))).toMatch(/takes part in the Landing, it can't land/);
+    expect(err(s, 'p1', landing(s, [ship], { destination: '00' }))).toMatch(/direct Landing to the Star of its Units/);
+    expect(err(s, 'p1', landing(s, []))).toMatch(/select the Units to land/);
+  });
+
+  describe('Teleport', () => {
+    /** World 6P prints Teleport, own Ship in its Star keeps it controlled */
+    const setup = () => {
+      const s = duel();
+      const world = conquer(s, '12', 'World 6P');
+      toSlot(s, 'p1', 'Ship 4P', '12');
+      const ship = toSlot(s, 'p1', 'Ship 2M', '12');
+      const teleport = (to: NonNullable<ActionDecl['teleport']>['to'], a: Partial<ActionDecl> = {}) =>
+        landing(s, [ship], { source: '12', destination: '12', participants: [{ card: world }], teleport: { card: ship, to }, ...a });
+      return { s, world, ship, teleport };
+    };
+
+    it('sends a landed Unit into a free Slot of a Star active for the player, with no route', () => {
+      const { s, world, ship, teleport } = setup();
+      const after = ok(s, 'p1', teleport({ zone: 'slot', star: '21' }));
+      expect(locate(after, ship)).toMatchObject({ zone: 'slot', star: '21', row: 'units' });
+      expect(after.log.at(-1)!.text).toMatch(/^Landing with Teleport: S2m@S12u\d -> S21u\d$/);
+      // the World takes part and Depletes, see [[Deplete]]
+      expect(after.cards[world].end).toBe('weak');
+      expect(err(s, 'p1', teleport({ zone: 'slot', star: '00' }))).toMatch(/Teleport goes to a Star active for you/);
+    });
+
+    it('sends it into Hand or on top of the Reserve, the others go to Discard', () => {
+      const { s, ship, teleport } = setup();
+      expect(ok(s, 'p1', teleport({ zone: 'hand' })).homes.p1.hand).toContain(ship);
+      const top = ok(s, 'p1', teleport({ zone: 'reserve' }));
+      expect(top.homes.p1.reserve.at(-1)).toBe(ship);
+      expect(top.log.at(-1)!.text).toMatch(/^Landing with Teleport: S2m@S12u\d -> Reserve$/);
+      const tool = toSlot(s, 'p1', 'Tool 1M', '12');
+      const both = ok(s, 'p1', teleport({ zone: 'hand' }, { land: [ship, tool] }));
+      expect(locate(both, tool)).toMatchObject({ zone: 'discard' });
+      expect(both.log.at(-1)!.text).toMatch(/^Landing with Teleport: S2m@S12u\d -> Hand, T1m@S12u\d -> Discard$/);
+    });
+
+    it('needs a participant with Teleport and one of the landed Units', () => {
+      const { s, ship, teleport } = setup();
+      expect(err(s, 'p1', teleport({ zone: 'hand' }, { participants: [] }))).toMatch(/Teleport needs a participant with Teleport/);
+      const other = toSlot(s, 'p1', 'Ship 1M', '12');
+      expect(err(s, 'p1', teleport({ zone: 'hand' }, { land: [other] }))).toMatch(/Teleport sends one of the landed Units/);
+      expect(ship).toBeTruthy();
+    });
   });
 });

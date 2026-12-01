@@ -2,9 +2,9 @@
 import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
-import { KLASS_NAMES, USES, useText } from '../format';
+import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, handEnd, isRemote, pickPile, reset, setSettler, submitAction, ui, where } from '../ui';
+import { actionError, handEnd, isRemote, pickPile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
 import ClassSymbol from './ClassSymbol.vue';
@@ -46,7 +46,7 @@ const klass = computed<Klass | null>(() => pool.value?.klass ?? need.value?.klas
 /** the Power the Action needs: the engine's, else what the picks tell */
 const cost = computed(() => need.value?.cost ?? estimate.value?.cost ?? null);
 /** an Attack is settled by Combat, it has no cost */
-const costless = computed(() => d.value.kind === 'attack' || d.value.kind === 'move');
+const costless = computed(() => d.value.kind === 'attack' || d.value.kind === 'move' || d.value.kind === 'landing');
 const moving = computed(() => d.value.source !== d.value.destination);
 const cargo = computed(() => (d.value.kind === 'move' ? (d.value.cargo ?? []) : []));
 /** a Move carries Goods of the Source to another Star, a token weighs 1, see [[Goods]] 3 */
@@ -88,7 +88,7 @@ const okOf = (l: Line) => (l.need === null ? null : l.have >= l.need);
 const corner = computed(() => {
   if (klass.value && !costless.value) return { klass: klass.value, n: cost.value === null ? '?' : `${cost.value}`, what: '' };
   if (klass.value) return { klass: klass.value, n: '', what: '' };
-  if (d.value.kind !== 'move') return { klass: null, n: '?', what: '' };
+  if (d.value.kind !== 'move' && d.value.kind !== 'landing') return { klass: null, n: '?', what: '' };
   return { klass: null, n: moving.value ? `${fmtD(dist.value)}` : '?', what: 'range' };
 });
 
@@ -295,7 +295,28 @@ const SECTIONS: Partial<Record<string, string>> = {
   extract: 'Deposits',
   recycle: 'Recycle',
   manage: 'Operations',
+  landing: 'Landing',
 };
+/** A participant gives [[Teleport]]: one landed Unit may go elsewhere than Discard */
+const teleports = computed(() => !!pool.value?.techs.has('Teleport'));
+/** Where Teleport sends its Unit, a Slot picked on the board, see [[Teleport]] 2 */
+const teleportTo = computed(() => {
+  const to = d.value.teleport?.to;
+  return !to ? 'discard' : to.zone === 'slot' ? 'slot' : to.zone;
+});
+function setTeleportTo(e: Event) {
+  const v = (e.target as HTMLSelectElement).value as 'discard' | 'hand' | 'reserve' | 'slot';
+  const card = d.value.teleport?.card ?? d.value.land?.[0];
+  if (!card || v === 'discard') delete d.value.teleport;
+  else if (v === 'slot') {
+    d.value.teleport = { card, to: d.value.teleport?.to.zone === 'slot' ? d.value.teleport.to : { zone: 'slot', star: d.value.source } };
+    ui.pick = 'teleport';
+  } else d.value.teleport = { card, to: { zone: v } };
+}
+function setTeleported(e: Event) {
+  const card = (e.target as HTMLSelectElement).value;
+  if (d.value.teleport) d.value.teleport.card = card;
+}
 </script>
 
 <template>
@@ -488,6 +509,29 @@ const SECTIONS: Partial<Record<string, string>> = {
         <div v-else-if="recycled" class="field-row">
           <CubePile v-if="recycled.goods" :n="recycled.goods" :tint="tintOf(recycled.star)" /> +{{ recycled.goods }} of {{ recycled.level }} at S{{ recycled.star }}
           <span v-if="recycled.goods < recycled.level" class="muted">the Star Capacity holds no more</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'landing'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'land' }" @click="ui.pick = 'land'">pick Units</button>
+          <span v-if="!d.land?.length" class="muted">your Units on the Field, no wreck</span>
+        </div>
+        <div v-for="uid in d.land ?? []" :key="uid" class="srow">
+          <span class="lab">↓</span><CardHeader :uid="uid" bare /><span class="cost"><small>to</small>{{ d.teleport?.card === uid ? (d.teleport.to.zone === 'slot' ? `S${d.teleport.to.star}` : d.teleport.to.zone) : 'discard' }}</span>
+          <button class="x" aria-label="it stays" @click="setLanded(uid)">✕</button>
+        </div>
+        <div v-if="teleports && d.land?.length" class="field-row" title="Teleport: one landed Unit goes into Hand, on top of the Reserve or into a free Unit Slot of a Star active for you">
+          Teleport
+          <select v-if="d.teleport && d.land.length > 1" :value="d.teleport.card" @change="setTeleported">
+            <option v-for="uid in d.land" :key="uid" :value="uid">{{ cardName(view.cards[uid]) }}</option>
+          </select>
+          <select :value="teleportTo" @change="setTeleportTo">
+            <option value="discard">→ Discard</option>
+            <option value="hand">→ Hand</option>
+            <option value="reserve">→ top of Reserve</option>
+            <option value="slot">→ a Star: click a free Unit Slot</option>
+          </select>
         </div>
       </template>
 

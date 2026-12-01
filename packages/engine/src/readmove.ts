@@ -525,6 +525,25 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const loc = locate(state, findCard(state, player, dep, new Set()).uid);
     return withStars(sources(state, player, parts), [onField(loc) ? loc.star : '']);
   }
+  if (kind === 'landing') {
+    // `Landing: S2m@S21u1,T1m@S21u2 -> Discard`; with Teleport one goes elsewhere, see [[Teleport]] 2:
+    // `Landing with Teleport: S2m@S21u1 -> S12u3, T1m@S21u2 -> Discard`, `-> Hand`, `-> Reserve`
+    const landed = new Set<string>();
+    for (const c of cs) {
+      const found = cardsOf(state, player, c.lists[0], landed).map((x) => x.found.uid);
+      const to = c.lists[1]?.[0];
+      const place = to?.t === 'place' ? to.place : undefined;
+      if (!place || place === 'Discard') continue;
+      const star = /^S((?:[+-]?\d){2})(?:u(\d+))?$/.exec(place);
+      if (found.length !== 1 || !words.includes('Teleport') || !(place === 'Hand' || place === 'Reserve' || star))
+        throw new NotationError('Landing: Units -> Discard, with Teleport one -> Hand, Reserve or a Star, `Landing with Teleport: S2m@S21u1 -> S12u3`');
+      const where = star ? { zone: 'slot' as const, star: star[1], ...(star[2] ? { index: Number(star[2]) - 1 } : {}) } : { zone: place === 'Hand' ? ('hand' as const) : ('reserve' as const) };
+      decl.teleport = { card: found[0], to: where };
+    }
+    decl.land = [...landed];
+    const at = decl.land.length ? locate(state, decl.land[0]) : null;
+    return withStars(sources(state, player, parts), [at?.zone === 'slot' ? at.star : '']);
+  }
   const outcome = cardsOf(state, player, main.lists[0], new Set());
   const target = outcome[0]?.found.uid;
   if (!target) throw new NotationError(`${name}: the card it plays on first`);

@@ -2,7 +2,7 @@ export * from './types';
 export { apply, validate, type Result } from './engine';
 export { createGame, type GameOptions } from './setup';
 export { viewFor, type View } from './view';
-export { ACTIONS, HANDLES, actionNeed, canSettle, deposits, energyDeposits, extractGain, extractResource, exploreCost, offeredActions, payingStars, prepareAction, recycleGoods, recycleLevel, recycleRefusal } from './actions';
+export { ACTIONS, HANDLES, actionNeed, canSettle, deposits, energyDeposits, extractGain, extractResource, exploreCost, landingRefusal, offeredActions, payingStars, prepareAction, recycleGoods, recycleLevel, recycleRefusal } from './actions';
 export { boostRoom, buildPool, contribution, type Contribution, isFieldStarter, type Pool } from './pool';
 export { actingPlayer, discardable, IMMEDIATE, immediateTechs } from './immediate';
 export * from './board';

@@ -170,8 +170,8 @@ scope: core
 52. [[Retool]]: 6p - Modifier - [[Hero]] - Player - advanced
     [[Enhance]] turns a [[Tool]] on the [[Field]] into a [[Ship]]
 53. [[Teleport]]: 6p - Modifier - [[Colony]] - [[Galaxy]] - duel A
-    [[Landing]] puts one [[Unit]] anywhere: into [[Hand]], on top of
-    the [[Reserve]], into any [[Star]] or [[Discard]]
+    [[Landing]] puts one [[Unit]] with no route: into [[Hand]], on top
+    of the [[Reserve]], into an own [[Star]] or [[Discard]]
 54. [[StellarForge]]: 8p - Modifier - [[Hyperstructure]] - Player -
     advanced The [[Social]] half of a [[Hyperstructure]] is built at
     an [[Industrial]] [[Hub]], paid in [[Production]]

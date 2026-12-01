@@ -28,6 +28,7 @@ import {
   type View,
   isUnknown,
   type Klass,
+  landingRefusal,
   validate,
 } from '@8bitgalaxy/engine';
 import { reactive } from 'vue';
@@ -39,7 +40,7 @@ import { PP } from './look';
 import { cancelCover, game, passCover, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
-export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift';
+export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift' | 'land' | 'teleport';
 
 export const ui = reactive({
   /** card shown in the inspector */
@@ -125,6 +126,24 @@ const starterUseFor = (kind: ActionKind, uid: string, end: EndName): SupportUse 
 export function setRecycled(uid: string): void {
   const d = ui.draft!;
   d.recycle = { card: uid, to: d.recycle?.to };
+  d.participants = d.participants.filter((p) => p.card !== uid);
+  d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
+}
+
+/** An own Unit on the Field, not a wreck: a Landing takes it, as the engine tells, see [[Landing]] 2, 5 */
+const landable = (uid: string): boolean => !landingRefusal(view(), seat(), uid);
+
+/** A Unit lands or stays: a landed one takes no part, the Destination is its Star; Teleport sends one of them */
+export function setLanded(uid: string): void {
+  const d = ui.draft!;
+  d.land ??= [];
+  const i = d.land.indexOf(uid);
+  if (i >= 0) {
+    d.land.splice(i, 1);
+    if (d.teleport?.card === uid) delete d.teleport;
+    return;
+  }
+  d.land.push(uid);
   d.participants = d.participants.filter((p) => p.card !== uid);
   d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
 }
@@ -240,7 +259,7 @@ export function menuClass(kind: ActionKind): Klass | null {
   if (kind === 'attack') return 'M';
   if (kind === 'research') return 'S';
   const known = ui.selected.filter((uid) => !isUnknown(view().cards[uid]?.def ?? '?'));
-  if (kind === 'manage') {
+  if (kind === 'manage' || kind === 'landing') {
     const starter = known.find(handActor) ?? known.find(canStart);
     return starter ? upEnd(starter).klass : null;
   }
@@ -332,7 +351,7 @@ export async function combatAdd(): Promise<void> {
 
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
 function picks(kind: ActionKind): Pick[] {
-  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'] };
+  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'] };
   return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
 }
 
@@ -353,6 +372,8 @@ function takeBack(): boolean {
   if (ui.pick === 'shift' && ui.shiftCard) ui.shiftCard = '';
   else if (ui.pick === 'cargo' && d.cargo?.length) d.cargo.pop();
   else if ((ui.pick === 'rotate' || ui.pick === 'shift') && d.manage?.length) d.manage.pop();
+  else if (ui.pick === 'teleport' && d.teleport) delete d.teleport;
+  else if (ui.pick === 'land' && d.land?.length) setLanded(d.land.at(-1)!);
   else if (d.participants.length) d.participants.pop();
   else if (d.cargo?.length) d.cargo.pop();
   else if (d.manage?.length) d.manage.pop();
@@ -390,12 +411,15 @@ export function startAction(kind: ActionKind): void {
     research: kind === 'research' ? { pile: 0 } : undefined,
     create: kind === 'create' ? { piles: [] } : undefined,
     manage: kind === 'manage' ? [] : undefined,
+    land: kind === 'landing' ? [] : undefined,
   };
+  // the selected Units of a Landing land, see [[Landing]] 2
+  if (kind === 'landing') ui.pick = 'land';
   for (const uid of picked) if (uid !== starter) toggleParticipant(uid);
   // a selected Ship with Settle makes the Create a Settle into its Star
   const settler = kind === 'create' ? picked.find((uid) => canSettle(v, seat(), uid)) : undefined;
   if (settler) setSettler(settler);
-  ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : 'participant';
+  ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
 }
 
 /** Create by [[Settle]] of the Ship, or at a Hub without it */
@@ -426,6 +450,11 @@ function toggleParticipant(uid: string): void {
   // a Field Tool or a wreck in a Recycle is what turns into Goods, until one is picked
   if (d.kind === 'recycle' && !d.recycle && (fieldTool(uid) || view().cards[uid]?.face === 'damaged')) {
     setRecycled(uid);
+    return;
+  }
+  // an own Unit on the Field lands, until another pick: the starter comes from Hand
+  if (d.kind === 'landing' && ui.pick === 'land' && landable(uid)) {
+    setLanded(uid);
     return;
   }
   const i = d.participants.findIndex((p) => p.card === uid);
@@ -530,6 +559,14 @@ export function clickCard(uid: string): void {
         d.manage.push({ op: 'rotate', card: uid });
         d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
         return;
+      case 'land':
+        if (landable(uid)) setLanded(uid);
+        else toggleParticipant(uid);
+        return;
+      case 'teleport':
+        // a landed Unit picks the one Teleport sends, see [[Teleport]] 2
+        if (d.land?.includes(uid)) d.teleport = { card: uid, to: d.teleport?.to ?? { zone: 'hand' } };
+        return;
       case 'shift':
         ui.shiftCard = uid;
         d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
@@ -603,6 +640,12 @@ export async function clickSlot(star: string, row: Row, index: number): Promise<
       ui.draft.manage ??= [];
       ui.draft.manage.push({ op: 'shift', card: ui.shiftCard, slot: index });
       ui.shiftCard = '';
+      return;
+    }
+    // Teleport into a free Unit Slot of a Star active for the player, see [[Teleport]] 2.3
+    if (ui.draft.kind === 'landing' && ui.pick === 'teleport' && row === 'units') {
+      const card = ui.draft.teleport?.card ?? ui.draft.land?.[0];
+      if (card) ui.draft.teleport = { card, to: { zone: 'slot', star, index } };
       return;
     }
     if (ui.draft.kind === 'move' || ui.draft.kind === 'create') {
