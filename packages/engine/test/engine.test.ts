@@ -1014,7 +1014,7 @@ describe('Boost, see ADR 0003', () => {
     const cul = toHand(s, 'p1', 'Ship 1C');
     const after = ok(s, 'p1', manage(cul));
     expect(after.homes.p1.energy).toBe(0);
-    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2 = 1c; S1c->Discard, HS6c=>HS5c');
+    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2:Triumvirate = 1c; S1c->Discard, HS6c=>HS5c');
   });
 
   it('Takeoff carries Energy into Goods within the Star Capacity, a Capacity boost carries more', () => {

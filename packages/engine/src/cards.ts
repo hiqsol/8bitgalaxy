@@ -101,13 +101,16 @@ export function capacityOf(card: Card, end: EndName = card.end): number {
 }
 
 /**
- * A printed technology out of the `core` and `duel` scopes is blank in
- * the first duel, see [[Duel]].
+ * The `advanced` Technologies printed on the [[Deck]] the engine plays by their pages, see [[Duel]] 10;
+ * the others are blank until it does, see meta/EngineGaps.md
  */
+export const PLAYED_ADVANCED = new Set<string>(['Triumvirate', 'StellarForge', 'Heritage']);
+
+/** A printed technology the engine plays: of the `core` and `duel` scopes, or an `advanced` one it plays */
 export function isPlayable(ability: Ability): boolean {
   if (ability.kind !== 'tech') return true;
   const scope = TECH_SCOPES[ability.tech];
-  return scope === 'core' || scope === 'duel';
+  return scope === 'core' || scope === 'duel' || PLAYED_ADVANCED.has(ability.tech);
 }
 
 /** A full [[Hub]] that also provides other technologies: [[MegaYard]], [[Megacademy]] */

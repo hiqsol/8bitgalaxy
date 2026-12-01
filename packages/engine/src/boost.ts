@@ -65,6 +65,12 @@ export function spendTokens(state: State, player: PlayerId, spend: Spend): void 
 /** The Classes that can pay a build on a card: those that handle it, never Military, see [[Class]] 6 */
 export const builds = (k: Klass, type: CardType | undefined) => k !== 'M' && (!type || HANDLES[type].includes(k));
 
+/** The top card of a Factory pile */
+const topOf = (state: State, player: PlayerId, pile: number | undefined) => {
+  const cards = pile === undefined ? undefined : state.homes[player].factory[pile]?.cards;
+  return cards?.length ? cards[cards.length - 1] : undefined;
+};
+
 /** The card type an Action builds, when it builds one */
 function buildType(state: State, player: PlayerId, decl: ActionDecl): CardType | undefined {
   const top = (pile: number | undefined) => {
@@ -116,6 +122,12 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
       return best([...new Set(x.techs.get('Recycle') ?? [])].filter((k) => k === 'P' || k === 'S'));
     case 'create':
       if (decl.create?.settler) return x.settler ?? null;
+      if (type === 'Hyperstructure') {
+        // the Industrial half at a Shipyard, the Social one at an Academy, with Stellar Forge at a Shipyard in Production, see [[StellarForge]]
+        const top = topOf(state, player, decl.create?.piles[0]);
+        if (top && state.turn.halves?.some((h) => h.card === top)) return of('Shipyard', true);
+        return of('Academy', true) ?? (x.techs.has('Shipyard') ? 'P' : null);
+      }
       return type ? of(hubTech(type), true) : null;
     case 'upgrade':
       return type ? of(hubTech(type), true) : null;

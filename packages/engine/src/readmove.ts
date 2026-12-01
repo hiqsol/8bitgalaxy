@@ -617,9 +617,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       const at = locate(state, settler);
       return withStars(sources(state, player, parts), [at.zone === 'slot' ? at.star : '']);
     }
-    const hub = hubTech(typeOf(card(state, target)));
-    const dests = slot ? [slot[1]] : [...hubStars(state, player, hub), ...stars];
-    return withStars([...hubStars(state, player, hub), ...sources(state, player, parts)], dests);
+    // a Hyperstructure's Social half names its Star, `HS6c@Fac2 -> S21`, the Industrial one at a Shipyard, see [[Hyperstructure]] 4
+    const only = rightPlace ? /^S((?:[+-]?\d){2})$/.exec(rightPlace) : null;
+    const hyper = typeOf(card(state, target)) === 'Hyperstructure';
+    const hubs = hyper ? [...hubStars(state, player, 'Academy'), ...hubStars(state, player, 'Shipyard')] : hubStars(state, player, hubTech(typeOf(card(state, target))));
+    const dests = slot ? [slot[1]] : only ? [only[1]] : [...hubs, ...stars];
+    return withStars([...hubs, ...sources(state, player, parts)], dests);
   }
   if (kind === 'upgrade') {
     const fresh = right?.t === 'card' ? right : undefined;

@@ -426,7 +426,14 @@ export interface State {
   stars: Record<string, Star>;
   spaces: Record<string, Space>;
   /** `played` counts the plays a Turn asks for, `line` the numbered records, absent in older saves */
-  turn: { player: PlayerId; number: number; played: number; line?: number };
+  turn: {
+    player: PlayerId;
+    number: number;
+    played: number;
+    line?: number;
+    /** the [[Hyperstructure]]s whose Social Create is done this Turn, in the Star their Industrial one completes them, see [[Hyperstructure]] 4 */
+    halves?: { card: string; star: string }[];
+  };
   combat: Combat | null;
   /** the [[WorldDeck|World deck]], face down, top last, card definitions: a World is a card only in its Star; absent in older saves and until the first conquest draws */
   worldDeck?: string[];

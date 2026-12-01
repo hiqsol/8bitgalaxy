@@ -21,12 +21,12 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, typeOf } from './cards';
+import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, typeOf } from './cards';
 import { destroy, startCombat } from './combat';
 import { discardWorld } from './conquest';
 import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
-import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
+import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
 import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
@@ -762,6 +762,10 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     return factory[i].pop()!;
   });
   const cards = uids.map((uid) => card(state, uid));
+  if (cards.some((c) => typeOf(c) === 'Hyperstructure')) {
+    check(cards.length === 1, 'a Hyperstructure is created alone, one Create for each half');
+    return resolveHyperstructure(state, player, decl, pool, piles[0], cards[0].uid);
+  }
   const types = new Set(cards.map(typeOf));
   const hub = hubTech(typeOf(cards[0]));
   check(cards.every((c) => hubTech(typeOf(c)) === hub), 'create cards of one Origin in an action');
@@ -772,6 +776,8 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     // a Social card is created only when its lower Level is 1, see [[Create]] 4
     check(!isSocialType(typeOf(c)) || defOf(c).weak.level === 1, `${c.def} comes only by Upgrade`);
   }
+  const heroes = cards.filter(isHero).length;
+  if (heroes) check(activeHeroes(state, player) + heroes <= heroLimit(state, player), `the Hero limit is ${heroLimit(state, player)}: ${activeHeroes(state, player)} active Heroes, see [[Hero]] 5`);
   const cost = cards.reduce((n, c) => n + costOf(defOf(c)), 0);
   requireBuildPower(pool, typeOf(cards[0]), cost, 'Create');
 
@@ -803,6 +809,71 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     created.push(`${from} -> ${placeNote(state, locate(state, c.uid), player)}`);
   }
   return { keep: new Set(), outcome: lit(created.join(', ')), req: withRange(state, pool, decl, rules, buildReq(pool, cost)), label: ` at ${hub}` };
+}
+
+/** The Hub of a Hyperstructure's next Create: the Social half at an Academy, with [[StellarForge]] at a Shipyard too, the Industrial half at a Shipyard */
+export function hyperHalf(state: State, uid: string): 'social' | 'industrial' {
+  return state.turn.halves?.some((h) => h.card === uid) ? 'industrial' : 'social';
+}
+
+/**
+ * A [[Hyperstructure]] is built by two Creates in one Star in the same Turn, see [[Hyperstructure]] 4: first the
+ * Social one for its Price, at a Social Hub, or with [[StellarForge]] at an Industrial one paid in Production; then
+ * the Industrial one for its Weak End's Level + ExtraPrice at an Industrial Hub, it comes into the Star
+ */
+function resolveHyperstructure(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, pile: number, uid: string): Resolved {
+  const c = card(state, uid);
+  const def = defOf(c);
+  const half = hyperHalf(state, uid);
+  const forge = half === 'social' && !hasTech(pool, 'Academy') && (hasTech(pool, 'StellarForge') || hasTechOnField(state, player, 'StellarForge'));
+  const hub = half === 'industrial' || forge ? 'Shipyard' : 'Academy';
+  check(hasTech(pool, hub), `the ${half === 'social' ? 'Social' : 'Industrial'} Create of a Hyperstructure needs ${hub} as a participant${half === 'social' ? ', or Shipyard with Stellar Forge' : ''}`);
+  if (forge) check(pool.klass === 'P', 'Stellar Forge pays the Social half in Production power');
+  requireHub(state, decl.source, player, hub);
+  requireStructureStar(state, player, decl.destination);
+  const dest = state.stars[decl.destination];
+  check(freeSlots(dest, 'structures') > 0, `no free Structure Slot at ${dest.id}`);
+  const cost = half === 'social' ? costOf(def) : Math.max(1, def.weak.level + def.weak.extraCost);
+  requireBuildPower(pool, 'Hyperstructure', cost, 'Create');
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, decl.destination, rules);
+  const req = withRange(state, pool, decl, rules, buildReq(pool, cost));
+  const from = cardNote(state, c, player, player, { place: `Fac${pile + 1}` });
+  const label = ` at ${hub}${forge ? ' with Stellar Forge' : ''}`;
+  if (half === 'social') {
+    // it stays in the Factory until the Industrial Create in the same Star, this Turn
+    state.turn.halves = [...(state.turn.halves ?? []), { card: uid, star: decl.destination }];
+    return { keep: new Set(), outcome: lit(`${from} -> S${decl.destination}`), req, label };
+  }
+  const was = state.turn.halves!.find((h) => h.card === uid)!;
+  check(was.star === decl.destination, `the Social half of ${cardName(def.id)} was created for S${was.star}: complete it there`);
+  state.turn.halves = state.turn.halves!.filter((h) => h.card !== uid);
+  const index = freeSlot(dest, 'structures', decl.slots?.[uid]);
+  check(index >= 0, `the Slot at ${dest.id} is taken`);
+  remove(state, uid);
+  c.face = 'front';
+  c.end = 'strong';
+  place(state, uid, { zone: 'slot', star: dest.id, row: 'structures', index });
+  return { keep: new Set(), outcome: lit(`${from} -> ${placeNote(state, locate(state, uid), player)}`), req, label };
+}
+
+/** A technology of a face-up card on the Field active for the player: a possessed Hyperstructure's one */
+function hasTechOnField(state: State, player: PlayerId, tech: string): boolean {
+  return Object.keys(state.stars).some((star) => starTechs(state, star, player).includes(tech));
+}
+
+/** The Hero limit: 2, 3 with a [[Triumvirate]] possessed, see [[Hero]] 4 */
+export function heroLimit(state: State, player: PlayerId): number {
+  return hasTechOnField(state, player, 'Triumvirate') ? 3 : 2;
+}
+
+/** The active Heroes of a Faction: on the Field in any State, in Hand, Discard and Reserve, see [[Hero]] 3 */
+export function activeHeroes(state: State, player: PlayerId): number {
+  return Object.values(state.cards).filter((c) => {
+    if (c.owner !== player || !isHero(c)) return false;
+    const zone = locate(state, c.uid).zone;
+    return zone === 'slot' || zone === 'hand' || zone === 'reserve' || zone === 'discard';
+  }).length;
 }
 
 // --- Upgrade
