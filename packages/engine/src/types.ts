@@ -215,6 +215,9 @@ export type TeleportTo = { zone: 'hand' | 'reserve' | 'discard' } | { zone: 'slo
 /** A Hidden Space, `lay` the Tile picked of the 2 drawn by its spec, `none` for a failed Explore; without it the game waits for the pick, see [[SpaceBag]] 3 */
 export type ExploreTarget = { kind: 'tile'; id: string; lay?: string } | { kind: 'card'; card: string; reveal: boolean };
 
+/** An [[Attack]] a [[TechnologyAction]] gives */
+export type AttackVariant = 'Siege' | 'Raid' | 'Decapitation';
+
 /** A [[Tile]] of the [[Space bag]] */
 export type Tile = Pick<Space, 'type' | 'length' | 'cost' | 'deposit'>;
 
@@ -260,6 +263,12 @@ export interface ActionDecl {
   create?: { piles: number[]; settler?: string; settlerTo?: number };
   /** attack: a conquest of a [[Wild]] Star the Defender has cards in, not an Attack on them, see [[Wild]] 3 */
   conquest?: boolean;
+  /** attack: an Attack by a [[TechnologyAction]], [[Siege]], [[Raid]] or [[Decapitation]], a participant gives it */
+  variant?: AttackVariant;
+  /** attack with Decapitation: the rival face-up Hero, the only defending direct participant */
+  decapitate?: string;
+  /** attack with Raid: what a won Raid takes, the Goods of the target or its rival Structures Depleted; Goods when there are some */
+  raid?: 'goods' | 'structures';
   /** upgrade: old card, Factory pile of the new one, Factory pile for the old one, the first by default */
   upgrade?: { old: string; pile: number; oldTo?: number };
   /** recover: the Damaged card */
@@ -314,6 +323,10 @@ export interface Combat {
   damage?: string[];
   /** a conquest of a [[Wild]] Star: the drawn World's card definition, the Levels of the [[Ancient]]s that defend it; the Defender is the Galaxy */
   conquest?: { world: string; ancients: number[] };
+  /** the Attack a Technology gives, see [[Siege]], [[Raid]], [[Decapitation]] */
+  variant?: AttackVariant;
+  /** what a won [[Raid]] takes */
+  raid?: 'goods' | 'structures';
 }
 
 export type Location =

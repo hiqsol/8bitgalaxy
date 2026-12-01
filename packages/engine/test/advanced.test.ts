@@ -1,10 +1,10 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the Hero limit and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { controller, deposits, locate, restorable, type State } from '../src';
+import { combatTotals, controller, deposits, locate, restorable, type ActionDecl, type State } from '../src';
 import { activeHeroes, heroLimit } from '../src/actions';
 import { hyperstructures } from '../src/goal';
-import { action, clearHands, conquer, energy, err, game, ok, put, toHand, toSlot, uid } from './helpers';
+import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 function duel(): State {
   const s = game();
@@ -137,5 +137,76 @@ describe('advanced Technologies of the Deck, see [[Duel]] 10', () => {
     expect(controller(s, '12')).toBeNull();
     s.cards[envoy].end = 'weak'; // Defection, no Envoy
     expect(controller(s, '12')).toBe('p1');
+  });
+});
+
+describe('Attacks of Technologies and Boarding, see [[Siege]], [[Raid]], [[Decapitation]], [[Boarding]]', () => {
+  const front = () => {
+    const s = duel();
+    revealBetween(s, '21', [1]);
+    return s;
+  };
+  const attack = (s: State, a: Partial<ActionDecl>) =>
+    action({ kind: 'attack', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [], ...a });
+
+  it('Siege: the Defender loses its Plus Defense, a Depleted Structure defends with 0', () => {
+    const s = front();
+    const world = conquer(s, '12', 'World 4M');
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    const base = toSlot(s, 'p2', 'Base 2C', '12');
+    s.cards[base].end = 'weak';
+    const ship = toSlot(s, 'p1', 'Ship 6M', '21');
+    const plain = ok(s, 'p1', attack(s, { participants: [{ card: ship }] }));
+    const sieged = ok(s, 'p1', attack(s, { participants: [{ card: ship }], variant: 'Siege' }));
+    expect(sieged.log.at(-1)!.text).toMatch(/^Attack with Siege: /);
+    const total = (x: State) => combatTotals(x, x.combat!).defense;
+    // the World loses its +3, the Depleted Base its 1
+    expect(total(plain) - total(sieged)).toBe(4);
+    expect(err(s, 'p1', attack(s, { participants: [{ card: toSlot(s, 'p1', 'Ship 2M', '21') }], variant: 'Siege' }))).toMatch(/Siege needs a participant with Siege/);
+    expect(world).toBeTruthy();
+  });
+
+  it('Raid: the winners stay home and take the Goods of the target', () => {
+    let s = front();
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    // a Structure holds the Goods, see [[Goods]] 6
+    toSlot(s, 'p2', 'Base 2C', '12');
+    s.stars['12'].goods = 2;
+    const colony = toSlot(s, 'p1', 'Colony 4M', '21');
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    s = ok(s, 'p1', attack(s, { participants: [{ card: colony }, { card: ship }], variant: 'Raid' }));
+    expect(s.log.at(-1)!.text).toMatch(/^Attack with Raid: /);
+    s = ok(s, 'p2', { type: 'combatPass' });
+    s = ok(s, 'p1', { type: 'combatPass' });
+    if (s.combat) s = ok(s, 'p1', { type: 'combatDestroy', cards: [] });
+    expect(locate(s, ship)).toMatchObject({ zone: 'slot', star: '21' });
+    expect(s.stars['21'].goods).toBe(2);
+    expect(s.stars['12'].goods ?? 0).toBe(0);
+    expect(s.log.at(-1)!.lines!.some((l) => l.includes('Raid: 2g@S12 -> S21'))).toBe(true);
+  });
+
+  it('Decapitation: one rival Hero defends alone, its side adds only Supporters', () => {
+    let s = front();
+    const hero = toSlot(s, 'p2', 'Hero 2M', '12');
+    const guard = toSlot(s, 'p2', 'Ship 2M', '12');
+    const ship = toSlot(s, 'p1', 'Ship 8M', '21');
+    s = ok(s, 'p1', attack(s, { participants: [{ card: ship }], variant: 'Decapitation', decapitate: hero }));
+    expect(s.combat!.entries.filter((e) => e.side === 'p2').map((e) => e.card)).toEqual([hero]);
+    expect(err(s, 'p2', { type: 'combatAdd', card: guard })).toMatch(/adds no Direct participant/);
+  });
+
+  it('Boarding: a rival Ship the winner Damages is Destroyed, the winner takes its own copy into Discard', () => {
+    let s = front();
+    const prey = toSlot(s, 'p2', 'Ship 4P', '12');
+    const copy = put(s, 'p1', 'Ship 4P', { zone: 'laboratory', player: 'p1', pile: 2 });
+    // the boarder above: a card in its next Slot would overlap its Secondary, see [[Slot]] 5
+    const ship = toSlot(s, 'p1', 'Ship 4M', '21', 0);
+    const boarder = toSlot(s, 'p1', 'Ship 6P', '21', 1);
+    s = ok(s, 'p1', attack(s, { participants: [{ card: ship }, { card: boarder }] }));
+    s = ok(s, 'p2', { type: 'combatPass' });
+    s = ok(s, 'p1', { type: 'combatPass' });
+    if (s.combat) s = ok(s, 'p1', { type: 'combatDestroy', cards: [] });
+    expect(locate(s, prey)).toMatchObject({ zone: 'factory', player: 'p2' });
+    expect(locate(s, copy)).toEqual({ zone: 'discard', player: 'p1' });
   });
 });

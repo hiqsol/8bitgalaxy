@@ -42,6 +42,28 @@ const choosesConquest = computed(() => {
 watch(choosesConquest, (on) => {
   if (!on && ui.draft) delete ui.draft.conquest;
 });
+/** The Attacks the participants' Technologies give: [[Siege]], [[Raid]], [[Decapitation]] */
+const VARIANTS = ['Siege', 'Raid', 'Decapitation'] as const;
+type Variant = (typeof VARIANTS)[number];
+const variants = computed(() => (d.value.kind === 'attack' && !d.value.conquest ? VARIANTS.filter((v) => pool.value?.techs.has(v)) : []));
+/** the rival face-up Heroes of the Destination a Decapitation strikes */
+const heroes = computed(() => {
+  const star = view.value.stars[d.value.destination];
+  if (!star) return [];
+  return star.units.filter((uid): uid is string => !!uid && view.value.cards[uid].owner !== seat.value && view.value.cards[uid].face === 'front' && !isUnknown(view.value.cards[uid].def) && cardDef(view.value.cards[uid].def).type === 'Hero');
+});
+function setVariant(v: Variant | undefined) {
+  const x = d.value;
+  delete x.decapitate;
+  delete x.raid;
+  if (!v) delete x.variant;
+  else x.variant = v;
+  if (v === 'Decapitation') x.decapitate = heroes.value[0];
+}
+// a variant no participant gives any more goes
+watch(variants, (vs) => {
+  if (ui.draft?.variant && !vs.includes(ui.draft.variant)) setVariant(undefined);
+});
 /** the Class of the Action's Power, null for a Move */
 const klass = computed<Klass | null>(() => pool.value?.klass ?? need.value?.klass ?? estimate.value?.klass ?? (d.value.kind === 'research' ? 'S' : d.value.kind === 'attack' ? 'M' : null));
 /** the Power the Action needs: the engine's, else what the picks tell */
@@ -362,6 +384,19 @@ function setTeleported(e: Event) {
       attack
       <label><input type="radio" :checked="!d.conquest" @change="d.conquest = undefined" /> the rival</label>
       <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Ancients</label>
+    </div>
+
+    <div v-if="variants.length" class="choice" title="an Attack a participant's Technology gives: Siege, Raid or Decapitation">
+      attack as
+      <label><input type="radio" :checked="!d.variant" @change="setVariant(undefined)" /> plain</label>
+      <label v-for="v in variants" :key="v"><input type="radio" :checked="d.variant === v" @change="setVariant(v)" /> {{ v }}</label>
+      <select v-if="d.variant === 'Decapitation'" v-model="d.decapitate" title="the rival Hero that defends alone" @click.stop>
+        <option v-for="h in heroes" :key="h" :value="h">{{ cardName(view.cards[h]) }}</option>
+      </select>
+      <select v-if="d.variant === 'Raid'" :value="d.raid ?? 'goods'" title="what a won Raid takes" @click.stop @change="d.raid = ($event.target as HTMLSelectElement).value as 'goods' | 'structures'">
+        <option value="goods">take the Goods</option>
+        <option value="structures">Deplete the Structures</option>
+      </select>
     </div>
 
     <div class="rows" :class="{ pick: ui.pick === 'participant' }" @click="ui.pick = 'participant'">

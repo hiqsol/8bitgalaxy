@@ -1,5 +1,5 @@
 // [[Combat]]: commit, alternate add or pass, reveal, resolve; see RulesReview P28, Guidance G5-G7.
-import { deplete, depleteNote, type Gone, rangeNeeded, routeRules } from './actions';
+import { deplete, depleteNote, type Gone, goodsRoom, rangeNeeded, routeRules } from './actions';
 import {
   card,
   controller,
@@ -14,13 +14,13 @@ import {
   publicName,
   starOf,
 } from './board';
-import { boostNote, checkTokens, spendTokens, tokensOf } from './boost';
-import { endOf, isActor, isStructure, typeOf } from './cards';
+import { boostNote, checkTokens, goodsAt, spendTokens, tokensOf } from './boost';
+import { endOf, isActor, isHero, isStructure, typeOf } from './cards';
 import { ancientsNote, discardAncients, discardWorld, drawAncients, drawWorld, placeWorld, toDiscard } from './conquest';
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
-import { abilitiesInUse, plusOf, type Pool, powerOf } from './pool';
+import { abilitiesInUse, hasTech, plusOf, type Pool, powerOf } from './pool';
 import { cat, joinTwo, lit, record, two, type Two } from './record';
 import { GALAXY } from './scenario';
 import { show } from './tech';
@@ -51,14 +51,23 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     }
   }
   const rival = opponentOf(state, player);
+  const variant = decl.variant;
+  if (variant) check(hasTech(pool, variant), `${variant} needs a participant with ${variant}`);
   // the rival's cards, its Colony in the World slot too, see [[Star]] 4
   const rivals = fieldCardsIn(state, target.id).filter((c) => c.owner === rival && c.face !== 'damaged');
   // a Wild Star with no rival cards is conquered, with them the Attacker chooses, see [[Wild]] 3
   const conquest = isWild(state, target.id) && (!!decl.conquest || !rivals.length);
   check(conquest || rivals.length > 0, `${decl.destination} has no rival cards to attack`);
+  check(!variant || !conquest, `${variant} is an Attack on a rival: no conquest`);
   // the Galaxy's Colonies, the World first, defend a Star the rival controls, see [[World]] 6
   const galaxy = controller(state, target.id) === rival ? fieldCardsIn(state, target.id).filter((c) => c.owner === GALAXY && c.face !== 'damaged') : [];
-  const defenders = conquest ? [] : [...rivals, ...galaxy];
+  let defenders = conquest ? [] : [...rivals, ...galaxy];
+  if (variant === 'Decapitation') {
+    // one rival face-up Hero is the only defending direct participant, see [[Decapitation]] 2-3
+    const hero = decl.decapitate ? state.cards[decl.decapitate] : undefined;
+    check(hero && hero.owner === rival && hero.face === 'front' && isHero(hero) && starOf(state, hero.uid) === target.id, `Decapitation strikes a rival face-up Hero in S${target.id}`);
+    defenders = [hero!];
+  }
   const defender = conquest ? GALAXY : rival;
   const r = decl.source === decl.destination ? 0 : rangeNeeded(state, pool, decl.destination, routeRules(state, player, pool, true));
   const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
@@ -103,7 +112,8 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   state.turn.played++;
   // the Ancients come face up before the first round, named by their Defense: `S01[A1,A3]`, see [[Notation]]
   const to = won ? lit(`S${target.id}[${ancientsNote(won.ancients)}]`) : two(player, (sees) => groupNote(state, target.id, defenders.map((c) => c.uid), player, sees));
-  const e = record(state, player, cat('Attack: ', from, ' -> ', to, range), [parts, ...worldLines], { klass: pool.klass });
+  const label = variant ? ` with ${variant}${variant === 'Raid' && decl.raid === 'structures' && goodsAt(state, target.id) ? ' on Structures' : ''}` : '';
+  const e = record(state, player, cat(`Attack${label}: `, from, ' -> ', to, range), [parts, ...worldLines], { klass: pool.klass });
   state.combat = {
     attacker: player,
     defender,
@@ -118,6 +128,8 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     lines: 0,
     play: e.play,
     ...(won ? { conquest: won } : {}),
+    ...(variant ? { variant } : {}),
+    ...(variant === 'Raid' ? { raid: decl.raid ?? (goodsAt(state, target.id) ? 'goods' : 'structures') } : {}),
   };
   return null;
 }
@@ -141,7 +153,7 @@ export const goodsStar = (combat: Combat, side: PlayerId) => (side === combat.at
 /** What a Combat card gives: `2m` to the attack, `1d` to the defense, its [[Boost]]: `1d+e1d`, `2m+g1m@S00` */
 function entryGives(state: State, combat: Combat, e: CombatEntry): string {
   const attacks = e.side === combat.attacker;
-  const n = attacks ? { m: attackOf(state, e) } : { d: defenseOf(state, e) };
+  const n = attacks ? { m: attackOf(state, e) } : { d: defenseOf(state, e, combat) };
   const goods = e.goods ?? 0;
   const tokens = [...(e.boost > goods ? [{ n: e.boost - goods }] : []), ...(goods ? [{ n: goods, goods: goodsStar(combat, e.side) }] : [])];
   return amounts(n) + boostNote(tokens, attacks ? 'm' : 'd');
@@ -150,7 +162,7 @@ function entryGives(state: State, combat: Combat, e: CombatEntry): string {
 /** A card boosts not more than its own Combat power, a Hidden one up to 1, see [[Combat]] 6.2 */
 export function combatBoostLimit(state: State, combat: Combat, e: CombatEntry): number {
   if (e.secret) return 1;
-  return e.side === combat.attacker ? attackOf(state, e) : defenseOf(state, e);
+  return e.side === combat.attacker ? attackOf(state, e) : defenseOf(state, e, combat);
 }
 
 function requireToAct(state: State, player: PlayerId, phase: Combat['phase']): Combat {
@@ -183,6 +195,8 @@ export function combatAdd(state: State, player: PlayerId, move: { card: string; 
   } else {
     const star = starOf(state, move.card)!;
     if (star === combat.target) {
+      // the Defender of a Decapitation adds only Supporters, see [[Decapitation]] 4
+      check(!(combat.variant === 'Decapitation' && player === combat.defender), 'in a Decapitation the Defender adds no Direct participant of the target, only Supporters');
       entry = { card: move.card, side: player, mode: 'direct', end: c.end, secret: c.face === 'hidden', boost };
     } else {
       check(move.use, 'a remote supporter needs the ability it gives');
@@ -276,16 +290,19 @@ export function attackOf(state: State, e: CombatEntry): number {
  * [[Defense]] 3: the current Level of a Military card, 1 of another card in a Star, 0 from Hand; its Plus
  * Defense adds, a Supporter's too: its whole Defense is its one Ability, see [[Defense]] 5
  */
-export function defenseOf(state: State, e: CombatEntry): number {
+export function defenseOf(state: State, e: CombatEntry, combat: Combat | null = state.combat): number {
   const c = card(state, e.card);
   const end = endOf(c, e.end ?? c.end);
+  // in a [[Siege]] the Defender's cards lose their Plus Defense, a Depleted Structure defends with 0
+  const siege = combat?.variant === 'Siege' && e.side === combat.defender;
+  if (siege && isStructure(c) && c.end === 'weak' && onField(locate(state, e.card))) return 0;
   const base = end.klass === 'M' ? end.level : locate(state, e.card).zone === 'hand' ? 0 : 1;
-  return base + plusOf(abilitiesInUse(state, e.card, e.end ?? c.end, 'direct'), 'defense');
+  return base + (siege ? 0 : plusOf(abilitiesInUse(state, e.card, e.end ?? c.end, 'direct'), 'defense'));
 }
 
 /** The Combat power of an entry: what it adds to its side, its Boost too, see [[Combat]] 8 */
 export function powerOfEntry(state: State, combat: Combat, e: CombatEntry): number {
-  return (e.side === combat.attacker ? attackOf(state, e) : defenseOf(state, e)) + e.boost;
+  return (e.side === combat.attacker ? attackOf(state, e) : defenseOf(state, e, combat)) + e.boost;
 }
 
 export function combatTotals(state: State, combat: Combat): { attack: number; defense: number } {
@@ -293,7 +310,7 @@ export function combatTotals(state: State, combat: Combat): { attack: number; de
   let defense = 0;
   for (const e of combat.entries) {
     if (e.side === combat.attacker) attack += attackOf(state, e) + e.boost;
-    else defense += defenseOf(state, e) + e.boost;
+    else defense += defenseOf(state, e, combat) + e.boost;
   }
   // an Ancient defends with its Level, see [[Ancient]] 2
   for (const level of combat.conquest?.ancients ?? []) defense += level;
@@ -465,6 +482,17 @@ function finishCombat(state: State, destroyed: string[]): void {
   const hit = new Set<string>();
   const fromHand: { uid: string; before: Two }[] = [];
   const toDamage = [...inPlay(state, combat, loser).map((e) => e.card).filter((uid) => !destroyed.includes(uid)), ...(combat.damage ?? [])];
+  // [[Boarding]]: one rival Ship that would be Damaged is Destroyed, the winner's own copy goes to its Discard
+  const boarded = boarding(state, combat, toDamage.filter((uid) => !destroyed.includes(uid)));
+  if (boarded) {
+    destroyed = [...destroyed, boarded.ship];
+    const copy = boarded.copy;
+    if (copy) {
+      const from = noteAt(state, copy, result.winner);
+      moveCard(state, copy, { zone: 'discard', player: result.winner });
+      outcome.push(lit(`Boarding: ${from} -> ${placeNote(state, locate(state, copy), player)}`));
+    }
+  }
   // Destroyed first: they make room
   for (const uid of destroyed) {
     const before = bare(uid);
@@ -486,7 +514,9 @@ function finishCombat(state: State, destroyed: string[]): void {
   }
 
   const moves: Two[] = [];
-  if (result.winner === combat.attacker) {
+  // the winners of a Raid stay home, they take the Goods or Deplete the rival Structures, see [[Raid]]
+  if (combat.variant === 'Raid' && result.winner === combat.attacker) moves.push(raidOutcome(state, combat));
+  else if (result.winner === combat.attacker) {
     // surviving attacking Units move to free Slots of the target, the rest stay, see [[Combat]] 9.3
     for (const e of combat.entries) {
       const c = state.cards[e.card];
@@ -523,6 +553,49 @@ function finishCombat(state: State, destroyed: string[]): void {
   const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}${result.rout ? ', Rout' : ''}`;
   record(state, player, lit(first), lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: resultRound(combat) });
   endCombat(state);
+}
+
+/** A won [[Raid]]: the Goods of the target move to the Source, up to its room, or the rival Structures there Deplete */
+function raidOutcome(state: State, combat: Combat): Two {
+  const player = combat.attacker;
+  if (combat.raid === 'goods') {
+    const n = Math.min(goodsAt(state, combat.target), goodsRoom(state, combat.source));
+    if (!n) return lit('Raid: no Goods taken');
+    state.stars[combat.target].goods = goodsAt(state, combat.target) - n;
+    if (!state.stars[combat.target].goods) delete state.stars[combat.target].goods;
+    state.stars[combat.source].goods = goodsAt(state, combat.source) + n;
+    return lit(`Raid: ${n}g@S${combat.target} -> S${combat.source}`);
+  }
+  const turned: Two[] = [];
+  for (const c of fieldCardsIn(state, combat.target)) {
+    if (c.owner !== combat.defender || !isStructure(c) || c.face !== 'front' || c.end === 'weak') continue;
+    const before = two(player, (sees) => bareNote(state, c.uid, player, sees, { mark: true }));
+    c.end = 'weak';
+    turned.push(cat(before, '=>', two(player, (sees) => bareNote(state, c.uid, player, sees))));
+  }
+  return turned.length ? cat('Raid: ', joinTwo(turned, ', ')) : lit('Raid: no Structure Depleted');
+}
+
+/**
+ * [[Boarding]]: with a winner's participant giving it, one rival Ship the Combat Damages is Destroyed instead, the winner's
+ * own copy of it, anywhere in its Factory or Laboratory piles, goes to its Discard. The engine picks the Ship: the highest
+ * one the winner has a copy of, else the highest
+ */
+function boarding(state: State, combat: Combat, damaged: string[]): { ship: string; copy?: string } | null {
+  const winner = combat.result!.winner;
+  if (winner === GALAXY) return null;
+  const has = combat.entries.some((e) => e.side === winner && state.cards[e.card] && abilitiesFor(state, e).some((a) => a.kind === 'tech' && a.tech === 'Boarding'));
+  if (!has) return null;
+  const ships = damaged.filter((uid) => {
+    const c = state.cards[uid];
+    return c && c.owner !== winner && c.owner !== GALAXY && typeOf(c) === 'Ship' && c.face !== 'hidden' && locate(state, uid).zone !== 'world';
+  });
+  if (!ships.length) return null;
+  const home = state.homes[winner];
+  const copyOf = (uid: string) => [...home.factory, ...home.laboratory].flatMap((p) => p.cards).find((x) => card(state, x).def === card(state, uid).def);
+  const level = (uid: string) => endOf(card(state, uid), 'strong').level;
+  const ship = [...ships].sort((a, b) => Number(!!copyOf(b)) - Number(!!copyOf(a)) || level(b) - level(a))[0];
+  return { ship, copy: copyOf(ship) };
 }
 
 /** A Supporter from Hand with no Slot in the target is Destroyed, see [[Combat]] 12 */

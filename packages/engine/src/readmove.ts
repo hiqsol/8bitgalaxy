@@ -509,6 +509,13 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     // `-> S01[A1,A3]`: the Ancients defend, a conquest, see [[Wild]] 3
     const ancient = (t: Term) => t.t === 'card' && /^A(\d+|\?)$/.test(t.name);
     if (kind === 'attack' && (main.lists[1] ?? []).some((t) => ancient(t) || (t.t === 'group' && t.items.some(ancient)))) decl.conquest = true;
+    // `Attack with Siege:`, `Attack with Raid on Structures:`, `Attack with Decapitation: ... -> S12[H4m@u1]`
+    const variant = kind === 'attack' ? (['Siege', 'Raid', 'Decapitation'] as const).find((w) => words.includes(w)) : undefined;
+    if (variant) {
+      decl.variant = variant;
+      if (variant === 'Raid' && words.includes('Structures')) decl.raid = 'structures';
+      if (variant === 'Decapitation') decl.decapitate = cardsOf(state, player, main.lists[1] ?? [], new Set())[0]?.found.uid;
+    }
     return withStars([from], [to]);
   }
   if (kind === 'explore') {
