@@ -32,13 +32,14 @@ import {
   viewFor,
   type ActionDecl,
   type Boost,
+  type CardDef,
   type Move,
   type Space,
   type State,
   type Tokens,
 } from '../src';
 import deck from '../src/data/deck.json';
-import { parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
+import { deckLine, parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
 import { drawWorld, placeWorld } from '../src/conquest';
@@ -62,6 +63,8 @@ describe('cards', () => {
   it('deck.json is in sync with docs, run `npm run cards` after editing them', () => {
     expect(deck.cards).toEqual(parseDeck(docs('Cards/Deck.md')));
     expect(deck.worlds).toEqual(parseDeck(docs('Galaxy/WorldDeck.md')));
+    // a card prints back its listing line, as the Deck viewer shows it
+    for (const def of [...deck.cards, ...deck.worlds] as CardDef[]) expect(parseDeck(`\`\`\`text\n${deckLine(def)}\n\`\`\``), deckLine(def)).toEqual([def]);
     expect(deck.techScopes).toEqual(parseTechScopes(docs('Concepts/Technology.md')));
   });
 

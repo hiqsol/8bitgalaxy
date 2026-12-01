@@ -1,7 +1,10 @@
-// The Deck viewer's data, read from the rules pages at build time. The cards come from the engine's own
-// parser, as the game has them; the rest of what the viewer shows is read here.
-import { type Ability, type CardDef, deckLines, type Klass, parseAliases, parseDeck, TECH_FOLDERS } from '@8bitgalaxy/engine';
+// The Deck viewer's data. What the game plays comes from the engine, as the game has it: the cards and the
+// Worlds of deck.json, the Ancient deck, the Space bag and the Voids a new Duel lays. The rules pages, read at
+// build time, give only what the engine doesn't hold: the Technology catalog, the Event and Hyperstructure
+// examples, the rules of a Space Type and the Anatomy.
+import { type Ability, allCardDefs, type CardDef, createGame, deckLine, type Klass, LETTER, scenario, type SpaceType, spaceSpec, worldDefs } from '@8bitgalaxy/engine';
 import { printedTech } from '../format';
+import { SPACE_LOOK } from '../spaceLook';
 
 const RULES = '../../../../rules/';
 const PAGES = import.meta.glob('../../../../rules/**/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -22,10 +25,10 @@ const folder = (dir: string): Record<string, string> =>
   );
 
 export const SOURCES = {
-  Deck: 'rules/Cards/Deck.md',
-  World: 'rules/Galaxy/WorldDeck.md',
-  Galaxy: 'rules/Duel.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
-  Space: 'rules/Duel.md',
+  Deck: 'engine deck.json, of rules/Cards/Deck.md',
+  World: 'engine deck.json, of rules/Galaxy/WorldDeck.md',
+  Galaxy: 'engine scenario.ts, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
+  Space: 'engine scenario.ts and setup, rules/Field/SpaceBag.md',
   Anatomy: 'rules/Cards/Card.md, rules/Properties, rules/States',
 };
 
@@ -93,15 +96,13 @@ function end(e: CardDef['strong']): End {
   return { level: e.level, extra: e.extraCost, cls, primary: e.primary, secondary: e.secondary, text };
 }
 
-const ALIASES = parseAliases(Object.assign({}, ...TECH_FOLDERS.map(folder)));
-
-function deck(path: string): DeckCard[] {
-  const md = page(path);
-  const lines = deckLines(md);
+/** The engine's cards, the listing line each prints back, see Notation */
+function deck(defs: CardDef[]): DeckCard[] {
   const seen: Record<string, number> = {};
-  return parseDeck(md, ALIASES).map((def, i) => {
-    const line = lines[i].split(/\s+/).join(' ');
-    const type = line.match(/^(?:\d+× )?(HS|[A-Z])/)![1];
+  return defs.map((def) => {
+    const line = deckLine(def);
+    // a World is a Colony of no Faction, its own letter, see WorldDeck
+    const type = def.id.startsWith('World') ? 'W' : LETTER[def.type];
     const strong = end(def.strong);
     const weak = end(def.weak);
     const id = `${type}${strong.level}${def.strong.klass}`;
@@ -216,7 +217,6 @@ export interface GalaxyCard {
 // a Galaxy card item: 1. **Citadel** - [[Military]] 7: +3 Defense ..., see Galaxy#6, Event#Examples;
 // every Card has a Class and a Level, see Card#4
 const GALAXY_ITEM = /^\d+\. \*\*(?<name>[^*]+)\*\* - \[\[(?<cls>Military|Culture|Production|Science)\]\] (?<level>\d): (?<text>.*)/;
-const NUMBERS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
 
 function galaxyCards(path: string, start: RegExp, type: string, stop?: RegExp): Omit<GalaxyCard, 'key'>[] {
   return items(page(path), start, stop).map((item) => {
@@ -226,17 +226,11 @@ function galaxyCards(path: string, start: RegExp, type: string, stop?: RegExp): 
   });
 }
 
-/** The Galaxy's cards the rules name: the Ancient deck of Duel#8, the Event examples, the Hyperstructures of Galaxy#6 */
+/** The Galaxy's cards: the engine's Ancient deck of Duel#8, the Event examples, the Hyperstructures of Galaxy#6 */
 function galaxy(): GalaxyCard[] {
-  const duel = page('Duel.md').split(/\s+/).join(' ');
-  const m = duel.match(/\[\[Ancient\]\] deck: (\d+) \[\[Ancient\]\]s, \[\[Level\]\] ([\d, ]+) and (\d+), (\w+) of each/);
-  if (!m) throw new Error('rules/Duel.md: no Ancient deck in item 8');
-  const levels = [...m[2].split(', ').map(Number), Number(m[3])];
-  const each = NUMBERS[m[4]] ?? 0;
-  if (each * levels.length !== Number(m[1])) throw new Error(`rules/Duel.md: ${m[1]} Ancients are not ${m[4]} of each Level ${levels}`);
   // an Ancient is a Military Card, it defends with its Level, see Ancient#1, Ancient#2, Defense#3.1
-  const ancients = levels.map((level) => ({
-    name: 'Ancient', type: 'Ancient', cls: 'm' as Cls, level, defense: level, copies: each, source: 'Duel',
+  const ancients = [...new Set(scenario.ANCIENTS)].map((level) => ({
+    name: 'Ancient', type: 'Ancient', cls: 'm' as Cls, level, defense: level, copies: scenario.ANCIENTS.filter((l) => l === level).length, source: 'engine',
     text: `Defends a Wild Star with Defense ${level}, its Level`,
   }));
   return [
@@ -248,36 +242,40 @@ function galaxy(): GalaxyCard[] {
 
 export interface Tile {
   key: string;
-  type: string;
+  type: SpaceType;
+  /** a Black hole has none: 0 */
   length: number;
-  extra: string;
+  price: number;
   copies: number;
+  /** in Notation: `Belt2r+2g` */
+  spec: string;
+  /** laid face up at the start, not drawn from the bag */
   placed?: boolean;
 }
-/** The Space tiles of the Duel: the Voids placed at the start and the Space bag table, see Duel#6 */
+/** The rules of a Space Type: the items of its page after the one that names it a Space type */
+function typeRules(type: SpaceType): string[] {
+  const md = PAGES[`${RULES}Field/${SPACE_LOOK[type].page}.md`];
+  return type === 'normal' || !md ? [] : items(md, /^---$/, /^#/).slice(1).map((i) => plain(i.replace(/^\d+\. /, '')));
+}
+/**
+ * The Space tiles of the Duel as the engine lays them: the Voids a new game places face up, see Duel#6.1,
+ * and the bag of SpaceBag, one Tile on each Hidden Space
+ */
 function space(): { tiles: Tile[]; rules: Record<string, string[]> } {
-  const text = page('Duel.md');
-  const m = text.split(/\s+/).join(' ').match(/The (\d+) \[\[Void\]\]s of \[\[Length\]\] (\d+)/);
-  if (!m) throw new Error('rules/Duel.md: no placed Voids in item 6.1');
-  const placed = [{ type: 'Void', length: Number(m[2]), extra: '0', copies: Number(m[1]), placed: true }];
-  const bag: Omit<Tile, 'key'>[] = [];
-  for (const line of text.split('\n')) {
-    // a table row: Type | ExtraPrice | Tiles | the Tiles of Length 1, 2, ...; a link's \| is no cell border
-    const cells = line.trim().split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
-    if (cells.length < 4 || !/^\d+$/.test(cells[2]) || plain(cells[0]) === 'All') continue;
-    const type = plain(cells[0]);
-    const tiles = cells.slice(3).flatMap((c, i) => (/^\d+$/.test(c) && Number(c) ? [{ type, length: i + 1, extra: cells[1], copies: Number(c) }] : []));
-    if (tiles.reduce((n, t) => n + t.copies, 0) !== Number(cells[2])) throw new Error(`rules/Duel.md: the ${type} row does not add up to ${cells[2]}`);
-    bag.push(...tiles);
+  const game = createGame({ seed: 1, players: [{ name: 'A' }, { name: 'B' }] });
+  const placed = new Map<string, Omit<Tile, 'key'>>();
+  for (const sp of Object.values(game.spaces).filter((x) => x.revealed)) {
+    const spec = spaceSpec(sp);
+    const t = placed.get(spec) ?? { type: sp.type, length: sp.length, price: sp.cost, copies: 0, spec, placed: true };
+    t.copies++;
+    placed.set(spec, t);
   }
-  if (!bag.length) throw new Error('rules/Duel.md: no Space bag table');
-  const tiles = [...placed, ...bag].map((t, i) => ({ ...t, key: `s${i}` }));
-  // what a Type does: the rules of its page after "is a Space type"
-  const rules: Record<string, string[]> = {};
-  for (const type of new Set(tiles.map((t) => t.type))) {
-    const md = PAGES[`${RULES}Field/${type.split(' ').map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase()).join('')}.md`];
-    if (md) rules[type] = items(md, /^---$/, /^#/).slice(1).map((i) => plain(i.replace(/^\d+\. /, '')));
-  }
+  const bag = scenario.SPACE_BAG.map((r) => ({ type: r.type, length: r.length, price: r.price, copies: r.n, spec: spaceSpec(r) }));
+  const laid = Object.values(game.spaces).filter((x) => !x.revealed).length;
+  const drawn = bag.reduce((n, t) => n + t.copies, 0);
+  if (laid !== drawn) throw new Error(`the engine lays ${laid} Tiles, the bag holds ${drawn}`);
+  const tiles = [...placed.values(), ...bag].map((t, i) => ({ ...t, key: `s${i}` }));
+  const rules = Object.fromEntries([...new Set(tiles.map((t) => t.type))].map((type) => [type, typeRules(type)]));
   return { tiles, rules };
 }
 
@@ -397,8 +395,8 @@ function indexed(cards: DeckCard[]): DeckCard[] {
 }
 
 export const D = {
-  cards: indexed(deck('Cards/Deck.md')),
-  world: indexed(deck('Galaxy/WorldDeck.md')),
+  cards: indexed(deck(allCardDefs())),
+  world: indexed(deck(worldDefs())),
   galaxy: galaxy(),
   space: space(),
   techs,

@@ -17,4 +17,4 @@ export { actionClass, boostLimit, goodsAt, type Spend, starCapacity } from './bo
 export { culturePoints, hasLeader, restorable, topLevels } from './turn';
 export { RuleError } from './errors';
 export * as scenario from './scenario';
-export { deckLines, parseAliases, parseDeck, TECH_FOLDERS } from './deck/parse';
+export { deckLine, deckLines, parseAliases, parseDeck, printAbility, TECH_FOLDERS } from './deck/parse';

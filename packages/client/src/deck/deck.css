@@ -109,8 +109,9 @@ table { border-collapse: collapse; }
 .tile { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
 .tile svg { display: block; width: 50px; height: 153px; filter: drop-shadow(0 0 3px rgb(0 0 0 / .5)); }
 .tile:hover svg { filter: drop-shadow(0 0 8px var(--accent)); }
-.tile text { font-family: "Press Start 2P", monospace; fill: #fff; text-anchor: middle; }
+.tile text { font-family: "Press Start 2P", monospace; text-anchor: middle; }
 .tile .copies { position: static; transform: none; font-size: 11px; padding: 1px 6px; }
+.tile .spec { font-size: 10px; color: var(--muted); white-space: nowrap; }
 .cell .Card:hover { box-shadow: 0 0 20px var(--accent); }
 .cell .Card.dim { opacity: .18; }
 .cell .Card.hl { box-shadow: 0 0 0 6px var(--accent); }

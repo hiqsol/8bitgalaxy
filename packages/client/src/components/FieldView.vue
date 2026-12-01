@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { controller, isDisputed, isOverlapped, isWild, type Row, type Space, spaceSpec, starCenter, type Star } from '@8bitgalaxy/engine';
+import { spaceVars } from '../spaceLook';
 import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, slotPicked, ui } from '../ui';
@@ -125,6 +126,7 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(s
         class="tile"
         :data-tile="t.sp.id"
         :class="[t.sp.revealed ? t.sp.type : 'hidden', tileClass(t.sp.id)]"
+        :style="t.sp.revealed ? spaceVars(t.sp.type) : undefined"
         :transform="`translate(${t.x} ${t.y}) rotate(${t.angle})`"
         @click.stop="clickTile(t.sp.id)"
       >
@@ -180,16 +182,10 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(s
 .star-name { font-size: 40px; fill: #777; }
 
 .tile { cursor: pointer; }
-.tile polygon { fill: #1f2626; stroke: rgba(200, 210, 210, 0.3); stroke-width: 3; filter: drop-shadow(0 0 6px #000); }
-.tile.normal polygon { fill: url(#space-image); stroke: rgba(255, 255, 255, 0.7); }
-.tile.void polygon { fill: #000; stroke: #333; }
-.tile.blackhole polygon { fill: #000; stroke: #b07cff; stroke-width: 6; }
-.tile.belt polygon { fill: #5a4632; stroke: rgba(255, 220, 160, 0.7); }
-.tile.nebula polygon { fill: #4a2a5e; stroke: rgba(220, 160, 255, 0.7); }
-.tile.quasar polygon { fill: #5e5420; stroke: rgba(255, 240, 140, 0.8); }
-.tile.pulsar polygon { fill: #1d4a5e; stroke: rgba(140, 220, 255, 0.8); }
-.tile.hyperpass polygon { fill: #5e1d4a; stroke: rgba(255, 140, 220, 0.8); }
-.tile.cache polygon { fill: #26502a; stroke: rgba(160, 255, 170, 0.8); }
+/* a revealed tile's colors by its Type, see spaceLook.ts; a plain Space shows the sky */
+.tile polygon { fill: var(--sp-fill, #1f2626); stroke: var(--sp-stroke, rgba(200, 210, 210, 0.3)); stroke-width: 3; filter: drop-shadow(0 0 6px #000); }
+.tile.normal polygon { fill: url(#space-image); }
+.tile.blackhole polygon { stroke-width: 6; }
 .tile.destination polygon { stroke: var(--warn); stroke-width: 10; }
 .tile:hover polygon { stroke: #fff; filter: drop-shadow(0 0 20px #fff); }
 .tile-text { text-anchor: middle; fill: #fff; font-family: var(--font-title); font-size: 24px; pointer-events: none; }

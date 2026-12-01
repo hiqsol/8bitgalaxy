@@ -2,7 +2,8 @@
 // the Galaxy's cards, the Space tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
-import type { Ability } from '@8bitgalaxy/engine';
+import type { Ability, SpaceType } from '@8bitgalaxy/engine';
+import { SPACE_LOOK } from '../spaceLook';
 import { printedTech } from '../format';
 import { faceHtml, type FaceOptions } from './face';
 import {
@@ -418,43 +419,45 @@ function renderGalaxy() {
   $('galaxy').innerHTML = h + '</tbody>';
 }
 
-/* Space tiles: rows Types, columns Lengths */
-const SPACE_TYPES = ['Normal', 'Asteroids', 'Void', 'Black hole', 'Hyper pass'];
-const SPACE_INK: Record<string, string> = { Normal: '#fff', Asteroids: '#fff', Void: '#888', 'Black hole': '#fff', 'Hyper pass': '#fff' };
-/* `1 on 7, 2 on 6` names no Lengths, see Backlog I:98: both values show */
-const extras = (t: Tile) => [...new Set((t.extra.match(/\d+(?= on)|^\d+$/g) || ['0']).map(Number))];
+/* Space tiles: rows Types, columns Lengths, a Black hole has none; drawn as the board draws them, see spaceLook.ts */
 const tiles = (n: number) => `${n} tile${n === 1 ? '' : 's'}`;
-const priceText = (t: Tile) => extras(t).map((x) => t.length + x).join('/');
+const lengthName = (l: number) => (l ? `Length ${l}` : 'no Length');
+const SKY: Partial<Record<SpaceType, string>> = {
+  normal: [[14, 60], [50, 80], [30, 150], [48, 168], [12, 120], [40, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".8"/>`).join(''),
+  belt: [[18, 70, 5], [44, 96, 7], [24, 140, 4], [48, 160, 3], [16, 112, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a48b6a" opacity=".7"/>`).join(''),
+  nebula: [[22, 76, 16], [42, 120, 18], [24, 150, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c9a0ff" opacity=".18"/>`).join(''),
+  quasar: [0, 45, 90, 135].map((a) => `<line x1="31" y1="80" x2="31" y2="140" stroke="#fff3a0" stroke-opacity=".45" transform="rotate(${a} 31 110)"/>`).join(''),
+  pulsar: [8, 16, 24].map((r) => `<circle cx="31" cy="110" r="${r}" fill="none" stroke="#9fe4ff" stroke-opacity="${0.6 - r / 60}"/>`).join(''),
+  hyperpass: [26, 18, 10].map((r) => `<ellipse cx="31" cy="110" rx="${r}" ry="${r * 1.8}" fill="none" stroke="#ff9fdc" stroke-opacity=".35"/>`).join(''),
+  cache: '<rect x="19" y="128" width="24" height="16" rx="2" fill="none" stroke="#a0ffaa" stroke-opacity=".6"/><line x1="19" y1="134" x2="43" y2="134" stroke="#a0ffaa" stroke-opacity=".6"/>',
+  blackhole: '<circle cx="31" cy="110" r="22" fill="none" stroke="#b07cff" stroke-opacity=".5" stroke-width="3"/><circle cx="31" cy="110" r="12" fill="#000"/>',
+};
+/** a Deposit's amount: `+2g` */
+const deposit = (t: Tile) => /\+\d+[eg]$/.exec(t.spec)?.[0] ?? '';
 function tileHtml(t: Tile) {
-  const fill = t.type === 'Void' ? '#000' : `url(#sp-${t.type.replace(' ', '-')})`;
-  const ink = SPACE_INK[t.type] || '#fff';
-  const ex = extras(t).map((x) => '+' + x).join('/');
-  const art =
-    t.type === 'Asteroids'
-      ? [[18, 70, 5], [44, 96, 7], [24, 140, 4], [48, 160, 3], [16, 112, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a48b6a" opacity=".7"/>`).join('')
-      : t.type === 'Normal'
-        ? [[14, 60], [50, 80], [30, 150], [48, 168], [12, 120], [40, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".8"/>`).join('')
-        : t.type === 'Hyper pass'
-          ? [26, 18, 10].map((r) => `<ellipse cx="31" cy="110" rx="${r}" ry="${r * 1.8}" fill="none" stroke="#9ff" stroke-opacity=".35"/>`).join('')
-          : '';
-  return `<div class="tile" data-skey="${t.key}" title="${esc(`${t.type}, Length ${t.length}, ExtraPrice ${t.extra}, Price ${priceText(t)}`)}">
-    <svg viewBox="0 0 62 190"><polygon points="1,19 31,1 61,19 61,189 1,189" fill="${fill}" stroke="${t.type === 'Void' ? '#555' : '#000'}" stroke-width="1.5"/>${art}
-    <text x="31" y="38" font-size="9" fill="${ink}">${ex}</text>
-    <text x="31" y="114" font-size="22" fill="${ink}">${t.length}</text>
-    <text x="31" y="178" font-size="8" fill="${ink}" opacity=".8">=${priceText(t)}</text></svg>
+  const look = SPACE_LOOK[t.type];
+  const ink = t.type === 'void' ? '#888' : '#fff';
+  return `<div class="tile" data-skey="${t.key}" title="${esc(`${t.spec}: ${look.name}, ${lengthName(t.length)}, Price ${t.price}`)}">
+    <svg viewBox="0 0 62 190"><polygon points="1,19 31,1 61,19 61,189 1,189" fill="${look.fill}" stroke="${look.stroke}" stroke-width="${t.type === 'blackhole' ? 3 : 1.5}"/>${SKY[t.type] ?? ''}
+    <text x="31" y="38" font-size="9" fill="${ink}">${deposit(t)}</text>
+    <text x="31" y="118" font-size="22" fill="${ink}">${t.length || ''}</text>
+    <circle cx="31" cy="172" r="9" fill="#000" fill-opacity=".45" stroke="#e8c860"/><text x="31" y="176" font-size="8" fill="#e8c860">${t.price}</text></svg>
+    <code class="spec">${esc(t.spec)}</code>
     <span class="copies">${t.copies}×</span></div>`;
 }
 function renderSpace() {
-  const lengths = Math.max(...spaceTiles.map((t) => t.length));
+  // a Black hole, of no Length, last
+  const lengths = [...new Set(spaceTiles.map((t) => t.length))].sort((a, b) => (a || 99) - (b || 99));
+  const types = Object.keys(SPACE_LOOK) as SpaceType[];
   const rows: [string, Tile[], string][] = [
-    ...SPACE_TYPES.map((k): [string, Tile[], string] => [k, spaceTiles.filter((t) => t.type === k && !t.placed), 'Space bag']),
-    ['Void', spaceTiles.filter((t) => t.placed), 'placed around 11'],
+    ...types.map((k): [string, Tile[], string] => [SPACE_LOOK[k].name, spaceTiles.filter((t) => t.type === k && !t.placed), 'Space bag']),
+    ...types.map((k): [string, Tile[], string] => [SPACE_LOOK[k].name, spaceTiles.filter((t) => t.type === k && t.placed), 'placed at the start']),
   ];
-  let h = '<thead><tr><th></th>' + Array.from({ length: lengths }, (_, i) => `<th>Length ${i + 1}<small>${tiles(copies(spaceTiles.filter((t) => t.length === i + 1)))}</small></th>`).join('') + '</tr></thead><tbody>';
-  for (const [kind, list, where] of rows) {
+  let h = '<thead><tr><th></th>' + lengths.map((l) => `<th>${lengthName(l)}<small>${tiles(copies(spaceTiles.filter((t) => t.length === l && !t.placed)))} in the bag</small></th>`).join('') + '</tr></thead><tbody>';
+  for (const [name, list, where] of rows) {
     if (!list.length) continue;
-    h += `<tr><th>${esc(kind)}<small>${tiles(copies(list))}, ${where}</small><small>ExtraPrice ${esc(list[0].extra)}</small></th>`;
-    for (let l = 1; l <= lengths; l++) {
+    h += `<tr><th>${esc(name)}<small>${tiles(copies(list))}, ${where}</small></th>`;
+    for (const l of lengths) {
       const ts = list.filter((t) => t.length === l);
       h += ts.length ? `<td><div class="cell">${ts.map(tileHtml).join('')}</div></td>` : '<td class="empty"></td>';
     }
@@ -473,10 +476,9 @@ function showGalaxyDetail(c: GalaxyCard) {
 function showSpaceDetail(t: Tile) {
   const rules = D.space.rules[t.type] || [];
   dialog().innerHTML = `<button class="close" aria-label="close">×</button>
-    <h3>${esc(t.type)} · Length ${t.length} <span class="tag">${t.copies}×</span></h3>
-    <div class="sub">ExtraPrice ${esc(t.extra)} · Price ${priceText(t)} · ${t.placed ? 'placed at the start, Duel 6.1' : 'in the Space bag, Duel 6.2'}</div>
-    ${rules.length ? '<ol>' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol>' : '<p class="sub">A Normal Space: no rules of its own.</p>'}
-    ${extras(t).length > 1 ? '<p class="sub">The Duel table names no Lengths for the two ExtraPrices, see Backlog I:98.</p>' : ''}`;
+    <h3>${esc(SPACE_LOOK[t.type].name)} · ${lengthName(t.length)} <span class="tag">${t.copies}×</span></h3>
+    <div class="sub"><code>${esc(t.spec)}</code> · Price ${t.price} · ${t.placed ? 'placed face up at the start, Duel 6.1' : 'in the Space bag, SpaceBag'}</div>
+    ${rules.length ? '<ol>' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol>' : '<p class="sub">A plain Space: no rules of its own.</p>'}`;
   dialog().showModal();
 }
 

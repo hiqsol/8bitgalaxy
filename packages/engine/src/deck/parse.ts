@@ -116,6 +116,34 @@ export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
   });
 }
 
+/** [[Plus]] letters of a non-Class Plus, the inverse of PLUS_KINDS and PLUS_WORDS: `+1d`, `+1power` */
+const PLUS_LETTERS: Partial<Record<PlusKind, string>> = { defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', anypower: 'power' };
+
+/** One printed item, the inverse of parseAbility: `2m`, `+1m`, `+1d`, a Technology by its name */
+export function printAbility(a: Ability, klass: Klass): string {
+  const k = klass.toLowerCase();
+  if (a.kind === 'power') return `${a.base}${k}`;
+  if (a.kind === 'tech') return a.tech;
+  const letter = a.what === 'power' ? k : PLUS_LETTERS[a.what];
+  if (!letter) throw new Error(`no print for a Plus of ${a.what}`);
+  return `+${a.n}${letter}`;
+}
+
+/** What an End gives as printed, the inverse of parseGives: the Primary combined by `+`, then the Secondary */
+function printGives(e: EndDef): string {
+  const k = e.klass;
+  const primary = e.primary.map((a, i) => (i ? `+${printAbility(a, k).replace(/^\+/, '')}` : printAbility(a, k))).join('');
+  return [primary || '-', ...e.secondary.map((a) => printAbility(a, k))].join(' ');
+}
+
+/** A card's line of the Deck listing in [[Notation]], the inverse of parseDeck: `2× S2+1m/1+2s: 1m Retreat / 1s +1s << *2m` */
+export function deckLine(def: CardDef): string {
+  const letter = def.id.startsWith('World') ? 'W' : Object.keys(TYPES).find((l) => l !== 'W' && TYPES[l] === def.type)!;
+  const head = (e: EndDef) => `${e.level}${e.extraCost < 0 ? '-' : '+'}${Math.abs(e.extraCost)}${e.klass.toLowerCase()}`;
+  const prereqs = def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ');
+  return `${def.copies ? `${def.copies}× ` : ''}${letter}${head(def.strong)}/${head(def.weak)}: ${printGives(def.strong)} / ${printGives(def.weak)}${prereqs ? ` << ${prereqs}` : ''}`;
+}
+
 function parsePrerequisites(text: string): Prerequisite[] {
   return text
     .split(/\s+/)
