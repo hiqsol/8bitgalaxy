@@ -57,7 +57,8 @@ const MOVES = `## Moves: one per line, an Action with its Participants line afte
   Manage: C2c@S21s1 => C1c, C4m@S21s2 -> S21s4, H4s@Lab2 -> Lab1
   Participants: S1m@Hand:1m + S21[S2m@u1 + C2c@s1:Academy+2c]   what a card gives after \`:\`, its power 1m, Range 2r, Capacity 2l,
       a technology; \`Extract: +1g@S21 from W4c@S12w\` takes Goods; a Hand card gives one, without \`:\` it gives nothing; \`+2e\` adds a Boost; the total \`= 3m\` and the Depletes may follow, they are not read
-  adds: H2c@Hand:1d | adds: S2m@S12u1 | passes | retreats | saves: S2m,H2m
+  adds: H2c@Hand:1d | adds: S2m@S12u1 | passes | retreats
+  the winner: damages: S2m,H2m (own cards of Combat power at least its loss) | destroys: B.S2s (the loser's, in a Rout or for room) | damages: none
   Disrupt: S4m@Hand | Draw: W6c@S12w (its +1Draw) | Discard: S2m@Hand | Reveal: S2m@S21u1
   a World \`W2p@S21w\` is a Colony of the Galaxy: in a Star you control it takes part, Depletes, defends, is Damaged and upgraded
       like your Structure; in the World slot it is never Destroyed; a Star is Wild only with no Structure, the World slot empty
@@ -143,8 +144,14 @@ export function render(v: View): string {
 
   if (v.pending) {
     const p = v.pending;
-    out.push('', `## Pending: ${mark(p.by)} disrupts, ${mark(p.player)} discards a card from Hand, nothing else goes on until then`);
-    if (p.player === me) out.push('  Move: Discard: <a card>@Hand');
+    if (p.kind === 'tile') {
+      // an Explore of a Hidden Space waits for the Tile laid of the 2 drawn, see [[SpaceBag]] 3
+      out.push('', `## Pending: ${mark(p.player)} explores and picks the Tile to lay, nothing else goes on until then`);
+      if (p.player === me) out.push(`  Drawn: ${p.offer.map((x) => `${spaceSpec(x)} Price ${x.cost}`).join(', ')}`, '  Move: Explore: <the Space> => <a Tile drawn> | => none (the Explore fails)');
+    } else {
+      out.push('', `## Pending: ${mark(p.by)} disrupts, ${mark(p.player)} discards a card from Hand, nothing else goes on until then`);
+      if (p.player === me) out.push('  Move: Discard: <a card>@Hand');
+    }
   }
 
   if (v.combat) {
@@ -156,7 +163,9 @@ export function render(v: View): string {
     }
     // a conquest: the Ancients defend the drawn World, they add nothing and always pass, see [[Ancient]]
     if (c.conquest) out.push(`  G Ancients ${c.conquest.ancients.map((l) => `A${l}`).join(',')} defend ${cardName(c.conquest.world)}: a win puts it into S${c.target}`);
-    if (c.result) out.push(`  Total: ${c.result.attack}m against ${c.result.defense}d, ${mark(c.result.winner)} wins, Advantage ${c.result.advantage}`);
+    if (c.result) out.push(`  Total: ${c.result.attack}m against ${c.result.defense}d, ${mark(c.result.winner)} wins, Advantage ${c.result.advantage}${c.result.rout ? ', Rout' : ''}`);
+    if (c.phase === 'damage') out.push(`  ${mark(c.toAct)} damages own cards of Combat power ${c.result!.loss} at least`);
+    if (c.phase === 'destroy') out.push(`  ${mark(c.toAct)} destroys ${c.result!.rout ? "any of the loser's cards, none too" : "the loser's cards Damaged in the target that make room for its cards"}`);
   }
 
   out.push('', '## Log, the last 20 records');

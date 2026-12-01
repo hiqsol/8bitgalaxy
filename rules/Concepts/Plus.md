@@ -10,9 +10,10 @@ scope: core
 	2. [[Goods]]
 	3. [[Energy]]
 	4. [[Defense]]
-	5. [[Range]] - to the [[Group]] in [[Move]]
+	5. [[Range]] - to the [[Group]], in any [[Action]], see
+	   [[PerformAction#4]]
 	6. [[Capacity]] - to the [[Cargo]] total in [[Move]]
-	7. [[DeckBuilding|Draw]], an [[ImmediateAction]]
+	7. [[DeckBuilding|Draw]], an [[Immediate]]
 	8. [[Slot]]s - free [[Slot]]s in a [[Star]]
 	9. [[Hand]] size
 	10. [[Restore]] - more [[Structure]]s that become [[Ready]] at the

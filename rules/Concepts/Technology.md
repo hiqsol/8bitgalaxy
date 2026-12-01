@@ -4,8 +4,8 @@ scope: core
 ---
 
 1. **Technology** is a kind of [[Ability]]: a named rule
-2. **Technologies** come in three kinds: [[TechnologyAction]],
-   [[TechnologyModifier]] and [[Hub]]
+2. **Technologies** come in four kinds: [[TechnologyAction]],
+   [[TechnologyModifier]], [[Immediate]] and [[Hub]]
 3. The list below is the only catalog of **Technologies**, an item per
    **Technology**:
    `Name: LevelClasses - Kind - Types - Factions - Scope`, then a
@@ -13,15 +13,15 @@ scope: core
 	1. **LevelClasses**: the [[Level]] of each [[Deck]] [[Card]] that
 	   carries the **Technology**, as in the [[Card]] name, with the
 	   [[Class]]es of the carrying [[End]]s, e.g. `2cp 4cp`
-	2. **Kind**: [[Action]], Modifier, or a [[Hub]] with its
-	   [[Origin]] or [[Research]]
+	2. **Kind**: [[Action]], Modifier, [[Immediate]], or a [[Hub]]
+	   with its [[Origin]] or [[Research]]
 	3. **Types**: the [[Type]]s of the carrying [[Card]]s
 	4. **Factions**: Player for every [[Symmetric]] player [[Faction]]
 	   or [[Galaxy]]; a **Technology** of an [[Asymmetric]]
 	   [[Faction]] only names it
 	5. **Description** starts with a **label** when one expresses the
-	   **Technology**: the term it adds or removes, e.g. `+Control`;
-	   then "Immediate" for an [[ImmediateAction]], then a colon
+	   **Technology**: the term it adds or removes, e.g. `+Control`,
+	   then a colon
 	6. Values without a carrying [[Card]] yet are intended, e.g. all
 	   values of a planned **Technology**
 	7. **Technology** pages name their kind and **Class** in the first
@@ -32,16 +32,16 @@ scope: core
 1. [[Explore]]: 2ms - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
    Player - duel -[[Hidden]]: reveals a [[Hidden]] [[Space]] or a
    [[Hidden]] [[Card]], the [[Cost]] shows only after the start
-2. [[Retreat]]: 2m - [[Action]] - [[Ship]] - Player - duel Immediate:
+2. [[Retreat]]: 2m - [[Immediate]] - [[Ship]] - Player - duel
    escapes a [[Combat]], loses it as by a Rout, the winner takes no
    damage, own [[Participants]] only [[Deplete]], a [[Defender]]'s
    [[Unit]]s leave to [[Discard]]
-3. [[Stealth]]: 2m 4m - [[Action]] - [[Hero]] - Player - duel
-   +[[Hidden]], Immediate: makes another own [[Card]] on the [[Field]]
+3. [[Stealth]]: 2m 4m - [[Immediate]] - [[Hero]] - Player - duel
+   +[[Hidden]]: makes another own [[Card]] on the [[Field]]
    [[Hidden]]
-4. [[Disrupt]]: 4m 6m - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
-   Player, [[Galaxy]] - duel -[[Card]], Immediate: a rival discards a
-   [[Card]] of its choice from [[Hand]]
+4. [[Disrupt]]: 4m 6m - [[Immediate]] - [[Ship]], [[Hero]],
+   [[Colony]] - Player, [[Galaxy]] - duel -[[Card]]: a rival discards
+   a [[Card]] of its choice from [[Hand]]
 5. [[Academy]]: 2c 4c - [[Social Hub]] - [[Colony]],
    [[Base]] - Player - duel Building facility for [[Social]] [[Card]]s
 6. [[Recover]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
@@ -67,8 +67,8 @@ scope: core
 15. [[Hijack]]: 2m 4m - Modifier - [[Hero]], [[Base]] -
     Player - duel [[Manage]] [[Rotate]]s or shifts rival [[Card]]s
     by [[Class]] handling, for their [[Level]]
-16. [[Scuttle]]: 4m - [[Action]] - [[Base]] - Player - advanced
-    Immediate: [[Destroy]]s a [[Structure]] of own [[Faction]], a
+16. [[Scuttle]]: 4m - [[Immediate]] - [[Base]] - Player - advanced
+    [[Destroy]]s a [[Structure]] of own [[Faction]], a
     captured one too
 17. [[Smuggle]]: 4m - [[Action]] - [[Ship]] - Player - advanced
     A [[Trade]] without the other party
@@ -96,19 +96,19 @@ scope: core
 25. [[Tactics]]: 6m - Modifier - [[Ship]] - Player - advanced
     +[[Military]]: 1 more [[Power]] when a [[Hero]] and a [[Ship]]
     attack together
-26. [[Counterintelligence]]: 8m - [[Action]] - [[Hero]] - Player -
-    advanced Immediate: cancels a rival
-    [[ImmediateAction|Immediate action]], also at the rival's [[Turn]]
+26. [[Counterintelligence]]: 8m - [[Immediate]] - [[Hero]] - Player -
+    advanced cancels a rival
+    [[Immediate]], also at the rival's [[Turn]]
 27. [[Decapitation]]: 8m - [[Action]] - [[Ship]] - Player - advanced
     An [[Attack]] on one rival [[Hero]], the other [[Card]]s of its
     [[Star]] can't defend it
-28. [[Recall]]: 1c - [[Action]] - [[Tool]] - Player - advanced
-    Immediate: a [[Card]] from the [[Discard]] goes on top of the
+28. [[Recall]]: 1c - [[Immediate]] - [[Tool]] - Player - advanced
+    a [[Card]] from the [[Discard]] goes on top of the
     [[Reserve]]
 29. [[Trade]]: 2c - [[Action]] - [[Ship]], [[Base]] - Player -
     advanced Two [[Faction]]s turn [[Power]] into [[Goods]] together
-30. [[Debt]]: 4c - [[Action]] - [[Ship]] - Player - advanced
-    Immediate: [[Energy]] equal to the [[Card]]'s [[Level]], then the
+30. [[Debt]]: 4c - [[Immediate]] - [[Ship]] - Player - advanced
+    [[Energy]] equal to the [[Card]]'s [[Level]], then the
     [[Card]] is Destroyed
 31. [[Export]]: 4c - [[Action]] - [[Colony]] - Player - advanced
     [[Goods]] carried to a rival [[Colony]] turn into [[Energy]]
@@ -172,8 +172,8 @@ scope: core
 53. [[StellarForge]]: 8p - Modifier - [[Hyperstructure]] - Player -
     advanced The [[Social]] half of a [[Hyperstructure]] is built at
     an [[Industrial]] [[Hub]], paid in [[Production]]
-54. [[Forecast]]: 1s - [[Action]] - [[Tool]] - Player - advanced
-    Immediate: looks at the top 3 [[Card]]s of the [[Reserve]], puts
+54. [[Forecast]]: 1s - [[Immediate]] - [[Tool]] - Player - advanced
+    looks at the top 3 [[Card]]s of the [[Reserve]], puts
     them back in any order
 55. [[Recycle]]: 2s 4p - [[Action]] - [[Hero]], [[Base]] - Player -
     duel Converts a [[Card]] to [[Goods]] for its [[Level]] in
@@ -208,8 +208,8 @@ scope: core
 67. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
     +[[Class]]: its [[Card]] provides its [[Level]] in one more
     [[Class]] too, for [[Prerequisites]] only
-68. [[Legacy]]: 4c - [[Action]] - [[Colony]] - Player - objectives
-    +[[History]], Immediate: a [[Card]] from the [[Discard]] goes to
+68. [[Legacy]]: 4c - [[Immediate]] - [[Colony]] - Player - objectives
+    +[[History]]: a [[Card]] from the [[Discard]] goes to
     [[History]]
 69. [[NovaBomb]]: 8m - [[Action]] - [[Ship]] - [[Galaxy]] - events
     [[Destroy]]s every [[Card]] in a [[Star]] for their total

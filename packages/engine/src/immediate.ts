@@ -1,4 +1,4 @@
-// [[ImmediateAction]]: show a card, get the effect at once; [[Disrupt]] makes the rival discard from Hand,
+// [[Immediate]]: show a card, get the effect at once; [[Disrupt]] makes the rival discard from Hand,
 // the [[DeckBuilding|Draw]] [[Plus]] draws from Reserve to Hand.
 import { deplete } from './actions';
 import { card, isActiveFor, locate, moveCard, opponentOf } from './board';
@@ -66,7 +66,7 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   const e = endOf(c, hand ? move.end! : c.end);
   const draws = plusOf([...e.primary, ...e.secondary], 'draw');
   if (state.turn.player === player) state.turn.played++;
-  // the shown card Depletes at once, see [[ImmediateAction]] 4
+  // the shown card Depletes at once, see [[Immediate]] 3
   if (hand) moveCard(state, move.card, { zone: 'discard', player });
   else deplete(state, move.card);
   c.face = 'front';

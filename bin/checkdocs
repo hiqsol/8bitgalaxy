@@ -26,16 +26,17 @@ FILES = sorted(f for p in PATHS for f in (ROOT / p).glob('**/*.md'))
 # folder: allowed scopes, rules/ takes every scope the others don't, '' is the repo root
 FOLDER_SCOPES = {'meta': {'meta', 'playtest'}, 'games': {'playtest'}, 'ideas': {'idea'}, 'lore': {'lore'},
                  '': {'meta', 'playtest'}}
-FOLDER_TECH_TAGS = {'TechnologyActions': 'tech/action', 'TechnologyModifiers': 'tech/modifier', 'Hubs': 'tech/hub'}
+FOLDER_TECH_TAGS = {'TechnologyActions': 'tech/action', 'TechnologyModifiers': 'tech/modifier', 'Immediates': 'tech/immediate',
+                    'Hubs': 'tech/hub'}
 # tags derived from the technology catalog, the topic ones are set by hand
 DERIVED_TAG = re.compile(r'(?:tech|class|on)/|planned$|galaxy$')
 FRONTMATTER = re.compile(r'---\n(.*?)\n---\n', re.S)
 # an open Backlog item: from "- [ ] **I:1" to the next line that is not indented
 OPEN_ITEM = re.compile(r'^- \[ \] \*\*[IPS]:\d.*(?:\n[ \t]+.*)*', re.M)
 CLASSES = {'M': 'Military', 'C': 'Culture', 'P': 'Production', 'S': 'Science'}
-TECH_DIRS = ('TechnologyActions', 'TechnologyModifiers', 'Hubs')
-TECH_BASES = {'TechnologyAction', 'TechnologyModifier', 'Hub'}
-KIND_TECH = {'Action': 'TechnologyAction', 'Modifier': 'TechnologyModifier',
+TECH_DIRS = ('TechnologyActions', 'TechnologyModifiers', 'Immediates', 'Hubs')
+TECH_BASES = {'TechnologyAction', 'TechnologyModifier', 'Immediate', 'Hub'}
+KIND_TECH = {'Action': 'TechnologyAction', 'Modifier': 'TechnologyModifier', 'Immediate': 'Immediate',
              'Social Hub': 'Hub', 'Industrial Hub': 'Hub', 'Research Hub': 'Hub'}
 FACTIONS = {'Player', 'Galaxy'}
 # catalog item: Name: LevelClasses - Kind - Types - Factions - Scope, then a description
@@ -47,6 +48,7 @@ KINDS = {
     'BasicActions': {'BasicAction'},
     'TechnologyActions': {'TechnologyAction'},
     'TechnologyModifiers': {'TechnologyModifier'},
+    'Immediates': {'Immediate'},
     'Hubs': {'Hub'},
     'Cards': {'Type'},
     'Properties': {'Property', 'Trait'},
@@ -55,7 +57,7 @@ KINDS = {
     'Types': {'Class', 'Origin', 'Role'},
     'Home': {'Home'},
 }
-KIND_PAGES = {'BasicAction', 'TechnologyAction', 'TechnologyModifier', 'Hub', 'Card', 'Deck', 'Property', 'Power', 'State', 'Home'}
+KIND_PAGES = {'BasicAction', 'TechnologyAction', 'TechnologyModifier', 'Immediate', 'Hub', 'Card', 'Deck', 'Property', 'Power', 'State', 'Home'}
 CLASS_TECH = re.compile(r'\[\[(%s)\]\] (?:technolog|\[\[Technology\]\])|(?:technology|\[\[Technology\]\]) \[?\[?Level'
                         % '|'.join(CLASSES.values()))
 # [[Page|text]], [[Page#3]], escaped [[Page\|text]] in tables: the markdown wikilinks extension takes only [[Page]]

@@ -1,7 +1,7 @@
 // The only entry point that changes a game: apply(state, player, move).
-import { performAction } from './actions';
+import { performAction, pickTile } from './actions';
 import { dropExcessGoods } from './boost';
-import { combatAdd, combatPass, combatRetreat, combatSave } from './combat';
+import { combatAdd, combatDamage, combatDestroy, combatPass, combatRetreat } from './combat';
 import { check, RuleError } from './errors';
 import { discard, immediate } from './immediate';
 import { manual } from './manual';
@@ -28,12 +28,16 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
       return combatPass(state, player);
     case 'combatRetreat':
       return combatRetreat(state, player);
-    case 'combatSave':
-      return combatSave(state, player, move.cards);
+    case 'combatDamage':
+      return combatDamage(state, player, move.cards);
+    case 'combatDestroy':
+      return combatDestroy(state, player, move.cards);
     case 'immediate':
       return immediate(state, player, move);
     case 'discard':
       return discard(state, player, move.card);
+    case 'pickTile':
+      return pickTile(state, player, move.lay);
     case 'reveal':
       return reveal(state, player, move.card);
     case 'endTurn':
@@ -57,7 +61,8 @@ export function apply(state: State, player: PlayerId, move: Move): Result {
     const pending = state.pending;
     if (pending && move.type !== 'concede') {
       const who = state.players.find((p) => p.id === pending.player)!.name;
-      check(move.type === 'discard' && player === pending.player, `waiting for ${who} to discard a card`);
+      const answer = pending.kind === 'tile' ? 'pickTile' : 'discard';
+      check(move.type === answer && player === pending.player, `waiting for ${who} to ${pending.kind === 'tile' ? 'pick a Tile' : 'discard a card'}`);
     }
     // a saved game of an older version has no redo stack
     const redo = state.redo ?? [];

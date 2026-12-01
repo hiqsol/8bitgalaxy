@@ -142,14 +142,14 @@ Full                 |short | normal  | alternative
    play of [[Turn]] 5, [[Turn]]s count through the whole game
 	1. Every line has a play number, never a bare [[Turn]] `5`
 	2. The plays count from 1 in the order they happen: [[Takeoff]]s,
-	   [[Action]]s, [[ImmediateAction]]s, table moves, then the phases
+	   [[Action]]s, [[Immediate]]s, table moves, then the phases
 	   `Check`, `Discard`, `Draw`, `Restore`, each when it changes
 	   something
 	3. `.0` is the start of a [[Turn]]: `1.0 A starts`,
 	   `5.0 B has no Star`
 	4. A [[Combat round]] adds its number to the [[Attack]]'s:
 	   `7.2.1`, see [[Combat]]
-	5. An [[ImmediateAction]] in a [[Combat]] takes the number of the
+	5. An [[Immediate]] in a [[Combat]] takes the number of the
 	   line it answers: `7.2.1 B Disrupt: ...`, the rival's discard
 	   takes the number of the [[Disrupt]]:
 	   `7.2.1 A Discard: S2m@Hand -> Discard`
@@ -179,6 +179,13 @@ Full                 |short | normal  | alternative
 	1. A [[Card]] doesn't write its `+1e`: it is a [[Deposit]], it
 	   gives nothing to an [[Action]] it joins, see [[Plus#4]]
 	2. A [[Combat]] [[Boost]] is written the same way: `+e1m`, `+e1d`
+	3. [[Energy]] over the [[Hand]] size ends the outcome as lost, see
+	   [[Energy#7]]: `+2e from W6s@S12w, 1e lost`
+	4. A [[Pulsar]] beside the [[Source]] adds to a [[Science]]
+	   [[Action]] as an amount at its [[Tile]]:
+	   `S1s@[[Hand]]:1s + 1s@S21o3 = 2s`; a moving [[Card]] it
+	   [[Deplete]]s is left out of the [[Move]]'s first line, the
+	   [[Deplete]] line takes it, see [[Pulsar]] 2
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
    its own: `C2c@S21w:Academy+2c`, `B2m@s1:Hijack+1m`; what a play
    requires and its total are lists apart by spaces; amounts join
@@ -190,7 +197,7 @@ Full                 |short | normal  | alternative
    brackets with its own total, on its own line after `+`, a [[Hand]]
    [[Card]] in the [[Group]] it gives [[Range]] to:
    `+ S00[S1p@Hand:1r + C2m@s4:2m] = 1r2m`
-10. An [[ImmediateAction]] shows where its [[Card]] goes:
+10. An [[Immediate]] shows where its [[Card]] goes:
     `Disrupt: S4m@Hand -> Discard`, a [[World]] turns:
     `Disrupt: W6m@S12w => W5m`; the [[DeckBuilding|Draw]] [[Plus]]
     names the drawn [[Card]]s on its next line, as the `Draw` phase
@@ -301,6 +308,14 @@ another [[Star]], the [[World]] goes to the [[World]] discard, see
     S1s@Hand:1s + B2p@S00s5:Shipyard+1p = 1p1s; S1s->Discard, B2p=>B1p
 ```
 
+Several [[Card]]s in one [[Research]], in order, each at its pile as
+the moves before left it: a pile move brings a [[Card]] to the top
+for the [[Factory]]:
+```text
+9.2 A Research at Shipyard: S2m@Lab1 -> Lab2, B2m@Lab1 -> Fac2 << 4s
+    Hand[S1s:1s + S2s:1s] + H2s@S21u1:2s = 4s; S1s,S2s,H2s->Discard
+```
+
 [[Create]] an [[Actor]], it goes to the [[Discard]]:
 ```text
 10.1 A Create at Shipyard: S4m@Fac1 -> Discard << 5p
@@ -362,12 +377,18 @@ the [[Source]]:
 3. A [[Card]] from [[Hand]] joins face up; only a [[Hidden]] [[Card]]
    on the [[Field]] joins [[Hidden]], see [[Stealth]]:
    `adds: Hidden Unit@S01u3`
-4. The result takes the next number, the player is the [[Attacker]]:
+4. The winner's choices take a line each, numbered as the result,
+   before it, `none` for no [[Card]]: `damages: S1m,H2m`, its own
+   [[Card]]s of **Combat power** at least its loss, see
+   [[Combat#9.2]]; `destroys: B.S2m`, the loser's [[Card]]s in a
+   **Rout** or to make room, see [[Combat]] 10, 12
+5. The result takes the next number, the player is the [[Attacker]]:
    `Reveal` the [[Hidden]] [[Card]]s, the `Total` of both sides, the
-   winner and the **Advantage**
-5. Then `Outcome`, as for any play: saved [[Card]]s, [[Damaged]]
-   [[Card]]s, moves into the [[Destination]], [[Deplete]]
-6. [[Ancient]]s come face up before the first round, the
+   winner, the **Advantage** and a `Rout`
+6. Then `Outcome`, as for any play: [[Damaged]] [[Card]]s, a
+   [[Supporter]] from [[Hand]] `Damaged -> S01u3` into the target,
+   Destroyed ones, moves into the [[Destination]], [[Deplete]]
+7. [[Ancient]]s come face up before the first round, the
    [[Destination]] names them by their [[Defense]]: `-> S01[A1,A3]`,
    they go `A1,A3->AncientDiscard`
 	1. The drawn [[World]] follows the [[Participants]] line, the
@@ -379,29 +400,33 @@ the [[Source]]:
 	   `W2c->WorldDiscard`
 	4. The [[Ancient]]s pass, so a line of the [[Attacker]] is a
 	   whole [[Combat round]]
-7. Example, A's lines, B's [[Card]]s take the mark `B.`:
+8. Example, A's lines, B's [[Card]]s take the mark `B.`: B's
+   [[Hand]] [[Card]] defends with its [[Level]] 2, the [[Production]]
+   [[Ship]] with 1, see [[Defense]]; A wins 4 to 3, loses 3 − 1 and
+   Damages its `H2m`, B's [[Card]] from [[Hand]] goes [[Damaged]]
+   into the target
 
 ```text
 7.2 A Attack: S00[S1m@u1 + H2m@u2] -> B.S1p@S01u2 << 2r
     S2m@Hand:1m + S00[S1m@u1:1r1m + H2m@u2:2r2m] = 3r4m
 7.2.1 B adds: S2m@Hand:2d
-7.2.1 A adds: H1m@Hand:2m
+7.2.1 A passes
 7.2.2 B passes
 7.2.2 A passes
-7.2.3 A Total: 6m against 3d, A wins, Advantage 3
-      Outcome: S1m,H2m saved, B.S1p Damaged, B.S2m Destroyed
-      S1m -> S01u1, H2m -> S01u3; S2m,H1m->Discard, S2m->B.Fac1
+7.2.3 A damages: H2m
+7.2.3 A Total: 4m against 3d, A wins, Advantage 1
+      Outcome: B.S1p,H2m Damaged, B.S2m Damaged -> S01u3
+      S1m -> S01u1; S2m->Discard
 ```
 
-8. Example against [[Ancient]]s:
+9. Example against [[Ancient]]s, a **Rout**:
 
 ```text
 9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A1,A1,A1] << 2r
     Hand[S2m:1m+e1m + S1m:1m+e1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r6m
     World: W6s->WorldDiscard, W2c
 9.3.1 A passes
-9.3.2 A Total: 6m against 3d, A wins, Advantage 3
-      Outcome: H1m,S1s saved
+9.3.2 A Total: 6m against 3d, A wins, Advantage 3, Rout
       H1m -> S01u1, S1s -> S01u2; W2c -> S01w, A1,A1,A1->AncientDiscard, S2m,S1m->Discard
 ```
 
@@ -469,9 +494,10 @@ Player B: Bob, Alien, home S21
 	   engine writes them: it shows the [[Card]]s the rivals know
 	   first
 	4. A [[Combat]] move is a line of its round: `adds: S2m@Hand:2d`,
-	   `passes`, `retreats`; the winner names the [[Card]]s it saves:
-	   `saves: S1m,H2m`, the engine moves the others into the free
-	   [[Slot]]s of the [[Destination]] and writes the `Total`
+	   `passes`, `retreats`; the winner's choices `damages: S2m`,
+	   `destroys: none`; the engine moves the attacking [[Unit]]s into
+	   the free [[Slot]]s of the [[Destination]] and writes the
+	   `Total`
 	5. Where a play leaves a [[Star]] open, the source of an
 	   [[Explore]] or the [[Hub]] of a [[Research]], the first
 	   [[Star]] that works is taken
@@ -479,7 +505,10 @@ Player B: Bob, Alien, home S21
 	   is [[Cargo]]
 	7. `Explore: B.Hidden Unit@S12u1 => ?` reveals the [[Card]],
 	   without `=> ?` the explorer only looks at it
-	8. [[Move]]s that are no play: `End`, `Restore: B1p@S21s5` ends
+	8. `Explore: S12o3 => Space2r` lays that [[Tile]] of the 2 drawn,
+	   see [[SpaceBag]] 3, `=> none` lays none and fails; without the
+	   [[Tile]] the game waits for the explorer to pick one
+	9. [[Move]]s that are no play: `End`, `Restore: B1p@S21s5` ends
 	   the [[Turn]] restoring that [[Structure]], `Undo`, `Redo`,
 	   `Concede`
 4. Every line in `games/` and every example here must read; the old

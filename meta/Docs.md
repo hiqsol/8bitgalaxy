@@ -48,7 +48,8 @@ bin/checkdocs keeps them so; then the topic tags, set by hand.
 1. [[Technology]] kind, by folder:
 	1. `tech/action` - a [[TechnologyAction]]
 	2. `tech/modifier` - a [[TechnologyModifier]]
-	3. `tech/hub` - a [[Hub]]
+	3. `tech/immediate` - an [[Immediate]]
+	4. `tech/hub` - a [[Hub]]
 2. [[Class]] of a [[Technology]], as its first rule names it:
 	1. `class/military`
 	2. `class/culture`

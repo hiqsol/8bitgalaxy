@@ -16,7 +16,7 @@ const UNITS: Record<string, string> = {
   l: 'Load (Capacity)', e: 'Energy', g: 'Goods', Draw: 'Draw',
 };
 const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'W'];
-const KINDS = ['Action', 'Modifier', 'Hub', 'None'];
+const KINDS = ['Action', 'Modifier', 'Immediate', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map((t) => t.scope))];
 const ALL_LEVELS = Object.keys(EXPECTED_ENDS).map(Number);
 type DeckName = 'Human' | 'Alien' | 'World' | 'Galaxy' | 'Space' | 'Anatomy';

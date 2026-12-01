@@ -272,9 +272,20 @@ export function attackOf(state: State, e: CombatEntry): number {
   return (endOf(c, e.end ?? c.end).klass === 'M' ? powerOf(abilities) : 0) + plusOf(abilities, 'anypower');
 }
 
-/** [[Defense]] = AttackPower, at least 1, plus `+N Defense`, see Guidance G6 */
+/**
+ * [[Defense]] 3: the current Level of a Military card, 1 of another card in a Star, 0 from Hand; its Plus
+ * Defense adds, a Supporter's too: its whole Defense is its one Ability, see [[Defense]] 5
+ */
 export function defenseOf(state: State, e: CombatEntry): number {
-  return Math.max(1, attackOf(state, e)) + plusOf(abilitiesFor(state, e), 'defense');
+  const c = card(state, e.card);
+  const end = endOf(c, e.end ?? c.end);
+  const base = end.klass === 'M' ? end.level : locate(state, e.card).zone === 'hand' ? 0 : 1;
+  return base + plusOf(abilitiesInUse(state, e.card, e.end ?? c.end, 'direct'), 'defense');
+}
+
+/** The Combat power of an entry: what it adds to its side, its Boost too, see [[Combat]] 8 */
+export function powerOfEntry(state: State, combat: Combat, e: CombatEntry): number {
+  return (e.side === combat.attacker ? attackOf(state, e) : defenseOf(state, e)) + e.boost;
 }
 
 export function combatTotals(state: State, combat: Combat): { attack: number; defense: number } {
@@ -309,74 +320,219 @@ function resolveCombat(state: State): void {
   const { attack, defense } = combatTotals(state, combat);
   // a tie goes to the defender
   const winner = attack > defense ? combat.attacker : combat.defender;
-  const advantage = Math.abs(attack - defense);
-  combat.result = { winner, attack, defense, advantage };
-  const savable = combat.entries.filter((e) => e.side === winner && e.mode === 'direct' && level(state, e.card) <= advantage);
-  if (savable.length) {
-    combat.phase = 'save';
-    combat.toAct = winner;
-  } else {
-    finishCombat(state, []);
-  }
+  const [won, lost] = winner === combat.attacker ? [attack, defense] : [defense, attack];
+  const advantage = won - lost;
+  // a Rout at twice the loser's Combat power, the winner loses nothing then, see [[Combat]] 9.2, 10
+  const rout = won >= 2 * lost;
+  const loss = rout ? 0 : lost - advantage;
+  combat.result = { winner, attack, defense, advantage, rout, loss };
+  delete combat.damage;
+  nextChoice(state);
 }
 
-const level = (state: State, uid: string) => endOf(card(state, uid)).level;
+/** Cards of the side still in the Combat: on the Field or in Hand */
+const inPlay = (state: State, combat: Combat, side: PlayerId) =>
+  combat.entries.filter((e) => e.side === side && state.cards[e.card] && (onField(locate(state, e.card)) || locate(state, e.card).zone === 'hand'));
 
-/** Winner saves direct participants with total Level not more than the advantage */
-export function combatSave(state: State, player: PlayerId, cards: string[]): void {
-  const combat = requireToAct(state, player, 'save');
-  const own = new Set(combat.entries.filter((e) => e.side === player && e.mode === 'direct').map((e) => e.card));
-  check(cards.every((uid) => own.has(uid)), 'save only your own direct participants');
-  check(new Set(cards).size === cards.length, 'save a card once');
-  const total = cards.reduce((n, uid) => n + level(state, uid), 0);
-  check(total <= combat.result!.advantage, `saved Levels ${total} are over the advantage ${combat.result!.advantage}`);
+/** The winner's own cards whose Combat power counts toward its loss */
+const lossCards = (state: State, combat: Combat) => inPlay(state, combat, combat.result!.winner).filter((e) => powerOfEntry(state, combat, e) > 0);
+
+/** The loser's cards the winner may Destroy: any in a Rout, else those Damaged in the target in this Combat, see [[Combat]] 10, 12 */
+function destroyable(state: State, combat: Combat): string[] {
+  const loser = loserOf(combat);
+  // a Hyperstructure or a Colony in the World slot is never Destroyed, see [[Destroy]] 2
+  const cards = inPlay(state, combat, loser)
+    .map((e) => e.card)
+    .filter((uid) => locate(state, uid).zone !== 'world' && typeOf(card(state, uid)) !== 'Hyperstructure');
+  if (combat.result!.rout) return cards;
+  return cards.filter((uid) => {
+    const loc = locate(state, uid);
+    return loc.zone === 'hand' || (loc.zone === 'slot' && loc.star === combat.target);
+  });
+}
+
+const loserOf = (combat: Combat) => (combat.result!.winner === combat.attacker ? combat.defender : combat.attacker);
+
+/** The Slots of the target the winner's cards need: the attacking Units that move in, the Supporters from Hand Damaged there */
+function roomNeeded(state: State, combat: Combat): number {
+  const target = state.stars[combat.target];
+  const free = target.units.filter((u) => u === null).length;
+  const winner = combat.result!.winner;
+  const damaged = new Set(combat.damage ?? []);
+  let need = 0;
+  for (const e of inPlay(state, combat, winner)) {
+    const loc = locate(state, e.card);
+    if (loc.zone === 'hand') need += damaged.has(e.card) ? 1 : 0;
+    else if (winner === combat.attacker && e.mode === 'direct' && !damaged.has(e.card) && isActor(card(state, e.card)) && loc.zone === 'slot' && loc.star !== combat.target) need++;
+  }
+  return Math.max(0, need - free);
+}
+
+/** The winner's next choice: own cards to Damage, then the loser's cards to Destroy; none left finishes */
+function nextChoice(state: State): void {
+  const combat = state.combat!;
+  const r = combat.result!;
+  if (combat.damage === undefined) {
+    combat.damage = [];
+    const cards = r.loss > 0 ? lossCards(state, combat) : [];
+    const total = cards.reduce((n, e) => n + powerOfEntry(state, combat, e), 0);
+    const least = Math.min(...cards.map((e) => powerOfEntry(state, combat, e)));
+    // a real choice when some card can be spared, else all of them
+    if (cards.length && total - least >= r.loss) {
+      combat.phase = 'damage';
+      combat.toAct = r.winner;
+      return;
+    }
+    combat.damage = cards.map((e) => e.card);
+  }
+  // the Galaxy chooses nothing: the Attacker's cards stay Damaged
+  if (r.winner === GALAXY) return finishCombat(state, []);
+  const candidates = destroyable(state, combat);
+  const room = roomNeeded(state, combat);
+  if (candidates.length && (r.rout || (room > 0 && candidates.length > room))) {
+    combat.phase = 'destroy';
+    combat.toAct = r.winner;
+    return;
+  }
+  finishCombat(state, room > 0 ? candidates : []);
+}
+
+/**
+ * The winner's choice the Combat waits for, with a default that is legal: the strongest own cards
+ * first up to the loss; in a Rout all the loser's cards, else those the room needs
+ */
+export function combatChoice(state: State): { phase: 'damage' | 'destroy'; cards: string[]; need: number } | null {
+  const combat = state.combat;
+  if (!combat || combat.phase === 'commit') return null;
+  if (combat.phase === 'damage') {
+    const cards = lossCards(state, combat).sort((a, b) => powerOfEntry(state, combat, b) - powerOfEntry(state, combat, a));
+    const out: string[] = [];
+    let n = 0;
+    for (const e of cards) {
+      if (n >= combat.result!.loss) break;
+      out.push(e.card);
+      n += powerOfEntry(state, combat, e);
+    }
+    return { phase: 'damage', cards: out, need: combat.result!.loss };
+  }
+  const candidates = destroyable(state, combat);
+  const room = Math.min(roomNeeded(state, combat), candidates.length);
+  return { phase: 'destroy', cards: combat.result!.rout ? candidates : candidates.slice(0, room), need: combat.result!.rout ? 0 : room };
+}
+
+/** The winner Damages own cards of total Combat power at least its loss, see [[Combat]] 9.2: `damages: S1m,H2m` */
+export function combatDamage(state: State, player: PlayerId, cards: string[]): void {
+  const combat = requireToAct(state, player, 'damage');
+  const own = new Map(inPlay(state, combat, player).map((e) => [e.card, e]));
+  check(cards.every((uid) => own.has(uid)), 'Damage only your own cards of this Combat');
+  check(new Set(cards).size === cards.length, 'Damage a card once');
+  const total = cards.reduce((n, uid) => n + powerOfEntry(state, combat, own.get(uid)!), 0);
+  check(total >= combat.result!.loss, `Damage own cards of Combat power ${combat.result!.loss} at least, not ${total}`);
+  combat.damage = cards;
+  combatLog(state, player, cat('damages: ', cards.length ? joinTwo(cards.map((uid) => two(player, (sees) => bareNote(state, uid, player, sees))), ',') : lit('none')), [], false);
+  nextChoice(state);
+}
+
+/**
+ * The winner Destroys the loser's cards: in a Rout any of them, else only to make room in the target, those
+ * Damaged there in this Combat, see [[Combat]] 10, 12: `destroys: B.S1p`
+ */
+export function combatDestroy(state: State, player: PlayerId, cards: string[]): void {
+  const combat = requireToAct(state, player, 'destroy');
+  const candidates = destroyable(state, combat);
+  check(cards.every((uid) => candidates.includes(uid)), combat.result!.rout ? "Destroy only the loser's cards of this Combat" : "Destroy only the loser's cards Damaged in the target");
+  check(new Set(cards).size === cards.length, 'Destroy a card once');
+  const room = roomNeeded(state, combat);
+  if (!combat.result!.rout) check(cards.length === Math.min(room, candidates.length), `Destroy ${Math.min(room, candidates.length)} to make room for your cards in S${combat.target}`);
+  combatLog(state, player, cat('destroys: ', cards.length ? joinTwo(cards.map((uid) => two(player, (sees) => bareNote(state, uid, player, sees))), ',') : lit('none')), [], false);
   finishCombat(state, cards);
 }
 
-function finishCombat(state: State, saved: string[]): void {
+/**
+ * [[Combat]] 9-12: the loser's cards and the winner's chosen ones are Damaged, the chosen loser's ones Destroyed;
+ * the attacking Units move in, a Supporter from Hand goes Damaged into the target, Destroyed without a Slot;
+ * the rest Deplete, a Unit Direct participant holds its Slot
+ */
+function finishCombat(state: State, destroyed: string[]): void {
   const combat = state.combat!;
   const player = combat.attacker;
   const result = combat.result!;
-  // a won Attack pays the Energy of the Attacker's Military participants, see [[Energy]] 3, [[Plus]] 4
-  const direct = combat.entries.filter((e) => e.mode === 'direct');
+  const loser = loserOf(combat);
   const bare = (uid: string) => two(player, (sees) => bareNote(state, uid, player, sees));
+  const target = state.stars[combat.target];
   const outcome: Two[] = [];
-  if (saved.length) outcome.push(cat(joinTwo(saved.map(bare), ','), ' saved'));
-  const damaged: Two[] = [];
-  for (const e of direct) {
-    if (saved.includes(e.card)) continue;
-    const before = bare(e.card);
-    const fac = damage(state, e.card);
-    if (fac) outcome.push(cat(before, ` -> ${fac}`));
-    else if (card(state, e.card).face === 'damaged') damaged.push(before);
+  const damagedNotes: Two[] = [];
+  const hit = new Set<string>();
+  const fromHand: { uid: string; before: Two }[] = [];
+  const toDamage = [...inPlay(state, combat, loser).map((e) => e.card).filter((uid) => !destroyed.includes(uid)), ...(combat.damage ?? [])];
+  // Destroyed first: they make room
+  for (const uid of destroyed) {
+    const before = bare(uid);
+    hit.add(uid);
+    outcome.push(cat(before, ` -> ${destroy(state, uid, player)}`));
   }
-  if (damaged.length) outcome.push(cat(joinTwo(damaged, ','), ' Damaged'));
+  for (const uid of toDamage) {
+    if (!state.cards[uid] || hit.has(uid)) continue;
+    const before = bare(uid);
+    hit.add(uid);
+    if (locate(state, uid).zone === 'hand') {
+      card(state, uid).face = 'damaged';
+      fromHand.push({ uid, before });
+      continue;
+    }
+    const fac = damage(state, uid);
+    if (fac) outcome.push(cat(before, ` -> ${fac}`));
+    else if (card(state, uid).face === 'damaged') damagedNotes.push(before);
+  }
 
   const moves: Two[] = [];
   if (result.winner === combat.attacker) {
-    // surviving attacking Units move to free Slots of the target, the rest stay
-    const target = state.stars[combat.target];
-    for (const e of direct) {
-      const c = card(state, e.card);
-      if (e.side !== combat.attacker || c.face === 'damaged' || !isActor(c) || !state.cards[e.card]) continue;
-      if (starOf(state, e.card) === combat.target) continue;
+    // surviving attacking Units move to free Slots of the target, the rest stay, see [[Combat]] 9.3
+    for (const e of combat.entries) {
+      const c = state.cards[e.card];
+      if (!c || e.side !== combat.attacker || e.mode !== 'direct' || hit.has(e.card) || !isActor(c)) continue;
+      const loc = locate(state, e.card);
+      if (loc.zone !== 'slot' || loc.star === combat.target) continue;
       const index = freeSlot(target, 'units');
       if (index < 0) continue;
       moveCard(state, e.card, { zone: 'slot', star: target.id, row: 'units', index });
       moves.push(cat(bare(e.card), ` -> ${placeNote(state, locate(state, e.card), player)}`));
     }
   }
-  // a Field starter depletes even when it fought, see [[Starter]]
-  const out = depleteAll(state, combat, (e) => e.mode === 'support' || (e.card === combat.starter && !!state.cards[e.card]));
+  // a Supporter from Hand goes Damaged into the target, the winner's first, Destroyed without a Slot, see [[Combat]] 11.3, 12
+  fromHand.sort((a, b) => Number(card(state, b.uid).owner === result.winner) - Number(card(state, a.uid).owner === result.winner));
+  for (const { uid, before } of fromHand) {
+    const index = freeSlot(target, 'units');
+    if (index < 0) {
+      outcome.push(cat(before, ` -> ${destroyFromHand(state, uid, player)}`));
+      continue;
+    }
+    moveCard(state, uid, { zone: 'slot', star: target.id, row: 'units', index });
+    outcome.push(cat(before, ` Damaged -> ${placeNote(state, locate(state, uid), player)}`));
+  }
+  if (damagedNotes.length) outcome.unshift(cat(joinTwo(damagedNotes, ','), ' Damaged'));
+
+  // the rest Deplete: a Unit Direct participant holds its Slot, a Field starter depletes even when it fought, see [[Combat]] 9.4, [[Starter]]
+  const out = depleteAll(state, combat, (e) => !hit.has(e.card) && (e.mode === 'support' || e.card === combat.starter || isStructure(card(state, e.card))));
   const conquered = combat.conquest ? endConquest(state, combat, result.winner === combat.attacker) : null;
   const lines: Two[] = (combat.reveal ?? []).map(lit);
   if (outcome.length) lines.push(cat('Outcome: ', joinTwo(outcome, ', ')));
   const gone = [...(conquered ? [lit(conquered)] : []), ...(out ? [out] : [])];
   const after = [...(moves.length ? [joinTwo(moves, ', ')] : []), ...(gone.length ? [joinTwo(gone, ', ')] : [])];
   if (after.length) lines.push(joinTwo(after, '; '));
-  const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}`;
+  const first = `Total: ${result.attack}m against ${result.defense}d, ${markOf(state, result.winner)} wins, Advantage ${result.advantage}${result.rout ? ', Rout' : ''}`;
   record(state, player, lit(first), lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: resultRound(combat) });
   endCombat(state);
+}
+
+/** A Supporter from Hand with no Slot in the target is Destroyed, see [[Combat]] 12 */
+function destroyFromHand(state: State, uid: string, line: PlayerId): string {
+  const c = card(state, uid);
+  c.face = 'front';
+  moveCard(state, uid, { zone: 'factory', player: c.owner, pile: 0 });
+  c.end = 'strong';
+  delete c.known;
+  return placeNote(state, locate(state, uid), line);
 }
 
 function endCombat(state: State): void {

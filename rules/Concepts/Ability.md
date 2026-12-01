@@ -5,12 +5,18 @@ scope: core
 
 1. **Ability** is what a [[Card]] or a [[Tile]] provides, see
    [[Component]]
-2. **Ability** is a [[Plus]] or a [[Technology]]
-3. **Abilities** come from:
-	1. [[Card]] print: [[PrimaryAbility]], [[SecondaryAbility]]
-	2. [[Card]] [[Level]]: [[Range]] and [[Capacity]]
-	3. [[Space]]: given by its [[Type]]
-4. A combined print, several items in one [[PrimaryAbility]] or
+2. A printed **Ability** is a [[Plus]] or a [[Technology]]
+3. A [[Card]] gives these **Abilities**, the one list every rule
+   uses:
+	1. [[PrimaryAbility]], printed
+	2. [[SecondaryAbility]], printed
+	3. [[Range]], by its [[Level]] and [[Type]], see [[Card]]
+	4. [[Capacity]], by its [[Level]] and [[Type]]
+	5. [[Defense]], in a [[Combat]] only, see [[Defense#5]]
+4. A [[Direct participant]] gives all its **Abilities**, a
+   [[Supporter]] one of them, see [[Support]]
+5. A [[Space]] gives the **Abilities** of its [[Type]]
+6. A combined print, several items in one [[PrimaryAbility]] or
    [[SecondaryAbility]], is one **Ability**, e.g. a [[Technology]]
    with a [[Plus]]
 

@@ -49,6 +49,8 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     Object.assign(space, { type: 'normal', length: 1, cost: 1 });
     delete space.deposit;
   }
+  // only the explorer sees the Tiles drawn, see [[SpaceBag]] 3
+  if (v.pending?.kind === 'tile' && v.pending.player !== viewer) v.pending.offer = [];
   // the World and Ancient decks lie face down: only how many are left is seen, see [[World]] 7, [[Ancient]] 3
   if (v.worldDeck) v.worldDeck = v.worldDeck.map(() => '?World');
   if (v.ancients) v.ancients.deck = v.ancients.deck.map(() => 0);

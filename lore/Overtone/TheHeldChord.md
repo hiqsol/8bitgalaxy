@@ -460,7 +460,7 @@ That is why we sing the hold before we sing the chord.
 | A war voice answers at its harmonic, others with one | [[Defense#3]] |
 | The ground adds first in each round | [[Combat#3]] |
 | Help from Ember isn't caught | [[Pinning#2.1]], [[Support#1.2]] |
-| The *Wren* and the rattle sung out hushed under the tower | [[Stealth#4]], [[Stealth#5]] |
+| The *Wren* and the rattle sung out hushed under the tower | [[Stealth#3]], [[Stealth#4]] |
 | A note lent from breath is heard by all | [[Combat#5]], [[Stealth#Notes#2]] |
 | The hushed are named and unhushed at the weighing | [[Hidden#3.4]], [[Hidden#4.1]], [[Combat#8]] |
 | The Hush-tower answers at its harmonic | [[Defense#3]], [[Deck]] [[Base]] 4M |

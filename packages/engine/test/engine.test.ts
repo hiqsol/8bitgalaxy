@@ -170,11 +170,17 @@ describe('field', () => {
 });
 
 describe('turn', () => {
-  it('Takeoff puts a Unit from Hand to a controlled Star', () => {
+  it('Takeoff puts a Unit from Hand to a Star active for its player: controlled or Disputed', () => {
     let s = game();
     clearHands(s);
     const ship = toHand(s, 'p1', 'Ship 2M');
-    expect(err(s, 'p1', { type: 'takeoff', card: ship, star: '00', end: 'strong' })).toMatch(/Star you control/);
+    expect(err(s, 'p1', { type: 'takeoff', card: ship, star: '00', end: 'strong' })).toMatch(/Star active for you/);
+    // a Disputed Star is active for both, see [[ActiveFor]]
+    const disputed = structuredClone(s);
+    toSlot(disputed, 'p1', 'Ship 1C', '12');
+    toSlot(disputed, 'p2', 'Ship 1C', '12');
+    expect(isDisputed(disputed, '12')).toBe(true);
+    expect(locate(ok(disputed, 'p1', { type: 'takeoff', card: ship, star: '12', end: 'strong' }), ship)).toMatchObject({ zone: 'slot', star: '12' });
     expect(err(s, 'p1', { type: 'takeoff', card: ship, star: '21', end: 'strong', hidden: true })).toMatch(/Stealth/);
     s = ok(s, 'p1', { type: 'takeoff', card: ship, star: '21', end: 'weak' });
     expect(locate(s, ship)).toEqual({ zone: 'slot', star: '21', row: 'units', index: 0 });
@@ -301,11 +307,14 @@ function duel(): State {
 }
 
 describe('Explore', () => {
-  it('reveals a Space bordering the source for its Cost', () => {
+  it('draws 2 Tiles for a Hidden Space, the explorer picks one to lay, its Price is the Cost', () => {
     let s = duel();
     const hero = toHand(s, 'p1', 'Hero 2M');
     const ship = toHand(s, 'p1', 'Ship 2M');
     const space = spaceAt(s, '21', 1)!;
+    // a dear Tile on the Space, cheap ones on all the others
+    for (const sp of Object.values(s.spaces)) if (!sp.revealed) Object.assign(sp, { type: 'normal', length: 3, cost: 1 });
+    Object.assign(s.spaces[space], { length: 1, cost: 3 });
     const explore = action({
       kind: 'explore',
       starter: hero,
@@ -313,11 +322,25 @@ describe('Explore', () => {
       source: '21',
       destination: space,
       target: { kind: 'tile', id: space },
+      participants: [{ card: ship, use: 'primary', end: 'strong' }],
     });
-    expect(err(s, 'p1', explore)).toMatch(/costs 1 M power/);
-    explore.type === 'action' && explore.action.participants.push({ card: ship, use: 'primary', end: 'strong' });
     s = ok(s, 'p1', explore);
-    expect(s.spaces[space].revealed).toBe(true);
+    expect(s.pending).toMatchObject({ kind: 'tile', player: 'p1', offer: [{ length: 1, cost: 3 }, { length: 3, cost: 1 }] });
+    // only the explorer sees them, the game waits for the pick
+    expect(viewFor(s, 'p2').pending).toMatchObject({ kind: 'tile', offer: [] });
+    expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/pick a Tile/);
+    expect(err(s, 'p1', { type: 'pickTile', lay: 'Space1r' })).toMatch(/costs 3 M power/);
+    expect(err(s, 'p1', { type: 'pickTile', lay: 'Space2r' })).toMatch(/lay one of the Tiles drawn: Space1r or Space3r/);
+    // a failed Explore lays none, its participants Deplete, see [[SpaceBag]] 3
+    const failed = ok(s, 'p1', { type: 'pickTile', lay: 'none' });
+    expect(failed.spaces[space].revealed).toBe(false);
+    expect(failed.homes.p1.discard).toEqual(expect.arrayContaining([hero, ship]));
+    s = ok(s, 'p1', { type: 'pickTile', lay: 'Space3r' });
+    expect(s.pending).toBeNull();
+    expect(s.spaces[space]).toMatchObject({ revealed: true, length: 3, cost: 1 });
+    expect(s.log.at(-1)!.text).toBe(`Explore: ${tileNote(space)} => Space3r << 1m`);
+    // the other went back into the bag
+    expect(Object.values(s.spaces).filter((sp) => !sp.revealed && sp.cost === 3)).toHaveLength(1);
     expect(s.homes.p1.discard).toEqual(expect.arrayContaining([hero, ship]));
     expect(s.turn.played).toBe(1);
   });
@@ -499,6 +522,34 @@ describe('Research, Create, Upgrade', () => {
     // direct Structures deplete to the weak End
     expect(s.cards[base].end).toBe('weak');
     expect(s.cards[colony].end).toBe('weak');
+  });
+
+  it('one Research moves several cards in order, each paid: a pile move brings a card to the top for the Factory', () => {
+    let s = duel();
+    const lab = s.homes.p1.laboratory;
+    lab[0].cards = [];
+    const base = put(s, 'p1', 'Base 2M', { zone: 'laboratory', player: 'p1', pile: 0 });
+    const ship = put(s, 'p1', 'Ship 2M', { zone: 'laboratory', player: 'p1', pile: 0 });
+    const sage = toSlot(s, 'p1', 'Hero 2S', '21');
+    const decl = (research: ActionDecl['research'], more: { card: string }[] = []) =>
+      action({
+        kind: 'research',
+        starter: toHand(s, 'p1', 'Ship 1S'),
+        source: '21',
+        destination: '21',
+        research,
+        participants: [{ card: toHand(s, 'p1', 'Ship 2S'), use: 'primary', end: 'strong' }, ...more],
+      });
+    // 1 for the pile move, 3 for the Base to the Factory
+    const both = { pile: 0, toLab: 1, then: [{ pile: 0, toFactory: 1 }] };
+    expect(err(s, 'p1', decl(both))).toMatch(/Research costs 4 S power, the participants give 2/);
+    // the Notation reads it: each card at its pile as the moves before left it
+    const text = 'Research at Shipyard: S2m@Lab1 -> Lab2, B2m@Lab1 -> Fac2 << 4s\n    Hand[S1s:1s + S2s:1s] + H2s@S21u1:2s = 4s';
+    expect(readMove(s, 'p1', text)).toMatchObject({ type: 'action', action: { research: both } });
+    s = ok(s, 'p1', decl(both, [{ card: sage }]));
+    expect(locate(s, ship)).toEqual({ zone: 'laboratory', player: 'p1', pile: 1 });
+    expect(locate(s, base)).toEqual({ zone: 'factory', player: 'p1', pile: 1 });
+    expect(s.log.at(-1)!.text).toBe('Research at Shipyard: S2m@Lab1 -> Lab2, B2m@Lab1 -> Fac2 << 4s');
   });
 
   it('settles a Ship into a Colony from the Factory in its Star, no Hub, the Ship goes to the Factory', () => {
@@ -691,7 +742,7 @@ describe('Combat', () => {
     return { s, ship, defender, starter, hero };
   }
 
-  it('alternates add or pass, reveals at resolution, the winner saves and moves in', () => {
+  it('alternates add or pass, reveals at resolution, a Rout: the winner loses nothing, keeps the loser Damaged, moves in', () => {
     const f = front();
     let s = ok(
       f.s,
@@ -714,9 +765,11 @@ describe('Combat', () => {
     expect(err(s, 'p1', { type: 'combatPass' })).toMatch(/not your move/);
     s = ok(s, 'p2', { type: 'combatPass' });
     s = ok(s, 'p1', { type: 'combatPass' });
-    expect(s.combat!.result).toEqual({ winner: 'p1', attack: 4, defense: 1, advantage: 3 });
-    expect(s.combat!.phase).toBe('save');
-    s = ok(s, 'p1', { type: 'combatSave', cards: [f.ship] });
+    // a Science Ship defends with 1, see [[Defense]] 3; 4 is twice 1 and more: a Rout, see [[Combat]] 10
+    expect(s.combat!.result).toEqual({ winner: 'p1', attack: 4, defense: 1, advantage: 3, rout: true, loss: 0 });
+    expect(s.combat!.phase).toBe('destroy');
+    expect(err(s, 'p1', { type: 'combatDestroy', cards: [f.ship] })).toMatch(/Destroy only the loser's cards/);
+    s = ok(s, 'p1', { type: 'combatDestroy', cards: [] });
     expect(s.combat).toBeNull();
     // the loser's card stays Damaged in its place, see [[Combat]] 11
     expect(locate(s, f.defender)).toMatchObject({ zone: 'slot', star: '12' });
@@ -726,7 +779,21 @@ describe('Combat', () => {
     expect(locate(s, f.hero)).toEqual({ zone: 'discard', player: 'p1' });
   });
 
-  it('a tie goes to the defender, unsaved participants are Damaged', () => {
+  it('in a Rout the winner Destroys the loser\'s cards of its choice, the notation reads the choice', () => {
+    const f = front();
+    let s = ok(f.s, 'p1', action({ kind: 'attack', starter: f.starter, source: '21', destination: '12', participants: [{ card: f.ship }, { card: f.hero, use: 'primary', end: 'strong' }] }));
+    s = ok(s, 'p2', { type: 'combatPass' });
+    s = ok(s, 'p1', { type: 'combatPass' });
+    expect(readMove(s, 'p1', 'destroys: B.S2s@S12u1')).toEqual({ type: 'combatDestroy', cards: [f.defender] });
+    expect(readMove(s, 'p1', 'destroys: none')).toEqual({ type: 'combatDestroy', cards: [] });
+    s = ok(s, 'p1', { type: 'combatDestroy', cards: [f.defender] });
+    expect(locate(s, f.defender)).toEqual({ zone: 'factory', player: 'p2', pile: 0 });
+    expect(locate(s, f.ship)).toMatchObject({ zone: 'slot', star: '12' });
+    expect(s.log.at(-2)!.text).toBe('destroys: B.S2s');
+    expect(s.log.at(-1)!.lines).toContain('Outcome: B.S2s -> B.Fac1');
+  });
+
+  it('a tie goes to the defender, it Damages own cards of Combat power at least its loss', () => {
     const f = front();
     let s = ok(f.s, 'p1', action({ kind: 'attack', starter: f.starter, starterUse: 'range', source: '21', destination: '12', participants: [{ card: f.ship }] }));
     s = ok(s, 'p2', { type: 'combatPass' });
@@ -734,7 +801,8 @@ describe('Combat', () => {
     expect(s.combat).toBeNull();
     // a wreck stays, see [[Combat]] 11
     const total = s.log.at(-1)!;
-    expect(entryLines(s, total)).toEqual(['1.1.2 A Total: 1m against 1d, B wins, Advantage 0', '      Outcome: S2m,B.S2s Damaged', '      S1m->Discard']);
+    // the loser's Supporters too: the starter from Hand goes Damaged into the target, see [[Combat]] 9.1, 11.3
+    expect(entryLines(s, total)).toEqual(['1.1.2 A Total: 1m against 1d, B wins, Advantage 0', '      Outcome: S2m,B.S2s Damaged, S1m Damaged -> S12u2']);
     expect(s.cards[f.ship].face).toBe('damaged');
     expect(cardController(s, f.ship)).toBeNull();
   });
@@ -752,7 +820,7 @@ describe('Conquest, see [[Wild]] 3', () => {
     const hero = toHand(s, 'p1', 'Hero 2M');
     const attack = (a: Partial<ActionDecl> = {}) =>
       action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: hero, use: 'primary', end: 'strong' }], ...a });
-    return { s, ship, attack };
+    return { s, ship, hero, attack };
   }
 
   it('draws a World the Tech level meets, as many Ancients as its Price defend, a win puts the World into the Star', () => {
@@ -772,9 +840,14 @@ describe('Conquest, see [[Wild]] 3', () => {
     expect(viewFor(s, 'p2').ancients!.deck).toEqual([0]);
     // the Ancients always pass: the Attacker's pass resolves
     s = ok(s, 'p1', { type: 'combatPass' });
+    // the winner loses 3 − 1: it Damages own cards of Combat power 2 at least, see [[Combat]] 9.2
+    expect(s.combat).toMatchObject({ phase: 'damage', toAct: 'p1', result: { loss: 2 } });
+    expect(err(s, 'p1', { type: 'combatDamage', cards: [f.ship] })).toMatch(/Combat power 2 at least, not 1/);
+    s = ok(s, 'p1', { type: 'combatDamage', cards: [f.hero] });
     expect(s.combat).toBeNull();
     const total = s.log.at(-1)!;
     expect(total.text).toBe('Total: 4m against 3d, A wins, Advantage 1');
+    expect(total.lines!.join('\n')).toContain('H2m Damaged -> S12u');
     expect(entryNumber(total)).toBe('1.1.2');
     expect(total.lines!.join('\n')).toContain('W2c -> S12w, A1,A1,A1->AncientDiscard');
     expect(s.cards[s.stars['12'].world!]).toMatchObject({ def: 'World 2C', owner: 'galaxy' });
@@ -785,7 +858,7 @@ describe('Conquest, see [[Wild]] 3', () => {
     const f = wild(['World 6S', 'World 2C'], [3, 3, 3]);
     let s = ok(f.s, 'p1', f.attack());
     s = ok(s, 'p1', { type: 'combatPass' });
-    expect(s.log.at(-1)!.text).toBe('Total: 4m against 9d, G wins, Advantage 5');
+    expect(s.log.at(-1)!.text).toBe('Total: 4m against 9d, G wins, Advantage 5, Rout');
     expect(s.stars['12'].world).toBeNull();
     expect(s.worldDeck).toEqual(['World 6S']);
     expect(s.worldDiscard).toEqual(['World 2C']);
@@ -964,11 +1037,14 @@ describe('Boost, see ADR 0003', () => {
     expect(err(s, 'p1', attack(energy(2)))).toMatch(/a hidden card boosts M power by up to 1, not 2/);
     s = ok(s, 'p1', attack(energy(1)));
     expect(s.combat!.entries.find((e) => e.card === spy)!.boost).toBe(1);
-    const guard = toHand(s, 'p2', 'Hero 2C');
+    // a non-Military card defends with 0 from Hand: it can't boost, see [[Defense]] 3
+    const clerk = toHand(s, 'p2', 'Hero 2C');
+    expect(err(s, 'p2', { type: 'combatAdd', card: clerk, end: 'strong', use: 'primary', goods: 1 })).toMatch(/boosts by up to its Combat power 0, not 1/);
+    const guard = toHand(s, 'p2', 'Hero 2M');
     expect(err(s, 'p2', { type: 'combatAdd', card: guard, end: 'strong', use: 'primary', goods: 2 })).toMatch(/not enough Goods at S12: 2 of 1/);
     s = ok(s, 'p2', { type: 'combatAdd', card: guard, end: 'strong', use: 'primary', goods: 1 });
     expect(s.stars['12'].goods).toBeUndefined();
-    expect(s.log.at(-1)!.text).toBe('adds: H2c@Hand:1d+g1d@S12');
+    expect(s.log.at(-1)!.text).toBe('adds: H2m@Hand:2d+g1d@S12');
     // a non-Military card attacks with 0: it can't boost
     const freighter = toHand(s, 'p1', 'Ship 1C');
     expect(err(s, 'p1', { type: 'combatAdd', card: freighter, end: 'strong', use: 'primary', boost: 1 })).toMatch(/boosts by up to its Combat power 0, not 1/);
@@ -985,7 +1061,7 @@ describe('Boost, see ADR 0003', () => {
     s = ok(s, 'p1', action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: 'hs' }] }));
     s = ok(s, 'p2', { type: 'combatPass' });
     s = ok(s, 'p1', { type: 'combatPass' });
-    if (s.combat) s = ok(s, 'p1', { type: 'combatSave', cards: [] });
+    if (s.combat) s = ok(s, 'p1', { type: 'combatDestroy', cards: [] });
     expect(s.log.at(-1)!.text).toMatch(/A wins/);
     expect(s.homes.p1.energy).toBe(0);
   });
@@ -1125,26 +1201,31 @@ describe('more rules', () => {
     expect(isOverlapped(s, rival)).toBe(true);
   });
 
-  it('Cargo goes by Class handling: a Hero on a Military Ship, not on a Production or a Hidden one', () => {
+  it('Any face-up Ship carries a Hero, a Structure only by Class handling, with its Size L + X', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    const freighter = toSlot(s, 'p1', 'Ship 2P', '21');
-    const hero = toSlot(s, 'p1', 'Hero 2M', '21');
+    const freighter = toSlot(s, 'p1', 'Ship 4P', '21'); // Capacity 4
+    const hero = toSlot(s, 'p1', 'Hero 2M', '21'); // Size 2 + 1
+    const colony = toSlot(s, 'p1', 'Colony 2C', '21');
     const starter = toHand(s, 'p1', 'Ship 1C');
-    const move = action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: freighter }], cargo: [hero] });
-    expect(err(s, 'p1', move)).toMatch(/no Ship in the group carries Hero 2M/);
+    const move = (cargo: string[]) => action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: freighter }], cargo });
+    expect(err(s, 'p1', move([colony]))).toMatch(/no Ship in the group carries Colony 2C/);
     s.cards[freighter].face = 'hidden';
-    expect(err(s, 'p1', move)).toMatch(/no Ship in the group carries Hero 2M/);
-    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
-    s = ok(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [hero] }));
-    expect(s.stars['12'].units.filter(Boolean)).toEqual([hero, warship]);
+    expect(err(s, 'p1', move([hero]))).toMatch(/no Ship in the group carries Hero 2M/);
+    s.cards[freighter].face = 'front';
+    const liner = toSlot(s, 'p1', 'Ship 2C', '21');
+    expect(err(s, 'p1', action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: liner }], cargo: [hero] }))).toMatch(
+      /cargo Size 3 is over the group Capacity 2/,
+    );
+    s = ok(s, 'p1', move([hero]));
+    expect(s.stars['12'].units.filter(Boolean)).toEqual([hero, freighter]);
   });
 
   it('A Hidden card is never cargo: its Size is unknown', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
     const hero = toSlot(s, 'p1', 'Hero 2M', '21');
-    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const warship = toSlot(s, 'p1', 'Ship 4M', '21');
     const starter = toHand(s, 'p1', 'Ship 1C');
     const move = action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [hero] });
     s.cards[hero].face = 'hidden';
@@ -1154,7 +1235,7 @@ describe('more rules', () => {
     expect(locate(s, hero)).toMatchObject({ zone: 'slot', star: '12' });
   });
 
-  it("Anybody's wreck is cargo by Class handling, with the Size of its Weak End", () => {
+  it("Anybody's wreck is cargo, with the Size of its Weak End", () => {
     let s = duel();
     revealBetween(s, '21', [1]);
     const wreck = toSlot(s, 'p2', 'Ship 2P', '21');
@@ -1163,9 +1244,7 @@ describe('more rules', () => {
     const liner = toSlot(s, 'p1', 'Ship 2C', '21');
     const move = (participants: { card: string }[]) =>
       action({ kind: 'move', starter, source: '21', destination: '12', participants, cargo: [wreck] });
-    expect(err(s, 'p1', move([{ card: liner }]))).toMatch(/no Ship in the group carries/);
-    const warship = toSlot(s, 'p1', 'Ship 2M', '21');
-    expect(err(s, 'p1', move([{ card: warship }]))).toMatch(/cargo Size 3 is over the group Capacity 2/);
+    expect(err(s, 'p1', move([{ card: liner }]))).toMatch(/cargo Size 3 is over the group Capacity 2/);
     const freighter = toSlot(s, 'p1', 'Ship 4P', '21'); // Capacity 4
     s = ok(s, 'p1', move([{ card: freighter }]));
     expect(locate(s, wreck)).toMatchObject({ zone: 'slot', star: '12' });
@@ -1322,7 +1401,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const id = spaceAt(s, '21', 1)!;
     Object.assign(s.spaces[id], { type: 'cache', length: 1, cost: 1 });
     const explore = action({ kind: 'explore', starter: toHand(s, 'p1', 'Hero 2M'), starterUse: 'secondary', source: '21', destination: id, target: { kind: 'tile', id }, participants: [{ card: toHand(s, 'p1', 'Ship 2M'), use: 'primary', end: 'strong' }] });
-    s = ok(s, 'p1', explore);
+    s = ok(ok(s, 'p1', explore), 'p1', { type: 'pickTile', lay: 'Cache1r' });
     expect(s.stars['21'].goods).toBe(2);
     expect(s.spaces[id].type).toBe('normal');
     expect(s.log.at(-1)!.text).toBe(`Explore: ${tileNote(id)} => Cache1r, +2g@S21 << 1m`);
@@ -1378,6 +1457,49 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const on = ok(s, 'p1', extract(true, { to: '12' }));
     expect(on.homes.p1.energy).toBe(1);
     expect(on.log.at(-1)!.text).toMatch(new RegExp(`^Extract: \\+1e from ${tileNote(nebula)} -> S12 << \\dr1p$`));
+  });
+
+  it('Energy over the Hand size is lost when the Action ends, see [[Energy]] 7', () => {
+    const s = duel();
+    const nebula = lay(s, '21', 1, { type: 'nebula', length: 1, cost: 4, deposit: { resource: 'energy', n: 1 } });
+    s.homes.p1.energy = 5;
+    const after = ok(
+      s,
+      'p1',
+      action({
+        kind: 'extract',
+        starter: toHand(s, 'p1', 'Ship 2P'),
+        starterUse: 'secondary',
+        source: '21',
+        destination: nebula,
+        participants: [
+          { card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' },
+          { card: toHand(s, 'p1', 'Ship 2M'), use: 'range', end: 'strong' },
+          { card: toHand(s, 'p1', 'Hero 4S'), use: 'secondary', end: 'strong' },
+        ],
+      }),
+    );
+    expect(after.homes.p1.energy).toBe(5);
+    expect(after.log.at(-1)!.text).toMatch(/^Extract: \+1e from .*, 1e lost << /);
+  });
+
+  it('a Pulsar Depletes a card of a Group that must pass it, gives a Science Action beside it 1s', () => {
+    let s = duel();
+    const pulsar = lay(s, '21', 1, { type: 'pulsar', length: 1, cost: 3 });
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const hero = toSlot(s, 'p1', 'Hero 2C', '21');
+    const move = (beam?: string) => action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: ship }, { card: hero }], ...(beam ? { beam } : {}) });
+    // the lowest Level by default, or the player's choice, see [[Pulsar]] 2
+    const lowest = ok(s, 'p1', move());
+    expect(locate(lowest, ship)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(locate(lowest, hero)).toMatchObject({ zone: 'slot', star: '12' });
+    const chosen = ok(s, 'p1', move(hero));
+    expect(locate(chosen, hero)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(locate(chosen, ship)).toMatchObject({ zone: 'slot', star: '12' });
+    // a Science Action from 21 gets 1s: a Research of a pile move for 1 with nothing else, see [[Pulsar]] 3
+    s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
+    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
+    expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileNote(pulsar)} = 1r1s; S1s->Discard`);
   });
 
   it('a Move passing a Quasar turns the Goods it carries into Energy', () => {
@@ -1580,11 +1702,13 @@ describe('World Abilities, see [[World]] 6', () => {
     expect(after.log.at(-1)!.text).toMatch(/-> S12\[B.S2s@u1 \+ W4m@w\]/);
     after = ok(after, 'p2', { type: 'combatPass' });
     after = ok(after, 'p1', { type: 'combatPass' });
-    // the Ship 1 and the World 1 + 3 Defense
-    expect(after.log.at(-1)!.text).toMatch(/against 5d, B wins/);
-    // a winner's card not saved is Damaged, the World too: it stays in its Star, see [[Star]] 4
-    expect(after.cards[w].face).toBe('damaged');
-    expect(after.stars['12'].world).toBe(w);
+    // the Science Ship 1 and the Military World its Level 4 + 3 Defense, see [[Defense]] 3; twice the 4m: a Rout
+    expect(after.combat!.result).toMatchObject({ winner: 'p2', attack: 4, defense: 8, rout: true, loss: 0 });
+    after = ok(after, 'p2', { type: 'combatDestroy', cards: [] });
+    expect(after.log.at(-1)!.text).toBe('Total: 4m against 8d, B wins, Advantage 4, Rout');
+    // a Rout costs the winner nothing: the World stays face up in its Star
+    expect(after.cards[w].face).toBe('front');
+    expect(after.cards[ship].face).toBe('damaged');
   });
 
   it('a Colony in the World slot gets Damaged, never Destroyed; elsewhere a World is Destroyed to the World discard', () => {
@@ -1616,7 +1740,7 @@ describe('World Abilities, see [[World]] 6', () => {
     let after = ok(s, 'p1', action({ kind: 'attack', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: ship }, { card: fighter }] }));
     after = ok(after, 'p2', { type: 'combatPass' });
     after = ok(after, 'p1', { type: 'combatPass' });
-    if (after.combat) after = ok(after, 'p1', { type: 'combatSave', cards: [] });
+    if (after.combat) after = ok(after, 'p1', { type: 'combatDestroy', cards: [] });
     expect(after.log.find((l) => l.text.startsWith('Total'))!.text).toMatch(/A wins/);
     expect(after.cards[w].face).toBe('damaged');
     expect(isWild(after, '12')).toBe(false);

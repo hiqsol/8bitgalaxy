@@ -14,7 +14,7 @@ scope: core
 4. An [[Actor]] [[Card]] can have a different **class** at each
    [[End]]
 5. A **class** handles [[Card]]s, one rule for [[Manage]],
-   [[Hijack]], the build actions and the [[Cargo]] by **class**, see
+   [[Hijack]], the build actions and a [[Structure]] as [[Cargo]], see
    [[Card#3]]:
 	1. [[Military]] - [[Actor]]s
 	2. [[Culture]] - [[Social]] [[Card]]s
@@ -30,10 +30,9 @@ scope: core
 #### Notes
 
 1. [[Military]] moves and fights, it doesn't build
-2. By rule 5 a [[Hero]] is [[Cargo]] of a [[Military]], [[Culture]] or
-   [[Science]] [[Ship]]: an own [[Hero]] moves on its own, a rival one
-   is convoyed by a warship or carried by [[Culture]] or [[Science]],
-   not by a freighter
+2. By rule 5 a [[Colony]] is [[Cargo]] of a [[Culture]] or
+   [[Science]] [[Ship]], a [[Base]] of a [[Production]] or
+   [[Science]] one; any [[Ship]] carries a [[Unit]], see [[Card]]
 3. By rule 6 a build is one-**class**: a [[Culture]] [[Hub]] builds in
    [[Culture power]], the participants of other **classes** give it
    [[Range]] and [[Capacity]], not [[Power]], see [[Boost]]

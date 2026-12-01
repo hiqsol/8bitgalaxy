@@ -1,5 +1,5 @@
 ---
-status: issues
+status: polish
 scope: core
 tags: [topic/economy]
 ---
@@ -17,8 +17,9 @@ tags: [topic/economy]
    and stay in [[Hand]] at **Draw** phase of [[Turn]]
 6. [[Token]]s in [[Hand]] lie open beside the [[Card]]s: every player
    sees them
-7. [[Hand]] holds at most as many [[Token]]s as the [[Hand]] size:
-   [[Token]]s above it are lost
+7. [[Hand]] holds at most as many [[Token]]s as the [[Hand]] size,
+   checked when an [[Action]] ends, after its **Energy** comes in, see
+   3: [[Token]]s above it are lost
 
 #### Notes
 

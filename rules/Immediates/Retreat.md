@@ -1,12 +1,11 @@
 ---
 status: polish
 scope: duel
-tags: [tech/action, class/military, on/ship, topic/combat]
+tags: [tech/immediate, class/military, on/ship, topic/combat]
 ---
 
-1. **Retreat** is [[Military]] [[TechnologyAction]]
-2. **Retreat** is an [[ImmediateAction]] in a [[Combat]] the player
-   takes part in
+1. **Retreat** is [[Military]] [[Immediate]]
+2. **Retreat** is used only in a [[Combat]] the player takes part in
 3. **Outcome**: escape from the [[Combat]]:
 	1. The [[Combat]] finishes, the retreating side loses it as by a
 	   **Rout**, see [[Combat#10]]: the winner Damages none of own

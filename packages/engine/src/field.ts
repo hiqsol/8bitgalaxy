@@ -110,11 +110,14 @@ export interface RouteRules {
   pinnedFor?: PlayerId;
   /** Star tiles a route can't pass, it can only end there */
   pins?: Set<string>;
+  /** a route that keeps off the revealed [[Pulsar]]s */
+  pulsar?: boolean;
 }
 
 /** A route can't pass or enter the Space: a [[Void]] or a [[Nebula]] without Navigation, a [[Black hole]] when it moves Cards */
 export function blocks(space: Space, rules: RouteRules): boolean {
   if ((space.type === 'void' || space.type === 'nebula') && !rules.navigation) return true;
+  if (space.type === 'pulsar' && rules.pulsar) return true;
   return space.type === 'blackhole' && !!rules.moving;
 }
 

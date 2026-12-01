@@ -1,12 +1,11 @@
 ---
 status: draft
 scope: advanced
-tags: [tech/action, class/culture, on/ship, planned, topic/economy]
+tags: [tech/immediate, class/culture, on/ship, planned, topic/economy]
 ---
 
-1. **Debt** is [[Culture]] [[TechnologyAction]]
-2. **Debt** is an [[ImmediateAction]]
-3. **Outcome**: the player gets [[Energy]] equal to the current
+1. **Debt** is [[Culture]] [[Immediate]]
+2. **Outcome**: the player gets [[Energy]] equal to the current
    [[Level]] of the shown [[Card]], then the [[Card]] is [[Destroy]]ed
    instead of [[Deplete]]
 

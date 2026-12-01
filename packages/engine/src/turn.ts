@@ -8,6 +8,7 @@ import {
   controller,
   freeSlot,
   isDisputed,
+  isStarActiveFor,
   locate,
   place,
   remove,
@@ -67,7 +68,8 @@ export function takeoff(
   const c = card(state, move.card);
   check(isActor(c), isTool(c) ? 'a Tool takes off only as Cargo of a Ship' : 'only Actors take off');
   const star = state.stars[move.star];
-  check(star && controller(state, move.star) === player, 'Takeoff goes to a Star you control');
+  // a Star active for the player: controlled or Disputed with it, see [[Takeoff]] 1, [[ActiveFor]]
+  check(star && isStarActiveFor(state, move.star, player), 'Takeoff goes to a Star active for you: one you control or dispute');
   // with no Slots picked the Tool goes first: after the Ship it would overlap it, see [[Slot]] 5
   const toolFirst = move.cargo && move.slot === undefined && move.cargo.slot === undefined ? freeSlot(star, 'units') : -1;
   const index = toolFirst >= 0 ? star.units.findIndex((u, i) => i > toolFirst && u === null) : freeSlot(star, 'units', move.slot);

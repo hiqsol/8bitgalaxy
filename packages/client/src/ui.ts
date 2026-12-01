@@ -58,6 +58,7 @@ export const ui = reactive({
   manualCard: '',
   /** the card being added in Combat, its boost by Energy and by the Goods of the side's Star */
   combat: { card: '', end: 'strong' as EndName, use: 'primary' as SupportUse, boost: 0, goods: 0 },
+  /** the cards the Combat winner picks to Damage or Destroy, see [[Combat]] 9-12 */
   saved: [] as string[],
   /** a pending [[Disrupt]]: the Hand card picked to discard */
   discard: '',
@@ -273,7 +274,7 @@ export async function useImmediate(x: Immediate): Promise<void> {
   if (await act({ type: 'immediate', ...x })) reset();
 }
 
-/** Does the game wait for the seat to discard, see [[Disrupt]] */
+/** Does the game wait for the seat's choice: to discard, see [[Disrupt]], or to pick a Tile, see [[SpaceBag]] 3 */
 export const mustDiscard = () => view().pending?.player === seat();
 
 export async function confirmDiscard(): Promise<void> {
@@ -478,12 +479,12 @@ export function clickCard(uid: string): void {
     return;
   }
   if (v.pending) {
-    if (mustDiscard() && inMyHand(uid)) ui.discard = ui.discard === uid ? '' : uid;
+    if (v.pending.kind === 'discard' && mustDiscard() && inMyHand(uid)) ui.discard = ui.discard === uid ? '' : uid;
     return;
   }
   if (v.combat) {
     if (v.combat.toAct !== seat()) return;
-    if (v.combat.phase === 'save') {
+    if (v.combat.phase !== 'commit') {
       toggle(ui.saved, uid);
       return;
     }

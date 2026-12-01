@@ -7,7 +7,7 @@ scope: playtest
 
 3 AI-vs-AI duels on the `core` rules, 2026-10-22/23. The game records,
 rewritten in the [[Notation]] of
-[../meta/Notation.md](../meta/Notation.md), are in [./](README.md).
+[../meta/Notation.md](../meta/Notation.md), are in [././](README.md).
 
 ## 1. Results
 
@@ -115,7 +115,7 @@ The procedure, revised after this round, is in
 
 The referees logged the games in 8BGN, chess algebraic notation with
 PGN tags: all three logged complete games and players wrote their
-plays in it, 0 notation-caused errors. [./](README.md) holds them
+plays in it, 0 notation-caused errors. [././](README.md) holds them
 rewritten in [../meta/Notation.md](../meta/Notation.md), which also
 covers the 8BGN gaps: pile moves `S4p@Lab1 -> Lab3`, the setup line
 `Setup A:` and a [[Turn]]'s [[Energy]] `9.0 A Energy: 1`.

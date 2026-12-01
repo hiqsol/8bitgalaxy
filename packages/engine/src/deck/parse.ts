@@ -81,7 +81,7 @@ function parseGives(text: string, head: { level: number; extraCost: number; klas
 export type Aliases = Record<string, string>;
 
 /** [[Technology]] folders of rules/, their pages name the aliases a card may print */
-export const TECH_FOLDERS = ['TechnologyActions', 'TechnologyModifiers', 'Hubs'];
+export const TECH_FOLDERS = ['TechnologyActions', 'TechnologyModifiers', 'Immediates', 'Hubs'];
 
 /** Aliases from the frontmatter of Technology pages, given as page name to Markdown */
 export function parseAliases(pages: Record<string, string>): Aliases {

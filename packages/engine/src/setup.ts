@@ -78,7 +78,7 @@ function setupField(state: State): void {
       state.spaces[seed.id] = { ...seed, revealed: true, type: 'void', length: SPACE.length, cost: SPACE.cost };
       continue;
     }
-    // ASSUMPTION: a Hidden Space lays the Tile drawn for it, no pick of 2, see [[SpaceBag]] 3
+    // the bag lies on the Hidden Spaces: an Explore draws a Space's own Tile and another, see [[SpaceBag]] 3
     const tile = bag.pop();
     check(tile, 'the Space bag holds a Tile for every Hidden Space');
     state.spaces[seed.id] = { ...seed, revealed: false, type: tile!.type, length: tile!.length, cost: tile!.price, ...(tile!.deposit ? { deposit: { ...tile!.deposit } } : {}) };

@@ -12,7 +12,7 @@ export * from './pieces';
 export * from './read';
 export { givesFor, readMove, readMoves, startsMove } from './readmove';
 export { distance, distances, neighbours, starCenter } from './field';
-export { combatTotals, attackOf, defenseOf, combatBoostLimit, goodsStar } from './combat';
+export { combatTotals, attackOf, defenseOf, combatBoostLimit, combatChoice, goodsStar, powerOfEntry } from './combat';
 export { actionClass, boostLimit, goodsAt, type Spend, starCapacity } from './boost';
 export { culturePoints, hasLeader, restorable, topLevels } from './turn';
 export { RuleError } from './errors';

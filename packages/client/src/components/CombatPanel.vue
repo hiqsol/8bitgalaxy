@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { endOf } from '@8bitgalaxy/engine';
+import { combatChoice, powerOfEntry } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { cardName, cardTitle, ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
@@ -18,7 +18,14 @@ const immediates = computed(() => (ui.combat.card && myMove.value ? immediatesOf
 
 const worldName = computed(() => (combat.value.conquest ? cardName({ uid: '', def: combat.value.conquest.world, owner: 'galaxy', end: 'strong', face: 'front' }) : ''));
 
-const savedLevels = computed(() => ui.saved.reduce((n, uid) => n + endOf(view.value.cards[uid]).level, 0));
+/** the winner's choice after the Combat, see [[Combat]] 9.2, 10, 12: `ui.saved` holds the cards picked */
+const choice = computed(() => combatChoice(view.value));
+const pickedPower = computed(() =>
+  ui.saved.reduce((n, uid) => {
+    const e = combat.value.entries.find((x) => x.card === uid);
+    return n + (e ? powerOfEntry(view.value, combat.value, e) : 0);
+  }, 0),
+);
 
 function entryText(e: (typeof combat.value.entries)[number]): string {
   const card = view.value.cards[e.card];
@@ -29,8 +36,8 @@ function entryText(e: (typeof combat.value.entries)[number]): string {
   return `${cardName(card)} (${how})${boost ? ` ${boost}` : ''}`;
 }
 
-async function save() {
-  if (await act({ type: 'combatSave', cards: [...ui.saved] })) ui.saved = [];
+async function choose(cards = [...ui.saved]) {
+  if (await act({ type: combat.value.phase === 'damage' ? 'combatDamage' : 'combatDestroy', cards })) ui.saved = [];
 }
 </script>
 
@@ -78,14 +85,23 @@ async function save() {
     <template v-else>
       <p>
         attack {{ combat.result!.attack }} · defense {{ combat.result!.defense }} ·
-        <b :class="`p-${combat.result!.winner}`">{{ name(combat.result!.winner) }}</b> wins by {{ combat.result!.advantage }}
+        <b :class="`p-${combat.result!.winner}`">{{ name(combat.result!.winner) }}</b> wins by {{ combat.result!.advantage }}{{ combat.result!.rout ? ', a Rout' : '' }}
       </p>
-      <p v-if="!myMove" class="muted">waiting for {{ name(combat.toAct) }} to save cards</p>
-      <template v-else>
-        <p>Save your direct participants from damage: click them, total Level up to {{ combat.result!.advantage }}.</p>
+      <p v-if="!myMove" class="muted">waiting for {{ name(combat.toAct) }} to choose</p>
+      <template v-else-if="combat.phase === 'damage'">
+        <p>Damage your own cards of this Combat: click them, total Combat power {{ combat.result!.loss }} at least.</p>
         <div class="row">
-          <span>saved Levels {{ savedLevels }}</span>
-          <button class="primary" @click="save">Save {{ ui.saved.length ? '' : 'none' }}</button>
+          <span>picked {{ pickedPower }}</span>
+          <button class="primary" @click="choose()">Damage {{ ui.saved.length ? '' : 'none' }}</button>
+          <button v-if="choice" title="the strongest first" @click="choose(choice.cards)">Default</button>
+        </div>
+      </template>
+      <template v-else>
+        <p v-if="combat.result!.rout">A Rout: click the loser's cards to Destroy, the others stay Damaged.</p>
+        <p v-else>Make room for your cards: click {{ choice?.need }} of the loser's cards Damaged in the target to Destroy.</p>
+        <div class="row">
+          <button class="primary" @click="choose()">Destroy {{ ui.saved.length ? '' : 'none' }}</button>
+          <button v-if="choice" @click="choose(choice.cards)">Default</button>
         </div>
       </template>
     </template>

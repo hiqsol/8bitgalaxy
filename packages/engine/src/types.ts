@@ -187,9 +187,20 @@ export type ManageOp =
   | { op: 'labShift'; from: number; to: number }
   | { op: 'factoryShift'; from: number; to: number };
 
-export type ExploreTarget = { kind: 'tile'; id: string } | { kind: 'card'; card: string; reveal: boolean };
+/** A Hidden Space, `lay` the Tile picked of the 2 drawn by its spec, `none` for a failed Explore; without it the game waits for the pick, see [[SpaceBag]] 3 */
+export type ExploreTarget = { kind: 'tile'; id: string; lay?: string } | { kind: 'card'; card: string; reveal: boolean };
+
+/** A [[Tile]] of the [[Space bag]] */
+export type Tile = Pick<Space, 'type' | 'length' | 'cost' | 'deposit'>;
 
 /** Declaration of an [[Action]], see [[PerformAction]] */
+/** One card a [[Research]] moves: the top of a Laboratory pile to a Factory pile or another Laboratory pile */
+export interface ResearchMove {
+  pile: number;
+  toLab?: number;
+  toFactory?: number;
+}
+
 export interface ActionDecl {
   kind: ActionKind;
   starter: string;
@@ -212,10 +223,12 @@ export interface ActionDecl {
   slots?: Record<string, number>;
   /** move: the Cargo Colony that goes into the destination's empty [[World slot]], see [[Move]] */
   world?: string;
+  /** move: the moving card a [[Pulsar]] on the route Depletes, the lowest Level by default */
+  beam?: string;
   /** explore */
   target?: ExploreTarget;
-  /** research: from a Laboratory pile to a Factory pile, the first by default, or to another Laboratory pile */
-  research?: { pile: number; toLab?: number; toFactory?: number };
+  /** research: the top card of a Laboratory pile to a Factory pile, the first by default, or to another Laboratory pile; then more such moves, in order, see [[Research]] 2 */
+  research?: ResearchMove & { then?: ResearchMove[] };
   /** create: Factory piles to take the top card from, in order; with Settle the Factory pile the Ship goes to, the first by default */
   create?: { piles: number[]; settler?: string; settlerTo?: number };
   /** attack: a conquest of a [[Wild]] Star the Defender has cards in, not an Attack on them, see [[Wild]] 3 */
@@ -256,7 +269,8 @@ export interface Combat {
   entries: CombatEntry[];
   toAct: PlayerId;
   passes: number;
-  phase: 'commit' | 'save';
+  /** the parties add or pass, then the winner chooses own cards to Damage, then the loser's to Destroy, see [[Combat]] 9-12 */
+  phase: 'commit' | 'damage' | 'destroy';
   /** lines of the rounds so far, two to a round */
   lines?: number;
   /** the number of the Attack play */
@@ -264,7 +278,9 @@ export interface Combat {
   /** the `Reveal` line of the resolution, for the result */
   reveal?: string[];
   /** set at resolution */
-  result?: { winner: PlayerId; attack: number; defense: number; advantage: number };
+  result?: { winner: PlayerId; attack: number; defense: number; advantage: number; rout: boolean; loss: number };
+  /** the winner's own cards it Damages, chosen or all its loss takes */
+  damage?: string[];
   /** a conquest of a [[Wild]] Star: the drawn World's card definition, the Levels of the [[Ancient]]s that defend it; the Defender is the Galaxy */
   conquest?: { world: string; ancients: number[] };
 }
@@ -313,8 +329,10 @@ export type Move =
   | { type: 'combatAdd'; card: string; end?: EndName; use?: SupportUse; boost?: number; goods?: number }
   | { type: 'combatPass' }
   | { type: 'combatRetreat' }
-  | { type: 'combatSave'; cards: string[] }
-  /** [[ImmediateAction]]: show a card from Hand with an End, or one on the Field */
+  | { type: 'pickTile'; lay: string }
+  | { type: 'combatDamage'; cards: string[] }
+  | { type: 'combatDestroy'; cards: string[] }
+  /** [[Immediate]]: show a card from Hand with an End, or one on the Field */
   | { type: 'immediate'; tech: string; card: string; end?: EndName }
   /** answer a pending [[Disrupt]]: the card to discard from Hand */
   | { type: 'discard'; card: string }
@@ -349,14 +367,23 @@ export interface Winner {
 }
 
 /** A choice a player owes before the game goes on: the rival of a [[Disrupt]] discards from Hand */
-export interface Pending {
-  kind: 'discard';
-  player: PlayerId;
-  by: PlayerId;
-  /** the number of the Disrupt the discard answers */
-  play?: number;
-  round?: number;
-}
+export type Pending =
+  | {
+      kind: 'discard';
+      player: PlayerId;
+      by: PlayerId;
+      /** the number of the Disrupt the discard answers */
+      play?: number;
+      round?: number;
+    }
+  | {
+      /** an [[Explore]] of a Hidden Space waits for the explorer to pick one of the Tiles drawn, see [[SpaceBag]] 3 */
+      kind: 'tile';
+      player: PlayerId;
+      decl: ActionDecl;
+      /** the Tiles drawn, the Space's own first; the rivals see none */
+      offer: Tile[];
+    };
 
 export interface State {
   version: 1;

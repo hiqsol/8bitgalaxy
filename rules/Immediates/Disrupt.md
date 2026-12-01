@@ -2,14 +2,13 @@
 status: draft
 scope: duel
 aliases: [Force Discard, Rival Discards]
-tags: [tech/action, class/military, on/ship, on/hero, on/colony, galaxy, topic/deck]
+tags: [tech/immediate, class/military, on/ship, on/hero, on/colony, galaxy, topic/deck]
 ---
 
-1. **Disrupt** is [[Military]] [[TechnologyAction]]
-2. **Disrupt** is an [[ImmediateAction]]
-3. **Outcome**: a rival moves one [[Card]] of the rival's choice from
+1. **Disrupt** is [[Military]] [[Immediate]]
+2. **Outcome**: a rival moves one [[Card]] of the rival's choice from
    [[Hand]] to [[Discard]]
-4. The rival chooses at once: the [[Turn]] or the [[Combat]] waits
+3. The rival chooses at once: the [[Turn]] or the [[Combat]] waits
    for the choice
 
 #### Notes

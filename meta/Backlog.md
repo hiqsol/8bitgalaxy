@@ -37,7 +37,8 @@ Reopen one only with evidence from a played game, not from a review.
     S:70 rejected, see [[Combat]]
 11. **Defense**: a [[Military]] [[Card]] defends with its [[Level]]
     (P:62, S:69), see [[Defense]]
-12. **Academy defenders** stay in `duel` (S:25b, I:76c), see
+12. **Academy defenders** stay in `duel` (S:25b, I:76c), any number
+    of them (I:112): a pass draws a new [[Hand]], see Settled 38, see
     [[Academy]]
 13. **Technologies without cards** go on the 6/5 and 8/7 [[Card]]s
     (P:25): the Crossroads variant, see [[Deck]], [[Studies]]
@@ -94,7 +95,10 @@ Reopen one only with evidence from a played game, not from a review.
     [[World]] discard (S:59b, Settled 40), see [[Destroy]]
 36. **Rejected simplifications**: S:61 [[Attack]] as a [[Move]] that
     must win, S:62 [[Move]] within a [[Star]] for every [[Card]], S:74
-    the bigger cuts, S:47 one [[Home]] pile table
+    the bigger cuts, S:47 one [[Home]] pile table, S:63 one way to
+    move a [[Laboratory]] [[Card]], S:64 [[Energy]] as open wild
+    [[Power]], S:72 two [[Turn]] phases, S:73h the catalog without
+    LevelClasses and [[Type]]s
 37. **Tech level**: [[Prerequisites]] and [[Singularity]] check the
     [[Card]]s a player shows, achieved: the [[Field]], [[Hand]],
     [[Discard]], [[Reserve]] and [[History]], nothing spent (I:108),
@@ -132,62 +136,70 @@ Reopen one only with evidence from a played game, not from a review.
     values its [[Back]] allows that still move: [[Range]] 1,
     [[Capacity]] 1, carries as a [[Hero]], never [[Cargo]]; S:68's
     "[[Level]] 1 of its [[Role]]" rejected, it made a hidden heavy
-    [[Card]] light cargo, see [[Hidden#3]]
+    [[Card]] light cargo, see [[Hidden#3]]; a face-down [[Card]]'s
+    [[End]] needs no rule (S:41)
+44. **One Restore**: the free [[Restore]] at the end of the [[Turn]]
+    turns one [[Structure]], not 3, see [[Turn]]
+45. **Explore Range**: a [[Hidden]] [[Space]] takes no [[Range]],
+    only the revealed [[Tile]] it borders needs it (I:101), see
+    [[Explore#5]]
+46. **Research**: the [[Hub]] is only the [[Destination]]; one
+    **Research** moves any number of [[Card]]s, to the [[Factory]]
+    and between [[Laboratory]] piles together, each paid, 1
+    [[Power]] a pile move (I:103), see [[Research]]
+47. **Energy limit** is checked when an [[Action]] ends (I:106), see
+    [[Energy#7]]
+48. **A full home** is a reason to expand, no more [[Slot]]s (I:115)
+49. **No free loops**: [[Energy]] stocked as [[Goods]] by a
+    [[Takeoff]] is intended, a useless [[Unit]] participant pays with
+    its [[Card]] (I:117)
+50. **Abilities**: one list in [[Ability#3]], a [[Plus]] [[Range]]
+    adds to a [[Group]] in any [[Action]] (S:42); the deck sets each
+    [[End]]'s [[Ability|Abilities]], no rule for them, e.g. no
+    [[SecondaryAbility]] on a [[Weak]] [[Structure]] [[End]] (P:66)
+51. **Cargo and weight**: a [[Class]] handles only a [[Structure]] as
+    [[Cargo]], any [[Ship]] carries a [[Unit]] (S:56); [[Size]] is
+    the [[Price]] of the [[End]] in use, `L + X`, a [[Hero]] too
+    (S:57); [[Create]] makes a [[Social]] [[Card]] only with a
+    [[Level]] 1 [[Weak]] [[End]], an [[Industrial]] one of any
+    [[Level]] (S:58c), see [[Card]]
+52. **Immediate** is a kind of [[Technology]], not an [[Action]]
+    (S:67), see [[Immediate]]
 
 ## Next step
 
-1. Answer the issues of [[SecondDuelPlaytest]] below in [[Guidance]],
-   apply them, then [[Diagnostic]] with cold readers
+1. Answer I:107 and I:111 in [[Guidance]], add the client controls of
+   I:118, then [[Diagnostic]] with cold readers
 
 ## After the second duel
 
 Rulings and findings of [[SecondDuelPlaytest]], RG numbers of its
 games.
 
-- [ ] **I:101. Explore Range to a bordering Hidden Space**, read two
-  ways: none (RG4-7), or the laid [[Tile]]'s [[Length]] (RG6-6), see
-  [[Explore#5]].
-- [ ] **I:103. Research details** of [[Research]]: the [[Hub]] a
-  participant or only the [[Destination]] (RG4-11), several [[Card]]s
-  between [[Laboratory]] piles in one [[Action]] (RG5-9), not with a
-  move to the [[Factory]] (RG5-11).
-- [ ] **I:106. Energy over the Hand limit** inside an [[Action]]:
-  ruled the limit counts what stays in [[Hand]] (RG4-9, RG6-5).
 - [ ] **I:107. Upgrade from a Production End** only [[Enhance]]s, from
   a [[Culture]] [[End]] only [[Grow]]s (RG5-7).
 - [ ] **I:111. Boost of a selected Defender**: [[Combat#6]] boosts a
   [[Card]] when its party adds it, a defending [[Card]] the
   [[Attacker]] selects is added by nobody; ruled the [[Defender]]
   boosts it at the selection (RG4-12).
-- [ ] **I:112. Academy defenders**: [[Academy#2]] names no number,
-  ruled any, so one [[Attack]] took a whole [[Hand]] and the game
-  (RG4-14, F:10).
-- [ ] **I:114. The homes never meet** (F:6): [[Void]]s around S11, all
-  [[Space]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
-  one rival [[Combat]] in 119 [[Turn]]s.
-- [ ] **I:115. A full home stalls** (F:8): 10 home [[Slot]]s full by
-  T15, overlap leaves the [[SecondaryAbility]] [[Power]] only in the
-  last [[Slot]] of a row, [[Hyperstructure]]s compete for the same
-  [[Slot]]s.
-- [ ] **I:116. No achievement in 40 Turns** (F:9): [[Singularity]] 3
-  of 4 [[Crown]]s, [[KardashevAscension|Kardashev Ascension]] 4 of 7.
-- [ ] **I:117. Free loops** (F:11): [[Energy]] stocked as [[Goods]],
-  a [[Unit]] discarded by a useless participation; [[Recycle]] is no
-  loop now, it costs its [[Card]]'s [[Level]], see [[Recycle#4]].
-- [ ] **I:118. The engine lags the rules**, for later: its [[Combat]]
-  defends with the attack's max(1, power) + [[Plus]], the winner saves
-  participants by [[Level]] up to the [[Advantage]], only direct
-  participants are [[Damaged]], no Rout, against [[Combat]] 9-12 and
-  [[Defense]] 3; a [[Takeoff]] goes only to a controlled [[Star]], not
-  a [[Disputed]] one, against [[ActiveFor]]; the [[SpaceBag]] lays
-  the [[Tile]] drawn, no pick of 2; a [[Pulsar]] neither
-  [[Deplete]]s nor gives [[Science power]]; the client has no control
-  yet for the [[Star]] an [[Extract]] route from a [[Space]] ends at
-  or a [[Quasar]] sale,
-  the [[Notation]] plays them.
+- [ ] **I:118. The engine lags the rules**: its [[Combat]],
+  [[Defense]], Rout, a [[Takeoff]] into a [[Disputed]] [[Star]], the
+  [[SpaceBag]]'s pick of 2 and the [[Pulsar]] follow the rules now;
+  left: the client has no control yet for the [[Star]] an [[Extract]]
+  route from a [[Space]] ends at or a [[Quasar]] sale, the
+  [[Notation]] plays them; an [[Explore]] commits no more [[Card]]s
+  once the [[Tile]]s are drawn, see [[Explore]] 7; a [[Pulsar]]
+  [[Deplete]]s a [[Card]] only of a [[Move]]'s moving [[Group]].
 
 ## Watch in playtest
 
+- [ ] **I:114. The homes never meet** (F:6): [[Void]]s around S11, all
+  [[Space]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
+  one rival [[Combat]] in 119 [[Turn]]s; kept
+  as is for now.
+- [ ] **I:116. No achievement in 40 Turns** (F:9): [[Singularity]] 3
+  of 4 [[Crown]]s, [[KardashevAscension|Kardashev Ascension]] 4 of 7;
+  play again as is, I:114 kept and I:115 left.
 - [ ] **I:46. Deck thinning by Takeoff.** Taking off weak [[Card]]s to
   cycle strong ones, limited by [[Slot]]s; seen in game 3 of
   [[FirstDuelPlaytest]].
@@ -214,11 +226,6 @@ games.
 	  cost more? Now the [[Hero limit]] lets a [[Damaged]] [[Hero]]
 	  block a new one, see [[Hero#Notes#4]]: does "no leader" come too
 	  easily?
-- [ ] **P:66. Weak Structure ends** have no [[SecondaryAbility]]:
-	- a) One less than the [[Strong]] [[End]]'s: [[Colony]] 2x +1,
-	  [[Base]] 4x +2, [[Colony]] 4x +3.
-	- b) Or +1 on 4x [[Weak]] [[End]]s only, so [[Restore]] still
-	  matters.
 
 ## After the duel is clear
 
@@ -255,37 +262,22 @@ From the 2026-10-25 review of `core`, parked until the [[Duel]] is
 clear; the full text is in git. RG, PR and F numbers are of
 [[FirstDuelPlaytest]].
 
-- [ ] **S:56. Class handles only Structures as cargo**, any [[Ship]]
-  carries the rest: done for [[Tool]]s and [[Goods]], [[Hero]]es
-  remain. Recommended.
-- [ ] **S:57. One weight, one price**: [[Size]] is the current
-  [[Level]], or each [[End]] prints its [[Price]]; negative
-  [[ExtraPrice]] goes.
-- [ ] **S:58c.** [[Create]] makes only [[Card]]s with a [[Level]] 1
-  [[End]], higher ones come by [[Upgrade]].
-- [ ] **S:63. One way to move a Laboratory card**: [[Research]]'s pile
-  move goes, or no [[Shift]] between piles at all.
-- [ ] **S:64. Energy as open wild power**: [[Energy]] lies open, pays
-  any [[Power]], [[Boost]] and [[Resource]] go.
 - [ ] **S:65. Range and Capacity aren't the one Ability** of a
   [[Supporter]], or a [[Hand]] [[Card]] gives neither.
-- [ ] **S:67. Immediate is a technology**, not an [[Action]].
-- [ ] **S:72. Two Turn phases**: **Play**, then **End**.
-- [ ] **S:73h.** The LevelClasses and [[Type]]s of the [[Technology]]
-  catalog go, the [[Deck]] holds the assignments, checkdocs drops the
-  cross-check; the catalog format of 2026-10-27 may supersede it.
 - [ ] **S:23. Separate usable cards from scoring cards**:
   [[ActiveFor]] becomes "counts for goals".
 - [ ] **S:24. One timing rule for passive abilities**: an [[Action]]
   [[Ability]] when its [[Card]] participates, a passive one while it
   is face up, a timed one at its step.
 - [ ] **S:32. One meaning of starter**: rename the [[Starter]]
-  [[Technology]].
-- [ ] **S:35. One build direction**: from the [[Hub]]'s [[Star]] to
-  the [[Card]]'s, stated once in [[Hub]].
-- [ ] **S:41. End of a face-down card** is its [[Weak]] [[End]].
-- [ ] **S:42. One list of what a card gives** in [[Ability]].
-  Recommended.
+  [[Technology]]; names to pick from: **Initiative**, a [[Field]]
+  [[Card]] with Initiative starts an [[Action]] (recommended),
+  **Command**, **Field Start**.
+- [ ] **S:35. One build direction**, stated once in [[Hub]]: [[Hub]]
+  1-3 directs every [[Action]] on a [[Home]] [[Card]] to the [[Hub]]
+  of its [[Origin]]; left: [[Create]] 5 has two directions, an
+  [[Actor]] any [[Star]] to the [[Hub]], a [[Structure]] the [[Hub]]
+  to its [[Star]].
 - [ ] **S:52. Traits in core**: [[Trait]] and [[NoSupport]] to
   `advanced`, or wait for P:58.
 
@@ -303,14 +295,21 @@ by their numbers so the refs to them resolve.
 - [x] **I:97. Overlap direction**, see [[Slot#5]].
 - [x] **I:98. Asteroids ExtraPrice**, see [[SpaceBag]].
 - [x] **I:99. Pile visibility**, see [[Factory#4]], [[Laboratory#5]].
+- [x] **I:101. Explore Range to a bordering Hidden Space**,
+  Settled 45.
+- [x] **I:103. Research details**, Settled 46.
 - [x] **I:102. Class of the Starter**, see [[Deck#Notes#11]].
 - [x] **I:104. Recycle cost**, see [[Recycle#4]].
 - [x] **I:105. Takeoffs per Turn**, see [[Takeoff#1]].
+- [x] **I:106. Energy over the Hand limit**, Settled 47.
 - [x] **I:108. A Supporter's Level for Prerequisites.**
 - [x] **I:109. A full home can't pass.**
 - [x] **I:110. Social Create of a Hyperstructure**, see
   [[Hyperstructure#4.1]].
+- [x] **I:112. Academy defenders: how many**, Settled 12.
 - [x] **I:113. Attack on a Wild Star a rival controls.**
+- [x] **I:115. A full home stalls**, Settled 48.
+- [x] **I:117. Free loops**, Settled 49.
 - [x] **P:24. Space type behaviors.**
 - [x] **P:25. Core technologies on cards.**
 - [x] **P:27. First duel setup.**
@@ -319,19 +318,30 @@ by their numbers so the refs to them resolve.
 - [x] **P:35. First duel Space set.**
 - [x] **P:36. World Abilities.**
 - [x] **P:62. Defense.**
+- [x] **P:66. Weak Structure ends**, Settled 50.
 - [x] **P:67. Longer Space for high Range.**
 - [x] **S:20. Visible Explore cost.**
 - [x] **S:25. Home cards have no Field state.**
 - [x] **S:26. All Combat cards from Hand are face down.**
+- [x] **S:41. End of a face-down card**, Settled 43.
+- [x] **S:42. One list of what a card gives**, Settled 50.
 - [x] **S:47. One Home pile table.**
 - [x] **S:53. Deplete by Role.**
 - [x] **S:54. Act from an active Star.**
+- [x] **S:56. Class handles only Structures as cargo**, Settled 51.
+- [x] **S:57. One weight, one price**, Settled 51.
+- [x] **S:58. Rules no card needs in core**, Settled 14 and 51.
 - [x] **S:59. Destroy returns a card to its supply.**
 - [x] **S:60. Conquest without loops.**
 - [x] **S:61. Attack is a Move that must win.**
 - [x] **S:62. Move within a Star for every card.**
+- [x] **S:63. One way to move a Laboratory card**, Settled 36.
+- [x] **S:64. Energy as open wild power**, Settled 36.
+- [x] **S:67. Immediate is a technology**, Settled 52.
 - [x] **S:68. Hidden in one rule**, see [[Hidden#3]].
 - [x] **S:69. Derived Defense.**
 - [x] **S:70. One sealed Combat round.**
 - [x] **S:71. Distance counts Spaces only.**
+- [x] **S:72. Two Turn phases**, Settled 36.
+- [x] **S:73. Fewer pages and terms**, h) Settled 36.
 - [x] **S:74. Bigger cuts.**

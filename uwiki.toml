@@ -30,7 +30,7 @@ _required = ["scope", "status"]
 scope = ["core", "duel", "advanced", "events", "objectives", "politics", "meta", "playtest", "idea", "lore"]
 status = ["stub", "draft", "issues", "polish", "stable", "living"]
 aliases = "list"
-tags = ["tech/action", "tech/modifier", "tech/hub",
+tags = ["tech/action", "tech/modifier", "tech/immediate", "tech/hub",
     "class/military", "class/culture", "class/production", "class/science",
     "on/ship", "on/hero", "on/base", "on/colony", "on/hyperstructure", "on/tool",
     "planned", "galaxy",

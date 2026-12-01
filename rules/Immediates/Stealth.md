@@ -1,18 +1,17 @@
 ---
 status: polish
 scope: duel
-tags: [tech/action, class/military, on/hero, topic/hidden]
+tags: [tech/immediate, class/military, on/hero, topic/hidden]
 ---
 
-1. **Stealth** is [[Military]] [[TechnologyAction]]
-2. **Stealth** is an [[ImmediateAction]]
-3. **Outcome**: the shown [[Card]] makes another own [[Card]] on the
+1. **Stealth** is [[Military]] [[Immediate]]
+2. **Outcome**: the shown [[Card]] makes another own [[Card]] on the
    [[Field]] [[Hidden]]
-4. At [[Takeoff]] a [[Card]] can be placed with its [[Hidden]] [[End]]
+3. At [[Takeoff]] a [[Card]] can be placed with its [[Hidden]] [[End]]
    up when **Stealth** is provided by the [[Card]] itself or by an own
    face-up [[Card]] in that [[Star]]
-5. A [[Card]] providing **Stealth** at [[Takeoff]] [[Deplete]]s, as
-   for any [[ImmediateAction]]
+4. A [[Card]] providing **Stealth** at [[Takeoff]] [[Deplete]]s, as
+   for any [[Immediate]]
 
 #### Notes
 

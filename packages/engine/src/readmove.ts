@@ -3,17 +3,17 @@
 import { ACTIONS } from './actions';
 import { boostTo, readBoostItem } from './boost';
 import { card, controller, locate, onField, starTechs } from './board';
-import { hubTech, isUnknown, typeOf } from './cards';
+import { hubTech, isActor, isUnknown, typeOf } from './cards';
 import { apply } from './engine';
 import { amounts, cardName, knows, playerOfMark } from './notation';
 import { contribution, plusOf } from './pool';
 import { NotationError, parseLine, type Term, type Tok } from './read';
-import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participant, PlayerId, State, SupportUse, Tokens } from './types';
+import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participant, PlayerId, ResearchMove, State, SupportUse, Tokens } from './types';
 
 /** Plays a move starts with, the move words without a play */
 const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
 const WORDS = new Set(['End', 'Undo', 'Redo', 'Concede', 'passes', 'retreats']);
-const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'saves', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw']);
+const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw']);
 
 /** Does a line start a move, else it goes on the one before: the Participants */
 export function startsMove(line: string): boolean {
@@ -265,6 +265,8 @@ function participantsOf(state: State, player: PlayerId, text: string | undefined
     const items = t.t === 'group' ? t.items : [t];
     const star = t.t === 'group' ? starId(t.at) : undefined;
     for (const item of items) {
+      // what a Space gives, `1s@S21o3` of a Pulsar, follows from the Field, see [[Pulsar]] 3
+      if (item.t === 'amount' && /@S(?:[+-]?\d){2}o\d+$/.test(item.text)) continue;
       if (item.t !== 'card') throw new NotationError(`"${termText(item)}" is no card`);
       const place = item.at ?? (t.t === 'group' && !star ? t.at : undefined);
       const found = findCard(state, player, item, used, star, place);
@@ -359,6 +361,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const name = words[0];
   const cs = clauses(toks);
   const used = new Set<string>();
+  // an Explore waiting for its Tile: the line names the one laid, see [[SpaceBag]] 3
+  if (state.pending?.kind === 'tile' && state.pending.player === player && name === 'Explore') {
+    const laid = cs[0]?.lists[1]?.[0];
+    if (laid?.t === 'spec' || (laid?.t === 'word' && laid.text === 'none')) return { type: 'pickTile', lay: laid.text };
+    throw new NotationError('Explore: the Tile laid of the 2 drawn, `Explore: S12o3 => Space2r`, or `=> none`');
+  }
 
   if (name === 'Takeoff') {
     const [main] = cs;
@@ -408,7 +416,11 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const tries = USES.map((use) => ({ ...move, use }));
     return tries.find((m) => sameLine(state, player, m, plain)) ?? tries.find((m) => apply(state, player, m).ok) ?? tries[0];
   }
-  if (name === 'saves') return { type: 'combatSave', cards: cs.flatMap((c) => cardsOf(state, player, c.lists[0], used).map((x) => x.found.uid)) };
+  // the winner's choices after a Combat, `none` for no card, see [[Combat]] 9.2, 10, 12
+  if (name === 'damages' || name === 'destroys') {
+    const cards = plain.endsWith(': none') ? [] : cs.flatMap((c) => cardsOf(state, player, c.lists[0], used).map((x) => x.found.uid));
+    return { type: name === 'damages' ? 'combatDamage' : 'combatDestroy', cards };
+  }
   if (name === 'Discard') return { type: 'discard', card: findCard(state, player, cs[0].lists[0][0], used, undefined, 'Hand').uid };
   if (name === 'Reveal') return { type: 'reveal', card: findCard(state, player, cs[0].lists[0][0], used).uid };
   if (name === 'Restore') return { type: 'endTurn', restore: findCard(state, player, cs[0].lists[0][0], used).uid };
@@ -445,6 +457,13 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       // cards of the first line that give nothing are Cargo
       const cargo = firstCards.map((c) => c.found.uid).filter((u) => !inPlay.has(u));
       if (cargo.length) decl.cargo = cargo;
+      // a moving card of the Source missing from the first line stayed: a Pulsar Depleted it, see [[Pulsar]] 2
+      const written = new Set(firstCards.map((c) => c.found.uid));
+      const beam = decl.participants.find((p) => {
+        const loc = locate(state, p.card);
+        return !written.has(p.card) && loc.zone === 'slot' && loc.star === from && isActor(card(state, p.card));
+      });
+      if (beam) decl.beam = beam.card;
       const slots = slotsOf(state, main.lists[1] ?? []);
       const order = firstCards.map((c) => c.found.uid);
       const map: Record<string, number> = {};
@@ -474,7 +493,10 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const t = main.lists[0][0];
     if (t.t === 'place' || t.t === 'tile') {
       const real = tileOf(state, t.t === 'place' ? t.place : t.tile);
-      decl.target = { kind: 'tile', id: real };
+      // the Tile laid of the 2 drawn, `none` for a failed Explore, see [[SpaceBag]] 3
+      const laid = main.lists[1]?.[0];
+      const lay = laid?.t === 'spec' ? laid.text : laid?.t === 'word' && laid.text === 'none' ? 'none' : undefined;
+      decl.target = { kind: 'tile', id: real, ...(lay ? { lay } : {}) };
       return withStars(sources(state, player, parts), [real]);
     }
     const f = findCard(state, player, t, new Set());
@@ -512,9 +534,22 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const stars = controlled(state, player);
   if (kind === 'research') {
     if (targetLoc.zone !== 'laboratory') throw new NotationError('Research: a card of a Laboratory pile, `S4m@Lab1 -> Fac1`');
-    const lab = rightPlace ? /^Lab(\d+)$/.exec(rightPlace) : null;
-    const fac = rightPlace ? /^Fac(\d+)$/.exec(rightPlace) : null;
-    decl.research = { pile: targetLoc.pile, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}), ...(fac ? { toFactory: Number(fac[1]) - 1 } : {}) };
+    const step = (pile: number, place: string | undefined): ResearchMove => {
+      const lab = place ? /^Lab(\d+)$/.exec(place) : null;
+      const fac = place ? /^Fac(\d+)$/.exec(place) : null;
+      return { pile, ...(lab ? { toLab: Number(lab[1]) - 1 } : {}), ...(fac ? { toFactory: Number(fac[1]) - 1 } : {}) };
+    };
+    decl.research = step(targetLoc.pile, rightPlace);
+    // more cards of one Research, in order: `S4m@Lab1 -> Lab2, S3p@Lab1 -> Fac1`, a pile by its top card then
+    const then: ResearchMove[] = [];
+    for (const c of cs.slice(1)) {
+      const t = c.lists[0][0];
+      const at = t?.t === 'card' ? /^Lab(\d+)$/.exec(t.at ?? '') : null;
+      if (!at) continue;
+      const r = c.lists[1]?.[0];
+      then.push(step(Number(at[1]) - 1, r?.t === 'place' ? r.place : r?.t === 'card' ? r.at : undefined));
+    }
+    if (then.length) decl.research.then = then;
     const hub = hubTech(typeOf(card(state, target)));
     return withStars(sources(state, player, parts), [...hubStars(state, player, hub), ...stars]);
   }

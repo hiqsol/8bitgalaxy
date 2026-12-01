@@ -8,9 +8,9 @@ tags: [tech/modifier, class/culture, on/hyperstructure, planned]
 2. At the **Restore** phase of own [[Turn]] every [[Structure]]
    [[ControlledBy]] own [[Faction]] becomes [[Ready]] in the [[Star]]
    of a face-up [[Card]] with **Festival** [[ControlledBy]] it, beyond
-   the 3 [[Restore]]s
+   the one [[Restore]]
 
 #### Notes
 
 1. A capital that never sleeps: its [[Star]] works every [[Turn]], the
-   other [[Star]]s share the 3 [[Restore]]s
+   other [[Star]]s share the one [[Restore]]

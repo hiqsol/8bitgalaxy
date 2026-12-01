@@ -1,5 +1,5 @@
 ---
-status: issues
+status: polish
 scope: duel
 aliases: [Recon, Survey]
 tags: [tech/action, class/military, class/science, on/ship, on/hero, on/colony, topic/hidden]
@@ -14,8 +14,9 @@ tags: [tech/action, class/military, class/science, on/ship, on/hero, on/colony, 
 	2. [[Hidden]] [[Card]]
 4. **Direction**: [[Star]] to the target
 5. **Requirements**:
-	1. [[Hidden]] [[Space]] borders the [[Source]] [[Star]] or a
-	   revealed [[Tile]] reachable within [[Range]]
+	1. [[Hidden]] [[Space]] borders the [[Source]] [[Star]], with no
+	   [[Range]], or a revealed [[Tile]] reachable within [[Range]]:
+	   the [[Hidden]] [[Space]] itself takes no [[Range]]
 	2. [[Hidden]] [[Card]] is in the [[Source]] [[Star]] or in a
 	   [[Star]] reachable within [[Range]]
 6. **Cost**: the target's [[Price]]
@@ -42,3 +43,5 @@ tags: [tech/action, class/military, class/science, on/ship, on/hero, on/colony, 
 4. The [[Academy]] is where a [[Faction]]'s [[Leader]]s come from, so
    **Recon** of it opens the way to the [[Faction]]'s deck, see also
    [[Academy]]
+5. The [[Hidden]] [[Space]] takes no [[Range]] by 5.1: its [[Length]]
+   is unknown until the [[Tile]] is laid

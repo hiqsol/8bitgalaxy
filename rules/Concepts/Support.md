@@ -9,11 +9,8 @@ aliases: [Supporter]
 	2. From another [[Star]], not the [[Source]] or the
 	   [[Destination]], as a [[Group]], see [[PerformAction]]:
 	   reaching doesn't use their one [[Ability]]
-2. **Supporters** add to [[Action]] only one [[Ability]]:
-	1. [[PrimaryAbility]]
-	2. [[SecondaryAbility]]
-	3. [[Range]]
-	4. [[Capacity]]
+2. **Supporters** add to [[Action]] only one [[Ability]] of the list
+   in [[Ability#3]]
 
 #### Notes
 

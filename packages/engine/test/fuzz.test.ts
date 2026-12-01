@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readsAsWritten } from './helpers';
-import { ACTIONS, apply, createGame, entryLines, locate, readsBack, viewFor, type ActionKind, type Move, type State, type SupportUse } from '../src';
+import { ACTIONS, apply, combatChoice, spaceSpec, createGame, entryLines, locate, readsBack, viewFor, type ActionKind, type Move, type State, type SupportUse } from '../src';
 
 /** Tiny deterministic RNG for the fuzzer itself */
 function rng(seed: number) {
@@ -15,6 +15,7 @@ const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 /** A random move: mostly legal-looking, often illegal, never an engine crash */
 function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const pick = <T>(xs: T[]): T => xs[Math.floor(r() * xs.length)];
+  if (s.pending?.kind === 'tile') return { player: s.pending.player, move: { type: 'pickTile', lay: r() < 0.2 ? 'none' : spaceSpec(pick(s.pending.offer)) } };
   if (s.pending) {
     const player = s.pending.player;
     return { player, move: { type: 'discard', card: pick(s.homes[player].hand) } };
@@ -22,7 +23,8 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const shown = (player: string): Move => ({ type: 'immediate', tech: 'Disrupt', card: pick(s.homes[player].hand), end: pick(['strong', 'weak']) });
   if (s.combat) {
     const player = s.combat.toAct;
-    if (s.combat.phase === 'save') return { player, move: { type: 'combatSave', cards: [] } };
+    const choice = combatChoice(s);
+    if (choice) return { player, move: { type: choice.phase === 'damage' ? 'combatDamage' : 'combatDestroy', cards: r() < 0.8 ? choice.cards : [] } };
     const hand = s.homes[player].hand;
     if (hand.length && r() < 0.3) {
       return { player, move: { type: 'combatAdd', card: pick(hand), end: pick(['strong', 'weak']), use: pick(USES) } };

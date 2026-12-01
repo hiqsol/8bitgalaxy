@@ -2,6 +2,7 @@
 import { card, isActiveFor, isOverlapped, locate, onField, starOf } from './board';
 import { actionClass, addTokens, boostLimit, checkBoost, type Gives, noSpend, type Spend, tokensOf } from './boost';
 import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
+import { neighbours } from './field';
 import { RuleError } from './errors';
 import type { Ability, ActionDecl, Boost, BoostTo, EndName, Klass, PlayerId, State, SupportUse } from './types';
 
@@ -45,11 +46,13 @@ export interface Pool {
   klass: Klass | null;
   /** the tokens the boosts spend */
   spend: Spend;
+  /** a revealed [[Pulsar]] beside the Source that gives a Science Action +1 Science power */
+  pulsar?: string;
 }
 
 const zero = (): Record<Klass, number> => ({ M: 0, C: 0, P: 0, S: 0 });
 
-/** Abilities a card gives with the chosen use, see [[Support]] 2 */
+/** Abilities a card gives with the chosen use, see [[Support]] 2, [[Ability]] 3 */
 export function abilitiesInUse(state: State, uid: string, end: EndName, mode: 'direct' | 'support', use?: SupportUse): Ability[] {
   const c = card(state, uid);
   const e = endOf(c, end);
@@ -180,6 +183,9 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   const klass = actionClass(state, player, decl, { starter: contributions[0].klass, settler, techs, power: { ...power } });
   // `+1power` adds to the Action's Class whatever it is, see [[WorldDeck]]
   if (klass) for (const c of contributions) power[klass] += plusOf(c.abilities, 'anypower');
+  // a Science Action started beside a revealed Pulsar gets +1 Science power, see [[Pulsar]] 3
+  const pulsar = klass === 'S' ? neighbours(state, decl.source).find((id) => state.spaces[id]?.revealed && state.spaces[id].type === 'pulsar') : undefined;
+  if (pulsar) power.S += 1;
   const spend = noSpend();
   for (const c of contributions) {
     if (!c.boost) continue;
@@ -208,6 +214,7 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
     capacity: contributions.reduce((n, c) => n + c.capacity + boosted(c, 'capacity'), 0),
     klass,
     spend,
+    ...(pulsar ? { pulsar } : {}),
   };
 }
 

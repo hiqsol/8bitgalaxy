@@ -26,12 +26,13 @@ import { destroy, startCombat } from './combat';
 import { discardWorld } from './conquest';
 import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, neighbours, type RouteRules } from './field';
-import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, tileNote, tileSpec } from './notation';
+import { amounts, bareNote, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
+import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
-import { CACHE_GOODS, GALAXY } from './scenario';
-import { show, showFor } from './tech';
-import type { ActionDecl, ActionKind, CardType, EndName, Klass, ManageOp, PlayerId, Resource, Space, State, SupportUse } from './types';
+import { CACHE_GOODS, GALAXY, START } from './scenario';
+import { show, showFor, type Shown } from './tech';
+import type { ActionDecl, ActionKind, CardType, EndName, ExploreTarget, Klass, ManageOp, PlayerId, Resource, Space, State, SupportUse, Tile } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -121,7 +122,8 @@ export const payingStars = (decl: ActionDecl): string[] => (decl.kind === 'attac
  * Power and unlimited Range, the first Power it asks for; null before the draft tells the cost
  */
 export function actionNeed(state: State, player: PlayerId, decl: ActionDecl): { klass: Klass; cost: number } | null {
-  if (decl.kind === 'attack') return null;
+  // the Cost of an Explore of a Hidden Space comes with the Tile picked, see [[Explore]] 7
+  if (decl.kind === 'attack' || (decl.target?.kind === 'tile' && !decl.target.lay)) return null;
   const copy = structuredClone(state);
   try {
     const pool = prepareAction(copy, player, decl);
@@ -156,12 +158,28 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
     if (none) record(state, player, none.first, playLines(parts, finishAction(state, player, decl, pool, new Set()), none.world), { klass: pool.klass });
     return;
   }
+  // an Explore of a Hidden Space draws 2 Tiles, the game waits for the pick, see [[SpaceBag]] 3
+  if (decl.target?.kind === 'tile' && decl.kind === 'explore' && !decl.target.lay) {
+    exploreRange(state, player, decl, pool);
+    state.pending = { kind: 'tile', player, decl, offer: drawTiles(state, decl.target.id) };
+    return;
+  }
   state.turn.played++;
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
-  state.homes[player].energy += res.energy ?? 0;
-  const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, res.outcome, res.req ? ` << ${res.req}` : '');
+  const lost = gainEnergy(state, player, res.energy ?? 0);
+  const outcome = lost ? cat(res.outcome, `, ${lost}e lost`) : res.outcome;
+  const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
   record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined), { klass: pool.klass });
+}
+
+/** The Energy an Action brings comes to Hand when it ends, Tokens over the Hand size are lost: how many, see [[Energy]] 7 */
+function gainEnergy(state: State, player: PlayerId, n: number): number {
+  const home = state.homes[player];
+  home.energy += n;
+  const lost = Math.max(0, home.energy - START.handSize);
+  home.energy -= lost;
+  return lost;
 }
 
 const navigation = (state: State, decl: ActionDecl, pool: Pool) =>
@@ -266,6 +284,11 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
       if (cs.length === 1 && cs[0].from !== 'hand') return note(cs[0], placeNote(state, locate(state, cs[0].card), player));
       return `S${key}[${cs.map((c) => note(c, c.from === 'hand' ? 'Hand' : slotNote(locate(state, c.card)))).join(' + ')}]`;
     });
+    // a Pulsar beside the Source gives a Science Action 1s, see [[Pulsar]] 3: `1s@S21o3`
+    if (pool.pulsar) {
+      addends.push(`1s@${tileNote(pool.pulsar)}`);
+      total.s = (total.s ?? 0) + 1;
+    }
     return `${addends.join(' + ')} = ${amounts(total) || '0'}`;
   });
 }
@@ -353,9 +376,13 @@ const withRange = (state: State, pool: Pool, decl: ActionDecl, rules: RouteRules
 function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const dest = state.stars[decl.destination];
   check(dest, "a Move can't finish in Space");
-  const movers = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && isActor(card(state, c.card)));
+  const moving = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && isActor(card(state, c.card)));
   const cargo = decl.cargo ?? [];
-  check(movers.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
+  check(moving.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
+  // a Pulsar the route must pass Depletes one moving card: it stays behind, see [[Pulsar]] 2
+  const beamed = pulsarBeam(state, decl, pool, routeRules(state, player, pool, true), moving);
+  const movers = moving.filter((m) => m.card !== beamed);
+  check(movers.length > 0, `a Pulsar on the route Depletes ${beamed && publicName(state, beamed)}: no card left to move`);
   // a Hidden card carries as a Hero: only a face-up Ship carries, see [[Hidden]] 3.2
   const ships = movers.filter((m) => typeOf(card(state, m.card)) === 'Ship' && !m.hidden);
   let size = 0;
@@ -452,6 +479,24 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, carried), req };
 }
 
+/**
+ * The moving card a [[Pulsar]] Depletes when every route within the moving Group's Range passes a revealed
+ * one: the player's choice, the lowest Level by default. ASSUMPTION: only a Move's moving Group passes, the
+ * other Groups reach without moving and Deplete after the Action anyway
+ */
+function pulsarBeam(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules, movers: Contribution[]): string | undefined {
+  const g = pool.groups.find((x) => x.star === decl.source);
+  // no route in Range is checked later, a route off the Pulsars costs nothing
+  const reach = (r: RouteRules) => distance(state, decl.source, decl.destination, r) <= g!.range;
+  if (!g || decl.source === decl.destination || !reach(rules) || reach({ ...rules, pulsar: true })) {
+    check(!decl.beam, 'no Pulsar on the route: nothing Depletes');
+    return undefined;
+  }
+  const pick = decl.beam ?? [...movers].sort((a, b) => a.level - b.level)[0].card;
+  check(movers.some((m) => m.card === pick), 'a Pulsar Depletes one of the moving cards');
+  return pick;
+}
+
 // --- Explore
 
 export function exploreCost(state: State, decl: ActionDecl): number {
@@ -464,19 +509,17 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(hasTech(pool, 'Explore'), 'Explore needs a participant with Explore');
   const t = decl.target;
   check(t, 'select what to explore');
-  const groups = pool.groups.length ? pool.groups : [{ star: decl.source, range: 0, cards: [] }];
   const rules = routeRules(state, player, pool, false);
   let range = 0;
   if (t.kind === 'tile') {
-    check(state.spaces[t.id], 'Explore reveals a Space: a Star is an open tile');
-    check(!isRevealed(state, t.id), 'the tile is revealed already');
-    const bordering = neighbours(state, t.id).filter((n) => isRevealed(state, n));
-    for (const g of groups) {
-      const dist = distances(state, g.star, rules);
-      const near = Math.min(...bordering.map((n) => dist.get(n) ?? Infinity));
-      check(near <= g.range, `the target must border ${g.star} or a revealed tile within Range ${g.range}`);
-      range = Math.max(range, near);
+    range = exploreRange(state, player, decl, pool);
+    check(t.lay, 'pick the Tile to lay');
+    // a failed Explore lays none, both Tiles go back, see [[SpaceBag]] 3
+    if (t.lay === 'none') {
+      backToBag(state, t.id, []);
+      return { keep: new Set(), outcome: lit(`${tileNote(t.id)} => none`), req: range ? `${range}r` : undefined };
     }
+    layTile(state, t.id, t.lay);
   } else {
     const c = card(state, t.card);
     const star = starOf(state, t.card);
@@ -493,6 +536,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   if (t.kind === 'tile') {
     const space = state.spaces[t.id];
     space.revealed = true;
+    backToBag(state, t.id, []);
     const laid = lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`);
     if (space.type !== 'cache') return { keep: new Set(), outcome: laid, req };
     // a Cache gives its explorer Goods at the Source, then it is a plain Space, see [[Cache]]
@@ -511,38 +555,120 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   return { keep: new Set(), outcome, req };
 }
 
+/** The Range an Explore of a Hidden Space needs: to the revealed Tile it borders, none for itself, see [[Explore]] 5.1 */
+function exploreRange(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): number {
+  check(hasTech(pool, 'Explore'), 'Explore needs a participant with Explore');
+  const t = decl.target as Extract<ExploreTarget, { kind: 'tile' }>;
+  check(state.spaces[t.id], 'Explore reveals a Space: a Star is an open tile');
+  check(!isRevealed(state, t.id), 'the tile is revealed already');
+  const groups = pool.groups.length ? pool.groups : [{ star: decl.source, range: 0, cards: [] }];
+  const rules = routeRules(state, player, pool, false);
+  const bordering = neighbours(state, t.id).filter((n) => isRevealed(state, n));
+  let range = 0;
+  for (const g of groups) {
+    const dist = distances(state, g.star, rules);
+    const near = Math.min(...bordering.map((n) => dist.get(n) ?? Infinity));
+    check(near <= g.range, `the target must border ${g.star} or a revealed tile within Range ${g.range}`);
+    range = Math.max(range, near);
+  }
+  return range;
+}
+
+const tileOf = (space: Space): Tile => ({ type: space.type, length: space.length, cost: space.cost, ...(space.deposit ? { deposit: { ...space.deposit } } : {}) });
+const hiddenSpaces = (state: State, but: string) => Object.values(state.spaces).filter((s) => !s.revealed && s.id !== but);
+
+/** The 2 Tiles drawn for a Hidden Space: its own, then another of the bag, the last one alone, see [[SpaceBag]] 3 */
+export function drawTiles(state: State, id: string): Tile[] {
+  const rest = hiddenSpaces(state, id);
+  const own = tileOf(state.spaces[id]);
+  return rest.length ? [own, tileOf(rest[randomInt(state, rest.length)])] : [own];
+}
+
+/** Lay the picked Tile of the 2 drawn, by its spec: the other goes back into the bag */
+function layTile(state: State, id: string, spec: string): void {
+  const offer = state.pending?.kind === 'tile' && state.pending.player ? state.pending.offer : drawTiles(state, id);
+  const pick = offer.findIndex((x) => spaceSpec(x) === spec);
+  check(pick >= 0, `lay one of the Tiles drawn: ${offer.map(spaceSpec).join(' or ')}`);
+  if (pick === 0) return;
+  // the Space takes the picked Tile, the bag gives it up and takes the Space's own back
+  const rest = hiddenSpaces(state, id);
+  const from = rest.find((s) => spaceSpec(s) === spec && s.cost === offer[pick].cost)!;
+  const own = tileOf(state.spaces[id]);
+  Object.assign(state.spaces[id], offer[pick]);
+  if (!offer[pick].deposit) delete state.spaces[id].deposit;
+  Object.assign(from, own);
+  if (!own.deposit) delete from.deposit;
+}
+
+/** The bag is shuffled after a draw: the Tiles not laid lie on the Hidden Spaces anew, but those kept apart */
+function backToBag(state: State, id: string, apart: string[]): void {
+  const spaces = hiddenSpaces(state, id).filter((s) => !apart.includes(s.id));
+  if (!state.spaces[id].revealed) spaces.push(state.spaces[id]);
+  const tiles = shuffle(state, spaces.map(tileOf));
+  spaces.forEach((s, i) => {
+    Object.assign(s, tiles[i]);
+    if (!tiles[i].deposit) delete s.deposit;
+  });
+}
+
+/** The explorer picks the Tile to lay of the 2 drawn, `none` fails the Explore: the Action goes on, see [[SpaceBag]] 3 */
+export function pickTile(state: State, player: PlayerId, lay: string): void {
+  const p = state.pending;
+  check(p?.kind === 'tile' && p.player === player, 'no Tile to pick');
+  const decl = { ...p.decl, target: { ...(p.decl.target as Extract<ExploreTarget, { kind: 'tile' }>), lay } };
+  check(lay === 'none' || p.offer.some((x) => spaceSpec(x) === lay), `lay one of the Tiles drawn: ${p.offer.map(spaceSpec).join(' or ')}, or none`);
+  performAction(state, player, decl);
+  state.pending = null;
+}
+
 // --- Research
 
 function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
-  const r = decl.research;
-  check(r, 'select a Laboratory pile');
+  check(decl.research, 'select a Laboratory pile');
+  const { then = [], ...first } = decl.research;
   const home = state.homes[player];
-  const pile = home.laboratory[r.pile];
-  check(pile && pile.cards.length, 'the Laboratory pile is empty');
-  const uid = pile.cards[pile.cards.length - 1];
-  const def = defOf(card(state, uid));
-  const hub = hubTech(def.type);
-  requireHub(state, decl.destination, player, hub);
+  const hubs = new Set<string>();
+  const moved: Two[] = [];
+  const shown: Shown[] = [];
+  let cost = 0;
+  let pre = '';
+  // each move takes the top card of its pile as the moves before left it, see [[Laboratory]] 3
+  for (const r of [first, ...then]) {
+    const pile = home.laboratory[r.pile];
+    check(pile && pile.cards.length, `Laboratory ${r.pile + 1} is empty`);
+    const uid = pile.cards[pile.cards.length - 1];
+    const def = defOf(card(state, uid));
+    const hub = hubTech(def.type);
+    // the Hub is only the Destination, it needn't take part, see [[Research]] 4
+    requireHub(state, decl.destination, player, hub);
+    hubs.add(hub);
+    const from = lit(noteAt(state, uid, player));
+    if (r.toLab !== undefined) {
+      check(home.laboratory[r.toLab] && r.toLab !== r.pile, 'select another Laboratory pile');
+      // 1 per card, see [[Laboratory]] 4
+      cost += 1;
+      moveCard(state, uid, { zone: 'laboratory', player, pile: r.toLab });
+      moved.push(cat(from, ` -> Lab${r.toLab + 1}`));
+      continue;
+    }
+    // the player shows the Tech level, the Participants give the power only, see [[Research]] 5
+    const need = showFor(state, player, def.prerequisites);
+    check(need, `${def.id} needs ${def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}: a separate card for each to show, on the Field, in Hand, Discard, Reserve or History`);
+    for (const s of need) if (!shown.some((x) => x.uid === s.uid && x.need.level === s.need.level && x.need.klass === s.need.klass)) shown.push(s);
+    cost += costOf(def);
+    pre += def.prerequisites.map((p) => ` *${p.level}${p.klass.toLowerCase()}`).join('');
+    // on a Factory pile of the player's choice, see [[Research]] 2.1
+    const to = r.toFactory ?? 0;
+    check(home.factory[to], 'select a Factory pile');
+    moveCard(state, uid, { zone: 'factory', player, pile: to });
+    moved.push(cat(from, ` -> Fac${to + 1}`));
+  }
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, decl.destination, rules);
-  const from = lit(noteAt(state, uid, player));
-  if (r.toLab !== undefined) {
-    check(home.laboratory[r.toLab] && r.toLab !== r.pile, 'select another Laboratory pile');
-    requirePower(pool, 'S', 1, 'Moving a card between Laboratory piles');
-    moveCard(state, uid, { zone: 'laboratory', player, pile: r.toLab });
-    return { keep: new Set(), outcome: cat(from, ` -> Lab${r.toLab + 1}`), req: withRange(state, pool, decl, rules, '1s'), label: ` at ${hub}` };
-  }
-  // the player shows the Tech level, the Participants give the power only, see [[Research]] 4
-  const shown = showFor(state, player, def.prerequisites);
-  check(shown, `${def.id} needs ${def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}: a separate card for each to show, on the Field, in Hand, Discard, Reserve or History`);
-  requirePower(pool, 'S', costOf(def), `Research of ${def.id}`);
-  // on a Factory pile of the player's choice, see [[Research]] 2.1
-  const to = r.toFactory ?? 0;
-  check(home.factory[to], 'select a Factory pile');
-  moveCard(state, uid, { zone: 'factory', player, pile: to });
-  const pre = def.prerequisites.map((p) => ` *${p.level}${p.klass.toLowerCase()}`).join('');
+  // the Cost is the sum of the moves, see [[Research]] 6
+  requirePower(pool, 'S', cost, 'Research');
   const note = shown.length ? show(state, player, shown) : undefined;
-  return { keep: new Set(), outcome: cat(from, ` -> Fac${to + 1}`), req: withRange(state, pool, decl, rules, `${costOf(def)}s${pre}`), label: ` at ${hub}`, shown: note };
+  return { keep: new Set(), outcome: joinTwo(moved, ', '), req: withRange(state, pool, decl, rules, `${cost}s${pre}`), label: ` at ${[...hubs].join(', ')}`, shown: note };
 }
 
 // --- Create
