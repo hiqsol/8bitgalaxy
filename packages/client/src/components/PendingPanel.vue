@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { tileNote } from '@8bitgalaxy/engine';
+import { counters, tileNote } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { cardName, cardTitle } from '../format';
 import { game } from '../session';
@@ -16,6 +16,8 @@ const picked = ref<string[]>([]);
 async function intercept(cards: string[]) {
   if (await act({ type: 'intercept', cards })) picked.value = [];
 }
+/** the seat's cards that cancel the rival's Immediate, see [[Counterintelligence]] */
+const answers = computed(() => (pending.value.kind === 'counter' && pending.value.player === game.seat ? counters(view.value, game.seat!) : []));
 const where = computed(() => (pending.value.kind === 'tile' && pending.value.decl.target?.kind === 'tile' ? tileNote(pending.value.decl.target.id) : ''));
 </script>
 
@@ -28,6 +30,17 @@ const where = computed(() => (pending.value.kind === 'tile' && pending.value.dec
     <template v-else-if="pending.kind === 'world'">
       <h2>Contact of S{{ pending.decl.destination }}</h2>
       <p class="muted">{{ pending.world }} drawn, waiting for {{ name(pending.player) }} to pay or stop</p>
+    </template>
+    <template v-else-if="pending.kind === 'counter'">
+      <h2>{{ pending.tech }} by {{ name(pending.by) }}</h2>
+      <template v-if="pending.player === game.seat">
+        <p>Cancel it with Counterintelligence? The card shown Depletes.</p>
+        <div class="row">
+          <button v-for="a in answers" :key="a.card + (a.end ?? '')" :title="cardTitle(view.cards[a.card])" @click="act({ type: 'counter', card: a.card, end: a.end })">{{ cardName(view.cards[a.card]) }}{{ a.end ? ` (${a.end})` : '' }}</button>
+          <button class="primary" @click="act({ type: 'counter' })">Let it be</button>
+        </div>
+      </template>
+      <p v-else class="muted">waiting for {{ name(pending.player) }} to answer the {{ pending.tech }}</p>
     </template>
     <template v-else-if="pending.kind === 'intercept'">
       <h2>Intercept at S{{ pending.star }}</h2>

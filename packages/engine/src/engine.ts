@@ -3,7 +3,7 @@ import { contact, performAction, pickTile } from './actions';
 import { dropExcessGoods } from './boost';
 import { combatAdd, combatDamage, combatDestroy, combatPass, combatRetreat } from './combat';
 import { check, RuleError } from './errors';
-import { discard, immediate } from './immediate';
+import { counter, discard, immediate } from './immediate';
 import { intercept } from './intercept';
 import { manual } from './manual';
 import { concede, endTurn, reveal, takeoff } from './turn';
@@ -43,6 +43,8 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
       return intercept(state, player, move.cards);
     case 'contact':
       return contact(state, player, move.go, move.action);
+    case 'counter':
+      return counter(state, player, move);
     case 'reveal':
       return reveal(state, player, move.card);
     case 'endTurn':
@@ -66,8 +68,8 @@ export function apply(state: State, player: PlayerId, move: Move): Result {
     const pending = state.pending;
     if (pending && move.type !== 'concede') {
       const who = state.players.find((p) => p.id === pending.player)!.name;
-      const answer = { tile: 'pickTile', intercept: 'intercept', world: 'contact', discard: 'discard' }[pending.kind];
-      const what = { tile: 'pick a Tile', intercept: 'intercept or let the cards stay', world: 'pay the Contact or stop', discard: 'discard a card' }[pending.kind];
+      const answer = { tile: 'pickTile', intercept: 'intercept', world: 'contact', discard: 'discard', counter: 'counter' }[pending.kind];
+      const what = { tile: 'pick a Tile', intercept: 'intercept or let the cards stay', world: 'pay the Contact or stop', discard: 'discard a card', counter: `answer the ${pending.kind === 'counter' ? pending.tech : ''}` }[pending.kind];
       check(move.type === answer && player === pending.player, `waiting for ${who} to ${what}`);
     }
     // a saved game of an older version has no redo stack

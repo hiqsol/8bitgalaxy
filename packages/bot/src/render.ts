@@ -152,6 +152,9 @@ export function render(v: View): string {
       // a Contact learned its Cost: twice the World's Price, see [[Contact]] 5
       out.push('', `## Pending: ${mark(p.player)} contacts S${p.decl.destination}, ${cardName(p.world)} drawn, it pays or stops, nothing else goes on until then`);
       if (p.player === me) out.push(`  Move: Contact: S${p.decl.destination} => ${cardName(p.world)}@S${p.decl.destination}w (pays twice its Price) | Contact: S${p.decl.destination} => none`);
+    } else if (p.kind === 'counter') {
+      out.push('', `## Pending: ${mark(p.by)} shows a card for ${p.tech}, ${mark(p.player)} cancels it with Counterintelligence or lets it be, nothing else goes on until then`);
+      if (p.player === me) out.push('  Move: Counterintelligence: <a card that gives it>@Hand | Counterintelligence: none');
     } else if (p.kind === 'intercept') {
       // the controller before may fight the rival cards that came into its Star, see [[Intercept]]
       out.push('', `## Pending: ${mark(p.by)}'s cards came into S${p.star}, ${mark(p.player)} intercepts them or lets them stay, nothing else goes on until then`);

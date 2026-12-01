@@ -359,3 +359,29 @@ describe('Exhaust, see [[Exhaust]]', () => {
     expect(locate(s, ship)).toMatchObject({ zone: 'factory', player: 'p1' });
   });
 });
+
+describe('Counterintelligence, see [[Counterintelligence]]', () => {
+  const disrupted = () => {
+    let s = duel();
+    const ship = toSlot(s, 'p1', 'Ship 4M', '21'); // Disrupt
+    const spy = toHand(s, 'p2', 'Hero 8S'); // Counterintelligence at its Weak End
+    toHand(s, 'p2', 'Ship 1M');
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Disrupt', card: ship });
+    return { s, spy };
+  };
+
+  it("the rival cancels a Disrupt: the shown card Depletes anyway, nobody discards", () => {
+    const { s: waiting, spy } = disrupted();
+    expect(waiting.pending).toMatchObject({ kind: 'counter', player: 'p2', by: 'p1', tech: 'Disrupt' });
+    const s = ok(waiting, 'p2', { type: 'counter', card: spy, end: 'weak' });
+    expect(s.pending).toBeNull();
+    expect(locate(s, spy)).toEqual({ zone: 'discard', player: 'p2' });
+    expect(s.homes.p2.hand.length).toBe(1);
+  });
+
+  it('none lets the Disrupt take effect', () => {
+    const { s: waiting } = disrupted();
+    const s = ok(waiting, 'p2', { type: 'counter' });
+    expect(s.pending).toMatchObject({ kind: 'discard', player: 'p2', by: 'p1' });
+  });
+});

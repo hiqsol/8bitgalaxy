@@ -65,6 +65,7 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   const shown = hand ? cardNote(state, c, player, null, { place: 'Hand', end: move.end }) : noteAt(state, move.card, player, null);
   const e = endOf(c, hand ? move.end! : c.end);
   const draws = plusOf([...e.primary, ...e.secondary], 'draw');
+  const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
   if (state.turn.player === player) state.turn.played++;
   // the shown card Depletes at once, see [[Immediate]] 3
   if (hand) moveCard(state, move.card, { zone: 'discard', player });
@@ -72,8 +73,14 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   c.face = 'front';
   const where = locate(state, move.card).zone === 'discard' ? 'Discard' : bareNote(state, move.card, player, null);
   const first = lit(`${move.tech}: ${shown} ${where === 'Discard' ? '->' : '=>'} ${where}`);
+  // the rival may cancel it with Counterintelligence first, see [[Counterintelligence]] 2
+  if (counters(state, rival).length) {
+    const entry = state.combat ? (combatLog(state, player, first, [], false, e.klass), state.log[state.log.length - 1]) : record(state, player, first, [], { klass: e.klass });
+    if (state.combat) state.combat.passes = 0;
+    state.pending = { kind: 'counter', player: rival, by: player, tech: move.tech as 'Disrupt' | 'Draw', ...(move.tech === 'Draw' ? { draws, klass: e.klass } : {}), play: entry.play, round: entry.round };
+    return;
+  }
   if (move.tech === 'Draw') return drawNow(state, player, first, draws, e.klass);
-  const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
   const empty = !discardable(state, rival).length;
   const lines = empty ? [lit(`${markOf(state, rival)} has no card in Hand`)] : [];
   // in a Combat it answers the line before, see [[Notation]] Lines 2.5
@@ -87,14 +94,20 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   }
 }
 
-/** The Draw Plus: as many cards from Reserve to Hand, Discard shuffled in when it runs out, see [[DeckBuilding]] */
-function drawNow(state: State, player: PlayerId, first: Two, n: number, klass: Klass): void {
+/** The Draw Plus: as many cards from Reserve to Hand, Discard shuffled in when it runs out, see [[DeckBuilding]]; after a Counterintelligence pass its own line */
+function drawNow(state: State, player: PlayerId, first: Two | null, n: number, klass: Klass): void {
   const drawn = drawCards(state, player, n);
   const label = drawn.shuffled ? 'Drawn with Shuffle' : 'Drawn';
   const count = drawn.cards.length;
   const lines: Two[] = count
     ? [{ own: `${label}: ${drawn.cards.map((uid) => cardName(card(state, uid).def)).join(',')}`, pub: `${label}: ${count} Unit${count === 1 ? '' : 's'}` }]
     : [lit(`${markOf(state, player)} has no card to draw`)];
+  if (!first) {
+    const [line] = lines;
+    if (state.combat) combatLog(state, player, line, [], false, klass);
+    else record(state, player, line, [], { klass });
+    return;
+  }
   if (state.combat) combatLog(state, player, first, lines, false, klass);
   else record(state, player, first, lines, { klass });
 }
@@ -108,4 +121,53 @@ export function discard(state: State, player: PlayerId, uid: string): void {
   record(state, player, lit(`Discard: ${noteAt(state, uid, player, null)} -> Discard`), [], { play: p.play ?? state.turn.line ?? state.turn.played, round: p.round });
   moveCard(state, uid, { zone: 'discard', player });
   state.pending = null;
+}
+
+/** The cards a player can show for [[Counterintelligence]] now: from Hand with an End that gives it, or on the Field, as for an Immediate */
+export function counters(state: State, player: PlayerId): { card: string; end?: EndName }[] {
+  const out: { card: string; end?: EndName }[] = [];
+  const gives = (abilities: Ability[]) => techsOf(abilities).includes('Counterintelligence');
+  const busy = new Set(state.combat?.entries.map((e) => e.card));
+  for (const uid of state.homes[player]?.hand ?? []) {
+    if (busy.has(uid)) continue;
+    for (const end of ['strong', 'weak'] as const) {
+      const e = endOf(card(state, uid), end);
+      if (gives([...e.primary, ...e.secondary])) out.push({ card: uid, end });
+    }
+  }
+  for (const c of Object.values(state.cards)) {
+    const loc = locate(state, c.uid);
+    if (loc.zone === 'hand' || busy.has(c.uid) || c.face !== 'front' || !isActiveFor(state, c.uid, player)) continue;
+    if (isStructure(c) && c.end !== 'strong') continue;
+    if (gives([...endOf(c).primary, ...endOf(c).secondary])) out.push({ card: c.uid });
+  }
+  return out;
+}
+
+/**
+ * The rival answers an Immediate: a card shown for [[Counterintelligence]] cancels it, the card Depletes, `Counterintelligence:
+ * H8s@Hand -> Discard`; none lets it take effect, `Counterintelligence: none`
+ */
+export function counter(state: State, player: PlayerId, move: { card?: string; end?: EndName }): void {
+  const p = state.pending;
+  check(p?.kind === 'counter' && p.player === player, 'no Immediate to answer');
+  state.pending = null;
+  const at = { play: p.play ?? state.turn.line ?? state.turn.played, round: p.round };
+  if (!move.card) {
+    record(state, player, lit('Counterintelligence: none'), [], at);
+    if (p.tech === 'Draw') return drawNow(state, p.by, null, p.draws ?? 0, p.klass ?? 'S');
+    if (!discardable(state, player).length) return void record(state, p.by, lit(`${markOf(state, player)} has no card in Hand`), [], at);
+    state.pending = { kind: 'discard', player, by: p.by, play: at.play, round: at.round };
+    return;
+  }
+  const ok = counters(state, player).some((x) => x.card === move.card && (x.end === undefined || x.end === move.end));
+  check(ok, 'show a card that gives Counterintelligence: from Hand with its End, or on the Field');
+  const c = card(state, move.card);
+  const hand = locate(state, move.card).zone === 'hand';
+  const shown = hand ? cardNote(state, c, player, null, { place: 'Hand', end: move.end }) : noteAt(state, move.card, player, null);
+  if (hand) moveCard(state, move.card, { zone: 'discard', player });
+  else deplete(state, move.card);
+  c.face = 'front';
+  const where = locate(state, move.card).zone === 'discard' ? 'Discard' : bareNote(state, move.card, player, null);
+  record(state, player, lit(`Counterintelligence: ${shown} ${where === 'Discard' ? '->' : '=>'} ${where}`), [], at);
 }

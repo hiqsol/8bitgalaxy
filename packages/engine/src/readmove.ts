@@ -13,7 +13,7 @@ import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participan
 /** Plays a move starts with, the move words without a play */
 const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
 const WORDS = new Set(['End', 'Undo', 'Redo', 'Concede', 'passes', 'retreats']);
-const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw', 'Intercept']);
+const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw', 'Intercept', 'Counterintelligence']);
 
 /** Does a line start a move, else it goes on the one before: the Participants */
 export function startsMove(line: string): boolean {
@@ -455,6 +455,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (name === 'Intercept') {
     const cards = plain.endsWith(': none') ? [] : cs.flatMap((c) => cardsOf(state, player, c.lists[0], used).map((x) => x.found.uid));
     return { type: 'intercept', cards };
+  }
+  // the rival's answer to an Immediate: `Counterintelligence: H8s@Hand -> Discard`, `Counterintelligence: none`
+  if (name === 'Counterintelligence') {
+    if (plain.endsWith(': none')) return { type: 'counter' };
+    const f = findCard(state, player, cs[0].lists[0][0], used);
+    return { type: 'counter', card: f.uid, ...(locate(state, f.uid).zone === 'hand' ? { end: f.end } : {}) };
   }
   if (name === 'Discard') return { type: 'discard', card: findCard(state, player, cs[0].lists[0][0], used, undefined, 'Hand').uid };
   if (name === 'Reveal') return { type: 'reveal', card: findCard(state, player, cs[0].lists[0][0], used).uid };

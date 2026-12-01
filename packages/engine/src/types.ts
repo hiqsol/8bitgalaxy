@@ -384,6 +384,8 @@ export type Move =
   | { type: 'pickTile'; lay: string; action?: ActionDecl }
   /** a [[Contact]] that learned its Cost: `go` pays it, else it fails; `action` the Contact with more committed */
   | { type: 'contact'; go: boolean; action?: ActionDecl }
+  /** cancel the rival's [[Immediate]] with a card that gives [[Counterintelligence]], none lets it take effect */
+  | { type: 'counter'; card?: string; end?: EndName }
   /** [[Intercept]] the cards selected of those that came in, none lets them stay */
   | { type: 'intercept'; cards: string[] }
   | { type: 'combatDamage'; cards: string[] }
@@ -452,6 +454,19 @@ export type Pending =
       shown: string;
       /** the Worlds drawn before it that the Tech level doesn't meet */
       unmet: string[];
+    }
+  | {
+      /** the rival of an [[Immediate]] may cancel it with [[Counterintelligence]] before it takes effect */
+      kind: 'counter';
+      player: PlayerId;
+      /** the player who showed the card */
+      by: PlayerId;
+      tech: 'Disrupt' | 'Draw';
+      /** a Draw: how many cards */
+      draws?: number;
+      klass?: Klass;
+      play?: number;
+      round?: number;
     }
   | {
       /** the controller before may [[Intercept]] the rival cards that came into its Star */
