@@ -379,6 +379,8 @@ export type Move =
   | { type: 'combatRetreat' }
   /** the Tile laid of the 2 drawn; `action` the Explore with more committed, the declared cards and boosts stay, see [[Explore]] 7 */
   | { type: 'pickTile'; lay: string; action?: ActionDecl }
+  /** [[Intercept]] the cards selected of those that came in, none lets them stay */
+  | { type: 'intercept'; cards: string[] }
   | { type: 'combatDamage'; cards: string[] }
   | { type: 'combatDestroy'; cards: string[] }
   /** [[Immediate]]: show a card from Hand with an End, or one on the Field */
@@ -433,6 +435,15 @@ export type Pending =
       decl: ActionDecl;
       /** the Tiles drawn, the Space's own first; the rivals see none */
       offer: Tile[];
+    }
+  | {
+      /** the controller before may [[Intercept]] the rival cards that came into its Star */
+      kind: 'intercept';
+      player: PlayerId;
+      /** the player whose Action brought them */
+      by: PlayerId;
+      star: string;
+      cards: string[];
     };
 
 export interface State {

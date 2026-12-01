@@ -71,7 +71,7 @@ export function ok(state: State, player: PlayerId, move: Move): State {
 }
 
 /** Moves a player writes in [[Notation]]: the first line of the record, an Action with its Participants line */
-const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'combatDamage', 'combatDestroy']);
+const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'combatDamage', 'combatDestroy']);
 
 /** The record of a move, read back as a move, plays the same record, see [[Notation]] Reading */
 export function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {

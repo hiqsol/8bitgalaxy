@@ -13,7 +13,7 @@ import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participan
 /** Plays a move starts with, the move words without a play */
 const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
 const WORDS = new Set(['End', 'Undo', 'Redo', 'Concede', 'passes', 'retreats']);
-const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw']);
+const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw', 'Intercept']);
 
 /** Does a line start a move, else it goes on the one before: the Participants */
 export function startsMove(line: string): boolean {
@@ -442,6 +442,11 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (name === 'damages' || name === 'destroys') {
     const cards = plain.endsWith(': none') ? [] : cs.flatMap((c) => cardsOf(state, player, c.lists[0], used).map((x) => x.found.uid));
     return { type: name === 'damages' ? 'combatDamage' : 'combatDestroy', cards };
+  }
+  // the controller before intercepts the cards that came in, see [[Intercept]]: `Intercept: S12[S2m@u3]`, `Intercept: none`
+  if (name === 'Intercept') {
+    const cards = plain.endsWith(': none') ? [] : cs.flatMap((c) => cardsOf(state, player, c.lists[0], used).map((x) => x.found.uid));
+    return { type: 'intercept', cards };
   }
   if (name === 'Discard') return { type: 'discard', card: findCard(state, player, cs[0].lists[0][0], used, undefined, 'Hand').uid };
   if (name === 'Reveal') return { type: 'reveal', card: findCard(state, player, cs[0].lists[0][0], used).uid };

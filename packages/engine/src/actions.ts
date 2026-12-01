@@ -25,6 +25,7 @@ import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, star
 import { capacityOf, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { destroy, startCombat } from './combat';
 import { discardWorld } from './conquest';
+import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
 import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
@@ -175,12 +176,15 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
     return;
   }
   state.turn.played++;
+  const was = before(state, player);
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
   const lost = gainEnergy(state, player, res.energy ?? 0);
   const outcome = lost ? cat(res.outcome, `, ${lost}e lost`) : res.outcome;
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
   record(state, player, first, playLines(parts, deplete, res.shown ? lit(`Shown: ${res.shown}`) : undefined), { klass: pool.klass });
+  // the rival that controlled a Star the cards came into may intercept them, see [[Intercept]]
+  offerIntercept(state, player, was, hasTech(pool, 'Envoy'));
 }
 
 /** The Energy an Action brings comes to Hand when it ends, Tokens over the Hand size are lost: how many, see [[Energy]] 7 */

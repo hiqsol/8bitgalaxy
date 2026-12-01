@@ -4,6 +4,7 @@ import { dropExcessGoods } from './boost';
 import { combatAdd, combatDamage, combatDestroy, combatPass, combatRetreat } from './combat';
 import { check, RuleError } from './errors';
 import { discard, immediate } from './immediate';
+import { intercept } from './intercept';
 import { manual } from './manual';
 import { concede, endTurn, reveal, takeoff } from './turn';
 import type { Move, PlayerId, Snapshot, State } from './types';
@@ -38,6 +39,8 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
       return discard(state, player, move.card);
     case 'pickTile':
       return pickTile(state, player, move.lay, move.action);
+    case 'intercept':
+      return intercept(state, player, move.cards);
     case 'reveal':
       return reveal(state, player, move.card);
     case 'endTurn':
@@ -61,8 +64,9 @@ export function apply(state: State, player: PlayerId, move: Move): Result {
     const pending = state.pending;
     if (pending && move.type !== 'concede') {
       const who = state.players.find((p) => p.id === pending.player)!.name;
-      const answer = pending.kind === 'tile' ? 'pickTile' : 'discard';
-      check(move.type === answer && player === pending.player, `waiting for ${who} to ${pending.kind === 'tile' ? 'pick a Tile' : 'discard a card'}`);
+      const answer = pending.kind === 'tile' ? 'pickTile' : pending.kind === 'intercept' ? 'intercept' : 'discard';
+      const what = pending.kind === 'tile' ? 'pick a Tile' : pending.kind === 'intercept' ? 'intercept or let the cards stay' : 'discard a card';
+      check(move.type === answer && player === pending.player, `waiting for ${who} to ${what}`);
     }
     // a saved game of an older version has no redo stack
     const redo = state.redo ?? [];

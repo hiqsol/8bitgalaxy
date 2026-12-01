@@ -148,6 +148,10 @@ export function render(v: View): string {
       // an Explore of a Hidden Space waits for the Tile laid of the 2 drawn, see [[SpaceBag]] 3
       out.push('', `## Pending: ${mark(p.player)} explores and picks the Tile to lay, nothing else goes on until then`);
       if (p.player === me) out.push(`  Drawn: ${p.offer.map((x) => `${spaceSpec(x)} Price ${x.cost}`).join(', ')}`, '  Move: Explore: <the Space> => <a Tile drawn> | => none (the Explore fails)');
+    } else if (p.kind === 'intercept') {
+      // the controller before may fight the rival cards that came into its Star, see [[Intercept]]
+      out.push('', `## Pending: ${mark(p.by)}'s cards came into S${p.star}, ${mark(p.player)} intercepts them or lets them stay, nothing else goes on until then`);
+      if (p.player === me) out.push(`  Came in: ${p.cards.map((uid) => at(uid, placeNote(v, locate(v, uid), me))).join(', ')}`, '  Move: Intercept: <the cards it fights, you attack> | Intercept: none');
     } else {
       out.push('', `## Pending: ${mark(p.by)} disrupts, ${mark(p.player)} discards a card from Hand, nothing else goes on until then`);
       if (p.player === me) out.push('  Move: Discard: <a card>@Hand');

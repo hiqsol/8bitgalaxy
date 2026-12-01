@@ -286,3 +286,32 @@ describe('Recon of an Academy, see [[Explore]] 9', () => {
     expect(viewFor(s, 'p2').log.at(-1)!.text).toBe('Explore with Recon: B.C2c@S00w => Hand << 2r3m');
   });
 });
+
+describe('Intercept, see [[Intercept]]', () => {
+  const into = () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    toSlot(s, 'p2', 'Ship 2M', '12');
+    const ship = toSlot(s, 'p1', 'Ship 4M', '21');
+    s = ok(s, 'p1', action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: ship }] }));
+    return { s, ship };
+  };
+
+  it('the controller before intercepts the rival cards that came in: a Combat there, it attacks', () => {
+    const { s: moved, ship } = into();
+    expect(moved.pending).toEqual({ kind: 'intercept', player: 'p2', by: 'p1', star: '12', cards: [ship] });
+    expect(err(moved, 'p1', { type: 'endTurn' })).toMatch(/waiting for Bob to intercept/);
+    const s = ok(moved, 'p2', { type: 'intercept', cards: [ship] });
+    expect(s.pending).toBeNull();
+    expect(s.combat).toMatchObject({ attacker: 'p2', defender: 'p1', source: '12', target: '12', toAct: 'p1' });
+    expect(s.combat!.entries).toEqual([expect.objectContaining({ card: ship, side: 'p1', mode: 'direct' })]);
+  });
+
+  it('none intercepted lets them stay', () => {
+    const { s: moved } = into();
+    const s = ok(moved, 'p2', { type: 'intercept', cards: [] });
+    expect(s.pending).toBeNull();
+    expect(s.combat).toBeNull();
+    expect(s.log.at(-1)!.text).toBe('Intercept: none');
+  });
+});
