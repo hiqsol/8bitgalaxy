@@ -1,6 +1,9 @@
 // First duel [[Scenario]]: field, Star Slots and [[Setup]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
-import type { CardDef, Resource, SpaceType, StarDef } from './types';
+import deck from './data/deck.json';
+import type { BagRow, CardDef, StarDef } from './types';
+
+export type { BagRow };
 
 /** Field rows of Star ids, see [[Scenario]] 3.2 */
 export const FIELD_ROWS = [
@@ -20,43 +23,8 @@ export const VOIDS: Record<string, number[]> = {
 /** First duel Spaces had length 1 and Explore Cost 1, as the old games and the tests lay them */
 export const SPACE = { length: 1, cost: 1 };
 
-/** A row of the [[SpaceBag]] table: how many Tiles of a Type and Length, their Price, the Deposit */
-export interface BagRow {
-  type: SpaceType;
-  length: number;
-  price: number;
-  n: number;
-  deposit?: { resource: Resource; n: number };
-}
-
-const goods = (n: number) => ({ resource: 'goods' as const, n });
-const energy = (n: number) => ({ resource: 'energy' as const, n });
-
-/** The [[Duel]]'s 52 Tiles, one for each Hidden Space, see [[SpaceBag]] */
-export const SPACE_BAG: BagRow[] = [
-  { type: 'normal', length: 1, price: 3, n: 9 },
-  { type: 'normal', length: 2, price: 2, n: 5 },
-  { type: 'normal', length: 3, price: 1, n: 3 },
-  { type: 'normal', length: 4, price: 1, n: 2 },
-  { type: 'belt', length: 1, price: 4, n: 3, deposit: goods(1) },
-  { type: 'belt', length: 2, price: 4, n: 3, deposit: goods(2) },
-  { type: 'belt', length: 3, price: 3, n: 3, deposit: goods(2) },
-  { type: 'nebula', length: 2, price: 4, n: 1, deposit: energy(1) },
-  { type: 'nebula', length: 3, price: 3, n: 1, deposit: energy(1) },
-  { type: 'nebula', length: 4, price: 4, n: 1, deposit: energy(2) },
-  { type: 'quasar', length: 1, price: 4, n: 1 },
-  { type: 'quasar', length: 2, price: 3, n: 1 },
-  { type: 'quasar', length: 3, price: 2, n: 1 },
-  { type: 'pulsar', length: 1, price: 3, n: 2 },
-  { type: 'pulsar', length: 2, price: 2, n: 1 },
-  { type: 'hyperpass', length: 1, price: 5, n: 2 },
-  { type: 'cache', length: 1, price: 4, n: 2 },
-  { type: 'void', length: 1, price: 1, n: 4 },
-  { type: 'void', length: 2, price: 1, n: 2 },
-  { type: 'void', length: 3, price: 1, n: 1 },
-  { type: 'void', length: 4, price: 1, n: 1 },
-  { type: 'blackhole', length: 0, price: 2, n: 3 },
-];
+/** The [[Duel]]'s 52 Tiles, one for each Hidden Space: the table of [[SpaceBag]], as deck.json has it */
+export const SPACE_BAG = deck.spaceBag as BagRow[];
 
 /** The Goods a [[Cache]] gives its explorer */
 export const CACHE_GOODS = 2;
@@ -88,8 +56,8 @@ export const HOME_WORLD: CardDef = {
   culturePoints: 0,
 };
 
-/** [[Ancient]] deck of [[Duel]] 8: the Levels, four of each */
-export const ANCIENTS = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
+/** [[Ancient]] deck of [[Duel]] 8: the Levels, as deck.json has them */
+export const ANCIENTS: number[] = deck.ancients;
 
 /** **Starting cards** of [[Deck]]: Ships 1/0, one per Class */
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];

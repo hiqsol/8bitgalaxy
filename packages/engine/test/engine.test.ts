@@ -39,7 +39,7 @@ import {
   type Tokens,
 } from '../src';
 import deck from '../src/data/deck.json';
-import { deckLine, parseAliases, parseDeck as parseDeckMd, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
+import { deckLine, parseAliases, parseAncients, parseDeck as parseDeckMd, parseEvents, parseGalaxyHyperstructures, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
 import { drawWorld, placeWorld } from '../src/conquest';
@@ -66,6 +66,10 @@ describe('cards', () => {
     // a card prints back its listing line, as the Deck viewer shows it
     for (const def of [...deck.cards, ...deck.worlds] as CardDef[]) expect(parseDeck(`\`\`\`text\n${deckLine(def)}\n\`\`\``), deckLine(def)).toEqual([def]);
     expect(deck.techScopes).toEqual(parseTechScopes(docs('Concepts/Technology.md')));
+    expect(deck.ancients).toEqual(parseAncients(docs('Duel.md')));
+    expect(deck.spaceBag).toEqual(parseSpaceBag(docs('Field/SpaceBag.md')));
+    expect(deck.events).toEqual(parseEvents(docs('Galaxy/Event.md')));
+    expect(deck.hyperstructures).toEqual(parseGalaxyHyperstructures(docs('Galaxy/Galaxy.md')));
   });
 
   it('parses both ends of a card', () => {

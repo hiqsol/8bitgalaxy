@@ -1,7 +1,7 @@
 // Card definitions and derived [[Property]]s.
 import deck from './data/deck.json';
 import { HOME_WORLD } from './scenario';
-import type { Ability, Card, CardDef, CardType, EndDef, EndName, Klass, TechScope } from './types';
+import type { Ability, Card, CardDef, CardType, EndDef, EndName, GalaxyCardDef, Klass, TechScope } from './types';
 
 /** Placeholders for cards a viewer doesn't know: only the Role is seen, see view.ts */
 export const UNKNOWN_UNIT = '?Unit';
@@ -34,6 +34,9 @@ export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !i
 /** the [[WorldDeck|World deck]] cards, one per copy */
 /** The World definitions, one each */
 export const worldDefs = (): CardDef[] => deck.worlds as CardDef[];
+
+/** The Galaxy cards the rules give by example: the [[Event]]s, then the Galaxy [[Hyperstructure]]s */
+export const galaxyDefs = (): GalaxyCardDef[] => [...(deck.events as GalaxyCardDef[]), ...(deck.hyperstructures as GalaxyCardDef[])];
 
 export const worldDeckDefs = (): CardDef[] => (deck.worlds as CardDef[]).flatMap((d) => Array<CardDef>(d.copies ?? 1).fill(d));
 

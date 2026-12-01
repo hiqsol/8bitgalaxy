@@ -1,6 +1,6 @@
-// Parses the Deck and the Technology catalog of the rules into card definitions.
-// Self-contained: run by plain node in scripts/cards.ts.
-import type { Ability, CardDef, CardType, EndDef, Klass, PlusKind, Prerequisite, TechScope } from '../types.ts';
+// Parses the decks of the rules into definitions: the Deck, the World deck, the Ancient deck, the Space bag,
+// the Galaxy cards given by example, and the Technology catalog. Self-contained: run by plain node in scripts/cards.ts.
+import type { Ability, BagRow, CardDef, CardType, EndDef, GalaxyCardDef, Klass, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
 
 /** [[Type]] letters of the card notation, see [[Notation]] */
 const TYPES: Record<string, CardType> = {
@@ -172,3 +172,100 @@ export function parseTechScopes(md: string): Record<string, TechScope> {
   if (!Object.keys(scopes).length) throw new Error('no technologies in the list');
   return scopes;
 }
+
+/** The numbered items after the line matching `start` up to a line matching `stop`, each joined to one line */
+function items(md: string, start: RegExp, stop = /^\S/): string[] {
+  const out: string[] = [];
+  let inside = false;
+  for (const line of md.split('\n')) {
+    if (!inside) {
+      inside = start.test(line);
+      continue;
+    }
+    if (/^\s*\d+\. /.test(line)) out.push(line.trim());
+    else if (out.length && line.trim() && /^[ \t]/.test(line)) out[out.length - 1] += ' ' + line.trim();
+    else if (stop.test(line)) break;
+  }
+  return out;
+}
+
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+/** The [[Ancient]] deck of rules/Duel.md 8, its Levels: `12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of each` */
+export function parseAncients(md: string): number[] {
+  const m = md.match(/^\d+\. \[\[Ancient\]\] deck: (\d+) \[\[Ancient\]\]s, \[\[Level\]\] ([\d, and]+), (\w+) of\s+each/m);
+  if (!m) throw new Error('rules/Duel.md: no Ancient deck as `12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of each`');
+  const levels = m[2].split(/,\s*|\s+and\s+/).map(Number);
+  const each = NUMBER_WORDS[m[3]] ?? Number(m[3]);
+  const deck = levels.flatMap((l) => Array<number>(each).fill(l));
+  if (deck.length !== Number(m[1])) throw new Error(`rules/Duel.md: ${m[1]} Ancients, the Levels give ${deck.length}`);
+  return deck;
+}
+
+/** A Space Type by the page its cell links: `[[HyperPass\|Hyper pass]]` is hyperpass, Plain the plain Space */
+const SPACE_TYPES: Record<string, SpaceType> = {
+  Plain: 'normal',
+  Belt: 'belt',
+  Nebula: 'nebula',
+  Quasar: 'quasar',
+  Pulsar: 'pulsar',
+  HyperPass: 'hyperpass',
+  Cache: 'cache',
+  Void: 'void',
+  BlackHole: 'blackhole',
+};
+
+/**
+ * The Space bag of rules/Field/SpaceBag.md: its table, a row per Type and Deposit, a cell `n/price` per Length,
+ * the Deposit of its example: `Belt2r+2g`; a Black hole has no Length; the last column counts the row's Tiles
+ */
+export function parseSpaceBag(md: string): BagRow[] {
+  const rows = md
+    .split('\n')
+    .filter((l) => l.startsWith('|'))
+    .map((l) => l.trim().split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()));
+  const bag: BagRow[] = [];
+  for (const cells of rows.slice(2)) {
+    const [head, example, ...rest] = cells;
+    if (head === 'All') continue;
+    const page = /^\[\[([A-Za-z]+)/.exec(head)?.[1] ?? head;
+    const type = SPACE_TYPES[page];
+    if (!type) throw new Error(`rules/Field/SpaceBag.md: unknown Space Type ${head}`);
+    const dep = /\+(\d+)([ge])`?$/.exec(example);
+    const deposit = dep ? { resource: dep[2] === 'g' ? ('goods' as const) : ('energy' as const), n: Number(dep[1]) } : undefined;
+    const total = Number(rest.at(-1));
+    let count = 0;
+    rest.slice(0, -1).forEach((cell, i) => {
+      const m = /(\d+)\/(\d+)$/.exec(cell);
+      if (!m) return;
+      // a Black hole has no Length: 0, see [[BlackHole]]
+      const length = /no \[\[Length\]\]/.test(cell) ? 0 : i + 1;
+      bag.push({ type, length, price: Number(m[2]), n: Number(m[1]), ...(deposit ? { deposit } : {}) });
+      count += Number(m[1]);
+    });
+    if (count !== total) throw new Error(`rules/Field/SpaceBag.md: ${head} counts ${total} Tiles, its cells ${count}`);
+  }
+  if (!bag.length) throw new Error('rules/Field/SpaceBag.md: no table of the Space bag');
+  return bag;
+}
+
+const CLASS_NAMES: Record<string, Klass> = { Military: 'M', Culture: 'C', Production: 'P', Science: 'S' };
+// a Galaxy card item: `1. **Citadel** - [[Military]] 7: +3 [[Defense]] ...`, every Card has a Class and a Level, see [[Card]] 4
+const GALAXY_ITEM = /^\d+\. \*\*(?<name>[^*]+)\*\* - \[\[(?<cls>Military|Culture|Production|Science)\]\] (?<level>\d+): (?<text>.*)/;
+
+/** The Galaxy cards a rules page gives by example: the items after the line matching `start` */
+export function parseGalaxyCards(md: string, source: string, type: GalaxyCardDef['type'], start: RegExp, stop?: RegExp): GalaxyCardDef[] {
+  const cards = items(md, start, stop).map((item) => {
+    const m = item.match(GALAXY_ITEM)?.groups;
+    if (!m) throw new Error(`rules/${source}: not a Galaxy card with a Class and a Level: ${item}`);
+    return { name: m.name, type, klass: CLASS_NAMES[m.cls], level: Number(m.level), text: m.text, source };
+  });
+  if (!cards.length) throw new Error(`rules/${source}: no ${type} examples`);
+  return cards;
+}
+
+/** The Event examples of rules/Galaxy/Event.md */
+export const parseEvents = (md: string) => parseGalaxyCards(md, 'Galaxy/Event.md', 'Event', /^### Event Examples/, /^#/);
+
+/** The Hyperstructure examples of rules/Galaxy/Galaxy.md 6, one per Class */
+export const parseGalaxyHyperstructures = (md: string) => parseGalaxyCards(md, 'Galaxy/Galaxy.md', 'Hyperstructure', /\[\[Hyperstructure\]\] examples/);

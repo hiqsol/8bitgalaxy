@@ -112,6 +112,27 @@ export interface Star {
 /** [[Space]] types, see [[SpaceBag]]: `normal` is the plain Space */
 export type SpaceType = 'normal' | 'belt' | 'nebula' | 'quasar' | 'pulsar' | 'hyperpass' | 'cache' | 'void' | 'blackhole';
 
+/** A row of the [[SpaceBag]] table: how many Tiles of a Type and Length, their Price, the Deposit */
+export interface BagRow {
+  type: SpaceType;
+  length: number;
+  price: number;
+  n: number;
+  deposit?: { resource: Resource; n: number };
+}
+
+/** A card of the [[Galaxy]] the rules give by example, not played yet: an [[Event]], a Galaxy [[Hyperstructure]] */
+export interface GalaxyCardDef {
+  name: string;
+  type: 'Event' | 'Hyperstructure';
+  klass: Klass;
+  level: number;
+  /** what it does, in the Markdown of its rules page */
+  text: string;
+  /** the rules page that gives it */
+  source: string;
+}
+
 /** [[Space]] tile, shared by the Stars it borders */
 export interface Space {
   id: string;

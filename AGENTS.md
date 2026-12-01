@@ -39,8 +39,11 @@ The game is in `packages/`, see `README.md` and
 `adr/0001-engine-and-multiplayer.md`:
 
 - The engine holds the rules, never the client or the server
-- After editing `rules/Cards/Deck.md` or the technology table run
-  `npm run cards`, the engine test checks they are in sync
+- The engine reads every deck of the rules into `deck.json`: the Deck,
+  the World deck, the Ancient deck of `Duel`, the Space bag, the Event
+  and Hyperstructure examples, the technology table; after editing one
+  run `npm run cards`, the engine test checks they are in sync. The
+  Deck gallery shows them from the engine, never from the pages
 - Run `npm test` and `npm run typecheck` after code changes
 - Engine comments link rules pages as `[[Page]]`, values the rules
   don't set are marked `ASSUMPTION` in `scenario.ts`

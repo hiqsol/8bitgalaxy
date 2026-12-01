@@ -1,8 +1,8 @@
-// The Deck viewer's data. What the game plays comes from the engine, as the game has it: the cards and the
-// Worlds of deck.json, the Ancient deck, the Space bag and the Voids a new Duel lays. The rules pages, read at
-// build time, give only what the engine doesn't hold: the Technology catalog, the Event and Hyperstructure
-// examples, the rules of a Space Type and the Anatomy.
-import { type Ability, allCardDefs, type CardDef, createGame, deckLine, type Klass, LETTER, scenario, type SpaceType, spaceSpec, worldDefs } from '@8bitgalaxy/engine';
+// The Deck viewer's data. Every card and Tile comes from the engine, which reads the decks of the rules into
+// deck.json: the cards, the Worlds, the Ancient deck, the Space bag and the Voids a new Duel lays, the Event and
+// Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
+// Technology catalog, the rules of a Space Type and the Anatomy.
+import { type Ability, allCardDefs, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, scenario, type SpaceType, spaceSpec, worldDefs } from '@8bitgalaxy/engine';
 import { printedTech } from '../format';
 import { SPACE_LOOK } from '../spaceLook';
 
@@ -27,8 +27,8 @@ const folder = (dir: string): Record<string, string> =>
 export const SOURCES = {
   Deck: 'engine deck.json, of rules/Cards/Deck.md',
   World: 'engine deck.json, of rules/Galaxy/WorldDeck.md',
-  Galaxy: 'engine scenario.ts, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
-  Space: 'engine scenario.ts and setup, rules/Field/SpaceBag.md',
+  Galaxy: 'engine deck.json, of rules/Duel.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
+  Space: 'engine deck.json, of rules/Field/SpaceBag.md, and setup',
   Anatomy: 'rules/Cards/Card.md, rules/Properties, rules/States',
 };
 
@@ -214,30 +214,17 @@ export interface GalaxyCard {
   copies: number;
   source: string;
 }
-// a Galaxy card item: 1. **Citadel** - [[Military]] 7: +3 Defense ..., see Galaxy#6, Event#Examples;
-// every Card has a Class and a Level, see Card#4
-const GALAXY_ITEM = /^\d+\. \*\*(?<name>[^*]+)\*\* - \[\[(?<cls>Military|Culture|Production|Science)\]\] (?<level>\d): (?<text>.*)/;
-
-function galaxyCards(path: string, start: RegExp, type: string, stop?: RegExp): Omit<GalaxyCard, 'key'>[] {
-  return items(page(path), start, stop).map((item) => {
-    const m = item.match(GALAXY_ITEM)?.groups;
-    if (!m) throw new Error(`rules/${path}: not a Galaxy card with a Class and a Level: ${item}`);
-    return { name: m.name, type, cls: CLASS_LETTERS[m.cls], level: Number(m.level), text: plain(m.text), copies: 1, source: path.split('/').pop()!.slice(0, -3) };
-  });
-}
-
-/** The Galaxy's cards: the engine's Ancient deck of Duel#8, the Event examples, the Hyperstructures of Galaxy#6 */
+/** The Galaxy's cards from the engine: the Ancient deck of Duel#8, the Event examples, the Hyperstructures of Galaxy#6 */
 function galaxy(): GalaxyCard[] {
   // an Ancient is a Military Card, it defends with its Level, see Ancient#1, Ancient#2, Defense#3.1
   const ancients = [...new Set(scenario.ANCIENTS)].map((level) => ({
-    name: 'Ancient', type: 'Ancient', cls: 'm' as Cls, level, defense: level, copies: scenario.ANCIENTS.filter((l) => l === level).length, source: 'engine',
+    name: 'Ancient', type: 'Ancient', cls: 'm' as Cls, level, defense: level, copies: scenario.ANCIENTS.filter((l) => l === level).length, source: 'Duel',
     text: `Defends a Wild Star with Defense ${level}, its Level`,
   }));
-  return [
-    ...ancients,
-    ...galaxyCards('Galaxy/Event.md', /^### Event Examples/, 'Event', /^#/),
-    ...galaxyCards('Galaxy/Galaxy.md', /\[\[Hyperstructure\]\] examples/, 'Hyperstructure'),
-  ].map((c, i) => ({ ...c, key: `g${i}` }));
+  const examples = galaxyDefs().map((g) => ({
+    name: g.name, type: g.type, cls: g.klass.toLowerCase() as Cls, level: g.level, text: plain(g.text), copies: 1, source: g.source.split('/').pop()!.slice(0, -3),
+  }));
+  return [...ancients, ...examples].map((c, i) => ({ ...c, key: `g${i}` }));
 }
 
 export interface Tile {

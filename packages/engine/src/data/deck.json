@@ -1,5 +1,5 @@
 {
- "source": "rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Concepts/Technology.md, aliases of Technology pages",
+ "source": "rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Duel.md, rules/Field/SpaceBag.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md, rules/Concepts/Technology.md, aliases of Technology pages",
  "cards": [
   {"id":"Ship 1M","type":"Ship","strong":{"level":1,"extraCost":0,"klass":"M","primary":[{"kind":"power","base":1,"field":0}],"secondary":[]},"weak":{"level":0,"extraCost":1,"klass":"C","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},
   {"id":"Ship 1C","type":"Ship","strong":{"level":1,"extraCost":0,"klass":"C","primary":[{"kind":"power","base":1,"field":0}],"secondary":[]},"weak":{"level":0,"extraCost":1,"klass":"M","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},
@@ -67,6 +67,44 @@
   {"id":"World 6C","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"C","primary":[{"kind":"plus","what":"draw","n":1}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"C","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"C"}],"culturePoints":0,"copies":1},
   {"id":"World 6P","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"P","primary":[{"kind":"tech","tech":"Teleport"}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"P","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"P"}],"culturePoints":0,"copies":1},
   {"id":"World 6S","type":"Colony","strong":{"level":6,"extraCost":1,"klass":"S","primary":[{"kind":"plus","what":"energy","n":1}],"secondary":[]},"weak":{"level":5,"extraCost":1,"klass":"S","primary":[],"secondary":[]},"prerequisites":[{"level":4,"klass":"S"}],"culturePoints":0,"copies":1}
+ ],
+ "ancients": [1,1,1,1,2,2,2,2,3,3,3,3],
+ "spaceBag": [
+  {"type":"normal","length":1,"price":3,"n":9},
+  {"type":"normal","length":2,"price":2,"n":5},
+  {"type":"normal","length":3,"price":1,"n":3},
+  {"type":"normal","length":4,"price":1,"n":2},
+  {"type":"belt","length":1,"price":4,"n":3,"deposit":{"resource":"goods","n":1}},
+  {"type":"belt","length":2,"price":4,"n":3,"deposit":{"resource":"goods","n":2}},
+  {"type":"belt","length":3,"price":3,"n":3,"deposit":{"resource":"goods","n":2}},
+  {"type":"nebula","length":2,"price":4,"n":1,"deposit":{"resource":"energy","n":1}},
+  {"type":"nebula","length":3,"price":3,"n":1,"deposit":{"resource":"energy","n":1}},
+  {"type":"nebula","length":4,"price":4,"n":1,"deposit":{"resource":"energy","n":2}},
+  {"type":"quasar","length":1,"price":4,"n":1},
+  {"type":"quasar","length":2,"price":3,"n":1},
+  {"type":"quasar","length":3,"price":2,"n":1},
+  {"type":"pulsar","length":1,"price":3,"n":2},
+  {"type":"pulsar","length":2,"price":2,"n":1},
+  {"type":"hyperpass","length":1,"price":5,"n":2},
+  {"type":"cache","length":1,"price":4,"n":2},
+  {"type":"void","length":1,"price":1,"n":4},
+  {"type":"void","length":2,"price":1,"n":2},
+  {"type":"void","length":3,"price":1,"n":1},
+  {"type":"void","length":4,"price":1,"n":1},
+  {"type":"blackhole","length":0,"price":2,"n":3}
+ ],
+ "events": [
+  {"name":"Supernova","type":"Event","klass":"S","level":6,"text":"[[Destroy]] everything in the most occupied [[Star]] and put [[Supernova]] at any preferably unexplored [[Space]] around it","source":"Galaxy/Event.md"},
+  {"name":"Ancient Outbreak","type":"Event","klass":"M","level":2,"text":"add 1 [[Ancient]] to each [[Star]] with an [[Ancient]] in it","source":"Galaxy/Event.md"},
+  {"name":"Ancient Invasion","type":"Event","klass":"M","level":4,"text":"add 1 [[Ancient]] [[Unit]] openly to every bordering [[Star]] and attack where possible","source":"Galaxy/Event.md"},
+  {"name":"Ancient production","type":"Event","klass":"M","level":2,"text":"[[Ancient]]s produce 2 [[Goods]] in every [[Star]] [[ControlledBy]] them","source":"Galaxy/Event.md"},
+  {"name":"Peace Treaty","type":"Event","klass":"C","level":4,"text":"the player [[Faction]]s with the highest [[Military]] [[Level]] each lose one [[ActiveFor|Active]] [[Military]] [[Card]] of their choice","source":"Galaxy/Event.md"}
+ ],
+ "hyperstructures": [
+  {"name":"Citadel","type":"Hyperstructure","klass":"M","level":7,"text":"+3 [[Defense]] to the controller's [[Card]]s in its [[Star]]","source":"Galaxy/Galaxy.md"},
+  {"name":"Senate","type":"Hyperstructure","klass":"C","level":7,"text":"[[Hand]] size +1","source":"Galaxy/Galaxy.md"},
+  {"name":"Dyson Sphere","type":"Hyperstructure","klass":"P","level":7,"text":"an [[Energy]] [[Deposit]] of 2","source":"Galaxy/Galaxy.md"},
+  {"name":"Warp Gate","type":"Hyperstructure","klass":"S","level":7,"text":"[[Distance]] between its [[Star]] and every [[Star]] with a [[Colony]] of the controller is 2, as between adjacent [[Star]]s","source":"Galaxy/Galaxy.md"}
  ],
  "techScopes": {
   "Explore": "duel",
