@@ -348,3 +348,14 @@ describe('Contact, see [[Contact]]', () => {
     expect(s.cards[colony].end).toBe('weak');
   });
 });
+
+describe('Exhaust, see [[Exhaust]]', () => {
+  it('an overloaded Supporter gives all its Abilities, then a Hand card is Destroyed', () => {
+    let s = duel();
+    put(s, 'p1', 'Ship 4M', { zone: 'laboratory', player: 'p1', pile: 0 });
+    const ship = toHand(s, 'p1', 'Ship 4S'); // 2s, Exhaust
+    // as its Secondary, Exhaust, it gives its Primary 2s too: Hero 4S 3s and 2s, the Price 5
+    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Hero 4S'), source: '21', destination: '21', participants: [{ card: ship, use: 'secondary', end: 'strong' }], research: { pile: 0, toFactory: 0 } }));
+    expect(locate(s, ship)).toMatchObject({ zone: 'factory', player: 'p1' });
+  });
+});

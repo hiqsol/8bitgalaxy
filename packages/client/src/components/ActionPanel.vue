@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, spaceSpec, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, spaceSpec, tileNote, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
@@ -77,6 +77,18 @@ const cargo = computed(() => (d.value.kind === 'move' ? (d.value.cargo ?? []) : 
 /** a Move carries Goods of the Source to another Star, a token weighs 1, see [[Goods]] 3 */
 const carried = computed(() => (d.value.kind === 'move' ? (d.value.goods ?? 0) : 0));
 const sourceGoods = computed(() => goodsAt(view.value, d.value.source));
+/** the revealed [[Quasar]]s a Move carrying Goods may sell them at */
+const quasars = computed(() => Object.values(view.value.spaces).filter((sp) => sp.revealed && sp.type === 'quasar').map((sp) => sp.id));
+function setQuasar(id: string) {
+  if (id) d.value.quasar = id;
+  else delete d.value.quasar;
+}
+/** an Extract from a Space Deposit: its route goes on to a Star, the Source by default, see [[Extract]] 3 */
+const fromSpace = computed(() => d.value.kind === 'extract' && !!view.value.spaces[d.value.destination]);
+function setRouteEnd(star: string) {
+  if (star === d.value.source) delete d.value.to;
+  else d.value.to = star;
+}
 function carryGoods(delta: number) {
   const n = Math.max(0, Math.min(sourceGoods.value, carried.value + delta));
   if (n) d.value.goods = n;
@@ -463,6 +475,13 @@ function setTeleported(e: Event) {
           <button :class="{ on: ui.pick === 'cargo' }" @click="ui.pick = 'cargo'">pick Cargo</button>
           <span v-if="!d.cargo?.length && !carried" class="muted">no Cargo</span>
         </div>
+        <div v-if="carried && quasars.length" class="field-row" title="the route passes a Quasar: the Goods carried turn into Energy there, see [[Quasar]]">
+          sell at
+          <select :value="d.quasar ?? ''" @change="setQuasar(($event.target as HTMLSelectElement).value)">
+            <option value="">no Quasar</option>
+            <option v-for="q in quasars" :key="q" :value="q">{{ tileNote(q) }}</option>
+          </select>
+        </div>
         <div v-if="sourceGoods || carried" class="field-row" title="any Ship carries Goods of the Source to the Destination, each weighs 1">
           <span>Goods from {{ d.source }}</span>
           <button aria-label="fewer Goods" :disabled="!carried" @click="carryGoods(-1)">−</button>
@@ -603,7 +622,13 @@ function setTeleported(e: Event) {
         <div v-if="!extracted.deposits.length" class="muted">no Deposit of yours at the Destination</div>
         <div v-else class="field-row">
           <template v-if="extracted.resource === 'energy'">+{{ extracted.gain }} Energy of {{ extracted.total }}</template>
-          <template v-else>+{{ extracted.gain }} Goods of {{ extracted.total }} to S{{ d.source }}, room {{ extracted.room }}</template>
+          <template v-else>+{{ extracted.gain }} Goods of {{ extracted.total }} to S{{ fromSpace ? (d.to ?? d.source) : d.source }}, room {{ extracted.room }}</template>
+        </div>
+        <div v-if="fromSpace" class="field-row" title="an Extract from a Belt or a Nebula moves by a route through it on to a Star: its Goods go there, see [[Extract]] 3">
+          route on to
+          <select :value="d.to ?? d.source" @change="setRouteEnd(($event.target as HTMLSelectElement).value)">
+            <option v-for="s in Object.keys(view.stars)" :key="s" :value="s">S{{ s }}</option>
+          </select>
         </div>
       </template>
 

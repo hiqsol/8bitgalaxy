@@ -23,7 +23,7 @@ import {
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
 import { capacityOf, cardDef, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
-import { destroy, startCombat } from './combat';
+import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
@@ -230,6 +230,17 @@ function finishAction(state: State, player: PlayerId, decl: ActionDecl, pool: Po
   const gone: Gone[] = [];
   const turned: Two[] = [];
   for (const c of [...placesOf(decl, pool).values()].flat()) {
+    // an overloaded Supporter: Destroyed from Hand, Damaged in a Star, see [[Exhaust]] 3
+    if (c.exhausted && state.cards[c.card]) {
+      const loc = locate(state, c.card);
+      const before = two(player, (sees) => bareNote(state, c.card, player, sees, { end: loc.zone === 'hand' ? c.end : undefined }));
+      if (loc.zone === 'hand') turned.push(cat(before, ` -> ${destroy(state, c.card, player)}`));
+      else if (onField(loc)) {
+        const to = damage(state, c.card);
+        turned.push(cat(before, to ? ` -> ${to}` : ' Damaged'));
+      }
+      continue;
+    }
     // a Field starter depletes even when it moved, see [[Starter]]
     if (keep.has(c.card) && !c.starter) continue;
     if (decl.kind !== 'move') revealOnField(state, c.card);

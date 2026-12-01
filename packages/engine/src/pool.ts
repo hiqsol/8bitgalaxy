@@ -26,6 +26,8 @@ export interface Contribution {
   hidden: boolean;
   /** its [[Boost]], checked against what it gives */
   boost?: Boost;
+  /** a Supporter overloaded by [[Exhaust]]: Destroyed from Hand, Damaged in a Star after the Action */
+  exhausted?: boolean;
 }
 
 export interface Group {
@@ -65,8 +67,13 @@ export function abilitiesInUse(state: State, uid: string, end: EndName, mode: 'd
   else if (use === 'primary') list = primary;
   else if (use === 'secondary') list = secondary;
   else list = [];
+  // [[Exhaust]] overloads a Supporter: it gives all its Abilities, then it is Destroyed or Damaged
+  if (mode === 'support' && overloads(list)) list = [...primary, ...secondary];
   return list.filter(isPlayable);
 }
+
+/** The Abilities in use give [[Exhaust]] */
+export const overloads = (list: Ability[]) => techsOf(list).includes('Exhaust');
 
 export function powerOf(abilities: Ability[]): number {
   let n = 0;
@@ -96,6 +103,7 @@ export function contribution(
   const virtual = hiddenMove ? c : { ...c, face: 'front' as const };
   const direct = mode === 'direct';
   return {
+    ...(mode === 'support' && overloads(abilities) ? { exhausted: true } : {}),
     card: uid,
     mode,
     from,
