@@ -117,6 +117,10 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
       return of('Recover', true);
     case 'extract':
       return of('Extract');
+    case 'barrier':
+      return of('Barrier');
+    case 'defection':
+      return of('Defection');
     case 'recycle':
       // a Production and Science Technology, see [[Recycle]] 1
       return best([...new Set(x.techs.get('Recycle') ?? [])].filter((k) => k === 'P' || k === 'S'));

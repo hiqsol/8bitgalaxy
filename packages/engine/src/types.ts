@@ -174,7 +174,9 @@ export type ActionKind =
   | 'recover'
   | 'extract'
   | 'recycle'
-  | 'landing';
+  | 'landing'
+  | 'barrier'
+  | 'defection';
 
 /** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
 export type BoostTo = 'power' | 'range' | 'capacity';
@@ -278,6 +280,8 @@ export interface ActionDecl {
   /** recycle: the card that turns into Goods, the Factory pile an own card goes to */
   recycle?: { card: string; to?: number };
   manage?: ManageOp[];
+  /** defection: the rival Damaged Hero the own copy replaces, see [[Defection]] */
+  defection?: { card: string };
   /** landing: own Units of the Destination that go to Discard, see [[Landing]] */
   land?: string[];
   /** landing with [[Teleport]]: one of the landed Units goes elsewhere */

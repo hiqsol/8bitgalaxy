@@ -114,6 +114,8 @@ const STARTER_TECHS: Partial<Record<ActionKind, string[]>> = {
   extract: ['Extract'],
   recycle: ['Recycle'],
   create: ['Shipyard', 'Academy'],
+  barrier: ['Barrier'],
+  defection: ['Defection'],
 };
 
 /**
@@ -258,6 +260,8 @@ export interface MenuItem {
 /** The Technologies that set an Action's Class, see [[PerformAction]] 1.2: a build takes its Hub's */
 const CLASS_TECHS: Partial<Record<ActionKind, string[]>> = {
   explore: ['Explore'],
+  barrier: ['Barrier'],
+  defection: ['Defection'],
   recover: ['Recover'],
   extract: ['Extract'],
   recycle: ['Recycle'],
@@ -408,7 +412,7 @@ export async function combatAdd(): Promise<void> {
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
 function picks(kind: ActionKind): Pick[] {
   if (exploring()) return ['participant'];
-  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'] };
+  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'], defection: ['target'] };
   return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
 }
 
@@ -476,7 +480,7 @@ export function startAction(kind: ActionKind): void {
   // a selected Ship with Settle makes the Create a Settle into its Star
   const settler = kind === 'create' ? picked.find((uid) => canSettle(v, seat(), uid)) : undefined;
   if (settler) setSettler(settler);
-  ui.pick = kind === 'explore' || kind === 'attack' || kind === 'move' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
+  ui.pick = kind === 'defection' ? 'target' : kind === 'explore' || kind === 'attack' || kind === 'move' || kind === 'barrier' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
 }
 
 /** Create by [[Settle]] of the Ship, or at a Hub without it */
@@ -591,6 +595,13 @@ export function clickCard(uid: string): void {
         toggle(d.cargo, uid);
         return;
       case 'target':
+        // a Defection picks the rival Damaged Hero, see [[Defection]]
+        if (d.kind === 'defection') {
+          d.defection = { card: uid };
+          d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
+          ui.pick = 'participant';
+          return;
+        }
         d.target = { kind: 'card', card: uid, reveal: true };
         d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
         ui.pick = 'participant';

@@ -1,7 +1,7 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the Hero limit and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { combatTotals, controller, deposits, distance, jammedFor, locate, restorable, tileNote, type ActionDecl, type State } from '../src';
+import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, tileNote, type ActionDecl, type State } from '../src';
 import { activeHeroes, heroLimit } from '../src/actions';
 import { hyperstructures } from '../src/goal';
 import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
@@ -236,5 +236,39 @@ describe('routes: Jamming and Jump, see [[Jamming]], [[Jump]]', () => {
     expect(locate(s, ship)).toMatchObject({ zone: 'slot', star: '12' });
     expect(s.spaces[space].revealed).toBe(true);
     expect(s.log.at(-1)!.text).toBe(`Move with Jump: S5s@S21u1 -> S5s@S12u1, ${tileNote(space)} => Space1r << 2r`);
+  });
+});
+
+describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
+  const between = (s: State, a: string, b: string) => Object.values(s.spaces).find((sp) => sp.sides.some((x) => x.star === a) && sp.sides.some((x) => x.star === b))!.id;
+
+  it('Barrier: a revealed Space bordering the Source turns face down for its Price', () => {
+    let s = duel();
+    const space = between(s, '21', '12');
+    s.spaces[space].revealed = true;
+    const ship = toSlot(s, 'p1', 'Ship 8M', '21');
+    s.cards[ship].end = 'weak'; // 4s, Barrier
+    expect(offeredActions(s, 'p1', [{ card: ship }])).toContain('barrier');
+    s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: space, participants: [{ card: ship }] }));
+    expect(s.spaces[space].revealed).toBe(false);
+    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Space1r => Hidden << 1s`);
+  });
+
+  it('Defection: a rival Damaged Hero in a controlled Star goes home, the own copy joins the Discard', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    conquer(s, '12');
+    const rival = toSlot(s, 'p2', 'Hero 4M', '12');
+    s.cards[rival].face = 'damaged';
+    toSlot(s, 'p1', 'Ship 2M', '12');
+    const copy = put(s, 'p1', 'Hero 4M', { zone: 'laboratory', player: 'p1', pile: 1 });
+    // below the Hero limit: the Heroes of the Reserve gone, Hero 6C the one active
+    put(s, 'p1', 'Hero 2M', { zone: 'history', player: 'p1' });
+    put(s, 'p1', 'Hero 2P', { zone: 'history', player: 'p1' });
+    const hero = toSlot(s, 'p1', 'Hero 6C', '21');
+    s.cards[hero].end = 'weak'; // 4m, Defection
+    s = ok(s, 'p1', action({ kind: 'defection', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: hero }], defection: { card: rival } }));
+    expect(locate(s, rival)).toMatchObject({ zone: 'factory', player: 'p2' });
+    expect(locate(s, copy)).toEqual({ zone: 'discard', player: 'p1' });
   });
 });

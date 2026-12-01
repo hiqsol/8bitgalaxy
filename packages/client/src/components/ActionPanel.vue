@@ -556,6 +556,21 @@ function setTeleported(e: Event) {
         </div>
       </template>
 
+      <template v-if="d.kind === 'defection'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick</button>
+          <CardHeader v-if="d.defection" :uid="d.defection.card" bare />
+          <span v-else class="muted">a rival Damaged Hero in a Star you control</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'barrier'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'destination' }" @click="ui.pick = 'destination'">pick</button>
+          <span class="muted">{{ view.spaces[d.destination] ? `the Space ${d.destination} turns face down` : 'a revealed Space bordering the Source' }}</span>
+        </div>
+      </template>
+
       <template v-if="d.kind === 'extract'">
         <div v-if="bothResources" class="field-row" title="Power converts to one Resource: Energy to Hand, Goods to the Source">
           take

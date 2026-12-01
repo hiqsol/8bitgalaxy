@@ -47,6 +47,8 @@ export const ACTIONS = {
   extract: 'Extract',
   recycle: 'Recycle',
   landing: 'Landing',
+  barrier: 'Barrier',
+  defection: 'Defection',
 } as const;
 
 export { HANDLES };
@@ -100,6 +102,8 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     manage: Object.values(power).some((n) => n > 0),
     // Range only: any starter lands the own Units picked, see [[Landing]] 4
     landing: landable,
+    barrier: techs.has('Barrier'),
+    defection: techs.has('Defection'),
   };
   if (!others) return tools ? ['move', 'landing'] : [];
   return (Object.keys(ACTIONS) as ActionKind[]).filter((k) => needs[k]);
@@ -204,6 +208,8 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   recycle: resolveRecycle,
   manage: resolveManage,
   landing: resolveLanding,
+  barrier: resolveBarrier,
+  defection: resolveDefection,
 };
 
 /** Spend the boosts, reveal Hidden participants, deplete all but `keep`: the Deplete line */
@@ -1300,4 +1306,60 @@ function resolveLanding(state: State, player: PlayerId, decl: ActionDecl, pool: 
     parts.push(cat(joinTwo(discarded.map((uid) => notes.get(uid)!), ','), ` -> ${to}`));
   }
   return { keep: new Set(), outcome: joinTwo(parts, ', '), req, label: tp ? ' with Teleport' : '' };
+}
+
+// --- Barrier
+
+/**
+ * [[Barrier]]: a revealed Space bordering the Source turns face down, Hidden again with its Tile, for its Price;
+ * an [[Explore]] opens it again, see [[Barrier]] 2-5
+ */
+function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  check(hasTech(pool, 'Barrier'), 'Barrier needs a participant with Barrier');
+  const space = state.spaces[decl.destination];
+  check(space, 'Barrier turns a Space face down');
+  check(space.revealed, `${tileNote(space.id)} is Hidden already`);
+  check(space.sides.some((s) => s.star === decl.source), `${tileNote(space.id)} doesn't border the Source S${decl.source}`);
+  check(space.type !== 'void', 'a Void is no Tile of the bag: it stays');
+  const k = pool.klass!;
+  requirePower(pool, k, space.cost, 'Barrier');
+  // the Space borders the Source: a Group from another Star reaches it within its Range
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, { ...pool, groups: pool.groups.filter((g) => g.star !== decl.source) }, space.id, rules);
+  const req = `${space.cost}${k.toLowerCase()}`;
+  const before = tileSpec(state, space.id);
+  space.revealed = false;
+  return { keep: new Set(), outcome: lit(`${tileNote(space.id)} ${before} => Hidden`), req };
+}
+
+// --- Defection
+
+/**
+ * [[Defection]]: a rival Damaged Hero in a Star the player controls is Destroyed, the player's own copy of it
+ * from anywhere in its Factory or Laboratory piles goes to its Discard, below the Hero limit, for the rival
+ * Hero's current Level, see [[Defection]] 3-6
+ */
+function resolveDefection(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  check(hasTech(pool, 'Defection'), 'Defection needs a participant with Defection');
+  const uid = decl.defection?.card ?? '';
+  const hero = state.cards[uid];
+  check(hero && isHero(hero) && hero.owner !== player && hero.owner !== GALAXY && hero.face === 'damaged', 'Defection replaces a rival Damaged Hero');
+  const star = starOf(state, uid);
+  check(star && star === decl.destination, "direct Defection to the rival Hero's Star");
+  check(controller(state, star) === player, `S${star} is not controlled by you`);
+  const home = state.homes[player];
+  const copy = [...home.factory, ...home.laboratory].flatMap((p) => p.cards).find((x) => card(state, x).def === hero.def);
+  check(copy, `your own ${cardName(hero.def)} is in none of your Factory or Laboratory piles`);
+  check(activeHeroes(state, player) < heroLimit(state, player), `the Hero limit is ${heroLimit(state, player)}: ${activeHeroes(state, player)} active Heroes, see [[Hero]] 5`);
+  const level = endOf(hero).level;
+  const k = pool.klass!;
+  requirePower(pool, k, level, 'Defection');
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, decl.destination, rules);
+  const req = withRange(state, pool, decl, rules, `${level}${k.toLowerCase()}`);
+  const before = noteAt(state, uid, player);
+  const to = destroy(state, uid, player);
+  const from = noteAt(state, copy!, player);
+  moveCard(state, copy!, { zone: 'discard', player });
+  return { keep: new Set(), outcome: lit(`${before} -> ${to}, ${from} -> ${placeNote(state, locate(state, copy!), player)}`), req };
 }

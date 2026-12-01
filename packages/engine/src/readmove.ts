@@ -573,6 +573,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const at = decl.land.length ? locate(state, decl.land[0]) : null;
     return withStars(sources(state, player, parts), [at?.zone === 'slot' ? at.star : '']);
   }
+  if (kind === 'barrier') {
+    // `Barrier: S21o1 Space1r => Hidden`
+    const t = main.lists[0][0];
+    if (t?.t !== 'place') throw new NotationError('Barrier: the Space turned face down, `Barrier: S21o1 Space1r => Hidden`');
+    return withStars(sources(state, player, parts), [tileOf(state, t.place)]);
+  }
   const outcome = cardsOf(state, player, main.lists[0], new Set());
   const target = outcome[0]?.found.uid;
   if (!target) throw new NotationError(`${name}: the card it plays on first`);
@@ -652,6 +658,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const back = cs[1]?.lists[1]?.[0];
     const to = back?.t === 'place' ? /^Fac(\d+)$/.exec(back.place) : null;
     decl.recycle = { card: target, ...(to ? { to: Number(to[1]) - 1 } : {}) };
+    return withStars(sources(state, player, parts), [targetLoc.star]);
+  }
+  if (kind === 'defection') {
+    // `Defection: B.H6c@S12u1 -> Fac1, H6c@Lab2 -> Discard`
+    if (targetLoc.zone !== 'slot') throw new NotationError('Defection: a rival Damaged Hero on the Field');
+    decl.defection = { card: target };
     return withStars(sources(state, player, parts), [targetLoc.star]);
   }
   if (kind === 'recover') {
