@@ -5,6 +5,7 @@
 import type { Ability, SpaceType } from '@8bitgalaxy/engine';
 import { SPACE_LOOK } from '../spaceLook';
 import { printedTech } from '../format';
+import { keyOf } from '../keys';
 import { faceHtml, type FaceOptions } from './face';
 import {
   CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, EXPECTED_ENDS, type GalaxyCard, KLASS, notation, plain,
@@ -1034,7 +1035,7 @@ $('reset').addEventListener('click', () => {
   update();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && document.activeElement !== $('q') && !dialog().open) {
+  if (keyOf(e) === '/' && document.activeElement !== $('q') && !dialog().open) {
     e.preventDefault();
     $('q').focus();
   }

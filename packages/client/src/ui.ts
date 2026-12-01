@@ -34,6 +34,7 @@ import { reactive } from 'vue';
 import { ACTION_KINDS } from './components/actions';
 import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes';
 import { cardName } from './format';
+import { keyOf } from './keys';
 import { PP } from './look';
 import { cancelCover, game, passCover, send } from './session';
 
@@ -785,7 +786,7 @@ function runKey(e: KeyboardEvent, v: View): boolean {
     passCover();
     return true;
   }
-  const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  const key = keyOf(e);
   if (e.ctrlKey) {
     if (key === 'Enter') return myTurn() && (void endTurn(), true);
     if (key === 'l') return ((ui.log = !ui.log), true);
