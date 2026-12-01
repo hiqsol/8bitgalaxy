@@ -457,20 +457,26 @@ player, or `-> Hand`, `-> Reserve`; the others go to the [[Discard]]:
 3. Then the plays, then the phases, each a play with its number when
    it changes something:
 	1. `Check: Singularity: HS8c@S00s4,HS8p@S01s1,H8s@S00u2,S8m@Hand`,
-	   see [[Singularity]]; `Check: B has no leader and is over`
+	   see [[Singularity]], `Check: Galactic Diaspora`, then
+	   `Twilight: B makes one last Turn`, see [[Goal]]; `Check: B has
+	   no leader and is over`
 	2. `Discard: S2s,T1m -> Discard`: the [[Hand]] [[Card]]s not used
 	3. `Draw: S1p,S2m,T1c,T1s,S1s` as the player and the full record
 	   see it, `Draw: 5 Units` as a rival sees it;
 	   `Draw with Shuffle:` when the [[Reserve]] ran out, see
 	   [[DeckBuilding]]
 	4. `Restore: B1p@S21s5 => B2p`: the restored [[Structure]]s
+	5. After the last [[Turn]] of [[Twilight]]: `Achievements: A
+	   Singularity; B none`, on a tie `Victory points: A 12, B 9`, see
+	   [[VictoryPoints]]
 4. A player with no [[Star]] falls: `5.0 B has no Star`, see
    [[PaxGalactica|Pax Galactica]]; the played games still write the
    old `5.0 B can not make a move`
 5. A pass has no play of its own: the phases follow `.0`,
    `6.1 A Discard: S2s,T1m,S1p -> Discard`, see [[Turn]]
 6. The record ends with the result, a play of its own:
-   `12.4 A Result: A wins by Military`, `40.5 B Result: draw`,
+   `12.4 A Result: A wins by Military`, `40.5 B Result: A wins by
+   Achievements`, `41.5 A Result: draw by Victory points`,
    `12.4 B Result: B concedes, A wins`
 7. A comment names the ruling it follows: `# RG1-5: ...`; the header
    lines take no number, every line after them does or is a comment

@@ -2,7 +2,6 @@
 import {
   card,
   cardController,
-  cardsIn,
   fieldCardsIn,
   controlLevel,
   controller,
@@ -20,6 +19,7 @@ import { check } from './errors';
 import { bareNote, cardName, markOf, noteAt, placeNote } from './notation';
 import { cat, joinTwo, lit, record, two } from './record';
 import { randomInt, shuffle } from './rng';
+import { achievements, revealForCount, victoryPoints } from './goal';
 import { START } from './scenario';
 import { show, showFor } from './tech';
 import { type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
@@ -166,15 +166,10 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
   // no income: a Resource comes only from an Action that takes it, see [[Deposit]] 4
   // Check: the Goal, see [[Turn]] 4
   const leader = hasLeader(state, player);
-  const crowns = leader ? singularity(state, player) : null;
   if (!leader) {
     state.players.find((p) => p.id === player)!.over = true;
     record(state, player, lit(`Check: ${markOf(state, player)} has no leader and is over`));
-  } else if (crowns) {
-    record(state, player, lit(`Check: Singularity: ${show(state, player, crowns)}`));
-    win(state, { players: [player], path: 'singularity' });
-    return;
-  }
+  } else if (!state.twilight) checkAchievements(state, player);
   // Draw: the unused Hand to Discard, then a full Hand, see [[Turn]] 5
   if (home.hand.length) record(state, player, lit(`Discard: ${home.hand.map((uid) => bareNote(state, uid, player, null)).join(',')} -> Discard`));
   home.discard.push(...home.hand.splice(0));
@@ -248,39 +243,51 @@ export function topLevels(): Record<Klass, number> {
 
 /** The Crowns a player shows: every Class at its top Level, a separate card each, see [[Singularity]] */
 export function singularity(state: State, player: PlayerId) {
+  return showFor(state, player, crownNeeds());
+}
+
+/** The Crowns of [[Singularity]]: every Class at its top Level */
+function crownNeeds() {
   const top = topLevels();
-  return showFor(state, player, KLASSES.map((klass) => ({ klass, level: top[klass] })));
+  return KLASSES.map((klass) => ({ klass, level: top[klass] }));
 }
 
-/** Culture points: current Levels of controlled Colonies plus printed points of active cards */
-export function culturePoints(state: State, player: PlayerId): number {
-  let points = 0;
-  for (const star of Object.keys(state.stars)) {
-    for (const c of cardsIn(state, star)) {
-      if (typeOf(c) === 'Colony' && c.face === 'front' && cardController(state, c.uid) === player) points += endOf(c).level;
-    }
-  }
-  return points;
+/**
+ * At Check a non-Military achievement triggers [[Twilight]], see [[Goal]] 5: `Check: Singularity: ...`,
+ * then every rival makes one last Turn
+ */
+function checkAchievements(state: State, player: PlayerId): void {
+  const got = achievements(state, player, (p) => singularity(state, p));
+  if (!got.list.length) return;
+  const shown = got.crowns ? `: ${show(state, player, got.crowns)}` : '';
+  record(state, player, lit(`Check: ${got.list.join(', ')}${got.list[0] === 'Singularity' ? shown : ''}`));
+  const order = state.players.map((p) => p.id);
+  const i = order.indexOf(player);
+  const last = [...order.slice(i + 1), ...order.slice(0, i)].filter((p) => !state.players.find((x) => x.id === p)!.over);
+  state.twilight = { by: player, last };
+  if (last.length) record(state, player, lit(`Twilight: ${last.map((p) => markOf(state, p)).join(',')} make${last.length === 1 ? 's' : ''} one last Turn`));
 }
 
-/** [[Twilight]]: an empty Laboratory makes it the last Turn of the player, every rival gets one more */
+/** [[Twilight]]: once every rival made its last Turn, the most achievements win, then [[VictoryPoints]], see [[Goal]] 6 */
 function checkTwilight(state: State, player: PlayerId): boolean {
-  if (!state.twilight && state.homes[player].laboratory.every((p) => p.cards.length === 0)) {
-    const order = state.players.map((p) => p.id);
-    const i = order.indexOf(player);
-    const last = [...order.slice(i + 1), ...order.slice(0, i)].filter((p) => !state.players.find((x) => x.id === p)!.over);
-    state.twilight = { by: player, last };
-    record(state, player, lit(`Twilight: ${last.map((p) => markOf(state, p)).join(',')} make${last.length === 1 ? 's' : ''} one last Turn`));
-  } else if (state.twilight && state.twilight.by !== player) {
-    state.twilight.last = state.twilight.last.filter((p) => p !== player);
-  }
-  if (state.twilight && state.twilight.last.length === 0) {
-    const scores = state.players.filter((p) => !p.over).map((p) => ({ id: p.id, points: culturePoints(state, p.id) }));
-    const best = Math.max(...scores.map((s) => s.points));
-    win(state, { players: scores.filter((s) => s.points === best).map((s) => s.id), path: 'culture' });
+  if (state.twilight && state.twilight.by !== player) state.twilight.last = state.twilight.last.filter((p) => p !== player);
+  if (!state.twilight || state.twilight.last.length) return false;
+  const alive = state.players.filter((p) => !p.over).map((p) => p.id);
+  // the achievements are counted again, then the Hidden cards revealed, see [[Goal]] Notes 3, [[VictoryPoints]] 2
+  const counts = alive.map((id) => ({ id, list: achievements(state, id, (p) => showFor(state, p, crownNeeds())).list }));
+  record(state, player, lit(`Achievements: ${counts.map((c) => `${markOf(state, c.id)} ${c.list.length ? c.list.join(',') : 'none'}`).join('; ')}`));
+  const most = Math.max(...counts.map((c) => c.list.length));
+  const top = counts.filter((c) => c.list.length === most).map((c) => c.id);
+  if (top.length === 1) {
+    win(state, { players: top, path: 'achievements' });
     return true;
   }
-  return false;
+  revealForCount(state);
+  const points = top.map((id) => ({ id, vp: victoryPoints(state, id) }));
+  record(state, player, lit(`Victory points: ${points.map((p) => `${markOf(state, p.id)} ${p.vp}`).join(', ')}`));
+  const best = Math.max(...points.map((p) => p.vp));
+  win(state, { players: points.filter((p) => p.vp === best).map((p) => p.id), path: 'victoryPoints' });
+  return true;
 }
 
 /** Military path: every rival is over */
@@ -294,12 +301,15 @@ export function checkGoals(state: State): boolean {
   return false;
 }
 
+/** How a result names the way the game was won */
+export const PATH_NAMES: Record<Winner['path'], string> = { military: 'Military', achievements: 'Achievements', victoryPoints: 'Victory points', culture: 'Culture', singularity: 'Singularity' };
+
 export function win(state: State, winner: Winner): void {
   state.winner = winner;
   state.pending = null;
   state.undo = [];
   state.redo = [];
-  const path = winner.path[0].toUpperCase() + winner.path.slice(1);
+  const path = PATH_NAMES[winner.path];
   const [first, ...others] = winner.players;
   const text = others.length ? `draw by ${path}` : `${markOf(state, first)} wins by ${path}`;
   result(state, text);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { culturePoints, isUnknown, restorable } from '@8bitgalaxy/engine';
+import { PATH_NAMES, victoryPoints, isUnknown, restorable } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
 import CombatPanel from '../components/CombatPanel.vue';
@@ -118,9 +118,9 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
     <div v-if="view.winner" class="pp-ui panel pp-winner" @click.stop>
       <h1>
         {{ view.winner.players.map(name).join(' and ') }} {{ view.winner.players.length > 1 ? 'draw' : 'wins' }} by
-        {{ view.winner.path }}
+        {{ PATH_NAMES[view.winner.path] }}
       </h1>
-      <div>Culture points: <span v-for="p in view.players" :key="p.id">{{ p.name }} {{ culturePoints(view, p.id) }} </span></div>
+      <div>Victory points: <span v-for="p in view.players" :key="p.id">{{ p.name }} {{ victoryPoints(view, p.id) }} </span></div>
     </div>
   </div>
 </template>

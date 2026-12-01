@@ -393,7 +393,8 @@ export interface LogEntry {
 
 export interface Winner {
   players: PlayerId[];
-  path: 'military' | 'culture' | 'singularity';
+  /** Pax Galactica, the most achievements at [[Twilight]] or the [[VictoryPoints]] of a tie; `culture` and `singularity` of older saves */
+  path: 'military' | 'achievements' | 'victoryPoints' | 'culture' | 'singularity';
 }
 
 /** A choice a player owes before the game goes on: the rival of a [[Disrupt]] discards from Hand */
@@ -435,7 +436,7 @@ export interface State {
   ancients?: { deck: number[]; discard: number[] };
   /** the game waits for this choice, absent in older saves */
   pending?: Pending | null;
-  /** [[Twilight]]: players who still make their last Turn */
+  /** [[Twilight]]: who triggered it by an achievement, the players who still make their last Turn */
   twilight: { by: PlayerId; last: PlayerId[] } | null;
   winner: Winner | null;
   log: LogEntry[];

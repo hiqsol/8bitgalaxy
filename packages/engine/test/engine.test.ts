@@ -1300,7 +1300,7 @@ describe('more rules', () => {
     expect(s.log.at(-1)!.klass).toBe('S');
   });
 
-  it('Singularity: active cards with the top Level of every Class win at the end of Turn', () => {
+  it('Singularity: active cards with the top Level of every Class trigger Twilight, the rival makes a last Turn, the achievement wins', () => {
     let s = duel();
     for (const [i, def] of ['Ship 8M', 'Hero 8S'].entries()) toSlot(s, 'p1', def, '21', i);
     toSlot(s, 'p1', 'Hyperstructure 8C', '21', 0);
@@ -1309,7 +1309,10 @@ describe('more rules', () => {
     s.stars['21'].units.push(null);
     s = ok(s, 'p1', { type: 'takeoff', card, star: '21', slot: 3, end: 'strong' });
     s = ok(s, 'p1', { type: 'endTurn' });
-    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+    expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
+    expect(s.winner).toBeNull();
+    s = ok(s, 'p2', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'achievements' });
   });
 
   it('Singularity counts a History card, a stolen rival one too, by one End', () => {
@@ -1319,7 +1322,10 @@ describe('more rules', () => {
     const stolen = put(s, 'p2', 'Hero 8S', { zone: 'history', player: 'p1' });
     s.cards[stolen].owner = 'p1'; // taken by Recover, see [[Recover]] 5
     s = ok(s, 'p1', { type: 'endTurn' });
-    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+    expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
+    expect(s.winner).toBeNull();
+    s = ok(s, 'p2', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'achievements' });
   });
 
   it('Singularity counts a rival Structure captured in a controlled Star', () => {
@@ -1329,7 +1335,10 @@ describe('more rules', () => {
     const captured = toSlot(s, 'p2', 'Hyperstructure 8P', '21'); // p1 controls 21: the Base serves p1
     expect(cardController(s, captured)).toBe('p1');
     s = ok(s, 'p1', { type: 'endTurn' });
-    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+    expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
+    expect(s.winner).toBeNull();
+    s = ok(s, 'p2', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'achievements' });
   });
 
   it('Singularity is achieved, not held: a used Actor in Discard and a Reserve card count, a Hidden one is revealed', () => {
@@ -1340,20 +1349,44 @@ describe('more rules', () => {
     const hidden = toSlot(s, 'p1', 'Hyperstructure 8C', '21');
     s.cards[hidden].face = 'hidden';
     s = ok(s, 'p1', { type: 'endTurn' });
-    expect(s.winner).toEqual({ players: ['p1'], path: 'singularity' });
+    expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
+    expect(s.winner).toBeNull();
+    s = ok(s, 'p2', { type: 'endTurn' });
+    expect(s.winner).toEqual({ players: ['p1'], path: 'achievements' });
     expect(s.cards[hidden].face).toBe('front');
     expect(s.log.some((e) => /^Check: Singularity: .*H8s@Discard:\*8s/.test(e.text))).toBe(true);
   });
 
-  it('Twilight: an empty Laboratory gives every rival one last Turn, then Culture decides', () => {
+  it('an empty Laboratory triggers no Twilight any more, see [[Goal]] 5', () => {
     let s = duel();
     s.homes.p1.laboratory.forEach((pile) => s.homes.p1.factory[0].cards.push(...pile.cards.splice(0)));
     s = ok(s, 'p1', { type: 'endTurn' });
-    expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
-    expect(s.winner).toBeNull();
+    expect(s.twilight).toBeNull();
+  });
+
+  it('Galactic Diaspora: a card of the Faction in every Star triggers Twilight; a tie of achievements goes to Victory points', () => {
+    let s = duel();
+    const stars = Object.keys(s.stars).filter((id) => id !== '21' && id !== '00');
+    // p1 has a Ship in every Star but the rival home, a Damaged one there does not count
+    for (const id of stars) toSlot(s, 'p1', ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S', 'Ship 2M'][stars.indexOf(id)], id);
+    // a Hero of p2 keeps its home Disputed, not lost, see [[PaxGalactica]] 3.1
+    toSlot(s, 'p2', 'Hero 2M', '00');
+    const wreck = toSlot(s, 'p1', 'Ship 2C', '00');
+    s.cards[wreck].face = 'damaged';
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.twilight).toBeNull();
     s = ok(s, 'p2', { type: 'endTurn' });
-    // both have Colony 2C at home: Level 2 each, a draw
-    expect(s.winner).toEqual({ players: ['p1', 'p2'], path: 'culture' });
+    s.cards[wreck].face = 'front';
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.log.some((e) => e.text === 'Check: Galactic Diaspora')).toBe(true);
+    expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
+    // the rival breaks it in its last Turn: none has an achievement, Victory points decide
+    s.cards[wreck].face = 'damaged';
+    s = ok(s, 'p2', { type: 'endTurn' });
+    expect(s.log.some((e) => e.text === 'Achievements: A none; B none')).toBe(true);
+    // p1 Colony 2C at home and Hero 2M of p2: 2 against 4
+    expect(s.log.some((e) => e.text === 'Victory points: A 2, B 4')).toBe(true);
+    expect(s.winner).toEqual({ players: ['p2'], path: 'victoryPoints' });
   });
 });
 
