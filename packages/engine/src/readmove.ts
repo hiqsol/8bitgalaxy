@@ -686,6 +686,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     decl.recycle = { card: target, ...(to ? { to: Number(to[1]) - 1 } : {}) };
     return withStars(sources(state, player, parts), [targetLoc.star]);
   }
+  if (kind === 'plusPile') {
+    // `PlusPile: HS6s@S21s1 -> Fac5`: the new pile's row
+    if (!onField(targetLoc)) throw new NotationError('PlusPile: an own card on the Field -> Fac or Lab');
+    decl.plusPile = { card: target, zone: rightPlace?.startsWith('Lab') ? 'laboratory' : 'factory' };
+    return withStars(sources(state, player, parts), [targetLoc.star]);
+  }
   if (kind === 'defection') {
     // `Defection: B.H6c@S12u1 -> Fac1, H6c@Lab2 -> Discard`
     if (targetLoc.zone !== 'slot') throw new NotationError('Defection: a rival Damaged Hero on the Field');

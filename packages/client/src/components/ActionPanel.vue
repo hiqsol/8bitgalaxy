@@ -360,6 +360,7 @@ const SECTIONS: Partial<Record<string, string>> = {
   landing: 'Landing',
   barrier: 'Barrier',
   defection: 'Defection',
+  plusPile: 'Plus Pile',
 };
 /** A participant gives [[Teleport]]: one landed Unit may go elsewhere than Discard */
 const teleports = computed(() => !!pool.value?.techs.has('Teleport'));
@@ -600,6 +601,18 @@ function setTeleported(e: Event) {
           <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick</button>
           <CardHeader v-if="d.defection" :uid="d.defection.card" bare />
           <span v-else class="muted">a rival Damaged Hero in a Star you control</span>
+        </div>
+      </template>
+
+      <template v-if="d.kind === 'plusPile'">
+        <div class="field-row">
+          <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick</button>
+          <CardHeader v-if="d.plusPile" :uid="d.plusPile.card" bare />
+          <span v-else class="muted">your card with Plus Pile</span>
+          <select v-if="d.plusPile" v-model="d.plusPile.zone" title="the row of the new pile">
+            <option value="factory">→ a new Factory pile</option>
+            <option value="laboratory">→ a new Laboratory pile</option>
+          </select>
         </div>
       </template>
 

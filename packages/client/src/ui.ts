@@ -117,6 +117,7 @@ const STARTER_TECHS: Partial<Record<ActionKind, string[]>> = {
   create: ['Shipyard', 'Academy'],
   barrier: ['Barrier'],
   defection: ['Defection'],
+  plusPile: ['PlusPile'],
 };
 
 /**
@@ -429,7 +430,7 @@ export async function combatAdd(): Promise<void> {
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
 function picks(kind: ActionKind): Pick[] {
   if (exploring()) return ['participant'];
-  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'], defection: ['target'] };
+  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'], defection: ['target'], plusPile: ['target'] };
   return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
 }
 
@@ -497,7 +498,7 @@ export function startAction(kind: ActionKind): void {
   // a selected Ship with Settle makes the Create a Settle into its Star
   const settler = kind === 'create' ? picked.find((uid) => canSettle(v, seat(), uid)) : undefined;
   if (settler) setSettler(settler);
-  ui.pick = kind === 'defection' ? 'target' : kind === 'explore' || kind === 'attack' || kind === 'move' || kind === 'barrier' || kind === 'contact' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
+  ui.pick = kind === 'defection' || kind === 'plusPile' ? 'target' : kind === 'explore' || kind === 'attack' || kind === 'move' || kind === 'barrier' || kind === 'contact' ? 'destination' : kind === 'recycle' && !ui.draft.recycle ? 'recycle' : kind === 'landing' ? 'land' : 'participant';
 }
 
 /** Create by [[Settle]] of the Ship, or at a Hub without it */
@@ -612,6 +613,13 @@ export function clickCard(uid: string): void {
         toggle(d.cargo, uid);
         return;
       case 'target':
+        // a Plus Pile picks the own card that turns into a pile, see [[PlusPile]]
+        if (d.kind === 'plusPile') {
+          d.plusPile = { card: uid, zone: d.plusPile?.zone ?? 'factory' };
+          d.destination = (where(uid) as { star?: string })?.star ?? d.destination;
+          ui.pick = 'participant';
+          return;
+        }
         // a Defection picks the rival Damaged Hero, see [[Defection]]
         if (d.kind === 'defection') {
           d.defection = { card: uid };

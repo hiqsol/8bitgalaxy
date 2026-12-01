@@ -71,6 +71,8 @@ export interface Card {
 export interface Pile {
   /** bottom first, top is the last */
   cards: string[];
+  /** the card that made it by [[PlusPile|Plus Pile]], below the others, never available itself */
+  marker?: string;
 }
 
 /** Player's [[Home]] */
@@ -177,7 +179,8 @@ export type ActionKind =
   | 'landing'
   | 'barrier'
   | 'defection'
-  | 'contact';
+  | 'contact'
+  | 'plusPile';
 
 /** What a [[Boost]] adds to: Power of the Action's Class, Range to its Group, Capacity to the Cargo total */
 export type BoostTo = 'power' | 'range' | 'capacity';
@@ -281,6 +284,8 @@ export interface ActionDecl {
   /** recycle: the card that turns into Goods, the Factory pile an own card goes to */
   recycle?: { card: string; to?: number };
   manage?: ManageOp[];
+  /** plusPile: the own card that goes Home as a new pile of the row, see [[PlusPile]] */
+  plusPile?: { card: string; zone: 'factory' | 'laboratory' };
   /** contact: the World drawn and whether the player pays for it, set when the Cost is known, see [[Contact]] 5 */
   contact?: { world: string; go: boolean };
   /** defection: the rival Damaged Hero the own copy replaces, see [[Defection]] */

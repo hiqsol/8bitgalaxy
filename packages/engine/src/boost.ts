@@ -123,6 +123,8 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
       return of('Defection');
     case 'contact':
       return of('Contact');
+    case 'plusPile':
+      return of('PlusPile');
     case 'recycle':
       // a Production and Science Technology, see [[Recycle]] 1
       return best([...new Set(x.techs.get('Recycle') ?? [])].filter((k) => k === 'P' || k === 'S'));

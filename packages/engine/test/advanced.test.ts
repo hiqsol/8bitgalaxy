@@ -385,3 +385,16 @@ describe('Counterintelligence, see [[Counterintelligence]]', () => {
     expect(s.pending).toMatchObject({ kind: 'discard', player: 'p2', by: 'p1' });
   });
 });
+
+describe('Plus Pile, see [[PlusPile]]', () => {
+  it('the card goes Home as the bottom of a new pile, never available itself', () => {
+    let s = duel();
+    const hs = toSlot(s, 'p1', 'Hyperstructure 6S', '21');
+    const piles = s.homes.p1.laboratory.length;
+    s = ok(s, 'p1', action({ kind: 'plusPile', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: '21', participants: [{ card: hs }], plusPile: { card: hs, zone: 'laboratory' } }));
+    expect(s.homes.p1.laboratory.length).toBe(piles + 1);
+    expect(s.homes.p1.laboratory.at(-1)).toEqual({ cards: [], marker: hs });
+    expect(locate(s, hs)).toEqual({ zone: 'laboratory', player: 'p1', pile: piles });
+    expect(s.log.at(-1)!.text).toBe(`PlusPile: HS6s@S21s1 -> Lab${piles + 1}`);
+  });
+});

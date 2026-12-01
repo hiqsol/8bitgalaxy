@@ -32,7 +32,7 @@ import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, sl
 import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
-import { CACHE_GOODS, GALAXY, START } from './scenario';
+import { CACHE_GOODS, GALAXY, PLUS_PILE_COST, START } from './scenario';
 import { show, showFor, type Shown } from './tech';
 import type { ActionDecl, ActionKind, CardType, EndName, ExploreTarget, Klass, ManageOp, PlayerId, Resource, Space, State, SupportUse, Tile } from './types';
 
@@ -51,6 +51,7 @@ export const ACTIONS = {
   barrier: 'Barrier',
   defection: 'Defection',
   contact: 'Contact',
+  plusPile: 'PlusPile',
 } as const;
 
 export { HANDLES };
@@ -107,6 +108,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     barrier: techs.has('Barrier'),
     defection: techs.has('Defection'),
     contact: techs.has('Contact'),
+    plusPile: techs.has('PlusPile'),
   };
   if (!others) return tools ? ['move', 'landing'] : [];
   return (Object.keys(ACTIONS) as ActionKind[]).filter((k) => needs[k]);
@@ -222,6 +224,7 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   barrier: resolveBarrier,
   defection: resolveDefection,
   contact: resolveContact,
+  plusPile: resolvePlusPile,
 };
 
 /** Spend the boosts, reveal Hidden participants, deplete all but `keep`: the Deplete line */
@@ -1454,4 +1457,33 @@ function resolveContact(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = withRange(state, pool, decl, rules, `${cost}${k.toLowerCase()}`);
   placeWorld(state, decl.destination, world);
   return { keep: new Set(), outcome: lit(`S${decl.destination} => ${cardName(world)}@S${decl.destination}w`), req, shown, worldLine: lines.join(', ') };
+}
+
+// --- Plus Pile
+
+/**
+ * [[PlusPile|Plus Pile]]: an own face-up card that gives it goes Home, Back up, as the bottom of a new Factory or
+ * Laboratory pile, never available itself; the Cost is an ASSUMPTION, see scenario.ts
+ */
+function resolvePlusPile(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
+  const pp = decl.plusPile;
+  check(pp, 'select the card that turns into a pile');
+  const c = state.cards[pp.card];
+  check(c && c.owner === player && c.face === 'front' && starOf(state, pp.card) && cardController(state, pp.card) === player, 'Plus Pile turns an own face-up card on the Field you control into a pile');
+  const e = endOf(c);
+  check(techsOf([...e.primary, ...e.secondary]).includes('PlusPile'), `${cardName(c.def)} gives no Plus Pile`);
+  check(hasTech(pool, 'PlusPile'), 'Plus Pile needs a participant with Plus Pile');
+  check(starOf(state, pp.card) === decl.destination, "direct Plus Pile to the card's Star");
+  check(pp.zone === 'factory' || pp.zone === 'laboratory', 'a new Factory or Laboratory pile');
+  const k = pool.klass!;
+  requirePower(pool, k, PLUS_PILE_COST, 'Plus Pile');
+  const rules = routeRules(state, player, pool, false);
+  checkGroups(state, pool, decl.destination, rules);
+  const before = noteAt(state, pp.card, player);
+  remove(state, pp.card);
+  c.end = 'strong';
+  const piles = state.homes[player][pp.zone];
+  piles.push({ cards: [], marker: pp.card });
+  const to = `${pp.zone === 'factory' ? 'Fac' : 'Lab'}${piles.length}`;
+  return { keep: new Set([pp.card]), outcome: lit(`${before} -> ${to}`), req: withRange(state, pool, decl, rules, PLUS_PILE_COST ? `${PLUS_PILE_COST}${k.toLowerCase()}` : '') };
 }

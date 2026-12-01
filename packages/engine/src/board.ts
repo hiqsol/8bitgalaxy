@@ -15,7 +15,8 @@ export function locate(state: State, uid: string): Location {
       if (home[zone]?.includes(uid)) return { zone, player };
     }
     for (const zone of ['factory', 'laboratory'] as const) {
-      const pile = home[zone].findIndex((p) => p.cards.includes(uid));
+      // a Plus Pile card lies below its pile, see [[PlusPile]] 3
+      const pile = home[zone].findIndex((p) => p.cards.includes(uid) || p.marker === uid);
       if (pile >= 0) return { zone, player, pile };
     }
   }

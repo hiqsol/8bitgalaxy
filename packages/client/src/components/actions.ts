@@ -15,6 +15,7 @@ export const ACTION_KINDS: Record<ActionKind, string> = {
   barrier: 'Barrier',
   defection: 'Defection',
   contact: 'Contact',
+  plusPile: 'Plus Pile',
 };
 
 /** How to draft each action, shown in the action panel */
@@ -36,6 +37,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   defection:
     'Pick a rival Damaged Hero in a Star you control: it goes to its Factory, your own copy of it from your Factory or Laboratory piles joins your Discard. Needs Defection, the rival Hero\'s Level in Military power, and room below the Hero limit.',
   contact: 'Pick a Wild Star: the World is drawn as for a conquest, no Ancients come; then its Cost shows, twice its Price in Culture power: commit more cards and pay, or stop and the World goes to the World discard.',
+  plusPile: 'Pick your face-up card with Plus Pile on the Field: it goes Home Back up as the bottom of a new Factory or Laboratory pile, never available itself.',
   landing:
     'Click your Units on the Field to land: they go to your Discard, a Hidden one unrevealed; no wreck. Requires Range only. With a Teleport participant, the World 6P, one of them goes into Hand, on top of the Reserve or into a free Unit Slot of a Star active for you instead.',
 };

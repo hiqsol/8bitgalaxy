@@ -26,6 +26,9 @@ export const SPACE = { length: 1, cost: 1 };
 /** The [[Duel]]'s 52 Tiles, one for each Hidden Space: the table of [[SpaceBag]], as deck.json has it */
 export const SPACE_BAG = deck.spaceBag as BagRow[];
 
+/** ASSUMPTION: the Cost of a [[PlusPile|Plus Pile]], the rules don't set it yet, Backlog I:94c: the card itself pays */
+export const PLUS_PILE_COST = 0;
+
 /** The Goods a [[Cache]] gives its explorer */
 export const CACHE_GOODS = 2;
 
