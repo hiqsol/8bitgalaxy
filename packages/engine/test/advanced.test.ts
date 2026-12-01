@@ -399,3 +399,18 @@ describe('Plus Pile, see [[PlusPile]]', () => {
     expect(s.log.at(-1)!.text).toBe(`PlusPile: HS6s@S21s1 -> Lab${piles + 1}`);
   });
 });
+
+describe('Exhaust in a Combat', () => {
+  it('an overloaded Hand Supporter of the winner is Destroyed after the Combat', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    const ship = toSlot(s, 'p1', 'Ship 4M', '21');
+    const starter = toHand(s, 'p1', 'Ship 4S');
+    s = ok(s, 'p1', action({ kind: 'attack', starter, starterUse: 'secondary', source: '21', destination: '12', participants: [{ card: ship }] }));
+    s = ok(s, 'p2', { type: 'combatPass' });
+    s = ok(s, 'p1', { type: 'combatPass' });
+    if (s.combat) s = ok(s, 'p1', { type: 'combatDestroy', cards: [] });
+    expect(locate(s, starter)).toMatchObject({ zone: 'factory', player: 'p1' });
+  });
+});

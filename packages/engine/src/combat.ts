@@ -21,7 +21,7 @@ import { ancientsNote, discardAncients, discardWorld, drawAncients, drawWorld, p
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
-import { abilitiesInUse, hasTech, plusOf, type Pool, powerOf } from './pool';
+import { abilitiesInUse, hasTech, overloads, plusOf, type Pool, powerOf } from './pool';
 import { cat, joinTwo, lit, record, two, type Two } from './record';
 import { GALAXY } from './scenario';
 import { show } from './tech';
@@ -543,6 +543,18 @@ function finishCombat(state: State, destroyed: string[]): void {
     outcome.push(cat(before, ` Damaged -> ${placeNote(state, locate(state, uid), player)}`));
   }
   if (damagedNotes.length) outcome.unshift(cat(joinTwo(damagedNotes, ','), ' Damaged'));
+  // a Supporter overloaded by [[Exhaust]]: Destroyed from Hand, Damaged in a Star, see [[Exhaust]] 3
+  for (const e of combat.entries) {
+    if (e.mode !== 'support' || hit.has(e.card) || !state.cards[e.card] || !overloads(abilitiesFor(state, e))) continue;
+    const loc = locate(state, e.card);
+    const before = bare(e.card);
+    hit.add(e.card);
+    if (loc.zone === 'hand') outcome.push(cat(before, ` -> ${destroyFromHand(state, e.card, player)}`));
+    else if (onField(loc)) {
+      const fac = damage(state, e.card);
+      outcome.push(cat(before, fac ? ` -> ${fac}` : ' Damaged'));
+    }
+  }
 
   // the rest Deplete: a Unit Direct participant holds its Slot, a Field starter depletes even when it fought, see [[Combat]] 9.4, [[Starter]]
   const out = depleteAll(state, combat, (e) => !hit.has(e.card) && (e.mode === 'support' || e.card === combat.starter || isStructure(card(state, e.card))));

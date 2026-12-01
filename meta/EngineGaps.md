@@ -40,12 +40,10 @@ the [[Deck]], see [[Duel]] 10; `PLAYED_ADVANCED` in
 6. **[[Counterintelligence]]** answers a [[Disrupt]] and the
    [[DeckBuilding|Draw]] [[Plus]] only, not a [[Retreat]] or a
    [[Stealth]] [[Takeoff]], and not another **Counterintelligence**
-7. **[[Exhaust]]** overloads only an [[Action]]'s [[Supporter]], not
-   one added to a [[Combat]]
-8. **The client** picks no [[Card]] below the top of a [[Laboratory]]
+7. **The client** picks no [[Card]] below the top of a [[Laboratory]]
    pile for [[Invent]]: the [[Notation]] plays it,
    `Research with Invent: S4m@Lab1 -> Fac1`
-9. **Open rulings** the engine waits for, see [[Backlog]]: I:107, an
+8. **Open rulings** the engine waits for, see [[Backlog]]: I:107, an
    [[Upgrade]] from a [[Production]] or [[Culture]] [[End]], and
    I:111, the [[Boost]] of a [[Defender]] the [[Attacker]] selects
 
