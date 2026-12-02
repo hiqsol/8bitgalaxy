@@ -245,13 +245,40 @@ games.
   enters, b) the recruit [[Cost]].
 - [ ] **I:89. Galaxy flow**, see [[Galaxy]], P68: a) when and by whom
   the [[GalaxyMove]] is made, b) when [[FutureEvents]] are evaluated,
-  c) [[CurrentEvents]] and [[GalaxyScrap]] unused.
+  c) [[CurrentEvents]] and [[GalaxyScrap]] unused; five variants in
+  [[GalaxyVariants]].
 - [ ] **P:68. Galaxy events like Through the Ages**: the
   [[GalaxyMove]] opens each [[Turn]]; the player prepares one
   [[Event]] face down on [[FutureEvents]] and resolves the top one of
   [[CurrentEvents]]; an empty CurrentEvents takes the shuffled
   FutureEvents; resolved ones go to [[GalaxyScrap]], a lasting effect
   stays as a [[Tile]].
+- [ ] **P:69. Galaxy cards as Deck Types**, see [[GalaxyDeck]]: every
+  [[Galaxy]] [[Card]] has a [[Type]], two [[End]]s, a [[Class]] and a
+  [[Level]], made and drawn as a [[Deck]] [[Card]]; [[Ancient]] a
+  [[Galaxy]] [[Hero]], [[Event]] a [[Ship]], [[Objective]] a [[Base]],
+  [[Derelict]] a [[Tool]]; four **Ages** of 16, 12, 8 and 4. To
+  decide, then apply to the pages:
+	- a) [[Event]] as a [[Ship]]: it leaves the [[Agenda]] [[Role]]
+	  and may stay on the [[Field]] as the aftermath; or [[Event]]s
+	  stay [[Agenda]], only the [[Derelict]] is a [[Ship]], a wreck
+	- b) [[Objective]] as a [[Base]] on the [[Field]], claimed into
+	  [[History]]: [[Public objective]]s and secret ones go, or a
+	  secret one is a [[Hidden]] [[Objective]] in a [[Star]]
+	- c) A [[Galaxy]] [[Objective]] keeps a [[Star]] [[Wild]], an
+	  exception for [[Wild]]?
+	- d) [[Ancient]]s tamed on their [[Weak]] [[End]] when beaten;
+	  or tamed by [[Culture]], a [[Manage]] [[Rotate]] for their
+	  [[Level]]
+	- e) The [[Duel]] [[Ancient deck]] as [[Card]]s: 12 [[Ancient]]s
+	  1/0, 2/1 and 3/2, [[Strong]] [[End]] [[Military]], one of each
+	  [[Weak]] [[Class]] at each [[Level]]
+	- f) [[Derelict]] recruit by [[Cargo]] answers I:45; [[Derelict]]
+	  rule 3, by [[Culture]] [[Power]] or [[Explore]], goes
+	- g) [[Technology]] catalog: [[Galaxy]] among the [[Faction]]s of
+	  every [[Technology]] a [[Galaxy]] [[Card]] prints
+	- h) [[Card]] names: all [[Ancient]]s are [[Military]] [[Strong]],
+	  two A4m differ only by the [[Weak]] [[End]]
 - [ ] **P:58. Traits instead of new Types**: `Unique`, `Consumable`,
   `Immovable`; new [[State]]s come from position, not markers.
 - [ ] **I:94. Underdescribed**: c) [[PlusPile]]'s [[Cost]].
