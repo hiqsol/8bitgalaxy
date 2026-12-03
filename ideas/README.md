@@ -11,9 +11,12 @@ scope: idea
    [[Card]], the [[Research hub]] of the old [[Homeworld]]
 2. [[EarlyIdeas]] - ideas of the first design notes that neither the
    rules nor the [[Backlog]] hold
-3. [[GalaxyVariants]] - five ways the [[Galaxy]] could behave,
+3. [[GalaxyMixes]] - [[Galaxy]] [[Card]]s as [[Deck]] [[Card]]s,
+   brought [[Hidden]], hostile on the [[Strong]] [[End]], peaceful on
+   the [[Weak]]: five whole systems mixed from [[GalaxyVariants]]
+4. [[GalaxyVariants]] - five ways the [[Galaxy]] could behave,
    compared
-4. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
-5. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
+5. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
+6. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
    other games
-6. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
+7. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
