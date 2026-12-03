@@ -133,7 +133,7 @@ Full                 |short | normal  | alternative
 [[Base]]-2p/1p           |  B2p |  B2p/1p |  B2p1p
 [[Colony]]-2s/1s         |  C2s |  C2s/1s |  C2s1s
 [[World]]-2p/1p          |  W2p |  W2p/1p |  W2p1p
-[[Hyperstructure]]-6s/5s | HS6s | HS6s/5s | HS6s5s
+[[Hyperstructure]]-6c/5c | HS6c | HS6c/5c | HS6c5c
 
 ## Lines
 
@@ -389,14 +389,14 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 16.6 A Barrier: S21o1 Space1r => Hidden << 1s
 16.7 A Defection: B.H4m@S12u1 Damaged -> B.Fac1, H4m@Lab2 -> Discard << 2r4m
 16.8 A Contact: S12 => W2m@S12w << 2r6c
-16.9 A PlusPile: HS6s@S21s1 -> Lab6
+16.9 A PlusPile: B6s@S21s1 -> Lab6
 ```
 
 1. A [[Hyperstructure]] is built by two [[Create]]s: the [[Social]]
    one names its [[Star]] only, the [[Card]] stays in its
    [[Factory]] pile, the [[Industrial]] one puts it into its [[Slot]]
 2. A [[Contact]] that stops writes `Contact: S12 => none,
-   W2m->WorldDiscard`, the [[World]] line after the Participants
+   W2m->WorldDiscard`, the [[World]] line after the [[Participants]]
 3. An [[Intercept]] after the [[Action]] that brought the rival
    [[Card]]s in: `Intercept: S12[S4m@u2]`, then a [[Combat]] where
    its player attacks, or `Intercept: none`

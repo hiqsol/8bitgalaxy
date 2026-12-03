@@ -2,7 +2,7 @@
 status: stable
 scope: duel
 aliases: [Mega Academy]
-tags: [tech/hub, class/culture, on/base, topic/build, topic/damage]
+tags: [tech/hub, class/culture, on/hyperstructure, topic/build, topic/damage]
 ---
 
 1. **Megacademy** is [[Culture]] [[Hub]]: a full **Social hub**, for

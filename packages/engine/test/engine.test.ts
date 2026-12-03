@@ -91,12 +91,14 @@ describe('cards', () => {
     expect(card('Base 2M').strong.primary).toEqual([{ kind: 'tech', tech: 'Hijack' }]);
     expect(card('Base 2M').strong.secondary).toEqual([{ kind: 'plus', what: 'power', n: 1 }]);
     expect(card('Hero 2C').strong.secondary).toEqual([{ kind: 'tech', tech: 'Recover' }]);
-    expect(card('Hyperstructure 6M').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 1 }]);
+    expect(card('Hyperstructure 4C').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 1 }]);
     expect(card('Base 4P').strong.primary).toEqual([{ kind: 'plus', what: 'capacity', n: 3 }]);
     expect(card('Base 4P').strong.secondary).toEqual([{ kind: 'plus', what: 'power', n: 3 }]);
     expect(card('Ship 1M').weak).toMatchObject({ level: 0, extraCost: 1, klass: 'C' });
-    expect(card('Hyperstructure 8C').strong.primary).toEqual([{ kind: 'tech', tech: 'Heritage' }]);
-    expect(card('Hyperstructure 8C').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 2 }]);
+    expect(card('Hyperstructure 8P').strong.primary).toEqual([{ kind: 'tech', tech: 'StellarForge' }]);
+    expect(card('Hyperstructure 8P').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 2 }]);
+    expect(card('Base 8C').strong.primary).toEqual([{ kind: 'tech', tech: 'Heritage' }]);
+    expect(card('Base 8C').strong.secondary).toEqual([{ kind: 'plus', what: 'power', n: 7 }]);
     expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(52);
   });
 });
@@ -1066,7 +1068,7 @@ describe('Boost, see ADR 0003', () => {
   it('a won Attack pays no Energy of its participants', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6M', owner: 'p1', end: 'strong', face: 'front' };
+    s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6C', owner: 'p1', end: 'strong', face: 'front' };
     place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
     const ship = toSlot(s, 'p1', 'Ship 2M', '21');
     toSlot(s, 'p2', 'Ship 2S', '12');
@@ -1303,7 +1305,7 @@ describe('more rules', () => {
   it('Singularity: active cards with the top Level of every Class trigger Twilight, the rival makes a last Turn, the achievement wins', () => {
     let s = duel();
     for (const [i, def] of ['Ship 8M', 'Hero 8S'].entries()) toSlot(s, 'p1', def, '21', i);
-    toSlot(s, 'p1', 'Hyperstructure 8C', '21', 0);
+    toSlot(s, 'p1', 'Base 8C', '21', 0);
     toHand(s, 'p1', 'Hyperstructure 8P');
     const card = toHand(s, 'p1', 'Ship 1M');
     s.stars['21'].units.push(null);
@@ -1318,7 +1320,7 @@ describe('more rules', () => {
   it('Singularity counts a History card, a stolen rival one too, by one End', () => {
     let s = duel();
     toSlot(s, 'p1', 'Ship 8M', '21', 0);
-    for (const [i, def] of ['Hyperstructure 8C', 'Hyperstructure 8P'].entries()) toSlot(s, 'p1', def, '21', i);
+    for (const [i, def] of ['Base 8C', 'Hyperstructure 8P'].entries()) toSlot(s, 'p1', def, '21', i);
     const stolen = put(s, 'p2', 'Hero 8S', { zone: 'history', player: 'p1' });
     s.cards[stolen].owner = 'p1'; // taken by Recover, see [[Recover]] 5
     s = ok(s, 'p1', { type: 'endTurn' });
@@ -1331,8 +1333,8 @@ describe('more rules', () => {
   it('Singularity counts a rival Structure captured in a controlled Star', () => {
     let s = duel();
     for (const [i, def] of ['Ship 8M', 'Hero 8S'].entries()) toSlot(s, 'p1', def, '21', i);
-    toSlot(s, 'p1', 'Hyperstructure 8C', '21', 0);
-    const captured = toSlot(s, 'p2', 'Hyperstructure 8P', '21'); // p1 controls 21: the Base serves p1
+    toSlot(s, 'p1', 'Base 8C', '21', 0);
+    const captured = toSlot(s, 'p2', 'Hyperstructure 8P', '21'); // p1 controls 21: the Hyperstructure serves p1
     expect(cardController(s, captured)).toBe('p1');
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });
@@ -1346,7 +1348,7 @@ describe('more rules', () => {
     toSlot(s, 'p1', 'Ship 8M', '21', 0);
     put(s, 'p1', 'Hero 8S', { zone: 'discard', player: 'p1' });
     put(s, 'p1', 'Hyperstructure 8P', { zone: 'reserve', player: 'p1' });
-    const hidden = toSlot(s, 'p1', 'Hyperstructure 8C', '21');
+    const hidden = toSlot(s, 'p1', 'Base 8C', '21');
     s.cards[hidden].face = 'hidden';
     s = ok(s, 'p1', { type: 'endTurn' });
     expect(s.twilight).toEqual({ by: 'p1', last: ['p2'] });

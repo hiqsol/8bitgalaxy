@@ -43,14 +43,16 @@ scope: core
    [[Colony]] - Player, [[Galaxy]] - duel -[[Card]]: a rival discards
    a [[Card]] of its choice from [[Hand]]
 5. [[Academy]]: 2c 4c - [[Social Hub]] - [[Colony]],
-   [[Base]] - Player - duel Building facility for [[Social]] [[Card]]s
+   [[Hyperstructure]] - Player - duel Building facility for [[Social]]
+   [[Card]]s
 6. [[Recover]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
    -[[Damaged]]: [[Flip]]s a [[Damaged]] [[Card]] face up, a rival
    one joins the player
 7. [[Upgrade]]: 2cp 4cp - [[Action]] - [[Hero]] - Player - duel
    +[[Level]]: replaces a [[Card]] on the [[Field]] with a higher
    [[Card]] of its [[Type]]
-8. [[Megacademy]]: 4c - [[Social Hub]] - [[Base]] - Player - duel
+8. [[Megacademy]]: 4c - [[Social Hub]] - [[Hyperstructure]] - Player -
+   duel
    An [[Academy]] that also [[Recover]]s and [[Upgrade]]s
 9. [[Express]]: 6c - Modifier - [[Hero]] - Player - duel
    [[Create]] puts new [[Actor]]s on top of the [[Reserve]]
@@ -60,9 +62,10 @@ scope: core
     [[Ship]] turns itself into a [[Colony]] or a [[Base]] where it is
 12. [[Shipyard]]: 2p - [[Industrial Hub]] - [[Base]] -
     Player - duel Building facility for [[Industrial]] [[Card]]s
-13. [[MegaYard]]: 4p - [[Industrial Hub]] -
-    [[Colony]] - Player - duel A [[Shipyard]] that also repairs
-14. [[Navigation]]: 4s - Modifier - [[Hero]], [[Base]] - Player - duel
+13. [[MegaYard]]: 4p - [[Industrial Hub]] - [[Hyperstructure]] -
+    Player - duel A [[Shipyard]] that also repairs
+14. [[Navigation]]: 4s - Modifier - [[Hero]], [[Hyperstructure]] -
+    Player - duel
     A route passes a [[Void]]
 15. [[Hijack]]: 2m 4m - Modifier - [[Hero]], [[Base]] -
     Player - duel [[Manage]] [[Rotate]]s or shifts rival [[Card]]s
@@ -81,7 +84,7 @@ scope: core
 20. [[Defection]]: 6m - [[Action]] - [[Hero]] - Player - advanced
     Replaces a rival [[Damaged]] [[Hero]] in a controlled [[Star]]
     with the own copy of it
-21. [[Jamming]]: 6m - Modifier - [[Ship]], [[Hyperstructure]] -
+21. [[Jamming]]: 6m - Modifier - [[Ship]], [[Base]] -
     Player - advanced No rival route passes its [[Star]] or goes
     around it, for every [[Range]] check
 22. [[Occupation]]: 6m - Modifier - [[Ship]] - Player - advanced
@@ -137,7 +140,7 @@ scope: core
     -[[Hub]]: a [[Grow]] in its [[Star]] needs no [[Hub]]
 40. [[Triumvirate]]: 6c - Modifier - [[Hyperstructure]] - Player -
     advanced +[[Hero]]: the [[Hero limit]] is 3
-41. [[Heritage]]: 8c - Modifier - [[Hyperstructure]] - Player -
+41. [[Heritage]]: 8c - Modifier - [[Base]] - Player -
     advanced Own [[Damaged]] [[Card]]s count for
     [[GalacticDiaspora|Galactic Diaspora]]
 42. [[Extract]]: 2ps - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
@@ -149,9 +152,9 @@ scope: core
     +Pin: a [[Structure]] pins like a [[Military]] [[Actor]]
 45. [[Logistics]]: 4p - Modifier - [[Base]] - Player - advanced An
     [[Action]] spends [[Goods]] of the [[Star]]s of all its [[Group]]s
-46. [[PlusPile]]: 4ps 6s - [[Action]] - [[Base]], [[Hyperstructure]] -
-    Player - advanced +Pile: its [[Card]] goes [[Home]] [[Back]] up as
-    a new [[Factory]] or [[Laboratory]] pile
+46. [[PlusPile]]: 4ps 6s - [[Action]] - [[Base]] - Player - advanced
+    +Pile: its [[Card]] goes [[Home]] [[Back]] up as a new [[Factory]]
+    or [[Laboratory]] pile
 47. [[Salvage]]: 4p - Modifier - [[Ship]] - Player - advanced
     +[[Goods]]: 1 for each rival [[Card]] [[Damaged]] in the
     [[Combat]], winner or loser

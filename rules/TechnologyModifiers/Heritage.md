@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: advanced
-tags: [tech/modifier, class/culture, on/hyperstructure, topic/damage]
+tags: [tech/modifier, class/culture, on/base, topic/damage]
 ---
 
 1. **Heritage** is [[Culture]] [[TechnologyModifier]]
@@ -12,4 +12,5 @@ tags: [tech/modifier, class/culture, on/hyperstructure, topic/damage]
 #### Notes
 
 1. A culture outlives its ruins: a rival breaks the Diaspora only by
-   [[Destroy]], an [[Attack]] on the wrecks, see [[Damaged]]
+   [[Destroy]], an [[Attack]] on the wrecks, see [[Damaged]], or on
+   the [[Base]] that keeps the **Heritage**

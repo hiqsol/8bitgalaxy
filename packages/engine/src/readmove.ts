@@ -687,7 +687,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     return withStars(sources(state, player, parts), [targetLoc.star]);
   }
   if (kind === 'plusPile') {
-    // `PlusPile: HS6s@S21s1 -> Fac5`: the new pile's row
+    // `PlusPile: B6s@S21s1 -> Fac5`: the new pile's row
     if (!onField(targetLoc)) throw new NotationError('PlusPile: an own card on the Field -> Fac or Lab');
     decl.plusPile = { card: target, zone: rightPlace?.startsWith('Lab') ? 'laboratory' : 'factory' };
     return withStars(sources(state, player, parts), [targetLoc.star]);

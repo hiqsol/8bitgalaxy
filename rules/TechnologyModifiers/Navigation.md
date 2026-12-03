@@ -1,7 +1,7 @@
 ---
 status: polish
 scope: duel
-tags: [tech/modifier, class/science, on/hero, on/base, topic/movement]
+tags: [tech/modifier, class/science, on/hero, on/hyperstructure, topic/movement]
 ---
 
 1. **Navigation** is [[Science]] [[TechnologyModifier]]

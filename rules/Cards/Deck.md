@@ -63,9 +63,10 @@ B2+1m/1+1m:    Hijack +1m            / Hijack
 B2+1c/1+1c:    Starter +1c           / Starter
 B2+1p/1+1p:    Shipyard +1p          / Shipyard
 B2+1s/1+1s:    Recycle +1s           / Recycle
-B4+1c/3+1c:    Megacademy +3c        / Megacademy         << *2c
 B4+1p/3+1p:    +3l +3p               / +1l                << *2p
-B4+1s/3+1s:    Navigation +3s        / Navigation         << *2s
+B6+1m/5+1m:    Jamming +5m           / Jamming            << *4m
+B6+1s/5+1s:    PlusPile +5s          / PlusPile           << *4s *4p
+B8+1c/7+1c:    Heritage +7c          / Heritage           << *4m *4p *6c
 
 C2+1m/1+1m:    Explore +2m           / Explore
 C2+1c/1+1c:    Academy +2c           / Academy
@@ -73,13 +74,12 @@ C2+1p/1+1p:    Extract +2p           / Extract
 C2+1s/1+1s:    Explore +2s           / Explore
 C4+1m/3+1m:    Raid +4m              / Raid               << *2m
 C4+1c/3+1c:    Contact +4c           / Contact            << *2c
-C4+1p/3+1p:    MegaYard +4p          / MegaYard           << *2p
 
-HS6+0m/5+0m:   Jamming +1e           / Jamming            << *4m
+HS4+0c/3+0c:   Megacademy +1e        / Megacademy         << *2c
+HS4+0p/3+0p:   MegaYard +1e          / MegaYard           << *2p
+HS4+0s/3+0s:   Navigation +1e        / Navigation         << *2s
 HS6+0p/5+0p:   DysonCollector +1e    / DysonCollector     << *4p
 HS6+0c/5+0c:   Triumvirate +1e       / Triumvirate        << *4c
-HS6+0s/5+0s:   PlusPile              / PlusPile           << *4s *4p
-HS8+0c/7+0c:   Heritage +2e          / Heritage           << *4m *4p *6c
 HS8+0p/7+0p:   StellarForge +2e      / StellarForge       << *4c *4s *6p
 
 T1+0m/0+1m:    1m                    / 0m
@@ -103,7 +103,7 @@ T2+0s/1+1s:    2s                    / 0s
 	   [[End]] only, both [[End]]s have the same [[Class]]: a
 	   [[Depleted]] [[Structure]] keeps the [[Technology]] but gives
 	   no [[Power]]; a [[Hyperstructure]]'s Secondary is [[Energy]]
-	   instead, `+1e` on a 6/5, `+2e` on an 8/7
+	   instead, `+1e` on a 4/3 and a 6/5, `+2e` on an 8/7
 	3. [[Ship]] [[End]]s have equal [[Level]] + ExtraPrice, so
 	   [[Size]] doesn't change with rotation
 	4. [[Ship]] Primary is half the [[Strong]] [[Level]], [[Hero]]
@@ -113,8 +113,8 @@ T2+0s/1+1s:    2s                    / 0s
 	   [[TechLevel|Tech level]]
 	6. [[Price]] of a [[Card]] is its [[Strong]] [[Level]] + 1: 3, 5,
 	   7, 9; a [[Card]] 1/0 costs 1; a [[Hyperstructure]] has
-	   [[ExtraPrice]] 0, both [[Create]]s cost 11 for a 6/5, 15 for an
-	   8/7
+	   [[ExtraPrice]] 0, both [[Create]]s cost 7 for a 4/3, 11 for a
+	   6/5, 15 for an 8/7
 	7. [[Base]] Secondary is the [[Strong]] [[Level]] − 1 and
 	   [[Colony]] Secondary equals the [[Strong]] [[Level]]
 	8. [[Tool]]s: Primary [[Power]] only, its [[Strong]] [[Level]] on
@@ -129,10 +129,19 @@ T2+0s/1+1s:    2s                    / 0s
    [[Actor]]'s [[Weak]] [[End]] is of another [[Class]], a [[Card]]
    shows either [[End]], one in each check, see
    [[TechLevel|Tech level]]
-4. [[Ship]] and [[Hero]] climb to [[Level]] 8 by [[Upgrade]]. [[Base]]
-   and [[Colony]] [[End]] at [[Level]] 4; the six [[Structure]]
-   [[Card]]s at [[Level]]s 6 and 8 are [[Hyperstructure]]s built by
-   their own rule
+4. [[Ship]], [[Hero]] and [[Base]] climb to [[Level]] 8 by
+   [[Upgrade]], a [[Colony]] [[End]]s at [[Level]] 4. The six
+   [[Hyperstructure]]s spread over the [[Level]]s as the [[Card]]s
+   do, three 4/3, two 6/5 and one 8/7, built by their own rule:
+	1. Wonders come through the whole game, as in 7 Wonders and
+	   Through the Ages: an early one costs 7, the last 15
+	2. A [[Hyperstructure]] carries a [[Technology]] worth keeping for
+	   good, a [[Hub]] or a rule for the whole [[Faction]]: the
+	   [[Hub]]s [[Megacademy]] and [[MegaYard]] are never
+	   [[Destroy]]ed, a rival [[Damaged|Damages]] or captures one
+	3. A [[Technology]] of its own [[Star]] or a narrow one is on a
+	   [[Base]] a rival can [[Destroy]]: [[Jamming]], [[Heritage]],
+	   and [[PlusPile]], which takes its [[Card]] off the [[Field]]
 5. The **Crowns** are the [[Card]]s of [[Singularity]]. Reaching all
    four takes both [[Origin]]s and both [[Hub]]s
 6. **Starting cards** and [[Tool]]s are like Scouts and Vipers of Star

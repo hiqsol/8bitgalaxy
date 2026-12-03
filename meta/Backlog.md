@@ -165,6 +165,11 @@ Reopen one only with evidence from a played game, not from a review.
     [[Level]] (S:58c), see [[Card]]
 52. **Immediate** is a kind of [[Technology]], not an [[Action]]
     (S:67), see [[Immediate]]
+53. **Wonders through the game**: the [[Hyperstructure]]s spread
+    over the [[Level]]s as in 7 Wonders, three 4/3 [[Megacademy]],
+    [[MegaYard]] and [[Navigation]], two 6/5 and one 8/7; [[Jamming]],
+    [[PlusPile]] and [[Heritage]] are [[Base]]s 6/5 and 8/7 (I:119),
+    see [[Deck#Notes#4]]
 
 ## Next step
 
@@ -226,6 +231,19 @@ games.
 	  cost more? Now the [[Hero limit]] lets a [[Damaged]] [[Hero]]
 	  block a new one, see [[Hero#Notes#4]]: does "no leader" come too
 	  easily?
+
+- [ ] **I:119. Wonders through the game**, Settled 53, untested:
+	- a) [[KardashevAscension|Kardashev Ascension]]: the six own
+	  [[Hyperstructure]]s cost 58 in place of 74, three need only
+	  `*2`: does it come too early?
+	- b) A [[Megacademy]] or a [[MegaYard]] takes 7 and both [[Hub]]s
+	  in one [[Turn]], it took 5 at one: do the [[Hub]]s come too
+	  late?
+	- c) The [[Base]]s 6/5 and 8/7 give +5 and +7 [[Power]] by the
+	  pattern and [[Enhance]] reaches them for 4 and 5: too strong?
+	  The [[Culture]] [[Crown]] [[Heritage]] gets cheaper for
+	  [[Singularity]]
+	- d) No [[Military]] [[Hyperstructure]] is left: wanted?
 
 ## After the duel is clear
 

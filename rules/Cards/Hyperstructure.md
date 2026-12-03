@@ -22,5 +22,7 @@ scope: core
 
 #### Notes
 
-1. Wonders like in Through the Ages and Civilization
+1. Wonders like in Through the Ages, Civilization and 7 Wonders: they
+   come in every stage of the game, from [[Level]] 4 to 8, see
+   [[Deck#Notes#4]]
 2. Seven of them make [[KardashevAscension|Kardashev Ascension]]

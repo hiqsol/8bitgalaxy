@@ -70,15 +70,15 @@ describe('Hero limit, see [[Hero]] 5', () => {
 describe('advanced Technologies of the Deck, see [[Duel]] 10', () => {
   it('Unified Theory: a card gives its Level in any Class for Prerequisites', () => {
     let s = duel();
-    const hs = put(s, 'p1', 'Hyperstructure 6M', { zone: 'laboratory', player: 'p1', pile: 0 });
-    s.homes.p1.energy = 2;
+    const base = put(s, 'p1', 'Base 6M', { zone: 'laboratory', player: 'p1', pile: 0 });
+    s.homes.p1.energy = 3;
     // Hero 6S gives 4s, nobody shows *4m
     const research = (starter: string, boost: number) =>
       action({ kind: 'research', starter, source: '21', destination: '21', research: { pile: 0, toFactory: 0 }, starterBoost: energy(boost) });
-    expect(err(s, 'p1', research(toHand(s, 'p1', 'Hero 6S'), 2))).toMatch(/needs \*4m/);
-    // Hero 8S at its Strong End, 5s and Unified Theory, shows *4m as Science 8
-    s = ok(s, 'p1', research(toHand(s, 'p1', 'Hero 8S'), 1));
-    expect(locate(s, hs)).toMatchObject({ zone: 'factory', pile: 0 });
+    expect(err(s, 'p1', research(toHand(s, 'p1', 'Hero 6S'), 3))).toMatch(/needs \*4m/);
+    // Hero 8S at its Strong End, 5s and Unified Theory, shows *4m as Science 8, the Price 7
+    s = ok(s, 'p1', research(toHand(s, 'p1', 'Hero 8S'), 2));
+    expect(locate(s, base)).toMatchObject({ zone: 'factory', pile: 0 });
     expect(s.log.at(-1)!.lines!.some((l) => /^Shown: H8s@Hand:\*4m$/.test(l))).toBe(true);
   });
 
@@ -218,7 +218,7 @@ describe('routes: Jamming and Jump, see [[Jamming]], [[Jump]]', () => {
     const s = duel();
     for (const [a, b] of [['21', '12'], ['12', '01']]) s.spaces[between(s, a, b)].revealed = true;
     expect(distance(s, '21', '01')).toBe(4);
-    toSlot(s, 'p2', 'Hyperstructure 6M', '12');
+    toSlot(s, 'p2', 'Base 6M', '12');
     expect(jammedFor(s, 'p1')).toEqual(new Set(['12']));
     expect(jammedFor(s, 'p2').size).toBe(0);
     const rules = { jammed: jammedFor(s, 'p1') };
@@ -390,13 +390,13 @@ describe('Counterintelligence, see [[Counterintelligence]]', () => {
 describe('Plus Pile, see [[PlusPile]]', () => {
   it('the card goes Home as the bottom of a new pile, never available itself', () => {
     let s = duel();
-    const hs = toSlot(s, 'p1', 'Hyperstructure 6S', '21');
+    const hs = toSlot(s, 'p1', 'Base 6S', '21');
     const piles = s.homes.p1.laboratory.length;
     s = ok(s, 'p1', action({ kind: 'plusPile', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: '21', participants: [{ card: hs }], plusPile: { card: hs, zone: 'laboratory' } }));
     expect(s.homes.p1.laboratory.length).toBe(piles + 1);
     expect(s.homes.p1.laboratory.at(-1)).toEqual({ cards: [], marker: hs });
     expect(locate(s, hs)).toEqual({ zone: 'laboratory', player: 'p1', pile: piles });
-    expect(s.log.at(-1)!.text).toBe(`PlusPile: HS6s@S21s1 -> Lab${piles + 1}`);
+    expect(s.log.at(-1)!.text).toBe(`PlusPile: B6s@S21s1 -> Lab${piles + 1}`);
   });
 });
 

@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: advanced
-tags: [tech/action, class/production, class/science, on/base, on/hyperstructure, topic/build, topic/deck]
+tags: [tech/action, class/production, class/science, on/base, topic/build, topic/deck]
 ---
 
 1. **Plus Pile** is [[Production]] and [[Science]]

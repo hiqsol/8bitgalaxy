@@ -56,8 +56,8 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/build]
    [[Colony]], [[Manage]] for a [[Hero]]. A [[Hero]] takes three
    **Grows** and three rotations from [[Level]] 2 to its [[Crown]]; a
    [[Colony]] ends at [[Level]] 4
-4. A [[Ship]] can **Enhance** to its [[Crown]] and a [[Base]] ends at
-   [[Level]] 4. A [[Hyperstructure]] is built by its own rule, not by
-   upgrading a [[Base]] or [[Colony]]
+4. A [[Ship]] can **Enhance** to its [[Crown]], a [[Base]] to
+   [[Level]] 8, the [[Culture]] [[Crown]]. A [[Hyperstructure]] is
+   built by its own rule, not by upgrading a [[Base]] or [[Colony]]
 5. An upgraded [[Actor]] stays on the [[Field]] and acts in the same
    [[Turn]]

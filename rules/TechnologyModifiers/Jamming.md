@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: advanced
-tags: [tech/modifier, class/military, on/ship, on/hyperstructure, topic/movement]
+tags: [tech/modifier, class/military, on/ship, on/base, topic/movement]
 ---
 
 1. **Jamming** is [[Military]] [[TechnologyModifier]]
@@ -18,5 +18,5 @@ tags: [tech/modifier, class/military, on/ship, on/hyperstructure, topic/movement
 
 1. Jammed warp: a front blocks fleets, scouting, remote [[Support]]
    and building beyond it, [[Pinning]] without [[Actor]]s
-2. On a [[Ship]] the front moves; on a [[Hyperstructure]], which never
-   moves, it holds a fixed front
+2. On a [[Ship]] the front moves; on a [[Base]], which moves only as
+   [[Cargo]], it holds a fixed front until a rival breaks it by force
