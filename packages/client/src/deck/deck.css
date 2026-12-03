@@ -80,17 +80,46 @@ table { border-collapse: collapse; }
 .grid th, .grid td { border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; }
 .grid tr:last-child > * { border-bottom: 0; } .grid tr > *:last-child { border-right: 0; }
 .grid thead th { font-size: 13px; padding: 8px; text-align: left; background: var(--chip); }
-.grid tbody th { font-size: 13px; padding: 10px 8px; text-align: left; width: 96px; background: var(--chip); }
+.grid tbody th { font-size: 13px; padding: 10px 8px; text-align: left; width: 72px; background: var(--chip); }
 .grid th small { display: block; color: var(--muted); font-weight: 400; }
 .grid td { padding: 6px; }
 .cell { display: grid; grid-template-columns: repeat(2, max-content); gap: 8px; align-items: start; }
 .grid td.empty { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--chip) 6px 7px); }
 
 /* card: the legacy Card at half size as in its Show box; sizes below are in its board pixels */
-.images { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
-.images figure { margin: 0; display: flex; gap: 6px; align-items: center; }
-.images svg { width: 28px; height: 28px; color: var(--ink); }
-.images a { color: inherit; }
+/* the Legend: each skin's Types and Classes, the other skin's hidden; colors as on a Human card, a tile of its white */
+.legendbox { display: grid; gap: 8px; margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+.legendbox .lrow { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.legendbox .lrow > b { width: 44px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+.legendbox figure { margin: 0; display: flex; gap: 6px; align-items: center; color: var(--ink); }
+.legendbox .ico, .legendbox .sw { width: 32px; height: 32px; box-sizing: border-box; border-radius: 6px; display: grid; place-items: center; }
+.legendbox .ico { background: #fff; border: 1px solid var(--line); }
+.legendbox .ico svg { width: 26px; height: 26px; overflow: visible; }
+.legendbox .credits { font-size: 11px; }
+.legendbox a { color: inherit; }
+:root[data-skin="badge"] .legendbox .sk-legacy, :root:not([data-skin="badge"]) .legendbox .sk-badge { display: none; }
+/* legacy: the game-icons image in the pale tint of its Origin, specs.css; the Class the Level box color */
+.legendbox .sk-legacy svg, .legendbox .img svg { fill: currentColor; }
+.legendbox .industrial .sk-legacy { color: rgba(255, 235, 0, .6); }
+.legendbox .social .sk-legacy { color: rgba(0, 255, 0, .35); }
+.legendbox .both .sk-legacy { color: rgba(140, 50, 255, .4); }
+.legendbox .none .ico { color: #555; }
+.legendbox .sw.sk-legacy { font: 16px "Press Start 2P", monospace; color: #000; background: #fff; box-shadow: inset 0 0 0 32px var(--lk); }
+.legendbox .k-m { --lk: rgba(255, 0, 0, .4); --bk: #ff6f69; --bt: #d3222a; }
+.legendbox .k-c { --lk: rgba(0, 255, 0, .6); --bk: #43cc77; --bt: #12873d; }
+.legendbox .k-p { --lk: rgba(255, 235, 0, .7); --bk: #ffc62e; --bt: #c96f00; }
+.legendbox .k-s { --lk: rgba(0, 0, 255, .4); --bk: #6e9bff; --bt: #1e4fc8; }
+/* badge: the Type shape in its Origin tone, its inner image darker, skin/badge.css; the Class color and symbol */
+.legendbox .industrial { --tone: #ffe03d; --tone-2: #d9a400; }
+.legendbox .social { --tone: #86eb92; --tone-2: #22a83a; }
+.legendbox .both { --tone: #c9a3ff; --tone-2: #8046e8; }
+.legendbox .sk-badge .o { fill: var(--tone); }
+.legendbox .sk-badge .sh { fill: var(--tone-2); fill-rule: evenodd; }
+.legendbox .sk-badge .ln { fill: none; stroke: var(--tone-2); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+.legendbox .sw.sk-badge { background: var(--bk); }
+.legendbox .sym svg { width: 22px; height: 22px; }
+.legendbox .sym path { fill: var(--bt); }
+.legendbox .sym .ln { fill: none; stroke: var(--bt); stroke-linecap: round; stroke-linejoin: round; }
 .cell .Card { position: relative; zoom: .5; cursor: pointer; transition: opacity .15s, box-shadow .15s; }
 .gcard .gname { position: absolute; top: 14px; left: 62px; right: 12px; text-align: center; font-size: 26px; line-height: 1.15; }
 .gcard .gimg { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); }

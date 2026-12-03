@@ -2,7 +2,9 @@
 // the Galaxy's cards, the Space tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
-import type { Ability, SpaceType } from '@8bitgalaxy/engine';
+import { type Ability, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
+import { SHAPES } from '../skin/shapes';
+import { CLASS_SYMBOLS } from '../skin/symbols';
 import { SPACE_LOOK, tileSvg } from '../spaceLook';
 import { printedTech } from '../format';
 import { keyOf } from '../keys';
@@ -145,15 +147,20 @@ function cardHtml(c: DeckCard) {
   });
 }
 
+/** a row's Type in the left column: Hyper Structure breaks in two lines, the column stays narrow */
+const rowName = (name: string) => name.replace('Hyperstructure', 'Hyper Structure');
+
 function renderGrid() {
   const usedTypes = TYPES.filter((t) => cards.some((c) => c.type === t));
   const count = (f: (c: DeckCard) => boolean) => cards.filter(f).reduce((n, c) => n + c.copies, 0);
   let h = '<thead><tr><th></th>' + LEVELS.map((l) => `<th>Level ${l}<small>${count((c) => c.strong.level === l)} cards</small></th>`).join('') + '</tr></thead><tbody>';
   for (const t of usedTypes) {
-    h += `<tr><th>${TYPE_NAMES[t]}<small>${count((c) => c.type === t)} cards</small></th>`;
+    h += `<tr><th>${rowName(TYPE_NAMES[t])}<small>${count((c) => c.type === t)} cards</small></th>`;
     for (const l of LEVELS) {
       const cs = cards.filter((c) => c.type === t && c.strong.level === l).sort((a, b) => CLASSES.indexOf(a.strong.cls) - CLASSES.indexOf(b.strong.cls));
-      h += cs.length ? `<td><div class="cell">${cs.map(cardHtml).join('')}</div></td>` : '<td class="empty"></td>';
+      /* a Structure is wide: in two rows, two of them one under another, the column stays narrow */
+      const stack = cs.length && isStructureType(cs[0].def.type) ? ` style="grid-template-columns:repeat(${Math.ceil(cs.length / 2)}, max-content)"` : '';
+      h += cs.length ? `<td><div class="cell"${stack}>${cs.map(cardHtml).join('')}</div></td>` : '<td class="empty"></td>';
     }
     h += '</tr>';
   }
@@ -414,7 +421,7 @@ function renderGalaxy() {
   let h = '<tbody>';
   for (const [type, name, from] of rows) {
     const cs = galaxyCards.filter((c) => c.type === type).sort((a, b) => a.level - b.level || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
-    h += `<tr><th>${esc(name)}<small>${copies(cs)} cards</small><small>${esc(from)}</small></th>
+    h += `<tr><th>${esc(rowName(name))}<small>${copies(cs)} cards</small><small>${esc(from)}</small></th>
       <td><div class="cell" style="grid-template-columns:repeat(${Math.min(cs.length, 6)}, max-content)">${cs.map(galaxyCardHtml).join('')}</div></td></tr>`;
   }
   $('galaxy').innerHTML = h + '</tbody>';
@@ -443,7 +450,7 @@ function renderSpace() {
   let h = '<thead><tr><th></th>' + lengths.map((l) => `<th>${lengthName(l)}<small>${tiles(copies(spaceTiles.filter((t) => t.length === l && !t.placed)))} in the bag</small></th>`).join('') + '</tr></thead><tbody>';
   for (const [name, list, where] of rows) {
     if (!list.length) continue;
-    h += `<tr><th>${esc(name)}<small>${tiles(copies(list))}, ${where}</small></th>`;
+    h += `<tr><th>${esc(rowName(name))}<small>${tiles(copies(list))}, ${where}</small></th>`;
     for (const l of lengths) {
       const ts = list.filter((t) => t.length === l);
       h += ts.length ? `<td><div class="cell">${ts.map(tileHtml).join('')}</div></td>` : '<td class="empty"></td>';
@@ -1027,9 +1034,40 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-$('images').innerHTML =
-  Object.entries(D.images).map(([type, i]) => `<figure title="${esc(i.name)}">${i.svg}<figcaption>${esc(type)}</figcaption></figure>`).join('') +
-  `<span>Images: <a href="https://game-icons.net">game-icons.net</a> by ${[...new Set(Object.values(D.images).map((i) => i.author))].join(', ')}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the Hero of the badge skin: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>`;
+/* the Legend: the Types and the Classes as the cards draw them, in both skins, the CSS shows the one in use */
+const ORIGIN: Record<string, string> = { Hyperstructure: 'both', Event: 'none' };
+const originOf = (type: string) => ORIGIN[type] ?? (isSocialType(type === 'World' ? 'Colony' : (type as never)) ? 'social' : 'industrial');
+function badgeShape(type: string): string | null {
+  const s = SHAPES[type as keyof typeof SHAPES];
+  if (!s) return null;
+  const part = (outline: string, shade?: string, lines?: string) =>
+    `<path class="o" d="${outline}"/>${shade ? `<path class="sh" d="${shade}"/>` : ''}${lines ? `<path class="ln" d="${lines}"/>` : ''}`;
+  return `<svg viewBox="-3 0 66 66" aria-hidden="true">${s.under ? part(s.under.outline, s.under.shade) : ''}${part(s.outline, s.shade, s.lines)}</svg>`;
+}
+function classSymbol(k: Klass): string {
+  const s = CLASS_SYMBOLS[k];
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="${s.fill}"${s.evenodd ? ' fill-rule="evenodd"' : ''}/>${s.stroke ? `<path class="ln" d="${s.stroke}" stroke-width="${s.width}"/>` : ''}</svg>`;
+}
+function renderLegend() {
+  const types = Object.entries(D.images)
+    .map(([type, i]) => {
+      const badge = badgeShape(type);
+      return `<figure class="lg ${originOf(type)}" title="${esc(type)}">
+        <span class="ico sk-legacy" title="${esc(i.name)}">${i.svg}</span><span class="ico sk-badge${badge ? '' : ' img'}">${badge ?? i.svg}</span>
+        <figcaption>${esc(type)}</figcaption></figure>`;
+    })
+    .join('');
+  const classes = CLASSES.map((k) => {
+    const K = k.toUpperCase() as Klass;
+    return `<figure class="lg k-${k}" title="${CLASS_NAMES[k]}">
+      <span class="sw sk-legacy">${K}</span><span class="sw sk-badge"></span><span class="ico sym sk-badge">${classSymbol(K)}</span>
+      <figcaption>${CLASS_NAMES[k]}</figcaption></figure>`;
+  }).join('');
+  const authors = [...new Set(Object.values(D.images).map((i) => i.author))].join(', ');
+  $('legend').innerHTML = `<div class="lrow"><b>Type</b>${types}</div><div class="lrow"><b>Class</b>${classes}</div>
+    <div class="credits">Images: <a href="https://game-icons.net">game-icons.net</a> by ${authors}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the Hero of the badge skin: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>`;
+}
+renderLegend();
 load();
 renderGalaxy();
 renderSpace();
