@@ -5,8 +5,9 @@ scope: idea
 
 # Galaxy variants
 
-How the [[Galaxy]] could behave: five whole systems, the parts they
-share, a comparison and a recommendation. Nothing here is a rule; it
+How the [[Galaxy]] could behave: six whole systems, the parts they
+share, a comparison and a recommendation; [[GalaxyMixes]] works the
+sixth out. Nothing here is a rule; it
 answers [[Backlog]] I:89, P:68 and P:69. The other games are cited
 from memory.
 
@@ -244,6 +245,36 @@ splits the attention and may decide the game by whom it hits; easy
 for the engine, heavy on a table. **Changes**: many; it fits a
 [[Scenario]], not the default.
 
+## 6. Faction: the Galaxy defends
+
+Your idea of the [[Galaxy]] as a full [[Faction]] that wakes at a
+conquest, worked out in [[GalaxyMixes]]. Like the guardians of
+Eclipse with Awakening's trigger, the barbarian camps of Civilization
+the rival stocks, the minor powers of a wargame a neutral player
+moves.
+
+1. **Flow**: no move a [[Turn]]; a conquest of a [[Wild]] [[Star]]
+   puts a [[World]] in, then the rival draws [[Galaxy]] [[Card]]s,
+   half the [[World]]'s [[Level]], and places them [[Hidden]] into the
+   conquered [[Star]] or any [[Star]] [[ActiveFor]] the [[Galaxy]];
+   [[Event]]s drawn happen; a [[Relic]] draws one
+2. **A [[Faction]]**: its [[Ancient]]s give [[Control]], fight,
+   [[Deplete]] into its own **Galaxy Discard**, which is shuffled as a
+   player's is; only [[World#5]] stays an exception
+3. **Ancients** guard; a lost conquest leaves a **stronghold**, the
+   [[World]] and its guards; they attack only when an [[Event]] says
+4. **Decisions**: the [[Attacker]] picks the [[Star]] and the moment,
+   the rival where the guards go
+5. **End**: no clock of its own; **the frontier closes** when no
+   [[Wild]] [[Star]] and no **stronghold** is left, an option
+
+**For**: the fewest rules, six; free when nobody conquers; the rival
+plays a part in every conquest; no foreign [[Card]]s in the decks.
+**Against**: no clock without an option; a turtle meets little; the
+rival aims, so catch-up is weak. **Changes**: [[GalaxyMove]],
+[[FutureEvents]], [[CurrentEvents]], [[GalaxyScrap]], the
+[[Ancient deck]] go; [[Wild]] 3 rewritten.
+
 ## Toolbox
 
 Parts any variant can take.
@@ -316,23 +347,26 @@ Best: the measure first, then the player behind.
 
 ## Comparison
 
-| | 1 Clockwork | 2 In hand | 3 Awakening | 4 Frontier | 5 Empire |
-|---|---|---|---|---|---|
-| Trigger | a round | a [[Turn]], each player | conquest, [[Relic]] | a round | a round |
-| Waits in | [[CurrentEvents]], a row | **Galaxy hand** | **Wrath** | [[Star]]s | [[Star]]s |
-| Decides | measure | holder | rule | rule, the player behind | rule |
-| [[Ancient]]s | guard, raid by [[Event]] | placed by the holder | guard, raid by **Wrath** | guard, raid when **awake** | a [[Faction]] |
-| [[Objective]]s | public row | secret, drawn | found | sites | co-op goals, trophies |
-| Clock | yes | yes | hardly | yes | yes |
-| Players meet | no | some | no | yes | yes |
-| Catch-up | measure | weak | strong | placement | measure |
-| Agency | low | high | medium | high | medium |
-| Time a round | low | low | low, in bursts | medium | high |
-| Solo, co-op | weak | no | weak | good | best |
-| [[Lore]] fit | neutral | weak | best | good | good |
-| Rule changes | small | medium | medium | large | largest |
+| | 1 Clockwork | 2 In hand | 3 Awakening | 4 Frontier | 5 Empire | 6 [[Faction]] |
+|---|---|---|---|---|---|---|
+| Trigger | a round | a [[Turn]], each player | conquest, [[Relic]] | a round | a round | conquest, [[Relic]] |
+| Waits in | [[CurrentEvents]], a row | **Galaxy hand** | **Wrath** | [[Star]]s | [[Star]]s | [[Star]]s |
+| Decides | measure | holder | rule | rule, the player behind | rule | the rival |
+| [[Ancient]]s | guard, raid by [[Event]] | placed by the holder | guard, raid by **Wrath** | guard, raid when **awake** | a [[Faction]] | a [[Faction]] that guards |
+| [[Objective]]s | public row | secret, drawn | found | sites | co-op goals, trophies | **Sites**, loot |
+| Clock | yes | yes | hardly | yes | yes | an option |
+| Players meet | no | some | no | yes | yes | some |
+| Catch-up | measure | weak | strong | placement | measure | weak |
+| Agency | low | high | medium | high | medium | high |
+| Time a round | low | low | low, in bursts | medium | high | low, in bursts |
+| Solo, co-op | weak | no | weak | good | best | by automaton |
+| [[Lore]] fit | neutral | weak | best | good | good | best |
+| Rule changes | small | medium | medium | large | largest | small |
 
 ## Recommendation
+
+Your fifth round chose **Faction**, see [[GalaxyMixes]]; the list
+below is the earlier advice, kept for its parts:
 
 1. **Build Clockwork first**: cheapest, and the clock answers I:116.
    It is one step from Frontier: "revealed now, happens next round"

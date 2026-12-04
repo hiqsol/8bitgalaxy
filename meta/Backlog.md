@@ -265,8 +265,9 @@ games.
   enters, b) the recruit [[Cost]].
 - [ ] **I:89. Galaxy flow**, see [[Galaxy]], P68: a) when and by whom
   the [[GalaxyMove]] is made, b) when [[FutureEvents]] are evaluated,
-  c) [[CurrentEvents]] and [[GalaxyScrap]] unused; five variants in
-  [[GalaxyVariants]].
+  c) [[CurrentEvents]] and [[GalaxyScrap]] unused; six variants in
+  [[GalaxyVariants]], the [[Galaxy]] as a [[Faction]] at conquest in
+  [[GalaxyMixes]].
 - [ ] **P:68. Galaxy events like Through the Ages**: the
   [[GalaxyMove]] opens each [[Turn]]; the player prepares one
   [[Event]] face down on [[FutureEvents]] and resolves the top one of
