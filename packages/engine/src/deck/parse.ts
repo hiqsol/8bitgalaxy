@@ -67,14 +67,17 @@ export function parseAbility(token: string, klass: Klass, aliases: Aliases = {})
   throw new Error(`can't parse ability ${token}`);
 }
 
-/** What an End gives: the first item is the Primary, the rest the Secondary */
+/** What an End gives, an item a row: the Primary, the Secondary, the Tertiary, see [[TertiaryAbility]] */
 function parseGives(text: string, head: { level: number; extraCost: number; klass: Klass }, aliases: Aliases): EndDef {
-  const [primary = '', ...secondary] = text.trim().split(/\s+/).filter(Boolean);
-  return {
+  const [primary = '', secondary = '', tertiary = '', ...more] = text.trim().split(/\s+/).filter(Boolean);
+  if (more.length) throw new Error(`more than three Abilities: ${text}`);
+  const end: EndDef = {
     ...head,
     primary: primary ? parseAbility(primary, head.klass, aliases) : [],
-    secondary: secondary.flatMap((t) => parseAbility(t, head.klass, aliases)),
+    secondary: secondary ? parseAbility(secondary, head.klass, aliases) : [],
   };
+  if (tertiary) end.tertiary = parseAbility(tertiary, head.klass, aliases);
+  return end;
 }
 
 /** A printed alias to its Technology: `Fix` to Recover */
@@ -129,11 +132,11 @@ export function printAbility(a: Ability, klass: Klass): string {
   return `+${a.n}${letter}`;
 }
 
-/** What an End gives as printed, the inverse of parseGives: the Primary combined by `+`, then the Secondary */
+/** What an End gives as printed, the inverse of parseGives: each row combined by `+`, the Primary, the Secondary, the Tertiary */
 function printGives(e: EndDef): string {
   const k = e.klass;
-  const primary = e.primary.map((a, i) => (i ? `+${printAbility(a, k).replace(/^\+/, '')}` : printAbility(a, k))).join('');
-  return [primary || '-', ...e.secondary.map((a) => printAbility(a, k))].join(' ');
+  const row = (list: Ability[]) => list.map((a, i) => (i ? `+${printAbility(a, k).replace(/^\+/, '')}` : printAbility(a, k))).join('');
+  return [row(e.primary) || '-', row(e.secondary), row(e.tertiary ?? [])].filter(Boolean).join(' ');
 }
 
 /** A card's line of the Deck listing in [[Notation]], the inverse of parseDeck: `2× S2+1m/1+2s: 1m Retreat / 1s +1s << *2m` */

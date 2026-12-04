@@ -59,16 +59,20 @@ export function abilitiesInUse(state: State, uid: string, end: EndName, mode: 'd
   const c = card(state, uid);
   const e = endOf(c, end);
   const field = onField(locate(state, uid));
-  const secondary = field && isOverlapped(state, uid) ? [] : e.secondary;
+  // an overlapped card loses its Secondary and Tertiary, see [[Slot]] 5
+  const overlapped = field && isOverlapped(state, uid);
+  const secondary = overlapped ? [] : e.secondary;
+  const tertiary = overlapped ? [] : (e.tertiary ?? []);
   // `+Y` of a printed power is added on the Field, see [[PrimaryAbility]]
   const primary = e.primary.map((a) => (a.kind === 'power' && !field ? { ...a, field: 0 } : a));
   let list: Ability[];
-  if (mode === 'direct') list = [...primary, ...secondary];
+  if (mode === 'direct') list = [...primary, ...secondary, ...tertiary];
   else if (use === 'primary') list = primary;
   else if (use === 'secondary') list = secondary;
+  else if (use === 'tertiary') list = tertiary;
   else list = [];
   // [[Exhaust]] overloads a Supporter: it gives all its Abilities, then it is Destroyed or Damaged
-  if (mode === 'support' && overloads(list)) list = [...primary, ...secondary];
+  if (mode === 'support' && overloads(list)) list = [...primary, ...secondary, ...tertiary];
   return list.filter(isPlayable);
 }
 

@@ -41,7 +41,7 @@ export function spec(def: string): string {
   const d = cardDef(def);
   const pre = d.prerequisites.length ? ` << ${d.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}` : '';
   const letter = def === scenario.HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : LETTER[d.type];
-  const end = (e: EndDef) => `${abilities(e.primary, e.klass)}${e.secondary.length ? ` ${abilities(e.secondary, e.klass)}` : ''}`;
+  const end = (e: EndDef) => [e.primary, e.secondary, e.tertiary ?? []].filter((l, i) => !i || l.length).map((l) => abilities(l, e.klass)).join(' ');
   return `${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${end(d.strong)} / ${end(d.weak)}${pre}`;
 }
 

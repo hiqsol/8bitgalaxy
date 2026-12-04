@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, spaceSpec, tileNote, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileNote, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
@@ -198,7 +198,7 @@ const endOf = (r: RowView): EndName | undefined => (r.hand ? handEnd(r.uid) : un
 function uses(r: RowView) {
   return USES.map((use) => ({ use, text: useText(view.value, r.uid, endOf(r), use) }))
     .filter((o) => !o.text.startsWith('no '))
-    .map((o) => ({ use: o.use, label: (o.use === 'primary' || o.use === 'secondary') && !/^[+\d]/.test(o.text) ? o.text.toLowerCase() : o.use, title: o.text }));
+    .map((o) => ({ use: o.use, label: (o.use === 'primary' || o.use === 'secondary' || o.use === 'tertiary') && !/^[+\d]/.test(o.text) ? o.text.toLowerCase() : o.use, title: o.text }));
 }
 
 function setUse(r: RowView, use: SupportUse) {
@@ -277,7 +277,7 @@ function hubClass(type: CardType): Klass | null {
       const def = c && c.owner === seat.value && c.face === 'front' ? defOfCard(uid!) : null;
       const e = def?.[c!.end];
       if (!e || e.klass === 'M' || !HANDLES[type].includes(e.klass)) continue;
-      if ([...e.primary, ...e.secondary].some((a) => a.kind === 'tech' && a.tech === tech)) found.push({ klass: e.klass, star: star.id });
+      if (printedOf(e).some((a) => a.kind === 'tech' && a.tech === tech)) found.push({ klass: e.klass, star: star.id });
     }
   return (found.find((f) => f.star === d.value.source) ?? found[0])?.klass ?? null;
 }

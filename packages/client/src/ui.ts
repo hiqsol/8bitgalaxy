@@ -29,6 +29,7 @@ import {
   isUnknown,
   type Klass,
   landingRefusal,
+  printedOf,
   validate,
 } from '@8bitgalaxy/engine';
 import { reactive, watch } from 'vue';
@@ -128,11 +129,12 @@ function starterUseFor(kind: ActionKind, uid: string, end: EndName): SupportUse 
   const c = uid ? view().cards[uid] : undefined;
   if (!c || isUnknown(c.def)) return 'primary';
   const gives = (use: SupportUse) => contribution(view(), uid, 'support', 'hand', { end, use });
-  const [primary, secondary] = [gives('primary'), gives('secondary')];
+  const [primary, secondary, tertiary] = [gives('primary'), gives('secondary'), gives('tertiary')];
   const techs = STARTER_TECHS[kind];
   if (techs) {
     if (techs.some((t) => primary.techs.includes(t))) return 'primary';
     if (techs.some((t) => secondary.techs.includes(t))) return 'secondary';
+    if (techs.some((t) => tertiary.techs.includes(t))) return 'tertiary';
   }
   if (kind === 'move' || kind === 'landing') return 'primary';
   const power = (x: typeof primary) => x.power + x.abilities.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'anypower' ? a.n : 0), 0);
@@ -293,7 +295,7 @@ export function menuClass(kind: ActionKind): Klass | null {
   const klasses = new Set(
     known
       .map(upEnd)
-      .filter((e) => [...e.primary, ...e.secondary].some((a) => a.kind === 'tech' && techs.includes(a.tech)))
+      .filter((e) => printedOf(e).some((a) => a.kind === 'tech' && techs.includes(a.tech)))
       .map((e) => e.klass)
       .filter((k) => kind !== 'recycle' || k === 'P' || k === 'S'),
   );

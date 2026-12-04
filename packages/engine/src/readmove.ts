@@ -216,7 +216,7 @@ const oldBoost = (items: string[]): Boost | undefined => {
   return n ? { to: 'power', tokens: [{ n }] } : undefined;
 };
 
-const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
+const USES: SupportUse[] = ['primary', 'secondary', 'tertiary', 'range', 'capacity'];
 
 /** Does the move write this line as its record */
 function sameLine(state: State, player: PlayerId, move: Move, line: string): boolean {

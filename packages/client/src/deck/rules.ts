@@ -2,7 +2,7 @@
 // deck.json: the cards, the Worlds, the Ancient deck, the Space bag and the Voids a new Duel lays, the Event and
 // Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
 // Technology catalog, the rules of a Space Type and the Anatomy.
-import { type Ability, allCardDefs, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, scenario, type SpaceType, spaceSpec, worldDefs } from '@8bitgalaxy/engine';
+import { type Ability, allCardDefs, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, printedOf, scenario, type SpaceType, spaceSpec, worldDefs } from '@8bitgalaxy/engine';
 import { printedTech } from '../format';
 import { SPACE_LOOK } from '../spaceLook';
 
@@ -54,6 +54,8 @@ export interface End {
   cls: Cls;
   primary: Ability[];
   secondary: Ability[];
+  /** the third row, see TertiaryAbility: empty for most cards */
+  tertiary: Ability[];
   /** the Abilities in Notation: `2m Smuggle` */
   text: string;
 }
@@ -92,8 +94,8 @@ export const unitOf = (a: Ability, cls: Cls) => (a.kind === 'plus' && a.what !==
 
 function end(e: CardDef['strong']): End {
   const cls = e.klass.toLowerCase() as Cls;
-  const text = [...e.primary, ...e.secondary].map((a) => notation(a, cls)).join(' ');
-  return { level: e.level, extra: e.extraCost, cls, primary: e.primary, secondary: e.secondary, text };
+  const text = printedOf(e).map((a) => notation(a, cls)).join(' ');
+  return { level: e.level, extra: e.extraCost, cls, primary: e.primary, secondary: e.secondary, tertiary: e.tertiary ?? [], text };
 }
 
 /** The engine's cards, the listing line each prints back, see Notation */
@@ -108,7 +110,7 @@ function deck(defs: CardDef[]): DeckCard[] {
     const id = `${type}${strong.level}${def.strong.klass}`;
     const n = (seen[id] = (seen[id] ?? 0) + 1);
     const techs = (['Strong', 'Weak'] as const).flatMap((side) =>
-      [...def[side === 'Strong' ? 'strong' : 'weak'].primary, ...def[side === 'Strong' ? 'strong' : 'weak'].secondary]
+      printedOf(def[side === 'Strong' ? 'strong' : 'weak'])
         .filter((a) => a.kind === 'tech')
         .map((a) => ({ name: (a as { tech: string }).tech, end: side })),
     );

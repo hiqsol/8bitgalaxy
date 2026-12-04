@@ -15,6 +15,7 @@ import {
   controller,
   distance,
   isOverlapped,
+  contribution,
   isWild,
   entryLines,
   entryNumber,
@@ -36,6 +37,7 @@ import {
   type Move,
   type Space,
   type State,
+  type SupportUse,
   type Tokens,
 } from '../src';
 import deck from '../src/data/deck.json';
@@ -74,15 +76,26 @@ describe('cards', () => {
 
   it('parses both ends of a card', () => {
     const hero = parseDeck(docs('Cards/Deck.md')).find((c) => c.id === 'Hero 4M')!;
-    expect(hero.strong).toMatchObject({ level: 4, extraCost: 1, klass: 'M', secondary: [{ kind: 'tech', tech: 'Stealth' }] });
-    expect(hero.weak.secondary).toEqual([
-      { kind: 'tech', tech: 'Recover' },
-      { kind: 'tech', tech: 'Upgrade' },
-    ]);
+    expect(hero.strong).toMatchObject({ level: 4, extraCost: 1, klass: 'M', secondary: [{ kind: 'tech', tech: 'Disrupt' }], tertiary: [{ kind: 'tech', tech: 'Stealth' }] });
+    expect(hero.weak).toMatchObject({ secondary: [{ kind: 'tech', tech: 'Recover' }], tertiary: [{ kind: 'tech', tech: 'Upgrade' }] });
     expect(hero.prerequisites).toEqual([
       { level: 2, klass: 'M' },
       { level: 1, klass: 'P' },
     ]);
+  });
+
+  it('a Tertiary is an Ability of its own: a Supporter gives it alone, an overlapped card loses it with the Secondary, see [[TertiaryAbility]]', () => {
+    const s = duel();
+    const hero = toSlot(s, 'p1', 'Hero 4S', '21', 0); // strong: 3s Navigation Extract
+    const techs = (mode: 'direct' | 'support', use?: SupportUse) => contribution(s, hero, mode, '21', { end: 'strong', use }).techs;
+    expect(techs('support', 'secondary')).toEqual(['Navigation']);
+    expect(techs('support', 'tertiary')).toEqual(['Extract']);
+    expect(techs('direct')).toEqual(expect.arrayContaining(['Navigation', 'Extract']));
+    toSlot(s, 'p1', 'Ship 2M', '21', 1);
+    expect(isOverlapped(s, hero)).toBe(true);
+    expect(techs('direct')).not.toContain('Navigation');
+    expect(techs('direct')).not.toContain('Extract');
+    expect(techs('support', 'tertiary')).toEqual([]);
   });
 
   it('parses Plus letters, combined prints and aliases', () => {

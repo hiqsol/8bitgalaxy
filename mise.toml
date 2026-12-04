@@ -29,6 +29,7 @@ run = "uwiki serve . --open"
 [tasks.site]
 description = "the site in dist/: game, pp/, legacy/, docs.html, deck.html"
 run = [
+  "npm run cards -w @8bitgalaxy/engine",
   "rm -rf dist",
   "VITE_SERVER_URL=/colyseus npm run build -w @8bitgalaxy/client -- --outDir ../../dist",
   "VITE_SERVER_URL=/colyseus VITE_LOOK=pp npm run build -w @8bitgalaxy/client -- --outDir ../../dist/pp --base /pp/",

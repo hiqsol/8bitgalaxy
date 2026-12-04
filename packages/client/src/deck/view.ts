@@ -334,7 +334,7 @@ const dialog = () => $('detail') as HTMLDialogElement;
 function showDetail(c: DeckCard) {
   const techs = [...new Map(c.techs.map((t) => [t.name, t])).values()];
   const endBlock = (e: End, side: string) => `<div class="de ${e.cls}"><h4>${side} End · Level ${e.level}${e.extra >= 0 ? '+' : ''}${e.extra} ${CLASS_NAMES[e.cls]}</h4>
-    <div>Primary: ${tok(e.primary, e.cls) || '—'}</div><div>Secondary: ${tok(e.secondary, e.cls) || '—'}</div><div class="sub">Price ${e.level + e.extra}</div></div>`;
+    <div>Primary: ${tok(e.primary, e.cls) || '—'}</div><div>Secondary: ${tok(e.secondary, e.cls) || '—'}</div>${e.tertiary.length ? `<div>Tertiary: ${tok(e.tertiary, e.cls)}</div>` : ''}<div class="sub">Price ${e.level + e.extra}</div></div>`;
   dialog().innerHTML = `<button class="close" aria-label="close">×</button>
     <h3>${esc(c.name)}${c.copies > 1 ? ` <span class="tag">${c.copies}×</span>` : ''}</h3>
     <div class="sub">${esc(c.typeName)} · Price ${c.price}${c.prereq.length ? ' · needs ' + c.prereq.map((r) => `<span class="v ${r.cls}">${r.level}${r.cls.toUpperCase()}</span>`).join(' ') : ' · no Prerequisites'}</div>
@@ -532,7 +532,7 @@ const signed = (n: number) => (n > 0 ? '+' : '') + n;
 const lc = (e: { level: number; cls: Cls }) => `<span class="v ${e.cls}">${e.level}${e.cls.toUpperCase()}</span>`;
 const endChip = (e: End, mark: string, html: string | number | null) => `<span class="ev ${e.cls}"><i>${mark}</i>${html}</span>`;
 const ends2 = (c: DeckCard, f: (e: End) => string | number | null) => endChip(c.strong, '▲', f(c.strong)) + endChip(c.weak, '▼', f(c.weak));
-const abilities = (e: End) => [tok(e.primary, e.cls), tok(e.secondary, e.cls)].filter(Boolean).join(' · ') || '<span class="no">nothing</span>';
+const abilities = (e: End) => [tok(e.primary, e.cls), tok(e.secondary, e.cls), tok(e.tertiary, e.cls)].filter(Boolean).join(' · ') || '<span class="no">nothing</span>';
 const anaRace = (c: DeckCard) => (c.type === 'W' ? 'Galaxy' : F.look);
 
 function anaCardHtml(c: DeckCard, o: FaceOptions & { slot?: boolean } = {}) {
@@ -543,11 +543,11 @@ function anaCardHtml(c: DeckCard, o: FaceOptions & { slot?: boolean } = {}) {
 const PROP_CALLOUTS: Record<string, string[]> = {
   Side: ['bFaction', 'bHidden', 'bDamaged', 'bRole'], End: ['endS', 'endW', 'bHidden', 'bDamaged'],
   Faction: ['faction', 'bFaction'], Class: ['lcS', 'lcW'], Level: ['lcS', 'lcW'], ExtraPrice: ['xS', 'xW'],
-  Type: ['type'], PrimaryAbility: ['priS', 'priW'], SecondaryAbility: ['secS', 'secW'], Trait: [], Prerequisites: ['req'],
+  Type: ['type'], PrimaryAbility: ['priS', 'priW'], SecondaryAbility: ['secS', 'secW'], TertiaryAbility: ['terS', 'terW'], Trait: [], Prerequisites: ['req'],
   Defense: ['lcS', 'lcW'], Capacity: ['lcS', 'lcW', 'type'], Range: ['lcS', 'lcW', 'type'], Price: ['lcS', 'xS'],
   Size: ['lcS', 'xS', 'lcW', 'xW', 'type'], Role: ['type', 'bRole'], Origin: ['type'],
 };
-const PROP_TITLES: Record<string, string> = { PrimaryAbility: 'Primary Ability', SecondaryAbility: 'Secondary Ability' };
+const PROP_TITLES: Record<string, string> = { PrimaryAbility: 'Primary Ability', SecondaryAbility: 'Secondary Ability', TertiaryAbility: 'Tertiary Ability' };
 
 interface Callout {
   id: string;
@@ -570,6 +570,7 @@ function frontCallouts(c: DeckCard): Callout[] {
     e.extra !== 0 && { id: 'x' + mark, name: 'ExtraPrice', val: signed(e.extra), e, t: [sp(n, 'Extracost'), `.Specs.${n} .Badge-price`], text: true },
     e.primary.length && { id: 'pri' + mark, name: 'Primary Ability', val: tok(e.primary, e.cls), e, t: [sp(n, 'Power')], text: true },
     e.secondary.length && { id: 'sec' + mark, name: 'Secondary Ability', val: tok(e.secondary, e.cls), e, t: [sp(n, 'Cooperation')], text: true },
+    e.tertiary.length && { id: 'ter' + mark, name: 'Tertiary Ability', val: tok(e.tertiary, e.cls), e, t: [`.Specs.${n} .Spec.Cooperation .Tertiary`], text: true },
   ];
   return [
     ...end(S, 'Normal', 'S'),
@@ -711,6 +712,7 @@ function propTile(name: string, kind: string, c: DeckCard) {
     Type: () => `<span class="ev">${esc(type)}${c.type === 'W' ? ', a World' : ''}</span>`,
     PrimaryAbility: () => ends2(c, (e) => tok(e.primary, e.cls) || 'nothing'),
     SecondaryAbility: () => ends2(c, (e) => tok(e.secondary, e.cls) || 'none'),
+    TertiaryAbility: () => ends2(c, (e) => tok(e.tertiary, e.cls) || 'none'),
     Trait: () => '<span class="ev">none printed</span>',
     Prerequisites: () => (c.prereq.length ? c.prereq.map((r) => `<span class="ev ${r.cls}">${lc(r)}</span>`).join('') : '<span class="ev">none</span>'),
     Defense: () => ends2(c, (e) => (e.cls === 'm' ? `${e.level}, its Level` : '1 in a Star, 0 from Hand')),

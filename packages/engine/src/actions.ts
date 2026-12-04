@@ -22,7 +22,7 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, cardDef, carries, costOf, defOf, endOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
+import { capacityOf, cardDef, carries, costOf, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
@@ -626,7 +626,7 @@ function reconOf(state: State, player: PlayerId, pool: Pool, uid: string): boole
   const c = card(state, uid);
   const owner = cardController(state, uid);
   if (c.face !== 'front' || !owner || owner === player || pool.klass !== 'M') return false;
-  return techsOf([...endOf(c).primary, ...endOf(c).secondary]).includes('Academy');
+  return techsOf(printedOf(endOf(c))).includes('Academy');
 }
 
 /** The Range an Explore of a Hidden Space needs: to the revealed Tile it borders, none for itself, see [[Explore]] 5.1 */
@@ -1054,8 +1054,8 @@ export function deposits(state: State, player: PlayerId, starId: string, resourc
   for (const c of fieldCardsIn(state, starId)) {
     if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
     const e = endOf(c);
-    const dyson = resource === 'energy' && ready.length >= 3 && ready.includes(c) && techsOf([...e.primary, ...e.secondary]).includes('DysonCollector') ? 1 : 0;
-    out.push({ uid: c.uid, n: plusOf([...e.primary, ...e.secondary], resource) + dyson });
+    const dyson = resource === 'energy' && ready.length >= 3 && ready.includes(c) && techsOf(printedOf(e)).includes('DysonCollector') ? 1 : 0;
+    out.push({ uid: c.uid, n: plusOf(printedOf(e), resource) + dyson });
   }
   return out.filter((d) => d.n > 0);
 }
@@ -1471,7 +1471,7 @@ function resolvePlusPile(state: State, player: PlayerId, decl: ActionDecl, pool:
   const c = state.cards[pp.card];
   check(c && c.owner === player && c.face === 'front' && starOf(state, pp.card) && cardController(state, pp.card) === player, 'Plus Pile turns an own face-up card on the Field you control into a pile');
   const e = endOf(c);
-  check(techsOf([...e.primary, ...e.secondary]).includes('PlusPile'), `${cardName(c.def)} gives no Plus Pile`);
+  check(techsOf(printedOf(e)).includes('PlusPile'), `${cardName(c.def)} gives no Plus Pile`);
   check(hasTech(pool, 'PlusPile'), 'Plus Pile needs a participant with Plus Pile');
   check(starOf(state, pp.card) === decl.destination, "direct Plus Pile to the card's Star");
   check(pp.zone === 'factory' || pp.zone === 'laboratory', 'a new Factory or Laboratory pile');

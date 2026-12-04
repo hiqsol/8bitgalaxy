@@ -26,4 +26,5 @@ aliases: [Rotate, Shift]
 1. An own [[Actor]] with [[Range]] changes [[Slot]] by a [[Move]] at
    no [[Power]]; a **Shift** reaches one with [[Range]] 0 and a rival
    one with [[Hijack]]: put above another [[Card]], the rival one is
-   overlapped and loses its [[SecondaryAbility]], see [[Slot]] 5
+   overlapped and loses its [[SecondaryAbility]] and
+   [[TertiaryAbility]], see [[Slot]] 5

@@ -14,7 +14,8 @@ aliases: [Strong, Weak]
 4. [[Front]] [[Side]] of a [[Card]] is double ended, each **End** has
    the same layout, see [[Property]]:
 	1. [[Level]] and [[Class]] in one corner
-	2. [[PrimaryAbility]] and [[SecondaryAbility]] in the other corner
+	2. [[PrimaryAbility]], [[SecondaryAbility]] and
+	   [[TertiaryAbility]] in the other corner, a row each
 5. **Strong** **End** is the one with higher [[Level]], the other is
    **weak**
 6. A [[Card]] gives [[Ability|Abilities]] from one **End** only, the

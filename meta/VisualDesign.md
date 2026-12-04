@@ -44,8 +44,9 @@ fonts.
 	2. An overlapped [[Card]] shows only its top band: the band holds
 	   what a covered card still gives, the [[Level]], the [[Class]],
 	   the [[Type]], the [[PrimaryAbility]]
-	3. The [[SecondaryAbility]] lies below the band: overlap hides it
-	   as the rule takes it away, the look and the rule agree
+	3. The [[SecondaryAbility]] and the [[TertiaryAbility]] under it
+	   lie below the band: overlap hides them as the rule takes them
+	   away, the look and the rule agree
 	4. A [[Unit]] stands, a [[Structure]] lies across: the two rows
 	   of [[Slot]]s differ in width, the top band reads in both
 	5. The same band reads in the [[Home]] piles, the [[Factory]],
@@ -114,7 +115,7 @@ What an [[End]] holds and where, without the measures: the skins in
 	4. **L + X**: the [[Level]] and the [[ExtraPrice]] written over
 	   both, the [[Level]] alone when the price is 0
 2. **Primary** right of the badge on the top line, **Secondary** under
-   it, both in the [[Class]] color
+   it, a **Tertiary** under that, all in the [[Class]] color
 	1. A [[Power]] given prints as a [[Plus]]; a [[Plus]] of no
 	   [[Class]] prints neutral
 	2. A [[Technology]] name prints whole

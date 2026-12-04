@@ -51,15 +51,17 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
  * A longer text is smaller to stay clear of the left column, the font is 1em a letter:
  * the Level box and the Extracost after it beside the Power, the Prerequisites below the Cooperation.
  */
-function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end: EndName, lead = 0) {
+function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end: EndName, lead = 0, below: ReturnType<typeof pieces> = []) {
   const shape = props.unit ? 'Unit' : 'Structure';
   const room = SPEC_WIDTH[shape] - (spec === 'Cooperation' ? 45 : props.def?.[end].extraCost ? 92 : 55);
-  const ems = list.reduce((n, w) => n + w.ems, 0);
+  // the Tertiary is a line of its own below the Secondary, in its size: the wider line fits
+  const rows = [list, below].filter((r) => r.length);
+  const ems = Math.max(...rows.map((r) => r.reduce((n, w) => n + w.ems, 0)));
   // --ems: the badge skin fits the text to its own font by CSS, skin/badge.css, its plus counted
   // --ems-word: the longest word, a Secondary of several words wraps in the badge skin
   const style: Record<string, string> = {
-    '--ems': `${lead + list.reduce((n, w) => n + w.letters, 0)}`,
-    '--ems-word': `${Math.max(...list.map((w, i) => w.letters - (i ? 1 : 0)))}`,
+    '--ems': `${lead + Math.max(...rows.map((r) => r.reduce((n, w) => n + w.letters, 0)))}`,
+    '--ems-word': `${Math.max(...rows.flatMap((r) => r.map((w, i) => w.letters - (i ? 1 : 0))))}`,
   };
   if (ems * SPEC_FONT[spec][shape] > room) style.fontSize = `${Math.floor(room / ems)}px`;
   return style;
@@ -197,9 +199,13 @@ const NOTES = {
             </template>
           </div>
         </div>
-        <div v-if="def[end].secondary.length" class="Spec Cooperation">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].secondary, def[end].klass, plus), 'Cooperation', end)">
+        <div v-if="def[end].secondary.length || def[end].tertiary?.length" class="Spec Cooperation">
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].secondary, def[end].klass, plus), 'Cooperation', end, 0, pieces(def[end].tertiary ?? [], def[end].klass, plus))">
             <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg></span>
+            <!-- the Tertiary: a third row, under the Secondary, see [[TertiaryAbility]] -->
+            <div v-if="def[end].tertiary?.length" class="Tertiary">
+              <span v-for="(w, i) in pieces(def[end].tertiary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg></span>
+            </div>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Secondary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>

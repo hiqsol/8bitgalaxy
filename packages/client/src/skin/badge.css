@@ -100,7 +100,8 @@
 [data-skin="badge"] .Card.Structure .Spec.Cooperation .Value { width: 340px; }
 /* a long word prints whole in the narrow font, not smaller as the 8-bit one: the line fits as one */
 [data-skin="badge"] .Card .Spec.Power .Value > span,
-[data-skin="badge"] .Card .Spec.Cooperation .Value > span { font-size: inherit !important; }
+[data-skin="badge"] .Card .Spec.Cooperation .Value > span,
+[data-skin="badge"] .Card .Spec.Cooperation .Tertiary > span { font-size: inherit !important; }
 [data-skin="badge"] .Card .Spec.Power .Value {
   --room: var(--room-primary); top: 0; line-height: 62px;
   font-size: min(var(--fs-primary), calc(var(--room) / (var(--ems, 1) * var(--em)))) !important;

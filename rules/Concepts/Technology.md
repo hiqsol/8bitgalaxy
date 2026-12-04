@@ -29,7 +29,7 @@ scope: core
 
 #### List
 
-1. [[Explore]]: 2ms - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
+1. [[Explore]]: 2ms 4m - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
    Player - duel -[[Hidden]]: reveals a [[Hidden]] [[Space]] or a
    [[Hidden]] [[Card]], the [[Cost]] shows only after the start
 2. [[Retreat]]: 2m - [[Immediate]] - [[Ship]] - Player - duel
@@ -143,9 +143,9 @@ scope: core
 41. [[Heritage]]: 8c - Modifier - [[Base]] - Player -
     advanced Own [[Damaged]] [[Card]]s count for
     [[GalacticDiaspora|Galactic Diaspora]]
-42. [[Extract]]: 2ps - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
-    Player - duel +[[Resource]]: turns [[Power]] into a [[Resource]]
-    from the [[Deposit]]s at its [[Destination]]
+42. [[Extract]]: 2ps 4s - [[Action]] - [[Ship]], [[Hero]],
+    [[Colony]] - Player - duel +[[Resource]]: turns [[Power]] into a
+    [[Resource]] from the [[Deposit]]s at its [[Destination]]
 43. [[EfficientUpgrade]]: 4p - Modifier - [[Base]] - Player - advanced
     -[[Cost]]: [[Upgrade]] costs 1 less
 44. [[Guard]]: 4p - Modifier - [[Base]] - Player - advanced
@@ -181,7 +181,7 @@ scope: core
 55. [[Forecast]]: 1s - [[Immediate]] - [[Tool]] - Player - advanced
     looks at the top 3 [[Card]]s of the [[Reserve]], puts
     them back in any order
-56. [[Recycle]]: 2s 4p - [[Action]] - [[Hero]], [[Base]] - Player -
+56. [[Recycle]]: 2s 4ps - [[Action]] - [[Hero]], [[Base]] - Player -
     duel Converts a [[Card]] to [[Goods]] for its [[Level]] in
     [[Power]], the [[Card]] is Destroyed
 57. [[Exhaust]]: 4s - Modifier - [[Ship]] - Player - advanced

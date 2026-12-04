@@ -78,6 +78,9 @@ export function endOf(card: Card, end: EndName = card.end): EndDef {
   return defOf(card)[end];
 }
 
+/** Every printed Ability of an End: Primary, Secondary and Tertiary, see [[Ability]] 3 */
+export const printedOf = (e: EndDef): Ability[] => [...e.primary, ...e.secondary, ...(e.tertiary ?? [])];
+
 /** [[Cost]] = strong End Level + its ExtraCost, at least 1 */
 export const costOf = (def: CardDef) => Math.max(1, def.strong.level + def.strong.extraCost);
 
@@ -131,7 +134,7 @@ export function techsOf(abilities: Ability[]): string[] {
 
 /** Does any End of the card print the technology */
 export function printsTech(def: CardDef, tech: string): boolean {
-  return [def.strong, def.weak].some((e) => techsOf([...e.primary, ...e.secondary]).includes(tech));
+  return [def.strong, def.weak].some((e) => techsOf(printedOf(e)).includes(tech));
 }
 
 /** Short label of an ability for logs and UI */

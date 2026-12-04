@@ -14,7 +14,8 @@ aliases: [Crown, Starting cards]
 	   letter, m [[Military]], c [[Culture]], p [[Production]], s
 	   [[Science]]
 	2. Then what each [[End]] gives, apart by `/`: [[PrimaryAbility]],
-	   then [[SecondaryAbility]]; [[Power]] `2m`, [[Plus]] `+1m`,
+	   then [[SecondaryAbility]], then [[TertiaryAbility]], apart by
+	   spaces; [[Power]] `2m`, [[Plus]] `+1m`,
 	   `+1d` [[Defense]], `+1r` [[Range]], `+1l` [[Capacity]],
 	   [[Technology]] by name, a combined [[Ability]] joined by `+`
 	3. Then `<<` the [[Prerequisites]] as [[Level]] and [[Class]]
@@ -52,9 +53,9 @@ H2+1m/1+1c:    2m Recon              / 2c Upgrade
 H2+1c/1+1p:    2c Fix                / 2p Upgrade
 H2+1p/1+1s:    2p Fix                / 2s Extract
 H2+1s/1+1m:    2s Recycle            / 2m Stealth
-H4+1m/3+1p:    3m Stealth            / 3p Fix+Upgrade     << *2m *1p
-H4+1c/3+1s:    3c Fix+Upgrade        / 3s Navigation      << *2c *1s
-H4+1s/3+1m:    3s Navigation         / 3m Hijack          << *2s *1m
+H4+1m/3+1p:    3m Disrupt Stealth    / 3p Fix Upgrade     << *2m *1p
+H4+1c/3+1s:    3c Fix Upgrade        / 3s Navi Recycle    << *2c *1s
+H4+1s/3+1m:    3s Navi Extract       / 3m Hijack Recon    << *2s *1m
 H6+1c/5+1m:    4c Envoy              / 4m Defection       << *4c *3m
 H6+1s/5+1p:    4s Invent             / 4p FieldRepair     << *4s *3p
 H8+1s/7+1m:    5s UnifiedTheory      / 5m Counterintelligence << *4m *4p *6s
@@ -120,6 +121,11 @@ T2+0s/1+1s:    2s                    / 0s
 	8. [[Tool]]s: Primary [[Power]] only, its [[Strong]] [[Level]] on
 	   the [[Strong]] [[End]], nothing on the [[Weak]] [[End]], no
 	   Secondary, both [[End]]s of one [[Class]] and the same [[Size]]
+	9. [[Hero]]es grow as the Queen in chess: a [[Hero]] [[End]] 4/3
+	   keeps a [[Technology]] of a [[Hero]] [[End]] 2/1 of its
+	   [[Class]], its [[TertiaryAbility|Tertiary]], and adds a new
+	   one, its Secondary; a [[Culture]] or [[Production]] [[End]]
+	   keeps both of its [[Class]]
 2. Each [[Strong]] [[Level]] from 2 holds fewer [[Card]]s than the
    one below, 16, 12, 8, 4, like the Trade Deck of Star Realms above
    cost 2: big [[Card]]s are few, decisive and contested. The
@@ -154,8 +160,10 @@ T2+0s/1+1s:    2s                    / 0s
    [[Technology]] of the **Deck** serves both. Later [[Faction]]s will
    be [[Asymmetric]], with decks and [[Technology|Technologies]] of
    their own
-10. A combined print is one [[Ability]]: `Fix+Upgrade` of [[Hero]]
-    4C [[Strong]]
+10. A combined print, joined by `+`, is one [[Ability]]: no **Deck**
+    [[Card]] prints one now, [[Hero]] 4C [[Strong]] prints `Fix` and
+    `Upgrade` as two, its Secondary and its
+    [[TertiaryAbility|Tertiary]]
 11. The [[Weak]] [[End]] `0+1` of a [[Card]] 1/0 tells its
     [[Strong]] [[End]]: one [[Level]] more, and for a [[Ship]] the
     same [[Size]] 1, see the patterns. [[Level]] 0 meets no

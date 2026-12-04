@@ -1,6 +1,6 @@
 // [[Intercept]]: the controller of a Star fights the rival cards that come into it, right after the Action.
 import { card, cardsIn, controller } from './board';
-import { endOf, techsOf } from './cards';
+import { endOf, printedOf, techsOf } from './cards';
 import { check } from './errors';
 import { groupNote } from './notation';
 import { cat, lit, record, two } from './record';
@@ -25,7 +25,7 @@ export function before(state: State, player: PlayerId): Before {
 /** A face-up card with [[Envoy]] comes in peace: it can't be selected in an Intercept */
 const envoy = (state: State, uid: string) => {
   const c = card(state, uid);
-  return c.face === 'front' && techsOf([...endOf(c).primary, ...endOf(c).secondary]).includes('Envoy');
+  return c.face === 'front' && techsOf(printedOf(endOf(c))).includes('Envoy');
 };
 
 /**

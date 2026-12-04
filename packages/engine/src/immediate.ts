@@ -2,7 +2,7 @@
 // the [[DeckBuilding|Draw]] [[Plus]] draws from Reserve to Hand.
 import { deplete } from './actions';
 import { card, isActiveFor, locate, moveCard, opponentOf } from './board';
-import { endOf, isStructure, techsOf } from './cards';
+import { endOf, printedOf, isStructure, techsOf } from './cards';
 import { plusOf } from './pool';
 import { GALAXY } from './scenario';
 import { combatLog } from './combat';
@@ -44,7 +44,7 @@ export function immediateTechs(state: State, player: PlayerId, uid: string, end?
   // a Depleted Structure can't Deplete again
   if (!hand && isStructure(c) && c.end !== 'strong') return [];
   const e = endOf(c, hand ? (end ?? c.end) : c.end);
-  return immediatesOf([...e.primary, ...e.secondary]);
+  return immediatesOf(printedOf(e));
 }
 
 /** Hand cards a player may discard: not those committed to a Combat */
@@ -64,7 +64,7 @@ export function immediate(state: State, player: PlayerId, move: { tech: string; 
   const c = card(state, move.card);
   const shown = hand ? cardNote(state, c, player, null, { place: 'Hand', end: move.end }) : noteAt(state, move.card, player, null);
   const e = endOf(c, hand ? move.end! : c.end);
-  const draws = plusOf([...e.primary, ...e.secondary], 'draw');
+  const draws = plusOf(printedOf(e), 'draw');
   const rival = state.combat ? (state.combat.attacker === player ? state.combat.defender : state.combat.attacker) : opponentOf(state, player);
   if (state.turn.player === player) state.turn.played++;
   // the shown card Depletes at once, see [[Immediate]] 3
@@ -132,14 +132,14 @@ export function counters(state: State, player: PlayerId): { card: string; end?: 
     if (busy.has(uid)) continue;
     for (const end of ['strong', 'weak'] as const) {
       const e = endOf(card(state, uid), end);
-      if (gives([...e.primary, ...e.secondary])) out.push({ card: uid, end });
+      if (gives(printedOf(e))) out.push({ card: uid, end });
     }
   }
   for (const c of Object.values(state.cards)) {
     const loc = locate(state, c.uid);
     if (loc.zone === 'hand' || busy.has(c.uid) || c.face !== 'front' || !isActiveFor(state, c.uid, player)) continue;
     if (isStructure(c) && c.end !== 'strong') continue;
-    if (gives([...endOf(c).primary, ...endOf(c).secondary])) out.push({ card: c.uid });
+    if (gives(printedOf(endOf(c)))) out.push({ card: c.uid });
   }
   return out;
 }

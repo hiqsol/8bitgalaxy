@@ -1,5 +1,5 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
-import { endOf, isActor, isUnit, techsOf, typeOf } from './cards';
+import { endOf, printedOf, isActor, isUnit, techsOf, typeOf } from './cards';
 import { check } from './errors';
 import type { Card, Klass, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
@@ -105,7 +105,7 @@ export function controlLevel(state: State, star: string, player: PlayerId): numb
   for (const c of fieldCardsIn(state, star)) {
     if (c.owner !== player || c.face === 'damaged') continue;
     // a face-up card with [[Envoy]] comes in peace: no Control
-    if (c.face === 'front' && techsOf([...endOf(c).primary, ...endOf(c).secondary]).includes('Envoy')) continue;
+    if (c.face === 'front' && techsOf(printedOf(endOf(c))).includes('Envoy')) continue;
     level = Math.max(level, isUnit(c) ? 2 : 1);
   }
   return level;
@@ -185,7 +185,8 @@ export function starTechs(state: State, star: string, player: PlayerId): string[
     if (c.face !== 'front' || cardController(state, c.uid) !== player) continue;
     const e = endOf(c);
     techs.push(...techsOf(e.primary));
-    if (!isOverlapped(state, c.uid)) techs.push(...techsOf(e.secondary));
+    // an overlapped card loses its Secondary and Tertiary, see [[Slot]] 5
+    if (!isOverlapped(state, c.uid)) techs.push(...techsOf([...e.secondary, ...(e.tertiary ?? [])]));
   }
   return techs;
 }

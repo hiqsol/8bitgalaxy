@@ -16,7 +16,8 @@ aliases: [Pocket, Warp Orbit]
 	1. A [[Card]] is **overlapped** when the next **slot** below it,
 	   one number higher, holds a [[Card]]: the last **slot** of a
 	   row is never **overlapped**
-	2. Overlapped [[Card]]'s [[SecondaryAbility]] is not available
+	2. Overlapped [[Card]]'s [[SecondaryAbility]] and
+	   [[TertiaryAbility]] are not available
 6. A [[Card]] that comes into a [[Star]] takes a free **slot** of its
    row, its player picks which: without one it can't come
 

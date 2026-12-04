@@ -55,7 +55,7 @@ export function levelText(e: EndDef): string {
 }
 
 export const ENDS: EndName[] = ['strong', 'weak'];
-export const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
+export const USES: SupportUse[] = ['primary', 'secondary', 'tertiary', 'range', 'capacity'];
 
 /** An End as a select shows it: the card in [[Notation]] with that End up, `S2m`, `S1s/2m` */
 export function endText(card: Card | undefined, end: EndName): string {

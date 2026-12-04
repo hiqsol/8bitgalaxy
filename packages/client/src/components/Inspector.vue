@@ -29,7 +29,7 @@ const owner = computed(() => game.view?.players.find((p) => p.id === card.value?
       <template v-if="def">
         <div v-for="e in ['strong', 'weak'] as const" :key="e">
           <span :class="`k-${def[e].klass}`">{{ e }} {{ def[e].level }}{{ KLASS_NAMES[def[e].klass][0] }}</span>:
-          {{ abilitiesText(def[e].primary) }} / {{ abilitiesText(def[e].secondary) }}
+          {{ abilitiesText(def[e].primary) }} / {{ abilitiesText(def[e].secondary) }}<template v-if="def[e].tertiary"> / {{ abilitiesText(def[e].tertiary) }}</template>
         </div>
         <div class="muted">cost {{ costOf(def) }}<template v-if="def.prerequisites.length">, needs {{ def.prerequisites.map((p) => `${p.level}${p.klass}`).join(' ') }}</template><template v-if="def.culturePoints">, {{ def.culturePoints }} CP</template></div>
       </template>

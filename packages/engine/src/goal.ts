@@ -1,6 +1,6 @@
 // [[Goal]]: the non-Military achievements, [[Twilight]] they trigger and the [[VictoryPoints]] that break a tie.
 import { card, cardController, fieldCardsIn, isActiveFor, locate, onField } from './board';
-import { endOf, isActor, isSocialType, isStructure, techsOf, typeOf } from './cards';
+import { endOf, printedOf, isActor, isSocialType, isStructure, techsOf, typeOf } from './cards';
 import { type Shown } from './tech';
 import type { PlayerId, State } from './types';
 
@@ -16,7 +16,7 @@ export function activeTech(state: State, player: PlayerId, tech: string): boolea
     fieldCardsIn(state, star.id).some((c) => {
       if (c.face !== 'front' || !isActiveFor(state, c.uid, player)) return false;
       const e = endOf(c);
-      return techsOf([...e.primary, ...e.secondary]).includes(tech);
+      return techsOf(printedOf(e)).includes(tech);
     }),
   );
 }

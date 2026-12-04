@@ -85,6 +85,9 @@ const title = computed(() => {
         <div class="secondary" :class="`kc-${def![end].klass}`">
           <span v-for="(w, i) in words(def![end].secondary, def![end].klass)" :key="i" :class="{ blank: w.blank, neutral: w.neutral }" :style="fit(w.text, 30, width - 50)">{{ w.text }}</span>
         </div>
+        <div v-if="def![end].tertiary?.length" class="tertiary" :class="`kc-${def![end].klass}`">
+          <span v-for="(w, i) in words(def![end].tertiary!, def![end].klass)" :key="i" :class="{ blank: w.blank, neutral: w.neutral }" :style="fit(w.text, 30, width - 50)">{{ w.text }}</span>
+        </div>
       </div>
       <div class="reqs">
         <div v-for="(p, i) in def!.prerequisites" :key="i" class="req" :class="`rq-${p.klass}`">{{ p.level }}</div>
@@ -140,7 +143,7 @@ const title = computed(() => {
   text-align: center;
 }
 .extra { position: absolute; left: 52px; top: 12px; font-size: 27px; letter-spacing: -5px; }
-.primary, .secondary {
+.primary, .secondary, .tertiary {
   position: absolute;
   right: 6px;
   display: flex;
@@ -151,9 +154,10 @@ const title = computed(() => {
 }
 .primary { top: 6px; line-height: 48px; }
 .secondary { top: 56px; line-height: 44px; }
+.tertiary { top: 100px; line-height: 44px; }
 .blank { opacity: 0.35; }
 .neutral { color: #000; }
-.overlapped .secondary { text-decoration: line-through; opacity: 0.45; }
+.overlapped .secondary, .overlapped .tertiary { text-decoration: line-through; opacity: 0.45; }
 
 .lv-M { background: rgba(255, 0, 0, 0.4); }
 .lv-C { background: rgba(0, 255, 0, 0.6); }

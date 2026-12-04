@@ -43,10 +43,12 @@ function words(list: Ability[], klass: Klass, secondary: boolean) {
 }
 const primary = computed(() => (side.value ? words(side.value.primary, side.value.klass, false) : []));
 const secondary = computed(() => (side.value ? words(side.value.secondary, side.value.klass, true) : []));
+/** the third row, under the Secondary in its size, see [[TertiaryAbility]] */
+const tertiary = computed(() => (side.value?.tertiary ? words(side.value.tertiary, side.value.klass, true) : []));
 /** the font size that fits the room, skin/badge.css: a letter of the narrow font is 0.46 of its size */
 const fit = (letters: number, room: number, max: number) => `${Math.min(max, room / (Math.max(letters, 1) * 0.46))}px`;
 const primarySize = computed(() => fit(primary.value.reduce((n, w) => n + w.letters, 0), structure.value ? 232 : 132, 60));
-const secondarySize = computed(() => fit(Math.max(0, ...secondary.value.map((w) => w.letters)), structure.value ? 280 : 180, 52));
+const secondarySize = computed(() => fit(Math.max(0, ...[...secondary.value, ...tertiary.value].map((w) => w.letters)), structure.value ? 280 : 180, 52));
 
 function onClick(e: MouseEvent) {
   if (!e.shiftKey) return;
@@ -103,8 +105,11 @@ function onLeave() {
         <span v-if="primary.length" class="primary" :class="`t${side.klass}`" :style="{ fontSize: primarySize }">
           <span v-for="(w, i) in primary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /></span>
         </span>
-        <span v-if="secondary.length" class="secondary" :class="`t${side.klass}`" :style="{ fontSize: secondarySize }">
+        <span v-if="secondary.length || tertiary.length" class="secondary" :class="`t${side.klass}`" :style="{ fontSize: secondarySize }">
           <span v-for="(w, i) in secondary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /></span>
+          <span v-if="tertiary.length" class="tertiary">
+            <span v-for="(w, i) in tertiary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /></span>
+          </span>
         </span>
       </template>
       <span v-else class="hidden-card">hidden {{ structure ? 'Structure' : 'Unit' }}</span>
@@ -156,6 +161,7 @@ function onLeave() {
 .primary { position: absolute; right: 10px; top: 0; line-height: 62px; font-weight: 700; white-space: nowrap; }
 .secondary { position: absolute; right: 10px; top: 62px; width: 180px; text-align: right; font-weight: 700; line-height: 0.9; }
 .structure .secondary { width: 280px; }
+.tertiary { display: block; }
 .tM { color: var(--text-m); } .tC { color: var(--text-c); } .tP { color: var(--text-p); } .tS { color: var(--text-s); }
 .classless { color: var(--ink); }
 .hidden-card { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; font-weight: 700; color: #aab; }

@@ -1,6 +1,6 @@
 // [[TechLevel|Tech level]]: the cards a player shows for [[Prerequisites]] and [[Singularity]].
 import { card, cardController } from './board';
-import { endOf, techsOf } from './cards';
+import { endOf, printedOf, techsOf } from './cards';
 import { noteAt } from './notation';
 import { shuffle } from './rng';
 import type { EndName, Klass, PlayerId, State } from './types';
@@ -47,7 +47,7 @@ function showable(state: State, player: PlayerId): Showable[] {
 }
 
 /** An End with [[UnifiedTheory]] provides its Level in any Class for [[Prerequisites]], see [[UnifiedTheory]] 2-3 */
-const unifies = (e: ReturnType<typeof endOf>) => techsOf([...e.primary, ...e.secondary]).includes('UnifiedTheory');
+const unifies = (e: ReturnType<typeof endOf>) => techsOf(printedOf(e)).includes('UnifiedTheory');
 
 /** A separate card for each Need, one End each, see [[TechLevel]] 6 */
 function match(needs: Need[], cards: Showable[], state: State, prerequisites: boolean): Shown[] | null {

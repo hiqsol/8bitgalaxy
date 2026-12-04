@@ -22,7 +22,8 @@ Type ────►│- -image- -│- - - - - - - -│- -image- -│- - - - - -
 	1. **physical**: [[Side]], [[End]]
 	2. **explicit**, printed on the [[Card]]: [[Faction]], [[Class]],
 	   [[Level]], [[ExtraPrice]], [[Type]], [[PrimaryAbility]],
-	   [[SecondaryAbility]], [[Trait]], [[Prerequisites]]
+	   [[SecondaryAbility]], [[TertiaryAbility]], [[Trait]],
+	   [[Prerequisites]]
 	3. **implicit**, derived from other **Properties**: [[Defense]],
 	   [[Capacity]], [[Range]], [[Price]], [[Size]], [[Role]],
 	   [[Origin]]

@@ -30,6 +30,8 @@ export interface EndDef {
   klass: Klass;
   primary: Ability[];
   secondary: Ability[];
+  /** the third row, under the Secondary: a Hero of a higher Level keeps a lower one's Technology and adds one, see [[TertiaryAbility]] */
+  tertiary?: Ability[];
 }
 
 export interface Prerequisite {
@@ -163,7 +165,7 @@ export interface PlayerState {
 }
 
 /** Which [[Ability]] a supporter gives, see [[Support]] */
-export type SupportUse = 'primary' | 'secondary' | 'range' | 'capacity';
+export type SupportUse = 'primary' | 'secondary' | 'tertiary' | 'range' | 'capacity';
 
 export type ActionKind =
   | 'move'
