@@ -99,16 +99,26 @@ export function isOverlapped(state: State, uid: string): boolean {
   return state.stars[loc.star][loc.row][loc.index + 1] != null;
 }
 
-/** [[Control]] level: 0 none, 1 Structure, 2 Unit; Enabled or Hidden cards count, an own Colony in the World slot too */
+/** The [[Control]] level a card gives: 0 none, 1 Structure, 2 Unit; Enabled or Hidden cards count */
+export function controlOf(c: Card): number {
+  if (c.face === 'damaged') return 0;
+  // a face-up card with [[Envoy]] comes in peace: no Control
+  if (c.face === 'front' && techsOf(printedOf(endOf(c))).includes('Envoy')) return 0;
+  return isUnit(c) ? 2 : 1;
+}
+
+/** [[Control]] level of a player in a Star, an own Colony in the World slot counts too */
 export function controlLevel(state: State, star: string, player: PlayerId): number {
   let level = 0;
-  for (const c of fieldCardsIn(state, star)) {
-    if (c.owner !== player || c.face === 'damaged') continue;
-    // a face-up card with [[Envoy]] comes in peace: no Control
-    if (c.face === 'front' && techsOf(printedOf(endOf(c))).includes('Envoy')) continue;
-    level = Math.max(level, isUnit(c) ? 2 : 1);
-  }
+  for (const c of fieldCardsIn(state, star)) if (c.owner === player) level = Math.max(level, controlOf(c));
   return level;
+}
+
+/** A card coming into a [[Disputed]] Star would take it: its Control beats the tie, see [[Takeoff]] 1 */
+export function wouldTake(state: State, star: string, c: Card): boolean {
+  if (!isDisputed(state, star)) return false;
+  const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));
+  return controlOf(c) > top;
 }
 
 /** Star [[ControlledBy]]: strictly the highest Control, null when nobody or [[Disputed]] */

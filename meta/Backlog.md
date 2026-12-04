@@ -22,7 +22,9 @@ Reopen one only with evidence from a played game, not from a review.
 3. **Hidden**: only by [[Stealth]], revealed at the [[Combat]] reveal;
    [[Hand]] commitments face down rejected (S:26), see [[Hidden]]
 4. **Control**: strictly the highest controls, a tie is [[Disputed]],
-   see [[ControlledBy]], [[ActiveFor]]; dead ground rejected (S:54)
+   see [[ControlledBy]], [[ActiveFor]]; dead ground rejected (S:54);
+   a [[Takeoff]] into a [[Disputed]] [[Star]] reinforces, never breaks
+   the tie
 5. **Explore**: one [[Technology]] with flavour names, see [[Explore]]
 6. **Build**: [[Create]], [[Upgrade]] at a [[Hub]]; [[Recover]] from
    the [[Card]] that provides it

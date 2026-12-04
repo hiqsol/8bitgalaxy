@@ -8,6 +8,7 @@ import {
   freeSlots,
   isActiveFor,
   isStarActiveFor,
+  wouldTake,
   isWild,
   jammedFor,
   locate,
@@ -1337,6 +1338,8 @@ function resolveLanding(state: State, player: PlayerId, decl: ActionDecl, pool: 
     if (to.zone === 'slot') {
       const star = state.stars[to.star];
       check(star && isStarActiveFor(state, to.star, player), 'Teleport goes to a Star active for you: one you control or dispute');
+      // as by Takeoff: it can't break the tie of a Disputed Star, see [[Takeoff]] 1
+      check(!wouldTake(state, to.star, card(state, away)), `Teleport never takes a Star: S${to.star} is Disputed, a Unit there would break the tie`);
       const index = freeSlot(star, 'units', to.index);
       check(index >= 0, `no free Unit Slot at ${to.star}`);
       place(state, away, { zone: 'slot', star: to.star, row: 'units', index });

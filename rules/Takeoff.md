@@ -6,7 +6,8 @@ tags: [topic/deck]
 
 1. A **Takeoff** plays one [[Unit]] [[Card]] from [[Hand]] into a
    [[Star]] [[ActiveFor]] own [[Faction]]; a player makes any number
-   of **Takeoffs** in a [[Turn]], see [[Turn]]
+   of **Takeoffs** in a [[Turn]], see [[Turn]]; a **Takeoff** never
+   takes a [[Star]]: it can't break the tie of a [[Disputed]] one
 2. Player chooses the [[End]] the [[Card]] is placed with
 3. **Takeoff** has no [[Cost]] and is not an [[Action]]: the [[Card]]
    can act in the same [[Turn]]
@@ -20,3 +21,9 @@ tags: [topic/deck]
    [[Card]]s took off
 2. [[Landing]] is the reverse: an [[Action]] puts own [[Unit]]s from
    the [[Field]] into [[Discard]]
+3. A [[Disputed]] [[Star]] is a front both sides reinforce from
+   [[Hand]], but a tie is broken by an [[Action]]: a [[Move]] or an
+   [[Attack]]. Otherwise a [[Unit]] taken off into a tie of
+   [[Structure]]s, or after a [[Combat]] that wrecked both sides'
+   [[Unit]]s, would capture the rival [[Structure]]s for free, see
+   [[ControlledBy#Notes#3]]
