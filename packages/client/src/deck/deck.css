@@ -119,6 +119,8 @@ table { border-collapse: collapse; }
 .legendbox .sw.sk-badge { background: var(--bk); }
 .legendbox .sym svg { width: 22px; height: 22px; }
 .legendbox .sym path { fill: var(--bt); }
+.legendbox .amt { color: #111; }
+.legendbox .amt svg { width: 24px; height: 24px; }
 .legendbox .sym .ln { fill: none; stroke: var(--bt); stroke-linecap: round; stroke-linejoin: round; }
 .cell .Card { position: relative; zoom: .5; cursor: pointer; transition: opacity .15s, box-shadow .15s; }
 .gcard .gname { position: absolute; top: 14px; left: 62px; right: 12px; text-align: center; font-size: 26px; line-height: 1.15; }

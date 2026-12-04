@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { type Ability, cardDef, type EndName, isSocialType, isStructureType, isUnknown, type Klass, scenario } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardWord, isClassless } from '../format';
+import { cardWord, isClassless, plusIcon } from '../format';
 import { game } from '../session';
 import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
 import { handEnd, inMyHand, rotateHand, ui } from '../ui';
+import AmountIcon from './AmountIcon.vue';
 import CardCubes from './CardCubes.vue';
 import ClassSymbol from './ClassSymbol.vue';
 
@@ -38,7 +39,11 @@ function words(list: Ability[], klass: Klass, secondary: boolean) {
     let text = cardWord(a, klass);
     if (list.length === 1 && secondary && text.length === 1) text = `+${text}`;
     if (givesPlus) text = `+${text}`;
-    return { text: (i ? ' ' : '') + text, sym: isClassPower(a) ? klass : undefined, classless: isClassless(a), letters: text.length + (isClassPower(a) ? 2 : 0) };
+    // a Plus with an icon prints its number and the icon, as PPFace in the badge skin
+    const icon = plusIcon(a);
+    if (icon) text = icon.number;
+    const sym = isClassPower(a) ? klass : undefined;
+    return { text: (i ? ' ' : '') + text, sym, icon: icon?.icon, classless: isClassless(a), letters: text.length + (sym || icon ? 2 : 0) };
   });
 }
 const primary = computed(() => (side.value ? words(side.value.primary, side.value.klass, false) : []));
@@ -103,12 +108,12 @@ function onLeave() {
           <span v-if="side.extraCost" class="price"><span>{{ side.extraCost > 0 ? '+' : '−' }}</span><span>{{ Math.abs(side.extraCost) }}</span></span>
         </span>
         <span v-if="primary.length" class="primary" :class="`t${side.klass}`" :style="{ fontSize: primarySize }">
-          <span v-for="(w, i) in primary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /></span>
+          <span v-for="(w, i) in primary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
         </span>
         <span v-if="secondary.length || tertiary.length" class="secondary" :class="`t${side.klass}`" :style="{ fontSize: secondarySize }">
-          <span v-for="(w, i) in secondary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /></span>
+          <span v-for="(w, i) in secondary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
           <span v-if="tertiary.length" class="tertiary">
-            <span v-for="(w, i) in tertiary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /></span>
+            <span v-for="(w, i) in tertiary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
           </span>
         </span>
       </template>

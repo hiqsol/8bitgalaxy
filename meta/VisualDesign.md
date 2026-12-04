@@ -100,6 +100,36 @@ its shape:
 4. Every symbol tells apart from the others and from the [[Type]]
    shapes by its outline alone, in black and white too
 
+## Icons for amounts
+
+A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
+[[Power]] reads as its [[Class]] symbol:
+
+- [[Energy]] - bolt
+- [[Goods]] - crate braced with an X, seen flat, not the [[Base]] cube
+- [[Power]] of any [[Class]] - four lobes cut apart, one in each
+  [[Class]] color: [[Military]] at the top, then clockwise
+  [[Culture]], [[Science]], [[Production]]
+- [[Range]] - arrow both ways
+- [[Capacity]] - weight with a handle: what a [[Card]] lifts
+- [[Size]] - balance: what a [[Card]] weighs as [[Cargo]]
+- [[Defense]] - shield, its right half hollow
+- [[Draw]] - card lifting off, an arrow up on it
+- [[Restore]] - two half turns: the [[End]]s change places
+- [[Control]] - swallowtail flag
+- [[Disputed]] - two flags crossed
+- [[Hidden]] - eye struck through
+- [[Damaged]] - card broken in two
+
+1. One ink, the color of the text it follows, but the [[Power]] of any
+   [[Class]]; a detail inside is a gap cut out to the card stock
+2. Set as a [[Class]] symbol: after the number, as high as the digits
+   and standing on them, `+2` and a crate is `+2goods`
+3. The legacy skin prints the word, the badge skin the icon
+4. [[Control]], [[Disputed]], [[Hidden]] and [[Damaged]] are for the
+   screen: on the table a [[Card]] shows its state by [[Side]] and
+   [[End]]
+
 ## Card anatomy
 
 What an [[End]] holds and where, without the measures: the skins in

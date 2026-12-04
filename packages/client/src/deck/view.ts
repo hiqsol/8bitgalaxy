@@ -4,7 +4,7 @@
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
 import { type Ability, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
 import { SHAPES } from '../skin/shapes';
-import { CLASS_SYMBOLS } from '../skin/symbols';
+import { AMOUNT_ICONS, CLASS_SYMBOLS, type IconName, iconMarkup } from '../skin/symbols';
 import { SPACE_LOOK, tileSvg } from '../spaceLook';
 import { printedTech } from '../format';
 import { keyOf } from '../keys';
@@ -1065,8 +1065,13 @@ function renderLegend() {
       <span class="sw sk-legacy">${K}</span><span class="sw sk-badge"></span><span class="ico sym sk-badge">${classSymbol(K)}</span>
       <figcaption>${CLASS_NAMES[k]}</figcaption></figure>`;
   }).join('');
+  // the amount and state icons, the badge skin's only: the legacy one prints the words
+  const icons = (Object.keys(AMOUNT_ICONS) as IconName[])
+    .map((k) => `<figure class="lg" title="${AMOUNT_ICONS[k].name}"><span class="ico amt"><svg viewBox="0 0 60 60" aria-hidden="true">${iconMarkup(k, `legend-${k}`)}</svg></span>
+      <figcaption>${AMOUNT_ICONS[k].name}</figcaption></figure>`)
+    .join('');
   const authors = [...new Set(Object.values(D.images).map((i) => i.author))].join(', ');
-  $('legend').innerHTML = `<div class="lrow"><b>Type</b>${types}</div><div class="lrow"><b>Class</b>${classes}</div>
+  $('legend').innerHTML = `<div class="lrow"><b>Type</b>${types}</div><div class="lrow"><b>Class</b>${classes}</div><div class="lrow sk-badge"><b>Icon</b>${icons}</div>
     <div class="credits">Images: <a href="https://game-icons.net">game-icons.net</a> by ${authors}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the Hero of the badge skin: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>`;
 }
 renderLegend();

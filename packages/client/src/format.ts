@@ -17,6 +17,7 @@ import {
   type State,
   type SupportUse,
 } from '@8bitgalaxy/engine';
+import type { IconName } from './skin/symbols';
 
 export const KLASS_NAMES: Record<Klass, string> = { M: 'Military', C: 'Culture', P: 'Production', S: 'Science' };
 
@@ -120,6 +121,24 @@ export function cardWord(a: Ability, klass?: Klass): string {
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${PLUS_WORDS[a.what]}`;
   const tech = printedTech(a.tech, klass);
   return TECH_WORDS[tech] ?? tech.toLowerCase();
+}
+
+/** The icon the badge skin prints after the number of a Plus in place of its word: `+2` and a crate is `+2goods` */
+const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
+  energy: 'energy',
+  goods: 'goods',
+  anypower: 'power',
+  range: 'range',
+  capacity: 'capacity',
+  defense: 'defense',
+  draw: 'draw',
+  restore: 'restore',
+};
+/** A Plus as the badge skin prints it: its number, and the icon that stands for its word, see [[Notation]] */
+export function plusIcon(a: Ability): { number: string; word: string; icon: IconName } | undefined {
+  if (a.kind !== 'plus') return undefined;
+  const icon = PLUS_ICONS[a.what];
+  return icon && { number: `+${a.n}`, word: PLUS_WORDS[a.what as Exclude<PlusKind, 'power'>], icon };
 }
 
 /** A word longer than 6 letters prints smaller, 6 letters wide: `+1energy` at 3/4 of the font */

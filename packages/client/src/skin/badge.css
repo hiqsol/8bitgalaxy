@@ -5,7 +5,9 @@
 :root:not([data-skin="badge"]) .Card .Badge,
 :root:not([data-skin="badge"]) .Card .Watermark,
 :root:not([data-skin="badge"]) .Card .Badge-plus,
-:root:not([data-skin="badge"]) .Card .Badge-sym { display: none; }
+:root:not([data-skin="badge"]) .Card .Badge-sym,
+:root:not([data-skin="badge"]) .Card .Badge-icon,
+[data-skin="badge"] .Card .Badge-word { display: none; }
 
 /* The sizes, in one place to try them in the browser's inspector: select <html> and edit them */
 :root[data-skin="badge"] {
