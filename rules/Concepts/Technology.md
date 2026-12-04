@@ -89,7 +89,7 @@ scope: core
     around it, for every [[Range]] check
 22. [[Occupation]]: 6m - Modifier - [[Ship]] - Player - advanced
     +[[Control]]: an own [[Military]] [[Actor]] gives a [[Control]]
-    level above [[Unit]]
+    level above [[Actor]]
 23. [[Raid]]: 4m - [[Action]] - [[Colony]] - Player - advanced
     An [[Attack]] whose winners stay home: takes the [[Goods]] or
     [[Deplete]]s the [[Structure]]s

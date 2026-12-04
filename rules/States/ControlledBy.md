@@ -11,12 +11,13 @@ tags: [topic/capture]
    has **Control** only with [[Card]]s of its [[Faction]] there that
    are not [[Damaged]], the level in ascending order:
 	1. **Structure** - a [[Structure]]
-	2. **Unit** - a [[Unit]]
+	2. **Actor** - an [[Actor]]
 3. [[Star]] is **controlled by** the [[Faction]] with strictly the
    highest **Control** in it, a tie makes it [[Disputed]]
-4. A [[Card]] is **controlled by** its [[Faction]], but a
-   [[Structure]] or a [[Damaged]] [[Card]] in a [[Star]] **Controlled
-   by** another [[Faction]] is **Controlled by** that [[Faction]], and
+4. A [[Card]] is **controlled by** its [[Faction]], but a [[Card]]
+   that is not an [[Actor]] or is [[Damaged]] in a [[Star]]
+   **Controlled by** another [[Faction]] is **Controlled by** that
+   [[Faction]], and
    a [[Card]] in a player's [[Home]] is **controlled by** that
    player's [[Faction]], a stolen rival one in [[History]] too
 
@@ -25,7 +26,10 @@ tags: [topic/capture]
 1. Only own [[Card]]s count, so **Control** doesn't depend on itself:
    a captured [[Structure]] gives the captor no **Control**
 2. A [[Star]] with no such [[Card]]s is nobody's, not [[Disputed]]
-3. Taking a [[Star]] captures the rival [[Structure]]s and wrecks in
-   it, a [[Disputed]] [[Star]] captures nothing
+3. Taking a [[Star]] captures the rival [[Card]]s in it that are not
+   [[Actor]]s and the wrecks, a [[Disputed]] [[Star]] captures nothing
 4. A [[Card]] [[Back]] shows [[Unit]] or [[Structure]], so
-   **Control** is seen even with [[Hidden]] [[Card]]s
+   **Control** is seen even with [[Hidden]] [[Card]]s: a [[Hidden]]
+   [[Unit]] counts as an [[Actor]], see [[Hidden#3.1]]
+5. A [[Star]] is held by what acts: a [[Unit]] that is not an
+   [[Actor]] gives no **Control** and is captured as a [[Structure]]

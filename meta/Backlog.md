@@ -20,11 +20,13 @@ Reopen one only with evidence from a played game, not from a review.
 2. **Range**: a [[Group]]'s [[Range]] is the sum of its [[Card]]s',
    checked only outside the [[Destination]], see [[PerformAction]]
 3. **Hidden**: only by [[Stealth]], revealed at the [[Combat]] reveal;
-   [[Hand]] commitments face down rejected (S:26), see [[Hidden]]
+   [[Hand]] commitments face down rejected (S:26), see [[Hidden]]; a
+   [[Hidden]] [[Unit]] plays by its [[Back]], a [[Tool]] too: an
+   [[Actor]]'s [[Control]], [[Cargo]] of [[Size]] 9
 4. **Control**: strictly the highest controls, a tie is [[Disputed]],
    see [[ControlledBy]], [[ActiveFor]]; dead ground rejected (S:54);
    a [[Takeoff]] into a [[Disputed]] [[Star]] reinforces, never breaks
-   the tie
+   the tie; the top level is an [[Actor]], a [[Tool]] gives none
 5. **Explore**: one [[Technology]] with flavour names, see [[Explore]]
 6. **Build**: [[Create]], [[Upgrade]] at a [[Hub]]; [[Recover]] from
    the [[Card]] that provides it
@@ -246,6 +248,15 @@ games.
 	  The [[Culture]] [[Crown]] [[Heritage]] gets cheaper for
 	  [[Singularity]]
 	- d) No [[Military]] [[Hyperstructure]] is left: wanted?
+
+- [ ] **I:120. Hidden Tool decoys**, Settled 3, untested: a
+  [[Hidden]] [[Tool]] holds a [[Star]] as an [[Actor]] and adds
+  [[Range]] 1 and [[Capacity]] 1 to a [[Group]]:
+	- a) Is it too cheap a garrison, so [[Tool]]s stop being junk?
+	- b) A reveal changes [[Control]] for the first time: any timing
+	  trouble in a [[Combat]]?
+	- c) A [[Hidden]] [[Ship]] rides as [[Cargo]] of [[Size]] 9, a
+	  face-up one never: does anyone use it?
 
 ## After the duel is clear
 

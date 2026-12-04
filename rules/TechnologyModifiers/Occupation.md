@@ -6,7 +6,7 @@ tags: [tech/modifier, class/military, on/ship, planned, topic/capture]
 
 1. **Occupation** is [[Military]] [[TechnologyModifier]]
 2. An own face-up [[Military]] [[Actor]] with **Occupation** gives
-   its [[Faction]] a [[Control]] level above **Unit** in its
+   its [[Faction]] a [[Control]] level above **Actor** in its
    [[Star]]: **Occupation**
 
 #### Notes

@@ -39,6 +39,7 @@ import {
   type State,
   type SupportUse,
   type Tokens,
+  landingRefusal,
 } from '../src';
 import deck from '../src/data/deck.json';
 import { deckLine, parseAliases, parseAncients, parseDeck as parseDeckMd, parseEvents, parseGalaxyHyperstructures, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
@@ -211,6 +212,32 @@ describe('turn', () => {
     expect(locate(s, ship)).toEqual({ zone: 'slot', star: '21', row: 'units', index: 0 });
     expect(s.cards[ship].end).toBe('weak');
     expect(s.log.at(-1)).toEqual({ turn: 1, play: 1, player: 'p1', text: 'Takeoff: S1s/2m -> S21u1' });
+  });
+
+  it('a Tool gives no Control: a Star is held by an Actor, see [[ControlledBy]] 2', () => {
+    const s = game();
+    const tool = toSlot(s, 'p1', 'Tool 1M', '12');
+    s.cards[tool].face = 'front';
+    expect(controller(s, '12')).toBe(null);
+    expect(isDisputed(s, '12')).toBe(false);
+    // a rival Structure holds the Star against a Tool, an Actor takes it
+    toSlot(s, 'p2', 'Base 2M', '12');
+    expect(controller(s, '12')).toBe('p2');
+    toSlot(s, 'p1', 'Ship 1C', '12');
+    expect(controller(s, '12')).toBe('p1');
+  });
+
+  it('a face-up Tool in a rival Star is captured as a Structure, see [[ControlledBy]] 4', () => {
+    const s = game();
+    const tool = toSlot(s, 'p1', 'Tool 1M', '12');
+    s.cards[tool].face = 'front';
+    const ship = toSlot(s, 'p1', 'Ship 1C', '12');
+    expect(cardController(s, tool)).toBe('p1');
+    toSlot(s, 'p2', 'Ship 2M', '12');
+    s.cards[ship].face = 'damaged';
+    expect(controller(s, '12')).toBe('p2');
+    expect(cardController(s, tool)).toBe('p2');
+    expect(landingRefusal(s, 'p1', tool)).toMatch(/captured/);
   });
 
   it('a Tool takes off only as Cargo of a Ship, of any Class', () => {
@@ -1255,18 +1282,39 @@ describe('more rules', () => {
     expect(s.stars['12'].units.filter(Boolean)).toEqual([hero, freighter]);
   });
 
-  it('A Hidden card is never cargo: its Size is unknown', () => {
+  it('A Hidden Unit is cargo of any Ship with Size 9, a Hidden Structure never, see [[Hidden]] 3.4', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    const hero = toSlot(s, 'p1', 'Hero 2M', '21');
+    const tool = toSlot(s, 'p1', 'Tool 1M', '21');
     const warship = toSlot(s, 'p1', 'Ship 4M', '21');
+    const base = toSlot(s, 'p1', 'Base 2M', '21');
     const starter = toHand(s, 'p1', 'Ship 1C');
-    const move = action({ kind: 'move', starter, source: '21', destination: '12', participants: [{ card: warship }], cargo: [hero] });
-    s.cards[hero].face = 'hidden';
-    expect(err(s, 'p1', move)).toMatch(/a Hidden card is never cargo/);
-    s.cards[hero].face = 'front';
-    s = ok(s, 'p1', move);
-    expect(locate(s, hero)).toMatchObject({ zone: 'slot', star: '12' });
+    const move = (participants: string[], cargo: string[]) =>
+      action({ kind: 'move', starter, source: '21', destination: '12', participants: participants.map((card) => ({ card })), cargo });
+    s.cards[tool].face = 'hidden';
+    s.cards[base].face = 'hidden';
+    expect(err(s, 'p1', move([warship], [base]))).toMatch(/a Hidden Structure doesn't move/);
+    // a Hidden Tool weighs as an 8/7 Ship
+    expect(err(s, 'p1', move([warship], [tool]))).toMatch(/cargo Size 9 is over the group Capacity 4/);
+    const liner = toSlot(s, 'p1', 'Ship 6M', '21');
+    s = ok(s, 'p1', move([warship, liner], [tool]));
+    expect(locate(s, tool)).toMatchObject({ zone: 'slot', star: '12' });
+    expect(s.cards[tool].face).toBe('hidden');
+    // a Hidden Tool moves on its own as any Hidden Unit, with Range 1, see [[Hidden]] 3.2
+    const within = (card: string) => action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1M'), source: '12', destination: '12', participants: [{ card }] });
+    s = ok(s, 'p1', within(tool));
+    expect(s.cards[tool].face).toBe('hidden');
+  });
+
+  it('A Hidden Tool holds a Star as an Actor until revealed, see [[Hidden]] 3.1', () => {
+    const s = game();
+    const tool = toSlot(s, 'p1', 'Tool 1M', '12');
+    s.cards[tool].face = 'hidden';
+    toSlot(s, 'p2', 'Base 2M', '12');
+    expect(controller(s, '12')).toBe('p1');
+    s.cards[tool].face = 'front';
+    expect(controller(s, '12')).toBe('p2');
+    expect(cardController(s, tool)).toBe('p2');
   });
 
   it("Anybody's wreck is cargo, with the Size of its Weak End", () => {

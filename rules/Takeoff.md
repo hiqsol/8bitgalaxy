@@ -23,7 +23,7 @@ tags: [topic/deck]
    the [[Field]] into [[Discard]]
 3. A [[Disputed]] [[Star]] is a front both sides reinforce from
    [[Hand]], but a tie is broken by an [[Action]]: a [[Move]] or an
-   [[Attack]]. Otherwise a [[Unit]] taken off into a tie of
+   [[Attack]]. Otherwise an [[Actor]] taken off into a tie of
    [[Structure]]s, or after a [[Combat]] that wrecked both sides'
-   [[Unit]]s, would capture the rival [[Structure]]s for free, see
+   [[Actor]]s, would capture the rival [[Structure]]s for free, see
    [[ControlledBy#Notes#3]]

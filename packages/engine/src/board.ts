@@ -1,5 +1,5 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
-import { endOf, printedOf, isActor, isUnit, techsOf, typeOf } from './cards';
+import { actsAsActor, endOf, printedOf, isActor, isStructure, isUnit, techsOf, typeOf } from './cards';
 import { check } from './errors';
 import type { Card, Klass, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
@@ -99,12 +99,12 @@ export function isOverlapped(state: State, uid: string): boolean {
   return state.stars[loc.star][loc.row][loc.index + 1] != null;
 }
 
-/** The [[Control]] level a card gives: 0 none, 1 Structure, 2 Unit; Enabled or Hidden cards count */
+/** The [[Control]] level a card gives: 0 none, 1 Structure, 2 Actor; Enabled or Hidden cards count, a face-up Tool gives none */
 export function controlOf(c: Card): number {
   if (c.face === 'damaged') return 0;
   // a face-up card with [[Envoy]] comes in peace: no Control
   if (c.face === 'front' && techsOf(printedOf(endOf(c))).includes('Envoy')) return 0;
-  return isUnit(c) ? 2 : 1;
+  return actsAsActor(c) ? 2 : isStructure(c) ? 1 : 0;
 }
 
 /** [[Control]] level of a player in a Star, an own Colony in the World slot counts too */
@@ -156,7 +156,8 @@ export function cardController(state: State, uid: string): PlayerId | null {
   const c = card(state, uid);
   if (c.face === 'damaged') return null;
   const star = starOf(state, uid);
-  if (!star || isUnit(c)) return c.owner;
+  // an Actor stays its owner's, a face-up Tool is captured as a Structure, see [[ControlledBy]] 4
+  if (!star || actsAsActor(c)) return c.owner;
   if (isDisputed(state, star)) {
     const levels = state.players.map((p) => controlLevel(state, star, p.id));
     const top = Math.max(...levels);

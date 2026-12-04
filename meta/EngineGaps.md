@@ -46,6 +46,10 @@ the [[Deck]], see [[Duel]] 10; `PLAYED_ADVANCED` in
 8. **Open rulings** the engine waits for, see [[Backlog]]: I:107, an
    [[Upgrade]] from a [[Production]] or [[Culture]] [[End]], and
    I:111, the [[Boost]] of a [[Defender]] the [[Attacker]] selects
+9. **[[Stealth]] 2**: no [[Immediate]] hides a [[Card]] on the
+   [[Field]], only a [[Takeoff]] with the [[Hidden]] [[End]] up; a
+   [[Tool]] takes off face up as [[Cargo]], never [[Hidden]] of
+   [[Size]] 9, so the engine makes no [[Hidden]] [[Tool]]
 
 ## Readings chosen
 

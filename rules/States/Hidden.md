@@ -9,11 +9,13 @@ tags: [topic/hidden]
    others see only its [[Back]], see [[Side]]: being in the same
    [[Star]] is not enough to see it
 3. **Hidden** [[Card]] on [[Field]]:
-	1. Gives [[Control]] by its [[Role]]
+	1. Is [[ControlledBy|Controlled]] and gives [[Control]] by its
+	   [[Back]]: a [[Unit]] as an [[Actor]]
 	2. Has [[Range]] 1 and [[Capacity]] 1, carries as a [[Hero]], see
 	   [[Move#5]], and [[Boost]]s one of them by up to 1
 	3. A **Hidden** [[Structure]] doesn't move
-	4. Is never [[Cargo]]
+	4. A **Hidden** [[Unit]] is [[Cargo]] of any [[Ship]] with
+	   [[Size]] 9
 	5. Can be attacked
 	6. Doesn't [[Pinning|Pin]] and doesn't get pinned
 	7. Doesn't trigger an [[Intercept]] and can't be selected in it
@@ -25,20 +27,25 @@ tags: [topic/hidden]
 
 #### Notes
 
-1. A **Hidden** [[Card]] acts with the worst values its [[Back]]
-   allows, because the rival can't know or check what [[Card]] it is.
-   Its player reveals it for free at any time, see 4.2, to act with
-   the real ones: the worst values are the price of secrecy, never a
-   trap:
-	1. [[Range]] and [[Capacity]] 1: the [[Back]] shows only the
+1. A **Hidden** [[Card]] acts by its [[Back]], with values the rival
+   can check, because the rival can't know what [[Card]] it is. Its
+   player reveals it for free at any time, see 4.2, to act with the
+   real ones. Every **Hidden** [[Unit]] plays alike, a [[Tool]] as an
+   8/7 [[Ship]], so a **Hidden** [[Unit]] is a bluff:
+	1. [[Control]] as an [[Actor]]: [[Control]] must be seen by all,
+	   so a **Hidden** [[Tool]] holds a [[Star]] as a decoy until
+	   revealed
+	2. [[Range]] and [[Capacity]] 1: the [[Back]] shows only the
 	   [[Role]], a [[Tool]] or a 1/0 [[Ship]] on its [[Weak]] [[End]]
 	   has 0 and doesn't move at all, 1 is the least that still moves
-	2. It may be a [[Hero]], so it carries as a [[Hero]]: its
+	3. It may be a [[Hero]], so it carries as a [[Hero]]: its
 	   [[Capacity]] adds to a [[Group]], a face-up [[Ship]] carries,
 	   and at [[Takeoff]] it carries [[Energy]], not a [[Tool]]
-	3. Never [[Cargo]]: it may be the heaviest [[Card]] of the
-	   [[Deck]], an 8/7 [[Ship]] of [[Size]] 9, and no [[Ship]] knows
-	   its [[Class]] to handle it
+	4. [[Size]] 9 as [[Cargo]]: it may be the heaviest [[Card]] of the
+	   [[Deck]], an 8/7 [[Ship]] or [[Hero]] of [[Size]] 9; any
+	   [[Ship]] carries it as a [[Hero]] or a [[Tool]], but no
+	   [[Ship]] knows a **Hidden** [[Structure]]'s [[Class]] to handle
+	   it
 2. [[Range]] 1 doesn't reach the next [[Star]]: a **Hidden** [[Card]]
    leaves with [[Support]] or inside a [[Group]], whose [[Range]] is
    the sum

@@ -23,7 +23,7 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { capacityOf, cardDef, carries, costOf, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
+import { actsAsActor, capacityOf, cardDef, carries, costOf, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
@@ -78,14 +78,14 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     if (c.face === 'damaged') continue;
     const star = starOf(state, p.card);
     if (star && !landingRefusal(state, player, p.card)) landable = true;
-    if (isTool(c)) {
+    if (isTool(c) && c.face !== 'hidden') {
       // a Tool takes part, it starts nothing and doesn't move on its own: alone it is only Cargo, see [[Tool]]
       if (star) tools++;
     } else others++;
     const con = contribution(state, p.card, 'direct', star ?? 'hand', { end: p.end });
     power[con.klass] += con.power;
     for (const t of con.techs) techs.add(t);
-    if (isActor(c)) {
+    if (actsAsActor(c)) {
       actor = true;
       if (con.klass === 'M') military = true;
     }
@@ -419,7 +419,8 @@ const withRange = (state: State, pool: Pool, decl: ActionDecl, rules: RouteRules
 function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const dest = state.stars[decl.destination];
   check(dest, "a Move can't finish in Space");
-  const moving = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && isActor(card(state, c.card)));
+  // a Hidden Tool moves as any Hidden Unit, with Range 1, see [[Hidden]] 3.2
+  const moving = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && actsAsActor(card(state, c.card)));
   const cargo = decl.cargo ?? [];
   check(moving.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
   // a Pulsar the route must pass Depletes one moving card: it stays behind, see [[Pulsar]] 2
@@ -434,8 +435,8 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     check(starOf(state, uid) === decl.source, 'cargo is taken from the source');
     // anybody's wreck is cargo, see [[Damaged]] 8: the movers make the source active for the player
     check(c.face === 'damaged' || isActiveFor(state, uid, player), `cargo ${publicName(state, uid)} is not active for you`);
-    // a Hidden card is never cargo, see [[Hidden]] 3.4
-    check(c.face !== 'hidden', `a Hidden card is never cargo: reveal ${publicName(state, uid)} first`);
+    // a Hidden Unit is cargo of any Ship with Size 9, a Hidden Structure doesn't move, see [[Hidden]] 3.3, 3.4
+    check(c.face !== 'hidden' || !isStructure(c), `a Hidden Structure doesn't move: reveal ${publicName(state, uid)} first`);
     check(!pool.contributions.some((p) => p.card === uid), 'cargo is a target, not a participant');
     size += sizeOf(c);
     check(ships.some((s) => carries(card(state, s.card), s.klass, c)), `no Ship in the group carries ${publicName(state, uid)}`);
@@ -1283,7 +1284,7 @@ function manageOne(
 
 // --- Landing
 
-/** Why the player can't land the card, undefined when it can: an own Unit on the Field, not Damaged, see [[Landing]] 2, 5 */
+/** Why the player can't land the card, undefined when it can: an own Unit on the Field, not Damaged nor captured, see [[Landing]] 2, 5 */
 export function landingRefusal(state: State, player: PlayerId, uid: string): string | undefined {
   if (!state.cards[uid]) return 'select a Unit to land';
   const c = card(state, uid);
@@ -1291,6 +1292,8 @@ export function landingRefusal(state: State, player: PlayerId, uid: string): str
   const name = publicName(state, uid);
   if (c.owner !== player) return `${name} isn't yours to land`;
   if (c.face === 'damaged') return `${name} is Damaged: a wreck doesn't land`;
+  // a captured Tool is the captor's, see [[ControlledBy]] 4
+  if (cardController(state, uid) !== player) return `${name} is captured: the rival controls it`;
   return undefined;
 }
 
@@ -1339,7 +1342,7 @@ function resolveLanding(state: State, player: PlayerId, decl: ActionDecl, pool: 
       const star = state.stars[to.star];
       check(star && isStarActiveFor(state, to.star, player), 'Teleport goes to a Star active for you: one you control or dispute');
       // as by Takeoff: it can't break the tie of a Disputed Star, see [[Takeoff]] 1
-      check(!wouldTake(state, to.star, card(state, away)), `Teleport never takes a Star: S${to.star} is Disputed, a Unit there would break the tie`);
+      check(!wouldTake(state, to.star, card(state, away)), `Teleport never takes a Star: S${to.star} is Disputed, an Actor there would break the tie`);
       const index = freeSlot(star, 'units', to.index);
       check(index >= 0, `no free Unit Slot at ${to.star}`);
       place(state, away, { zone: 'slot', star: to.star, row: 'units', index });

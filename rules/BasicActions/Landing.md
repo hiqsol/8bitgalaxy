@@ -16,7 +16,7 @@ tags: [topic/deck]
 
 1. **Landing** is [[Takeoff]] in reverse: it frees [[Slot]]s and
    returns parked [[Unit]]s into the cycle of the [[Deck]], see
-   [[DeckBuilding]]; the [[Unit]]s take their [[Control]] away with
+   [[DeckBuilding]]; the [[Actor]]s take their [[Control]] away with
    them
 2. A [[Unit]] that joins any [[Action]] as a [[Direct participant]]
    goes to [[Discard]] too, see [[Deplete]]: **Landing** needs no

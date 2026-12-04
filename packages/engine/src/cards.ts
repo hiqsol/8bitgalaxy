@@ -56,6 +56,8 @@ export const isHero = (card: Card) => typeOf(card) === 'Hero';
 /** a [[Unit]]: an [[Actor]] or a [[Tool]] */
 export const isUnit = (card: Card) => !isStructure(card);
 export const isTool = (card: Card) => typeOf(card) === 'Tool';
+/** Plays as an [[Actor]]: an Actor, or a Hidden Unit by its Back, a Tool too, see [[Hidden]] 3 */
+export const actsAsActor = (card: Card) => isActor(card) || (card.face === 'hidden' && isUnit(card));
 
 /** [[Class]] 5: the Classes that handle each Type, for [[Manage]], [[Cargo]] and the build actions */
 export const HANDLES: Record<CardType, Klass[]> = {
@@ -84,8 +86,12 @@ export const printedOf = (e: EndDef): Ability[] => [...e.primary, ...e.secondary
 /** [[Cost]] = strong End Level + its ExtraCost, at least 1 */
 export const costOf = (def: CardDef) => Math.max(1, def.strong.level + def.strong.extraCost);
 
-/** [[Size]] = the Price of the End in use, Level + ExtraCost, at least 1; a Hidden card is never cargo, see [[Hidden]] 3.4 */
+/** A Hidden card weighs as the heaviest card of the Deck, an 8/7 Ship, see [[Hidden]] 3.4 */
+export const HIDDEN_SIZE = 9;
+
+/** [[Size]] = the Price of the End in use, Level + ExtraCost, at least 1; a Hidden card weighs 9, see [[Hidden]] 3.4 */
 export function sizeOf(card: Card, end: EndName = card.end): number {
+  if (card.face === 'hidden') return HIDDEN_SIZE;
   // a wreck weighs as its Weak End, see [[Damaged]] 8
   const e = endOf(card, card.face === 'damaged' ? 'weak' : end);
   return Math.max(1, e.level + e.extraCost);
