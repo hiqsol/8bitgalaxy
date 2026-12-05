@@ -19,3 +19,5 @@ scope: idea
 6. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
    other games
 7. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
+8. [[TwoSidedSpace]] - what the [[Back]] of a [[Space]] [[Tile]] could
+   be, and short variants of a Gravity well with an arrow
