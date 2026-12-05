@@ -14,11 +14,12 @@ export type Resource = 'energy' | 'goods';
 /** `power` adds to its End's Class, `anypower` to the Action's Class whatever it is: `+1power` */
 export type PlusKind = 'power' | 'anypower' | 'defense' | 'capacity' | 'range' | 'energy' | 'goods' | 'draw' | 'restore';
 
-/** [[Ability]]: a printed [[Power]], a [[Plus]] or a [[Technology]] */
+/** [[Ability]]: a printed [[Power]], a [[Plus]] or a [[Technology]]; a spent one is printed grey and gives nothing, see [[PlusHero]] 4 */
 export type Ability =
   | { kind: 'power'; base: number; field: number }
   | { kind: 'plus'; what: PlusKind; n: number }
-  | { kind: 'tech'; tech: string };
+  | { kind: 'tech'; tech: string }
+  | { kind: 'spent'; tech: string };
 
 /** `scope` of a [[Technology]] page */
 export type TechScope = 'core' | 'duel' | 'advanced' | 'events' | 'objectives' | 'politics';

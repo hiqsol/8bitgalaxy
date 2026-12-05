@@ -1,8 +1,7 @@
-// The rules the engine plays beyond the first duel's core: Hyperstructures, the Hero limit and the `advanced`
+// The rules the engine plays beyond the first duel's core: Hyperstructures, the PlusHero and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
 import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, tileNote, viewFor, type ActionDecl, type State } from '../src';
-import { activeHeroes, heroLimit } from '../src/actions';
 import { hyperstructures } from '../src/goal';
 import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
@@ -39,8 +38,6 @@ describe('Hyperstructure, see [[Hyperstructure]] 4', () => {
     expect(locate(s, hs)).toMatchObject({ zone: 'slot', star: '21', row: 'structures' });
     expect(s.log.at(-1)!.text).toMatch(/^Create at Shipyard: HS6c@Fac1 -> S21s\d << 5p$/);
     expect(hyperstructures(s, 'p1')).toEqual([hs]);
-    // Triumvirate raises the Hero limit to 3, see [[Hero]] 4
-    expect(heroLimit(s, 'p1')).toBe(3);
   });
 
   it('the Industrial half alone is no Create: it goes first at the Academy', () => {
@@ -52,18 +49,30 @@ describe('Hyperstructure, see [[Hyperstructure]] 4', () => {
   });
 });
 
-describe('Hero limit, see [[Hero]] 5', () => {
-  it('a Hero is created only below the limit: the two Heroes of the Reserve fill it', () => {
-    const s = duel();
-    expect(activeHeroes(s, 'p1')).toBe(2);
+describe('PlusHero, see [[PlusHero]]', () => {
+  it('a Hero is created only at a Ready PlusHero, one at a time, with no count of Heroes', () => {
+    let s = duel();
     put(s, 'p1', 'Hero 2C', { zone: 'factory', player: 'p1', pile: 0 });
+    put(s, 'p1', 'Hero 2S', { zone: 'factory', player: 'p1', pile: 1 });
     const academy = uid(s, 'p1', 'Colony 2C');
-    s.homes.p1.energy = 2;
-    const create = action({ kind: 'create', starter: toHand(s, 'p1', 'Ship 2C'), source: '21', destination: '21', participants: [{ card: academy }], create: { piles: [0] }, starterBoost: energy(1) });
-    expect(err(s, 'p1', create)).toMatch(/the Hero limit is 2: 2 active Heroes/);
-    // a Hero in History is not active
-    put(s, 'p1', 'Hero 2M', { zone: 'history', player: 'p1' });
-    expect(activeHeroes(s, 'p1')).toBe(1);
+    // Hero 4C gives 3c, the Price of a Hero 2/1
+    const create = (participants: string[], piles = [0]) =>
+      action({ kind: 'create', starter: toHand(s, 'p1', 'Hero 4C'), source: '21', destination: '21', participants: participants.map((card) => ({ card })), create: { piles } });
+    // no Social hub creates a Hero, see [[PlusHero]] 2
+    expect(err(s, 'p1', create([academy]))).toMatch(/Create of Hero needs PlusHero as a participant/);
+    const plus = toSlot(s, 'p1', 'Hyperstructure 6C', '21');
+    expect(offeredActions(s, 'p1', [{ card: plus }])).toContain('create');
+    expect(err(s, 'p1', create([plus], [0, 1]))).toMatch(/a PlusHero creates one Hero/);
+    // the two Heroes of the Reserve count for nothing
+    s = ok(s, 'p1', create([plus]));
+    expect(locate(s, uid(s, 'p1', 'Hero 2C'))).toEqual({ zone: 'discard', player: 'p1' });
+    expect(s.log.at(-1)!.text).toBe('Create at PlusHero: H2c@Fac1 -> Discard << 3c');
+    // Depleted, its Weak End up: the spent PlusHero gives nothing until a Restore, see [[PlusHero]] 4
+    expect(s.cards[plus].end).toBe('weak');
+    expect(err(s, 'p1', create([plus], [1]))).toMatch(/Create of Hero needs PlusHero as a participant/);
+    s.cards[plus].end = 'strong';
+    s = ok(s, 'p1', create([plus], [1]));
+    expect(locate(s, uid(s, 'p1', 'Hero 2S'))).toEqual({ zone: 'discard', player: 'p1' });
   });
 });
 
@@ -262,9 +271,6 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     s.cards[rival].face = 'damaged';
     toSlot(s, 'p1', 'Ship 2M', '12');
     const copy = put(s, 'p1', 'Hero 4M', { zone: 'laboratory', player: 'p1', pile: 1 });
-    // below the Hero limit: the Heroes of the Reserve gone, Hero 6C the one active
-    put(s, 'p1', 'Hero 2M', { zone: 'history', player: 'p1' });
-    put(s, 'p1', 'Hero 2P', { zone: 'history', player: 'p1' });
     const hero = toSlot(s, 'p1', 'Hero 6C', '21');
     s.cards[hero].end = 'weak'; // 4m, Defection
     s = ok(s, 'p1', action({ kind: 'defection', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: hero }], defection: { card: rival } }));

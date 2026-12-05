@@ -137,7 +137,7 @@ invalid.
 
 A [[Research]]es a [[Laboratory]] [[Card]] every [[Turn]] with the
 [[Archive]], C2s and the [[Homeworld]]'s +1e. B makes one [[Action]] a
-[[Turn]] and two invalid plays on [[Turn]] 8 ([[Hero limit]], [[Tool]]
+[[Turn]] and two invalid plays on [[Turn]] 8 ([[Hero]] limit, [[Tool]]
 as [[Starter]]).
 
 ```text

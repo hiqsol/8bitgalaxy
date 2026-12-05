@@ -145,7 +145,7 @@ its [[Star]] (B).
    [[TechLevel|Tech level]], a [[Recover]]ed wreck counts in their
    [[History]]: "played once and lost, but their [[Level]] used"
 4. **Decks stay clean**: no **Galaxy** [[Back]] in a [[Reserve]], no
-   [[Hero limit]] check, no [[Upgrade]] or [[Destroy]] exception: the
+   [[Hero]] limit check, no [[Upgrade]] or [[Destroy]] exception: the
    eight rules of the fourth round's mercenaries go
 
 ### B: the controller's Discard
@@ -156,7 +156,7 @@ its [[Star]] (B).
    fourth round's peaceful [[Ancient]]s, which gave no [[Control]],
    and your answer 2 drops them
 3. **Brings the mercenaries back**: a foreign [[Back]] in the
-   [[Hand]], the [[Hero limit]], the way home
+   [[Hand]], the [[Hero]] limit, the way home
 
 ### Verdict
 

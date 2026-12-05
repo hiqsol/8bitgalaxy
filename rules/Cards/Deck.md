@@ -17,7 +17,9 @@ aliases: [Crown, Starting cards]
 	   then [[SecondaryAbility]], then [[TertiaryAbility]], apart by
 	   spaces; [[Power]] `2m`, [[Plus]] `+1m`,
 	   `+1d` [[Defense]], `+1r` [[Range]], `+1l` [[Capacity]],
-	   [[Technology]] by name, a combined [[Ability]] joined by `+`
+	   [[Technology]] by name, a combined [[Ability]] joined by `+`,
+	   a spent [[Technology]] in brackets: printed grey, it gives
+	   nothing, `(PlusHero)`
 	3. Then `<<` the [[Prerequisites]] as [[Level]] and [[Class]]
 	   pairs, `*2m`, same for both [[End]]s
 	4. `2×` - two copies
@@ -80,7 +82,7 @@ HS4+0c/3+0c:   Megacademy +1e        / Megacademy         << *2c
 HS4+0p/3+0p:   MegaYard +1e          / MegaYard           << *2p
 HS4+0s/3+0s:   Navigation +1e        / Navigation         << *2s
 HS6+0p/5+0p:   DysonCollector +1e    / DysonCollector     << *4p
-HS6+0c/5+0c:   Triumvirate +1e       / Triumvirate        << *4c
+HS6+0c/5+0c:   PlusHero +1e          / (PlusHero)         << *4c
 HS8+0p/7+0p:   StellarForge +2e      / StellarForge       << *4c *4s *6p
 
 T1+0m/0+1m:    1m                    / 0m

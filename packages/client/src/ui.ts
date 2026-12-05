@@ -272,7 +272,7 @@ const CLASS_TECHS: Partial<Record<ActionKind, string[]>> = {
   recover: ['Recover'],
   extract: ['Extract'],
   recycle: ['Recycle'],
-  create: ['Academy', 'Shipyard', 'Settle'],
+  create: ['Academy', 'Shipyard', 'PlusHero', 'Settle'],
   upgrade: ['Academy', 'Shipyard'],
 };
 

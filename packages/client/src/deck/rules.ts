@@ -87,6 +87,8 @@ const UNIT_LETTERS: Record<string, string> = { anypower: 'power', defense: 'd', 
 export function notation(a: Ability, cls: Cls): string {
   if (a.kind === 'power') return `${a.base}${cls}`;
   if (a.kind === 'plus') return `+${a.n}${a.what === 'power' ? cls : UNIT_LETTERS[a.what]}`;
+  // a spent Technology in brackets, see [[Deck]] 2.2
+  if (a.kind === 'spent') return `(${a.tech})`;
   return printedTech(a.tech, KLASS[cls]);
 }
 /** The unit of an Ability in Notation: a Class letter, `d`, `r`, `Draw` */

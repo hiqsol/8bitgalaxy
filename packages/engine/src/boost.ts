@@ -1,6 +1,6 @@
 // [[Boost]]: a participant adds to the Ability it gives, by up to its amount, paid by Energy from Hand or the Goods of a Star; see ADR 0003.
 import { card, controller, fieldCardsIn, publicName } from './board';
-import { capacityOf, HANDLES, hubTech, isStructure, typeOf } from './cards';
+import { capacityOf, createHubTech, HANDLES, hubTech, isStructure, typeOf } from './cards';
 import { check } from './errors';
 import type { ActionDecl, Boost, BoostTo, CardType, Klass, PlayerId, State, Tokens } from './types';
 
@@ -136,7 +136,7 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
         if (top && state.turn.halves?.some((h) => h.card === top)) return of('Shipyard', true);
         return of('Academy', true) ?? (x.techs.has('Shipyard') ? 'P' : null);
       }
-      return type ? of(hubTech(type), true) : null;
+      return type ? of(createHubTech(type), true) : null;
     case 'upgrade':
       return type ? of(hubTech(type), true) : null;
   }

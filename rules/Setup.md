@@ -31,9 +31,9 @@ tags: [topic/deck]
    player starts with smaller [[Hand]]
 2. The [[Tool]]s fill the deck with junk: a good [[Card]] comes to
    [[Hand]] rarely until the player thins the deck, see [[Tool]]
-3. The choice of [[Hero]]es sets the opening: the two start at the
-   [[Hero limit]], the other two are [[Create]]d at the [[Academy]] to
-   replace a lost one or with [[Triumvirate]], see [[Hero]]
+3. The choice of [[Hero]]es sets the opening: the two start, the
+   other two wait in the [[Factory]] for a [[PlusHero]], the only
+   [[Hub]] that [[Create]]s a [[Hero]]
 4. The 5 [[Energy]] are all a [[Faction]] has until it takes more by
    [[Extract]]: an [[Energy]] [[Deposit]] comes later, on a
    [[Hyperstructure]] or a [[World]]

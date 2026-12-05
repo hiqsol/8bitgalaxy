@@ -32,7 +32,7 @@ const marks = computed(() => cardMarks(props.uid));
 const fit = (text: string, size: number, width: number) => ({ fontSize: `${Math.min(size * wordScale(text), width / Math.max(text.length, 1))}px` });
 // a Plus of no Class prints in black, not in its End's color
 const words = (list: Ability[], klass: Klass) =>
-  list.map((a) => ({ text: cardWord(a, klass), blank: a.kind === 'tech' && !isPlayable(a), neutral: isClassless(a) }));
+  list.map((a) => ({ text: cardWord(a, klass), blank: (a.kind === 'tech' || a.kind === 'spent') && !isPlayable(a), neutral: isClassless(a) }));
 const width = computed(() => (unit.value ? 240 : 340));
 
 function onClick(e: MouseEvent) {

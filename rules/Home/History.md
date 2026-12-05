@@ -12,10 +12,9 @@ scope: duel
 4. A **History** [[Card]] provides the [[Class]] and [[Level]] of one
    [[End]], like a [[Card]] in [[Hand]], a stolen rival [[Card]] too,
    e.g. for the [[TechLevel|Tech level]], see [[Level#4]]
-5. A [[Hero]] in **History** is not a [[Leader]] and not an active
-   [[Hero]], see [[PaxGalactica|Pax Galactica]] and [[Hero#3]]
+5. A [[Hero]] in **History** is not a [[Leader]], see
+   [[PaxGalactica|Pax Galactica]]
 
 #### Notes
 
-1. Stealing a rival [[Hero]] takes a leader from its [[Faction]] and
-   frees a place under its [[Hero limit]], see [[Hero#4]]
+1. Stealing a rival [[Hero]] takes a leader from its [[Faction]]

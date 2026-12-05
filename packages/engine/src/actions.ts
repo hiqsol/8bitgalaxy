@@ -23,7 +23,7 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { actsAsActor, capacityOf, cardDef, carries, costOf, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
+import { actsAsActor, capacityOf, cardDef, carries, costOf, createHubTech, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
@@ -98,7 +98,8 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     attack: military,
     explore: techs.has('Explore'),
     research: power.S > 0,
-    create: hub || settle,
+    // a Hero only at a PlusHero, see [[PlusHero]] 2
+    create: hub || settle || techs.has('PlusHero'),
     upgrade: hub && techs.has('Upgrade'),
     recover: hub && techs.has('Recover'),
     extract: techs.has('Extract'),
@@ -846,8 +847,8 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     return resolveHyperstructure(state, player, decl, pool, piles[0], cards[0].uid);
   }
   const types = new Set(cards.map(typeOf));
-  const hub = hubTech(typeOf(cards[0]));
-  check(cards.every((c) => hubTech(typeOf(c)) === hub), 'create cards of one Origin in an action');
+  const hub = createHubTech(typeOf(cards[0]));
+  check(cards.every((c) => createHubTech(typeOf(c)) === hub), hub === 'PlusHero' ? 'a Hero is created alone, at a PlusHero, see [[PlusHero]] 2' : 'create cards of one Origin in an action');
   const structures = cards.every(isStructure);
   check(structures || cards.every(isActor), 'create either Actors or Structures in an action');
   check(hasTech(pool, hub), `Create of ${[...types].join(', ')} needs ${hub} as a participant`);
@@ -855,8 +856,8 @@ function resolveCreate(state: State, player: PlayerId, decl: ActionDecl, pool: P
     // a Social card is created only when its lower Level is 1, see [[Create]] 4
     check(!isSocialType(typeOf(c)) || defOf(c).weak.level === 1, `${c.def} comes only by Upgrade`);
   }
-  const heroes = cards.filter(isHero).length;
-  if (heroes) check(activeHeroes(state, player) + heroes <= heroLimit(state, player), `the Hero limit is ${heroLimit(state, player)}: ${activeHeroes(state, player)} active Heroes, see [[Hero]] 5`);
+  // a PlusHero creates one Hero, see [[PlusHero]] 3
+  check(cards.filter(isHero).length <= 1, 'a PlusHero creates one Hero');
   const cost = cards.reduce((n, c) => n + costOf(defOf(c)), 0);
   requireBuildPower(pool, typeOf(cards[0]), cost, 'Create');
 
@@ -939,20 +940,6 @@ function resolveHyperstructure(state: State, player: PlayerId, decl: ActionDecl,
 /** A technology of a face-up card on the Field active for the player: a possessed Hyperstructure's one */
 function hasTechOnField(state: State, player: PlayerId, tech: string): boolean {
   return Object.keys(state.stars).some((star) => starTechs(state, star, player).includes(tech));
-}
-
-/** The Hero limit: 2, 3 with a [[Triumvirate]] possessed, see [[Hero]] 4 */
-export function heroLimit(state: State, player: PlayerId): number {
-  return hasTechOnField(state, player, 'Triumvirate') ? 3 : 2;
-}
-
-/** The active Heroes of a Faction: on the Field in any State, in Hand, Discard and Reserve, see [[Hero]] 3 */
-export function activeHeroes(state: State, player: PlayerId): number {
-  return Object.values(state.cards).filter((c) => {
-    if (c.owner !== player || !isHero(c)) return false;
-    const zone = locate(state, c.uid).zone;
-    return zone === 'slot' || zone === 'hand' || zone === 'reserve' || zone === 'discard';
-  }).length;
 }
 
 // --- Upgrade
@@ -1384,7 +1371,7 @@ function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: 
 
 /**
  * [[Defection]]: a rival Damaged Hero in a Star the player controls is Destroyed, the player's own copy of it
- * from anywhere in its Factory or Laboratory piles goes to its Discard, below the Hero limit, for the rival
+ * from anywhere in its Factory or Laboratory piles goes to its Discard, for the rival
  * Hero's current Level, see [[Defection]] 3-6
  */
 function resolveDefection(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
@@ -1398,7 +1385,6 @@ function resolveDefection(state: State, player: PlayerId, decl: ActionDecl, pool
   const home = state.homes[player];
   const copy = [...home.factory, ...home.laboratory].flatMap((p) => p.cards).find((x) => card(state, x).def === hero.def);
   check(copy, `your own ${cardName(hero.def)} is in none of your Factory or Laboratory piles`);
-  check(activeHeroes(state, player) < heroLimit(state, player), `the Hero limit is ${heroLimit(state, player)}: ${activeHeroes(state, player)} active Heroes, see [[Hero]] 5`);
   const level = endOf(hero).level;
   const k = pool.klass!;
   requirePower(pool, k, level, 'Defection');

@@ -134,8 +134,15 @@ const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
   draw: 'draw',
   restore: 'restore',
 };
+/** A Technology printed as a plus and an icon, spent too: `+` and the Hero is PlusHero, see [[PlusHero]] 1 */
+const TECH_ICONS: Record<string, { number: string; word: string; icon: IconName }> = {
+  PlusHero: { number: '+', word: 'hero', icon: 'hero' },
+};
+/** A spent Technology, printed grey: it gives nothing, see [[PlusHero]] 4 */
+export const isSpent = (a: Ability) => a.kind === 'spent';
 /** A Plus as the badge skin prints it: its number, and the icon that stands for its word, see [[Notation]] */
 export function plusIcon(a: Ability): { number: string; word: string; icon: IconName } | undefined {
+  if (a.kind === 'tech' || a.kind === 'spent') return TECH_ICONS[a.tech];
   if (a.kind !== 'plus') return undefined;
   const icon = PLUS_ICONS[a.what];
   return icon && { number: `+${a.n}`, word: PLUS_WORDS[a.what as Exclude<PlusKind, 'power'>], icon };

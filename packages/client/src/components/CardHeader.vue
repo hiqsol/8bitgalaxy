@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { type Ability, cardDef, type EndName, isSocialType, isStructureType, isUnknown, type Klass, scenario } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardWord, isClassless, plusIcon } from '../format';
+import { cardWord, isClassless, isSpent, plusIcon } from '../format';
 import { game } from '../session';
 import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
 import { handEnd, inMyHand, rotateHand, ui } from '../ui';
@@ -43,7 +43,7 @@ function words(list: Ability[], klass: Klass, secondary: boolean) {
     const icon = plusIcon(a);
     if (icon) text = icon.number;
     const sym = isClassPower(a) ? klass : undefined;
-    return { text: (i ? ' ' : '') + text, sym, icon: icon?.icon, classless: isClassless(a), letters: text.length + (sym || icon ? 2 : 0) };
+    return { text: (i ? ' ' : '') + text, sym, icon: icon?.icon, classless: isClassless(a), spent: isSpent(a), letters: text.length + (sym || icon ? 2 : 0) };
   });
 }
 const primary = computed(() => (side.value ? words(side.value.primary, side.value.klass, false) : []));
@@ -108,12 +108,12 @@ function onLeave() {
           <span v-if="side.extraCost" class="price"><span>{{ side.extraCost > 0 ? '+' : '−' }}</span><span>{{ Math.abs(side.extraCost) }}</span></span>
         </span>
         <span v-if="primary.length" class="primary" :class="`t${side.klass}`" :style="{ fontSize: primarySize }">
-          <span v-for="(w, i) in primary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
+          <span v-for="(w, i) in primary" :key="i" :class="{ classless: w.classless, spent: w.spent }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
         </span>
         <span v-if="secondary.length || tertiary.length" class="secondary" :class="`t${side.klass}`" :style="{ fontSize: secondarySize }">
-          <span v-for="(w, i) in secondary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
+          <span v-for="(w, i) in secondary" :key="i" :class="{ classless: w.classless, spent: w.spent }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
           <span v-if="tertiary.length" class="tertiary">
-            <span v-for="(w, i) in tertiary" :key="i" :class="{ classless: w.classless }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
+            <span v-for="(w, i) in tertiary" :key="i" :class="{ classless: w.classless, spent: w.spent }">{{ w.text }}<ClassSymbol v-if="w.sym" :klass="w.sym" /><AmountIcon v-if="w.icon" :name="w.icon" /></span>
           </span>
         </span>
       </template>
@@ -169,6 +169,7 @@ function onLeave() {
 .tertiary { display: block; }
 .tM { color: var(--text-m); } .tC { color: var(--text-c); } .tP { color: var(--text-p); } .tS { color: var(--text-s); }
 .classless { color: var(--ink); }
+.spent { color: #999; }
 .hidden-card { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; font-weight: 700; color: #aab; }
 /* the boost on the second line under the badge: on the top line it would cover the Primary */
 .cubes { left: 10px; top: 60px; height: 52px; align-items: center; font-size: 46px; }

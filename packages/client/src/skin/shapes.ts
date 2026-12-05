@@ -176,6 +176,8 @@ const facets = STAR.filter((_, i) => i % 2 === 0)
   .join('');
 
 const HERO_BODY = 'M18.9 37.5C8.5 37.5 0 46 0 56.4C0 58.4 1.6 60 3.6 60H56.4C58.4 60 60 58.4 60 56.4C60 46 51.5 37.5 41.1 37.5Z';
+/** the Hero's outline, a head over the shoulders: the Type shape and the icon of [[PlusHero]] */
+export const HERO_OUTLINE = circle(16.9, 30, 16.9) + HERO_BODY;
 
 export const SHAPES: Record<CardType | 'World', Shape> = {
   /**
@@ -191,7 +193,7 @@ export const SHAPES: Record<CardType | 'World', Shape> = {
   /** a wire cube, its outline a hexagon */
   Base: shape(CUBE.outline, HALF, { lines: CUBE.lines }),
   /** Font Awesome Free user-large (CC BY 4.0, fontawesome.com/license/free) in the 60 box: the head, the body darker */
-  Hero: shape(circle(16.9, 30, 16.9) + HERO_BODY, HALF, { shade: HERO_BODY }),
+  Hero: shape(HERO_OUTLINE, HALF, { shade: HERO_BODY }),
   /** a globe of meridians */
   Colony: shape(circle(30), HALF, { lines: globe() }),
   Hyperstructure: shape(path(STAR), [[-50, 0], STAR[0], STAR[9], STAR[8], STAR[7], STAR[6], [-50, STAR[6][1]]], { shade: facets }),

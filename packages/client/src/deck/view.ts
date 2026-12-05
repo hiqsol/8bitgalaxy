@@ -123,10 +123,12 @@ function techMatches(t: Tech) {
 function tok(list: Ability[], cls: Cls) {
   return list
     .map((a) => {
-      if (a.kind === 'tech') {
+      if (a.kind === 'tech' || a.kind === 'spent') {
         const info = D.techs[a.tech];
-        const label = printedTech(a.tech, KLASS[cls]);
-        const tip = info ? `${label}${label === a.tech ? '' : ` (${a.tech})`}: ${info.hub || info.kind}, ${info.scope}. ${info.desc}` : `${a.tech}: not in the Technology catalog`;
+        const printed = printedTech(a.tech, KLASS[cls]);
+        // a spent Technology in brackets, it gives nothing, see [[PlusHero]] 4
+        const label = a.kind === 'spent' ? `(${printed})` : printed;
+        const tip = info ? `${label}${printed === a.tech ? '' : ` (${a.tech})`}: ${a.kind === 'spent' ? 'spent, gives nothing until a Restore. ' : ''}${info.hub || info.kind}, ${info.scope}. ${info.desc}` : `${a.tech}: not in the Technology catalog`;
         return `<span class="t${info ? '' : ' unknown'}" data-tech="${esc(a.tech)}" title="${esc(tip)}">${esc(label)}</span>`;
       }
       const unit = unitOf(a, cls);

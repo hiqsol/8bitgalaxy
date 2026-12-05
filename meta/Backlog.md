@@ -194,7 +194,7 @@ games.
 - [ ] **I:118. The engine lags the rules**: its [[Combat]],
   [[Defense]], Rout, a [[Takeoff]] into a [[Disputed]] [[Star]], the
   [[SpaceBag]]'s pick of 2 and the [[Pulsar]] follow the rules now,
-  so do the [[Goal]], [[Intercept]], the [[Hero limit]], the
+  so do the [[Goal]], [[Intercept]], the [[PlusHero]], the
   [[Hyperstructure]] build and every [[Technology]] of the [[Deck]];
   left: [[EngineGaps]] lists what it doesn't play and the readings it
   chose; a [[Pulsar]] [[Deplete]]s a [[Card]] only of a [[Move]]'s
@@ -238,9 +238,8 @@ games.
 	- j) [[Siege]]: too much or too little?
 	- k) [[PaxGalactica|Pax]]: cheap 2/1 [[Hero]]es make "no leader"
 	  unreachable; fall by the home [[Star]], or raised [[Hero]]es
-	  cost more? Now the [[Hero limit]] lets a [[Damaged]] [[Hero]]
-	  block a new one, see [[Hero#Notes#4]]: does "no leader" come too
-	  easily?
+	  cost more? Now only a [[PlusHero]] creates a [[Hero]], see
+	  P:122
 
 - [ ] **I:119. Wonders through the game**, Settled 53, untested:
 	- a) [[KardashevAscension|Kardashev Ascension]]: the six own
@@ -263,6 +262,22 @@ games.
 	  trouble in a [[Combat]]?
 	- c) A [[Hidden]] [[Ship]] rides as [[Cargo]] of [[Size]] 9, a
 	  face-up one never: does anyone use it?
+
+- [ ] **P:122. PlusHero in place of the Hero limit**, applied
+  untested, see [[PlusHero]]: no count of [[Hero]]es, only the
+  [[Hyperstructure]] 6/5 in place of Triumvirate creates one, one at a
+  time, its [[Weak]] [[End]] spent:
+	- a) [[PaxGalactica|Pax]]: before a [[PlusHero]] a lost [[Hero]]
+	  stays lost, after it a [[Faction]] replaces its last one before
+	  the **Check**: does "no leader" come too early, then too late?
+	- b) After the wonder a [[Hero]] 2/1 a [[Turn]], 2 [[Power]] and a
+	  [[Technology]] for 3: does a flood of [[Hero]]es end the game?
+	- c) A paid [[Manage]] [[Restore]] creates a second [[Hero]] in
+	  the same [[Turn]]: allowed, or one a [[Turn]]?
+	- d) The two [[Hero]]es 2/1 not chosen wait in the [[Factory]],
+	  see [[Opening]]: do they block a pile too long?
+	- e) The [[Academy]] keeps [[Research]], [[Manage]] and [[Grow]]
+	  of [[Hero]]es: rename the [[Social hub]]s only if it loses them
 
 ## After the duel is clear
 

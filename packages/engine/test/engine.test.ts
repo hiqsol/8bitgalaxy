@@ -724,9 +724,9 @@ describe('Research, Create, Upgrade', () => {
     const academy = uid(s, 'p1', 'Colony 2C');
     const create = (pile: number) =>
       action({ kind: 'create', starter, source: '21', destination: '21', participants: [{ card: academy }], create: { piles: [pile] } });
-    put(s, 'p1', 'Hero 4S', { zone: 'factory', player: 'p1', pile: 1 });
+    put(s, 'p1', 'Colony 4M', { zone: 'factory', player: 'p1', pile: 1 });
     put(s, 'p1', 'Colony 2M', { zone: 'factory', player: 'p1', pile: 3 });
-    expect(err(s, 'p1', create(1))).toMatch(/Hero 4S comes only by Upgrade/);
+    expect(err(s, 'p1', create(1))).toMatch(/Colony 4M comes only by Upgrade/);
     const into = (destination: string) =>
       action({ kind: 'create', starter, source: '21', destination, participants: [{ card: academy }], create: { piles: [3] } });
     // a Structure goes only into a Star with a World, active for the player, see [[Wild]] 4, [[Create]] 6.2
@@ -1129,7 +1129,7 @@ describe('Boost, see ADR 0003', () => {
     const cul = toHand(s, 'p1', 'Ship 1C');
     const after = ok(s, 'p1', manage(cul));
     expect(after.homes.p1.energy).toBe(0);
-    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2:Triumvirate = 1c; S1c->Discard, HS6c=>HS5c');
+    expect(after.log.at(-1)!.lines![0]).toBe('S1c@Hand:1c + HS6c@S21s2:PlusHero = 1c; S1c->Discard, HS6c=>HS5c');
   });
 
   it('Takeoff carries Energy into Goods within the Star Capacity, a Capacity boost carries more', () => {

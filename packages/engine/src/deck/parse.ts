@@ -46,6 +46,9 @@ export function deckLines(md: string): string[] {
 export function parseAbility(token: string, klass: Klass, aliases: Aliases = {}): Ability[] {
   // `-` gives nothing, see [[WorldDeck]] 3
   if (token === TBD || token === '-') return [];
+  // a spent Technology, in brackets, printed grey: `(PlusHero)`, see [[Deck]] 2.2
+  const spent = token.match(/^\(([A-Z][A-Za-z]+)\)$/);
+  if (spent) return [{ kind: 'spent', tech: aliases[spent[1]] ?? spent[1] }];
   const power = token.match(/^(\d+)([mcps])$/);
   if (power) {
     if (klassOf(power[2]) !== klass) throw new Error(`power ${token} of another class than ${klass}`);
@@ -127,6 +130,7 @@ export function printAbility(a: Ability, klass: Klass): string {
   const k = klass.toLowerCase();
   if (a.kind === 'power') return `${a.base}${k}`;
   if (a.kind === 'tech') return a.tech;
+  if (a.kind === 'spent') return `(${a.tech})`;
   const letter = a.what === 'power' ? k : PLUS_LETTERS[a.what];
   if (!letter) throw new Error(`no print for a Plus of ${a.what}`);
   return `+${a.n}${letter}`;

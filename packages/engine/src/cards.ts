@@ -47,6 +47,8 @@ export const isSocialType = (type: CardType) => type === 'Hero' || type === 'Col
 
 /** [[Origin]] hub technology: [[Academy]] for Social, [[Shipyard]] for Industrial */
 export const hubTech = (type: CardType) => (isSocialType(type) ? 'Academy' : 'Shipyard');
+/** The Hub a Create of a card type is directed to: a Hero only at a [[PlusHero]], see [[PlusHero]] 2 */
+export const createHubTech = (type: CardType) => (type === 'Hero' ? 'PlusHero' : hubTech(type));
 
 export const defOf = (card: Card) => cardDef(card.def);
 export const typeOf = (card: Card) => defOf(card).type;
@@ -113,10 +115,11 @@ export function capacityOf(card: Card, end: EndName = card.end): number {
  * The `advanced` Technologies printed on the [[Deck]] the engine plays by their pages, see [[Duel]] 10;
  * the others are blank until it does, see meta/EngineGaps.md
  */
-export const PLAYED_ADVANCED = new Set<string>(['Triumvirate', 'StellarForge', 'Heritage', 'UnifiedTheory', 'Invent', 'FieldRepair', 'DysonCollector', 'Envoy', 'Siege', 'Raid', 'Decapitation', 'Boarding', 'Jamming', 'Jump', 'Barrier', 'Defection', 'Contact', 'Exhaust', 'Counterintelligence', 'PlusPile']);
+export const PLAYED_ADVANCED = new Set<string>(['StellarForge', 'Heritage', 'UnifiedTheory', 'Invent', 'FieldRepair', 'DysonCollector', 'Envoy', 'Siege', 'Raid', 'Decapitation', 'Boarding', 'Jamming', 'Jump', 'Barrier', 'Defection', 'Contact', 'Exhaust', 'Counterintelligence', 'PlusPile']);
 
-/** A printed technology the engine plays: of the `core` and `duel` scopes, or an `advanced` one it plays */
+/** A printed technology the engine plays: of the `core` and `duel` scopes, or an `advanced` one it plays; a spent one never */
 export function isPlayable(ability: Ability): boolean {
+  if (ability.kind === 'spent') return false;
   if (ability.kind !== 'tech') return true;
   const scope = TECH_SCOPES[ability.tech];
   return scope === 'core' || scope === 'duel' || PLAYED_ADVANCED.has(ability.tech);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, hubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileNote, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileNote, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
@@ -267,7 +267,7 @@ const defOfCard = (uid: string | undefined): CardDef | null => {
  * Academy or Shipyard in a Class that handles the type, not Military, the one in the Source first
  */
 function hubClass(type: CardType): Klass | null {
-  const tech = hubTech(type);
+  const tech = createHubTech(type);
   const found: { klass: Klass; star: string }[] = [];
   for (const star of Object.values(view.value.stars))
     for (const uid of [...star.units, ...star.structures, star.world]) {

@@ -16,7 +16,6 @@ tags: [tech/action, class/military, on/hero, topic/capture, topic/hero]
 	3. The player's own copy of that [[Hero]] is anywhere in the
 	   player's [[Factory]] or [[Laboratory]] piles, unlike the top
 	   [[Card]] rule of the piles
-	4. Own [[Faction]] is below its [[Hero limit]], see [[Hero#5]]
 5. **Cost**: the rival [[Hero]]'s current [[Level]]
 6. **Outcome**:
 	1. The rival [[Hero]] is [[Destroy]]ed: it goes to its

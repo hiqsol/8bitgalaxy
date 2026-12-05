@@ -1,6 +1,7 @@
 // The Class symbols of the badge skin, see meta/VisualDesign.md, Icons for powers: a Power's number is
 // followed by its Class symbol, `+2` and a cog for Production. Drawn in a 60 x 60 box like the Type shapes.
 import type { Klass } from '@8bitgalaxy/engine';
+import { HERO_OUTLINE } from './shapes';
 
 type Pt = [number, number];
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -221,6 +222,8 @@ export const AMOUNT_ICONS = {
   },
   /** two half turns: a Structure turned end over end, back to its Strong End */
   restore: { name: 'Restore', layers: turns(), ink: [5, 55] },
+  /** the Hero shape, a head over the shoulders: after a plus one more Hero, see [[PlusHero]] */
+  hero: { name: 'Hero', layers: [{ as: 'fill', d: HERO_OUTLINE }], ink: [0, 60] },
   /** a swallowtail flag: a Star held */
   control: { name: 'Control', layers: [{ as: 'fill', d: box(8, 2, 6.5, 56, 3.25) + 'M14 4H54L45 16.5L54 29H14Z' }], ink: [2, 58] },
   /** two flags crossed: a tie for Control */

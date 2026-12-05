@@ -120,6 +120,8 @@ A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
 - [[Disputed]] - two flags crossed
 - [[Hidden]] - eye struck through
 - [[Damaged]] - card broken in two
+- [[Hero]] - its [[Type]] shape, after a plus: `+` and the [[Hero]] is
+  [[PlusHero]]
 
 1. One ink, the color of the text it follows, but the [[Power]] of any
    [[Class]]; a detail inside is a gap cut out to the card stock
@@ -129,6 +131,9 @@ A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
 4. [[Control]], [[Disputed]], [[Hidden]] and [[Damaged]] are for the
    screen: on the table a [[Card]] shows its state by [[Side]] and
    [[End]]
+5. A spent [[Technology]] prints grey, its icon too, on either stock:
+   on the [[Weak]] [[End]] its place tells it in black and white,
+   see [[PlusHero]]
 
 ## Space tiles
 

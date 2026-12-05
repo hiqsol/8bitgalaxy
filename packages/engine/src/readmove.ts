@@ -3,7 +3,7 @@
 import { ACTIONS } from './actions';
 import { boostTo, readBoostItem } from './boost';
 import { card, controller, locate, onField, starTechs } from './board';
-import { hubTech, isActor, isUnknown, typeOf } from './cards';
+import { createHubTech, hubTech, isActor, isUnknown, typeOf } from './cards';
 import { apply } from './engine';
 import { amounts, cardName, knows, playerOfMark } from './notation';
 import { contribution, plusOf } from './pool';
@@ -662,7 +662,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     // a Hyperstructure's Social half names its Star, `HS6c@Fac2 -> S21`, the Industrial one at a Shipyard, see [[Hyperstructure]] 4
     const only = rightPlace ? /^S((?:[+-]?\d){2})$/.exec(rightPlace) : null;
     const hyper = typeOf(card(state, target)) === 'Hyperstructure';
-    const hubs = hyper ? [...hubStars(state, player, 'Academy'), ...hubStars(state, player, 'Shipyard')] : hubStars(state, player, hubTech(typeOf(card(state, target))));
+    const hubs = hyper ? [...hubStars(state, player, 'Academy'), ...hubStars(state, player, 'Shipyard')] : hubStars(state, player, createHubTech(typeOf(card(state, target))));
     const dests = slot ? [slot[1]] : only ? [only[1]] : [...hubs, ...stars];
     return withStars([...hubs, ...sources(state, player, parts)], dests);
   }

@@ -25,7 +25,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   explore: 'Pick a hidden tile (or a rival hidden card). Needs a participant with Explore and its Cost in M or S power.',
   research: 'Click a Laboratory pile; the destination is the Star with your hub for the card. Costs the card Cost in S power.',
   create:
-    'Click Factory piles. Actors: destination is the hub Star; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony or Base pile card in its Star, no hub.',
+    'Click Factory piles. Actors: destination is the hub Star, a Hero only at a Ready PlusHero, one at a time; Structures: source is the hub Star, destination where built. Settle: a Ship with Settle turns into a Colony or Base pile card in its Star, no hub.',
   upgrade: 'Pick the old card on the Field and click a Factory pile with the new one. Needs Upgrade and the hub.',
   recover: 'Pick a Damaged card, the source is the hub Star. Needs Recover and the hub. Costs its Level. A rival card becomes yours: a Structure in place, an Actor into your History; a World stays the Galaxy\'s.',
   extract:
@@ -35,7 +35,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each; a rival card needs Hijack and costs its Level.",
   barrier: 'Pick a revealed Space bordering the Source Star: it turns face down, Hidden again. Needs Barrier and the Space Price in Science power.',
   defection:
-    'Pick a rival Damaged Hero in a Star you control: it goes to its Factory, your own copy of it from your Factory or Laboratory piles joins your Discard. Needs Defection, the rival Hero\'s Level in Military power, and room below the Hero limit.',
+    'Pick a rival Damaged Hero in a Star you control: it goes to its Factory, your own copy of it from your Factory or Laboratory piles joins your Discard. Needs Defection, the rival Hero\'s Level in Military power.',
   contact: 'Pick a Wild Star: the World is drawn as for a conquest, no Ancients come; then its Cost shows, twice its Price in Culture power: commit more cards and pay, or stop and the World goes to the World discard.',
   plusPile: 'Pick your face-up card with Plus Pile on the Field: it goes Home Back up as the bottom of a new Factory or Laboratory pile, never available itself.',
   landing:

@@ -402,7 +402,7 @@ B4m into B4c for the prerequisite.
 ### Turns 27 to 30
 
 A banks [[Energy]] and [[Goods]] with Receive and a [[Manage]] of
-its [[Homeworld]] between them. B builds [[Triumvirate]] and posts an
+its [[Homeworld]] between them. B builds Triumvirate and posts an
 S2m in S12 to Pin the lane (RG4-11).
 
 ```text

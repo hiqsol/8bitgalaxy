@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Ability, type CardDef, type EndName, isSocialType, type Klass } from '@8bitgalaxy/engine';
-import { cardWord, isClassless, plusIcon, wordScale } from '../format';
+import { cardWord, isClassless, isSpent, plusIcon, wordScale } from '../format';
 import AmountIcon from '../components/AmountIcon.vue';
 import { computed } from 'vue';
 import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
@@ -48,7 +48,8 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
       letters: (i ? 1 : 0) + (icon ? icon.number.length + SYMBOL_LETTERS : word.length + (sym ? SYMBOL_LETTERS : 0)),
       sym,
       style: scale < 1 ? { fontSize: `${scale}em` } : undefined,
-      cls: isClassless(a) ? 'Classless' : undefined,
+      // a spent Technology prints grey, see [[PlusHero]] 4
+      cls: isSpent(a) ? 'Spent' : isClassless(a) ? 'Classless' : undefined,
       tech: a.kind === 'tech' ? a.tech : undefined,
     };
   });

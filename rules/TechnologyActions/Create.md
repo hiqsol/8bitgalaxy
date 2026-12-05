@@ -17,8 +17,6 @@ tags: [tech/action, class/culture, class/production, topic/build]
 	1. Target [[Card]] has to be available at [[Factory]]
 	2. A [[Structure]] is created only into a [[Star]] [[ActiveFor]]
 	   own [[Faction]]: [[ControlledBy]] it or [[Disputed]] with it
-	3. A [[Hero]] is created only below the [[Hero limit]], see
-	   [[Hero#5]]
 7. **Cost**: [[Card]]'s [[Price]], in the [[Power]] of the
    [[Action]]'s [[Class]], see [[Class#6]]
 8. **Outcome**:

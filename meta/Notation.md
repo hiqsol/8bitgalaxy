@@ -117,9 +117,11 @@ scope: playtest
    [[Prerequisites]] apart by spaces:
 	1. An [[End]] gives its [[PrimaryAbility]], then its
 	   [[SecondaryAbility]] and its [[TertiaryAbility]], each after a
-	   space; a combined [[Ability]] joins by `+`, `-` gives nothing:
+	   space; a combined [[Ability]] joins by `+`, `-` gives nothing,
+	   a spent [[Technology]] in brackets gives nothing either:
 	   `H4+1m/3+1p: 3m Disrupt Stealth / 3p Fix Upgrade`,
-	   `W6+1m/5+1m: Disrupt / -`
+	   `W6+1m/5+1m: Disrupt / -`,
+	   `HS6+0c/5+0c: PlusHero +1e / (PlusHero)`
 	2. Copies come first: `3× W2+1m/1+1m: +1m / +1m`
 	3. A **spec** defines a [[Card]], so its `:` takes a space like a
 	   label: `S4+1m/3+2c: 2m Disrupt / 2c +1c << *2m *1c`

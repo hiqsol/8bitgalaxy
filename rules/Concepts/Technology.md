@@ -138,8 +138,9 @@ scope: core
     [[Star]] at each [[Restore]] phase
 39. [[Mentor]]: 6c - Modifier - [[Hero]] - Player - advanced
     -[[Hub]]: a [[Grow]] in its [[Star]] needs no [[Hub]]
-40. [[Triumvirate]]: 6c - Modifier - [[Hyperstructure]] - Player -
-    advanced +[[Hero]]: the [[Hero limit]] is 3
+40. [[PlusHero]]: 6c - [[Social Hub]] - [[Hyperstructure]] -
+    Player - duel +[[Hero]]: the only [[Hub]] that [[Create]]s a
+    [[Hero]], one at a time, its [[Weak]] [[End]] spent
 41. [[Heritage]]: 8c - Modifier - [[Base]] - Player -
     advanced Own [[Damaged]] [[Card]]s count for
     [[GalacticDiaspora|Galactic Diaspora]]

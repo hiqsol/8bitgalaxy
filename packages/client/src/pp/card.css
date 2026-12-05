@@ -7,3 +7,5 @@
 /* a Plus of no Class, Energy, Goods, Range, Capacity: pure black, white on the black Alien card */
 .Card .Classless { color: #000; }
 .Card.Alien .Classless { color: #fff; }
+/* a spent Technology, see [[PlusHero]] 4: grey on either stock */
+.Card .Spent { color: #999; }

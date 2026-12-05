@@ -42,7 +42,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
   between the homes was [[Hidden]], the [[Void]]s wall off S11. Four
   [[Explore]]s, one failed, opened S00-S01-S12-S21 by T19,
   [[Distance]] 6.
-- B built DysonCollector, [[Jamming]] and [[Triumvirate]] (T14, T22,
+- B built DysonCollector, [[Jamming]] and Triumvirate (T14, T22,
   T28): 4 of the 7 [[Hyperstructure]]s of
   [[KardashevAscension|Kardashev Ascension]], with the
   [[Homeworld]], then its 5 home [[Structure]] [[Slot]]s ran out.
@@ -234,7 +234,7 @@ by [[Slot]] k+1.
 	  [[Combat]].
 	- k) Pax: "no leader" never came by Damage; the fall came by "can
 	  not make a move" (F:10). B took a third cheap [[Hero]] with
-	  [[Triumvirate]] (game 4 T30).
+	  Triumvirate (game 4 T30).
 - P:66 [[Weak]] [[Structure]] ends: [[Restore]] never ran short in
   games 4 and 6, it was short for game 5's A on four [[Turn]]s; a
   [[Depleted]] [[Hub]] still works, so a [[Weak]] [[End]] matters only
