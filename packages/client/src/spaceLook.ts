@@ -1,9 +1,13 @@
-// How a Space Type looks: the fill and the edge of its tile, the board's FieldView and the Deck viewer alike
+// How a Space Type looks: the fill and the edge of its tile on the board's FieldView, and the printed tile,
+// tileSvg, of the Deck gallery and the action panel; see meta/VisualDesign.md, Space tiles
 import type { SpaceType } from '@8bitgalaxy/engine';
+import { CLASS_SYMBOLS, iconId, iconMarkup } from './skin/symbols';
 
 export interface SpaceLook {
   fill: string;
   stroke: string;
+  /** the Type's own color on the printed tile: its picture */
+  hue: string;
   /** a word for the tile: the plain Space is just Space, `Hyper pass`, `Black hole` */
   name: string;
   /** the rules page of the Type, see [[Space]] */
@@ -11,41 +15,251 @@ export interface SpaceLook {
 }
 
 export const SPACE_LOOK: Record<SpaceType, SpaceLook> = {
-  normal: { fill: '#1c2a52', stroke: 'rgba(255, 255, 255, 0.7)', name: 'Space', page: 'Space' },
-  belt: { fill: '#5a4632', stroke: 'rgba(255, 220, 160, 0.7)', name: 'Belt', page: 'Belt' },
-  nebula: { fill: '#4a2a5e', stroke: 'rgba(220, 160, 255, 0.7)', name: 'Nebula', page: 'Nebula' },
-  quasar: { fill: '#5e5420', stroke: 'rgba(255, 240, 140, 0.8)', name: 'Quasar', page: 'Quasar' },
-  pulsar: { fill: '#1d4a5e', stroke: 'rgba(140, 220, 255, 0.8)', name: 'Pulsar', page: 'Pulsar' },
-  hyperpass: { fill: '#5e1d4a', stroke: 'rgba(255, 140, 220, 0.8)', name: 'Hyper pass', page: 'HyperPass' },
-  cache: { fill: '#26502a', stroke: 'rgba(160, 255, 170, 0.8)', name: 'Cache', page: 'Cache' },
-  void: { fill: '#000', stroke: '#333', name: 'Void', page: 'Void' },
-  blackhole: { fill: '#000', stroke: '#b07cff', name: 'Black hole', page: 'BlackHole' },
+  normal: { fill: '#1c2a52', stroke: 'rgba(255, 255, 255, 0.7)', hue: '#8fa6ff', name: 'Space', page: 'Space' },
+  belt: { fill: '#5a4632', stroke: 'rgba(255, 220, 160, 0.7)', hue: '#e0a05a', name: 'Belt', page: 'Belt' },
+  nebula: { fill: '#000', stroke: 'rgba(220, 160, 255, 0.8)', hue: '#c07cff', name: 'Nebula', page: 'Nebula' },
+  quasar: { fill: '#5e5420', stroke: 'rgba(255, 240, 140, 0.8)', hue: '#ffd84a', name: 'Quasar', page: 'Quasar' },
+  pulsar: { fill: '#1d4a5e', stroke: 'rgba(140, 220, 255, 0.8)', hue: '#4fd8ff', name: 'Pulsar', page: 'Pulsar' },
+  hyperpass: { fill: '#5e1d4a', stroke: 'rgba(255, 140, 220, 0.8)', hue: '#ff5fc8', name: 'Hyper pass', page: 'HyperPass' },
+  cache: { fill: '#26502a', stroke: 'rgba(160, 255, 170, 0.8)', hue: '#5fe08a', name: 'Cache', page: 'Cache' },
+  void: { fill: '#000', stroke: '#333', hue: '#6a6a6a', name: 'Void', page: 'Void' },
+  blackhole: { fill: '#17234a', stroke: '#b07cff', hue: '#ff9a3c', name: 'Black hole', page: 'BlackHole' },
 };
+
+/** The Types a route passes only with [[Navigation]]: printed on black, their edge dashed */
+export const NAVI_SPACES: readonly SpaceType[] = ['void', 'nebula'];
 
 /** The CSS variables a tile's polygon reads: `fill: var(--sp-fill)` */
 export const spaceVars = (type: SpaceType) => `--sp-fill: ${SPACE_LOOK[type].fill}; --sp-stroke: ${SPACE_LOOK[type].stroke}`;
 
-/** The sky of a Type on its printed tile: stars, rocks, a cloud, rays, rings, a box, a hole */
-const SKY: Partial<Record<SpaceType, string>> = {
-  normal: [[14, 60], [50, 80], [30, 150], [48, 168], [12, 120], [40, 44]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".8"/>`).join(''),
-  belt: [[18, 70, 5], [44, 96, 7], [24, 140, 4], [48, 160, 3], [16, 112, 3]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#a48b6a" opacity=".7"/>`).join(''),
-  nebula: [[22, 76, 16], [42, 120, 18], [24, 150, 12]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#c9a0ff" opacity=".18"/>`).join(''),
-  quasar: [0, 45, 90, 135].map((a) => `<line x1="31" y1="80" x2="31" y2="140" stroke="#fff3a0" stroke-opacity=".45" transform="rotate(${a} 31 110)"/>`).join(''),
-  pulsar: [8, 16, 24].map((r) => `<circle cx="31" cy="110" r="${r}" fill="none" stroke="#9fe4ff" stroke-opacity="${0.6 - r / 60}"/>`).join(''),
-  hyperpass: [26, 18, 10].map((r) => `<ellipse cx="31" cy="110" rx="${r}" ry="${r * 1.8}" fill="none" stroke="#ff9fdc" stroke-opacity=".35"/>`).join(''),
-  cache: '<rect x="19" y="128" width="24" height="16" rx="2" fill="none" stroke="#a0ffaa" stroke-opacity=".6"/><line x1="19" y1="134" x2="43" y2="134" stroke="#a0ffaa" stroke-opacity=".6"/>',
-  blackhole: '<circle cx="31" cy="110" r="22" fill="none" stroke="#b07cff" stroke-opacity=".5" stroke-width="3"/><circle cx="31" cy="110" r="12" fill="#000"/>',
+/*
+ * The printed tile, a flat poster: a bar 200 x 60 with 5 sides, as it lies along a Star's side: its point fills the
+ * corner where three tiles meet, its flat end meets the other tile of the side, so the Lengths of a side meet in its
+ * middle. At the flat end the Length, once and large, behind a two-way arrow across the tile, the way a Group
+ * crosses it from one Star to the other. Left of the arrow the Type as a picture of flat shapes in three tones of its
+ * hue, cut off by the point; over it what the Type does in white icons, the Price in a coin above them. The stock is
+ * the night sky, black for the Types a route passes only with Navigation, their edge and arrow dashed.
+ */
+const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif";
+const SKY = '#0f1838';
+/** the halo under the white marks */
+const SHADE = '#0b0f22';
+const INK = '#fff';
+/** the Science of a Pulsar in the Science text tone for a dark card */
+const SCIENCE = '#9fc0ff';
+const SHAPE = 'M0 30L17 0H200V60H17Z';
+/** the arrow, and the Length's middle right of it */
+const ARROW_X = 150;
+const LENGTH_X = 175;
+/** the picture: left of the arrow, scaled down */
+const ART = 'M0 30L17 0H150V60H17Z';
+const ART_SCALE = 0.72;
+
+const box = (x: number, y: number, w: number, h: number, r: number) =>
+  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+/** a mark drawn in a 60 box, put at x, y, s wide */
+const at = (x: number, y: number, s: number, inner: string) => `<g transform="translate(${r1(x)} ${r1(y)}) scale(${r1(s / 60, 1000)})">${inner}</g>`;
+const r1 = (v: number, k = 10) => Math.round(v * k) / k;
+const text = (x: number, y: number, size: number, fill: string, s: string | number, anchor = 'middle', weight = 800) =>
+  `<text x="${r1(x)}" y="${r1(y)}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" font-family="${FONT}">${s}</text>`;
+
+/** the tones of a hue: toward white by k, toward black by k */
+const rgb = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  return [n >> 16, (n >> 8) & 255, n & 255];
+};
+const light = (hex: string, k: number) => `rgb(${rgb(hex).map((v) => Math.round(v + (255 - v) * k)).join(',')})`;
+const dark = (hex: string, k: number) => `rgb(${rgb(hex).map((v) => Math.round(v * (1 - k))).join(',')})`;
+/** a random of its seed, the same picture on every print */
+function random(seed: number) {
+  let s = seed * 9301 + 49297;
+  return () => (s = (s * 9301 + 49297) % 233280) / 233280;
+}
+/** a four-pointed star */
+const sparkle = (x: number, y: number, k: number, c: string) => {
+  const q = k * 0.12;
+  return `<path d="M${x} ${y - k}Q${x + q} ${y - q} ${x + k} ${y}Q${x + q} ${y + q} ${x} ${y + k}Q${x - q} ${y + q} ${x - k} ${y}Q${x - q} ${y - q} ${x} ${y - k}Z" fill="${c}"/>`;
 };
 
+/** a chest, its lid up, in a 60 box */
+const CHEST = (h: string, bg: string) => `<path d="M6 24H54V54H6Z" fill="${h}"/><path d="M4 12L52 6L56 20L8 26Z" fill="${h}"/><path d="M24 30H36V40H24Z" fill="${bg}"/>`;
+
 /**
- * A Space tile as printed, an SVG: the pointed bar in its Type's colors, the Deposit `+2g` at the
- * point, the Length in the middle, the Price in a coin at the foot; the Deck gallery and the action panel alike
+ * The pictures of the Types, flat shapes centred at x, y in the light L, the hue h and the dark D of the Type's hue;
+ * a plain Space only a few stars, a Void nothing
+ */
+type Art = (x: number, y: number, L: string, h: string, D: string, r: () => number) => string;
+const PICTURE: Record<SpaceType, Art> = {
+  normal: (x, y, L) =>
+    [[-44, -14, 3.6], [-18, 10, 4.6], [8, -12, 3], [34, 12, 3.8], [52, -16, 2.6]].map(([a, b, k]) => sparkle(x + a, y + b, k, L)).join('') +
+    [[-30, 16], [-6, -20], [20, 2], [44, -2], [-50, 6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.1" fill="${L}"/>`).join(''),
+  /** rocks of three tones along the belt */
+  belt: (x, y, L, h, D, r) => {
+    let s = '';
+    for (let i = 0; i < 16; i++) {
+      const cx = x - 80 + i * 11 + (r() - 0.5) * 8;
+      const cy = y + (r() - 0.5) * 40 + (i - 8) * 1.5;
+      const k = 3 + r() * r() * 13;
+      const pts = [0, 1, 2, 3, 4, 5].map((j) => {
+        const a = (j / 6) * Math.PI * 2 + r();
+        const rr = k * (0.75 + r() * 0.4);
+        return `${r1(cx + rr * Math.cos(a))},${r1(cy + rr * Math.sin(a))}`;
+      });
+      s += `<polygon points="${pts.join(' ')}" fill="${[D, h, L][i % 3]}"/>`;
+    }
+    return s;
+  },
+  /** a cloud, dark on the black of a Navigation tile */
+  nebula: (x, y, L, h) =>
+    `<circle cx="${x - 30}" cy="${y + 12}" r="26" fill="${dark(h, 0.75)}"/><circle cx="${x + 8}" cy="${y - 10}" r="22" fill="#3a1030"/><circle cx="${x + 30}" cy="${y + 16}" r="24" fill="${dark(h, 0.62)}"/><circle cx="${x - 6}" cy="${y + 18}" r="14" fill="${dark(h, 0.45)}"/><circle cx="${x + 54}" cy="${y - 18}" r="10" fill="${dark(h, 0.75)}"/>`,
+  /** a bright core in its disc, a jet out of it */
+  quasar: (x, y, L, h, D) =>
+    `<circle cx="${x}" cy="${y}" r="26" fill="${D}"/><path d="M${x - 90} ${y}L${x} ${y - 4}L${x + 44} ${y}L${x} ${y + 4}Z" fill="${h}"/><circle cx="${x}" cy="${y}" r="15" fill="${h}"/><ellipse cx="${x}" cy="${y}" rx="5" ry="24" fill="${L}"/><circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`,
+  /** a spinning star in its pulses, two beams */
+  pulsar: (x, y, L, h, D) =>
+    `<circle cx="${x}" cy="${y}" r="40" fill="${D}" opacity=".55"/><circle cx="${x}" cy="${y}" r="28" fill="${D}"/><circle cx="${x}" cy="${y}" r="17" fill="${dark(h, 0.15)}"/><path d="M${x} ${y}L${x + 90} ${y - 60}L${x + 104} ${y - 42}ZM${x} ${y}L${x - 90} ${y + 60}L${x - 104} ${y + 42}Z" fill="${L}"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`,
+  /** a tunnel: rings narrowing to its far end */
+  hyperpass: (x, y, L, h, D) =>
+    ([[70, 34, D], [54, 26, h], [38, 18, D], [24, 11, L], [11, 5, '#fff']] as const).map(([rx, ry, c], k) => `<ellipse cx="${x + k * 4}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`).join(''),
+  /** a chest in a burst of rays */
+  cache: (x, y, L, h, D) => {
+    let s = '';
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const b = a + 0.17;
+      s += `<path d="M${x} ${y}L${r1(x + 80 * Math.cos(a))} ${r1(y + 80 * Math.sin(a))}L${r1(x + 80 * Math.cos(b))} ${r1(y + 80 * Math.sin(b))}Z" fill="${D}"/>`;
+    }
+    return s + at(x - 16, y - 16, 32, CHEST(h, SKY));
+  },
+  /** the dark disc in its lensed halo, the accretion band across it */
+  blackhole: (x, y, L, h, D) =>
+    `<circle cx="${x}" cy="${y}" r="34" fill="${D}"/><circle cx="${x}" cy="${y}" r="24" fill="${h}"/><circle cx="${x}" cy="${y}" r="17" fill="${L}"/><ellipse cx="${x}" cy="${y}" rx="70" ry="5.5" fill="${h}"/><circle cx="${x}" cy="${y}" r="14" fill="#000"/><path d="M${x - 70} ${y}A70 5.5 0 0 0 ${x + 70} ${y}H${x + 40}A40 3 0 0 1 ${x - 40} ${y}Z" fill="${L}"/>`,
+  void: () => '',
+};
+
+/** The marks of what a Type does, in a 60 box */
+const MARK = {
+  /** goods turn into energy */
+  arrow: (c: string) => `<path d="M6 30H40" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M34 16L54 30L34 44Z" fill="${c}" stroke="${c}" stroke-width="3" stroke-linejoin="round"/>`,
+  /** a card sinking: the Group passing a Pulsar Depletes one, the Draw icon the other way */
+  deplete: (c: string, bg: string) =>
+    `<g transform="rotate(10 30 30)"><path d="${box(15, 5, 32, 50, 5)}" fill="${c}"/><path d="M31 15V42M22 33L31 42L40 33" fill="none" stroke="${bg}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`,
+  /** two rings linked: every Hyper pass connects to the others */
+  link: (c: string) => `<g fill="none" stroke="${c}" stroke-width="6"><ellipse cx="21" cy="30" rx="16" ry="11"/><ellipse cx="39" cy="30" rx="16" ry="11"/></g>`,
+};
+const amountIcon = (name: 'goods' | 'energy', c: string) => `<g color="${c}">${iconMarkup(name, iconId())}</g>`;
+const science = (c: string) => {
+  const s = CLASS_SYMBOLS.S;
+  return `<path d="${s.fill}" fill="${c}"/><path d="${s.stroke}" fill="none" stroke="${c}" stroke-width="${s.width}" stroke-linecap="round"/>`;
+};
+
+/** one row of marks: a number is text, the rest are icons as high as its digits; width, then markup at x, baseline y */
+type Part = { n: string; c: string } | { icon: (c: string) => string; c: string; w?: number };
+const DIGIT = 0.705;
+/** the advance of a Barlow Condensed ExtraBold character, a little generous */
+const ADVANCE = 0.44;
+function row(parts: Part[], size: number): { w: number; at: (x: number, y: number) => string } {
+  const ih = size * DIGIT * 1.05;
+  const gap = size * 0.08;
+  const ws = parts.map((p) => ('n' in p ? p.n.length * size * ADVANCE : ih * (p.w ?? 1)) + gap);
+  return {
+    w: ws.reduce((a, b) => a + b, 0) - gap,
+    at: (x, y) => {
+      let s = '';
+      parts.forEach((p, i) => {
+        s += 'n' in p ? text(x + ws[i] - gap, y, size, p.c, p.n, 'end') : at(x, y - size * DIGIT - (ih - size * DIGIT) / 2, ih * (p.w ?? 1), p.icon(p.c));
+        x += ws[i];
+      });
+      return s;
+    },
+  };
+}
+
+/**
+ * What the Type does, as icons: a Deposit `+2` and a crate, goods into energy, the Pulsar's gift; the Pulsar's toll
+ * is the card on its arrow, a Black hole's the cross in place of its Length
+ */
+function marks(type: SpaceType, deposit: { n: number; what: 'goods' | 'energy' } | null): Part[] {
+  switch (type) {
+    case 'belt':
+    case 'nebula':
+      return deposit ? [{ n: `+${deposit.n}`, c: INK }, { icon: (c) => amountIcon(deposit.what, c), c: INK }] : [];
+    case 'cache':
+      // its explorer takes 2 Goods, see [[Cache]] 2
+      return [{ n: '+2', c: INK }, { icon: (c) => amountIcon('goods', c), c: INK }];
+    case 'quasar':
+      return [
+        { icon: (c) => amountIcon('goods', c), c: INK },
+        { icon: MARK.arrow, c: INK },
+        { icon: (c) => amountIcon('energy', c), c: INK },
+      ];
+    case 'pulsar':
+      return [
+        { n: '+1', c: SCIENCE },
+        { icon: science, c: SCIENCE },
+      ];
+    case 'hyperpass':
+      return [{ icon: MARK.link, c: INK, w: 1.4 }];
+    default:
+      return [];
+  }
+}
+
+/**
+ * The arrow across the tile, a move from one Star to the other: dashed where a route needs Navigation; a Black hole's
+ * ends stopped, no move through it; a Pulsar's broken by the card a Group passing it Depletes
+ */
+function arrow(type: SpaceType, navi: boolean, bg: string): string {
+  const x = ARROW_X;
+  const w = 3.4;
+  const [y0, y1] = [3, 57];
+  const hl = 10.5;
+  const hw = hl * 0.62;
+  const line = (a: number, z: number, dashed = navi) =>
+    `<path d="M${x} ${r1(a)}V${r1(z)}" stroke="${INK}" stroke-width="${w}"${dashed ? ' stroke-dasharray="6 3.5"' : ''}/>`;
+  if (type === 'blackhole') return line(y0 + 1, y1 - 1, false) + `<path d="M${r1(x - hw)} ${y0 + 1}H${r1(x + hw)}M${r1(x - hw)} ${y1 - 1}H${r1(x + hw)}" stroke="${INK}" stroke-width="${w * 1.5}"/>`;
+  const heads = `<path d="M${x} ${y0}L${r1(x - hw)} ${y0 + hl}H${r1(x + hw)}ZM${x} ${y1}L${r1(x - hw)} ${y1 - hl}H${r1(x + hw)}Z" fill="${INK}"/>`;
+  if (type !== 'pulsar') return line(y0 + hl - 0.5, y1 - hl + 0.5) + heads;
+  const k = 25;
+  return line(y0 + hl - 0.5, 30 - k / 2 - 1) + line(30 + k / 2 + 1, y1 - hl + 0.5) + heads + at(x - k / 2, 30 - k / 2, k, MARK.deplete(INK, bg));
+}
+
+/** the Price: a coin and its number, its baseline y */
+const coin = (x: number, y: number, n: number) =>
+  `<circle cx="${x + 4.6}" cy="${y - 4.4}" r="4.6" fill="#e8c860"/><path d="M${x + 4.6} ${y - 7.2}V${y - 1.6}" stroke="rgba(0,0,0,.45)" stroke-width="1.4"/>` + text(x + 11.5, y, 12.5, INK, n, 'start', 700);
+
+let tiles = 0;
+
+/**
+ * A Space tile as printed, an SVG 200 x 60: the Length behind its arrow at the flat end, a Black hole's cross in its
+ * place; the Type's picture, what it does and the Price left of it. `deposit` as in the Notation, `+2g`; the Deck
+ * gallery and the action panel alike
  */
 export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; price: number }): string {
   const look = SPACE_LOOK[t.type];
-  const ink = t.type === 'void' ? '#888' : '#fff';
-  return `<svg viewBox="0 0 62 190" font-family="'Press Start 2P', monospace" text-anchor="middle"><polygon points="1,19 31,1 61,19 61,189 1,189" fill="${look.fill}" stroke="${look.stroke}" stroke-width="${t.type === 'blackhole' ? 3 : 1.5}"/>${SKY[t.type] ?? ''}
-    <text x="31" y="38" font-size="9" fill="${ink}">${t.deposit ?? ''}</text>
-    <text x="31" y="118" font-size="22" fill="${ink}">${t.length || ''}</text>
-    <circle cx="31" cy="172" r="9" fill="#000" fill-opacity=".45" stroke="#e8c860"/><text x="31" y="176" font-size="8" fill="#e8c860">${t.price}</text></svg>`;
+  const navi = NAVI_SPACES.includes(t.type);
+  const bg = navi ? '#000' : SKY;
+  const h = look.hue;
+  const m = /^\+(\d+)([eg])$/.exec(t.deposit ?? '');
+  const deposit = m ? { n: +m[1], what: m[2] === 'e' ? ('energy' as const) : ('goods' as const) } : null;
+  const id = `space-tile-${++tiles}`;
+
+  const ps = marks(t.type, deposit);
+  // the picture at the left beside the marks, else in the middle
+  const ax = ps.length ? 34 : 84;
+  const art = PICTURE[t.type](ax, 30, light(h, 0.45), h, dark(h, 0.45), random(t.price * 11 + t.length * 3 + (deposit?.n ?? 0)));
+  const picture = `<g clip-path="url(#${id}-art)"><g transform="translate(${ax} 30) scale(${ART_SCALE}) translate(${-ax} -30)">${art}</g></g>`;
+
+  let r = row(ps, 26);
+  if (r.w > 76) r = row(ps, (26 * 76) / r.w);
+  const middle = `<g filter="url(#${id}-halo)">${ps.length ? r.at(100 - r.w / 2, 39) : ''}${coin(112, 15, t.price)}</g>`;
+
+  const length = t.length
+    ? text(LENGTH_X, 50, 54, INK, t.length)
+    : `<path d="M${LENGTH_X - 11} 19L${LENGTH_X + 11} 41M${LENGTH_X + 11} 19L${LENGTH_X - 11} 41" stroke="${INK}" stroke-width="6.5"/>`;
+  const rim = navi ? 'stroke="#777" stroke-width="2.2" stroke-dasharray="7 5"' : `stroke="${bg}" stroke-width="1"`;
+  const defs =
+    `<clipPath id="${id}-art"><path d="${ART}"/></clipPath>` +
+    `<filter id="${id}-halo" x="-20%" y="-50%" width="140%" height="200%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${SHADE}"/><feComposite in2="d" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+  return `<svg viewBox="-2 -2 204 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${SHAPE}" fill="${bg}"/>${picture}${middle}${arrow(t.type, navi, bg)}${length}<path d="${SHAPE}" fill="none" ${rim}/></svg>`;
 }

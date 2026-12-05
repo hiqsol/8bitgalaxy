@@ -136,11 +136,12 @@ table { border-collapse: collapse; }
 .gcard .gdef small { display: block; font-size: 24px; margin-top: 10px; }
 .Card.gcard .copies { bottom: auto; top: 200px; transform: none; }
 
-/* a Space tile: the legacy pentagon, its Type as a fill, its Length in the middle */
-.tile { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-.tile svg { display: block; width: 50px; height: 153px; filter: drop-shadow(0 0 3px rgb(0 0 0 / .5)); }
+/* a Space tile as printed, lying across its cell as on a Star's side: its Notation and copies under it */
+.tiles { display: flex; flex-direction: column; gap: 8px; }
+.tile { position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; cursor: pointer; }
+.tile svg { display: block; width: 190px; height: 59px; filter: drop-shadow(0 0 2px rgb(0 0 0 / .45)); }
 .tile:hover svg { filter: drop-shadow(0 0 8px var(--accent)); }
-.tile text { font-family: "Press Start 2P", monospace; text-anchor: middle; }
+.tile .tcap { display: flex; gap: 6px; align-items: baseline; padding-left: 18px; }
 .tile .copies { position: static; transform: none; font-size: 11px; padding: 1px 6px; }
 .tile .spec { font-size: 10px; color: var(--muted); white-space: nowrap; }
 .cell .Card:hover { box-shadow: 0 0 20px var(--accent); }

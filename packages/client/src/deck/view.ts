@@ -427,7 +427,7 @@ function renderGalaxy() {
   $('galaxy').innerHTML = h + '</tbody>';
 }
 
-/* Space tiles: rows Types, columns Lengths, a Black hole has none; drawn as the board draws them, see spaceLook.ts */
+/* Space tiles: rows Types, columns Lengths, a Black hole has none; a tile lies across its cell as printed, see spaceLook.ts */
 const tiles = (n: number) => `${n} tile${n === 1 ? '' : 's'}`;
 const lengthName = (l: number) => (l ? `Length ${l}` : 'no Length');
 /** a Deposit's amount: `+2g` */
@@ -436,8 +436,7 @@ function tileHtml(t: Tile) {
   const look = SPACE_LOOK[t.type];
   return `<div class="tile" data-skey="${t.key}" title="${esc(`${t.spec}: ${look.name}, ${lengthName(t.length)}, Price ${t.price}`)}">
     ${tileSvg({ type: t.type, length: t.length, deposit: deposit(t), price: t.price })}
-    <code class="spec">${esc(t.spec)}</code>
-    <span class="copies">${t.copies}×</span></div>`;
+    <div class="tcap"><code class="spec">${esc(t.spec)}</code><span class="copies">${t.copies}×</span></div></div>`;
 }
 function renderSpace() {
   // a Black hole, of no Length, last
@@ -453,7 +452,7 @@ function renderSpace() {
     h += `<tr><th>${esc(rowName(name))}<small>${tiles(copies(list))}, ${where}</small></th>`;
     for (const l of lengths) {
       const ts = list.filter((t) => t.length === l);
-      h += ts.length ? `<td><div class="cell">${ts.map(tileHtml).join('')}</div></td>` : '<td class="empty"></td>';
+      h += ts.length ? `<td><div class="tiles">${ts.map(tileHtml).join('')}</div></td>` : '<td class="empty"></td>';
     }
     h += '</tr>';
   }

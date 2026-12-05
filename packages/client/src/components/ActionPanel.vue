@@ -790,7 +790,7 @@ function setTeleported(e: Event) {
 /* a Tile drawn, as printed: the Price in its coin */
 .top.drawn { align-items: center; }
 .top.drawn.short { opacity: 0.6; }
-.tsvg :deep(svg) { display: block; width: 44px; height: 135px; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.5)); }
+.tsvg :deep(svg) { display: block; width: 150px; height: 47px; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.5)); }
 .top.drawn code { font-size: 11px; color: var(--dim); }
 .tcap { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-weight: 800; font-size: 17px; }
 
