@@ -1,5 +1,5 @@
 // One duel: the room holds the full game, every player gets only their view.
-import { apply, createGame, type Move, type PlayerId, type State, viewFor } from '@8bitgalaxy/engine';
+import { apply, createGame, type Move, type Opening, type PlayerId, resolveOpening, type State, viewFor } from '@8bitgalaxy/engine';
 import { type Client, Room } from 'colyseus';
 
 interface Seat {
@@ -9,6 +9,8 @@ interface Seat {
   client: Client | null;
   /** asked to move first */
   first?: boolean;
+  /** the Opening sent with the join, kept from the rival until both are in, see [[Opening]] 2 */
+  opening?: Opening;
 }
 
 const RECONNECT_SECONDS = 300;
@@ -22,17 +24,21 @@ export class DuelRoom extends Room {
     this.onMessage('move', (client: Client, move: Move) => this.move(client, move));
   }
 
-  onJoin(client: Client, options: { name?: string; first?: boolean } = {}) {
+  onJoin(client: Client, options: { name?: string; first?: boolean; opening?: Opening } = {}) {
     const name = String(options.name ?? 'Player').slice(0, 24) || 'Player';
     // a player who left takes back the seat with the same name
     const back = this.seats.find((s) => !s.client && s.name === name);
     if (back) back.client = client;
-    else this.seats.push({ player: `p${this.seats.length + 1}`, name, client, first: !!options.first });
+    else {
+      // a broken Opening refuses the join, before it can stop the game from starting
+      const opening = options.opening ? resolveOpening(options.opening) : undefined;
+      this.seats.push({ player: `p${this.seats.length + 1}`, name, client, first: !!options.first, opening });
+    }
     if (!this.game && this.seats.length === 2) {
       // one seat asked to move first, else the engine picks at random
       const asked = this.seats.filter((s) => s.first);
       const first = asked.length === 1 ? asked[0].player : undefined;
-      this.game = createGame({ players: this.seats.map((s) => ({ name: s.name })), first });
+      this.game = createGame({ players: this.seats.map((s) => ({ name: s.name, opening: s.opening })), first });
       void this.lock();
     }
     this.sendViews();

@@ -125,6 +125,22 @@ export interface BagRow {
   deposit?: { resource: Resource; n: number };
 }
 
+/**
+ * An [[Opening]]: the Heroes that start in the Reserve and the stacked piles, card ids, each pile
+ * bottom first as Pile.cards. A name of rules/Opening.md alone takes that Opening, no piles deal them
+ * at random, no Heroes are the Duel's 2M and 2P
+ */
+export interface Opening {
+  /** a named Opening of rules/Opening.md, else a label of a custom one */
+  name?: string;
+  heroes?: string[];
+  factory?: string[][];
+  laboratory?: string[][];
+}
+
+/** A named [[Opening]] of the rules, piles and all */
+export type OpeningDef = Required<Opening>;
+
 /** A card of the [[Galaxy]] the rules give by example, not played yet: an [[Event]], a Galaxy [[Hyperstructure]] */
 export interface GalaxyCardDef {
   name: string;

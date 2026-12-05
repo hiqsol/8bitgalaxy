@@ -1,6 +1,6 @@
 // Generates src/data/deck.json from the rules docs: npm run cards
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { parseAliases, parseAncients, parseDeck, parseEvents, parseGalaxyHyperstructures, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse.ts';
+import { parseAliases, parseAncients, parseDeck, parseEvents, parseGalaxyHyperstructures, parseOpenings, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse.ts';
 
 const docs = new URL('../../../rules/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, docs), 'utf8');
@@ -13,7 +13,7 @@ const techPages = Object.fromEntries(
 );
 
 const data = {
-  source: 'rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Duel.md, rules/Field/SpaceBag.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md, rules/Concepts/Technology.md, aliases of Technology pages',
+  source: 'rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Duel.md, rules/Field/SpaceBag.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md, rules/Concepts/Technology.md, rules/Opening.md, aliases of Technology pages',
   cards: parseDeck(read('Cards/Deck.md'), parseAliases(techPages)),
   worlds: parseDeck(read('Galaxy/WorldDeck.md'), parseAliases(techPages)),
   ancients: parseAncients(read('Duel.md')),
@@ -21,10 +21,11 @@ const data = {
   events: parseEvents(read('Galaxy/Event.md')),
   hyperstructures: parseGalaxyHyperstructures(read('Galaxy/Galaxy.md')),
   techScopes: parseTechScopes(read('Concepts/Technology.md')),
+  openings: parseOpenings(read('Opening.md')),
 };
 // One card or Tile per line, the Ancients on one, for readable diffs
 const lines = (defs: unknown[]) => defs.map((c) => JSON.stringify(c)).join(',\n  ');
-const LISTS = ['cards', 'worlds', 'spaceBag', 'events', 'hyperstructures'] as const;
+const LISTS = ['cards', 'worlds', 'spaceBag', 'events', 'hyperstructures', 'openings'] as const;
 let json = JSON.stringify({ ...data, ...Object.fromEntries(LISTS.map((k) => [k, [`@${k}`]])), ancients: '@ancients' }, null, 1);
 for (const k of LISTS) json = json.replace(`"@${k}"`, lines(data[k]));
 json = json.replace('"@ancients"', JSON.stringify(data.ancients));

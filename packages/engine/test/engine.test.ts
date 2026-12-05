@@ -12,6 +12,9 @@ import {
   cardController,
   createGame,
   deposits,
+  openingCards,
+  resolveOpening,
+  scenario,
   controller,
   distance,
   isOverlapped,
@@ -35,6 +38,7 @@ import {
   type Boost,
   type CardDef,
   type Move,
+  type Opening,
   type Space,
   type State,
   type SupportUse,
@@ -147,9 +151,70 @@ describe('setup', () => {
     expect(s.stars['00'].def).toEqual({ units: 5, structures: 5 });
   });
 
+  it('an Opening stacks the piles and chooses the Heroes, see [[Opening]]', () => {
+    const defsOf = (s: State, piles: { cards: string[] }[]) => piles.map((p) => p.cards.map((u) => s.cards[u].def));
+    const quick = scenario.OPENINGS[0];
+    expect(quick.name).toBe('Quick start');
+    // a name alone takes the named Opening, the piles bottom first as the table lists them top first
+    let s = createGame({ seed: 3, players: [{ name: 'A', opening: { name: 'Quick start' } }, { name: 'B' }] });
+    expect(defsOf(s, s.homes.p1.factory)).toEqual(quick.factory);
+    expect(defsOf(s, s.homes.p1.laboratory)).toEqual(quick.laboratory);
+    expect(s.homes.p1.laboratory.map((p) => s.cards[p.cards.at(-1)!].def)).toEqual(['Ship 4M', 'Hyperstructure 4C', 'Hyperstructure 4P', 'Hyperstructure 4S', 'Hero 4M']);
+    // the Quick start tops are researchable from the start: every Level 4 Prerequisite is in the Reserve, see [[Opening#Notes#3]]
+    const reserve = s.homes.p1.reserve.map((u) => cardDef(s.cards[u].def));
+    for (const pile of quick.laboratory)
+      for (const pre of cardDef(pile.at(-1)!).prerequisites) expect(reserve.some((d) => d.strong.klass === pre.klass && d.strong.level >= pre.level), pile.at(-1)).toBe(true);
+    // the record reveals both Openings before the start
+    expect(entryLines(s, s.log[0])).toEqual([
+      '1.0 A Opening: Quick start',
+      '    H2m,H2p -> Reserve',
+      '    H2s,C2s -> Fac1',
+      '    H2c,C2p -> Fac2',
+      '    B2c,B2s -> Fac3',
+      '    B2m,C2m -> Fac4',
+      '    B6m,C4m,S8m,S6m,S4m -> Lab1',
+      '    H6c,C4c,B8c,HS6c,HS4c -> Lab2',
+      '    S6p,B4p,HS8p,HS6p,HS4p -> Lab3',
+      '    H4s,S4p,B6s,S4s,HS4s -> Lab4',
+      '    H4c,H8s,H6s,H4m -> Lab5',
+    ]);
+    expect(s.log[1].text).toBe('Opening: Random deal');
+    expect(s.log[2].text).toBe('starts');
+    // other Heroes: the two left go to the Factory
+    s = createGame({ seed: 3, players: [{ name: 'A', opening: { heroes: ['Hero 2C', 'Hero 2S'] } }, { name: 'B' }] });
+    const inReserve = (p: string) => [...s.homes[p].reserve, ...s.homes[p].hand].map((u) => s.cards[u].def).filter((d) => d.startsWith('Hero')).sort();
+    expect(inReserve('p1')).toEqual(['Hero 2C', 'Hero 2S']);
+    expect(defsOf(s, s.homes.p1.factory).flat().filter((d) => d.startsWith('Hero')).sort()).toEqual(['Hero 2M', 'Hero 2P']);
+    expect(inReserve('p2')).toEqual(['Hero 2M', 'Hero 2P']);
+    // a custom one, empty piles and all
+    const { factory, laboratory } = openingCards();
+    s = createGame({ seed: 3, players: [{ name: 'A' }, { name: 'B', opening: { factory: [factory, [], [], []], laboratory: [laboratory, [], [], [], []] } }] });
+    expect(defsOf(s, s.homes.p2.laboratory)).toEqual([laboratory, [], [], [], []]);
+    expect(s.log[1].text).toBe('Opening: custom');
+    expect(entryLines(s, s.log[1])).toHaveLength(4);
+  });
+
+  it('an Opening keeps the cards in their rows', () => {
+    const { factory, laboratory } = openingCards();
+    const bad = (opening: Opening) => () => createGame({ seed: 1, players: [{ name: 'A', opening }, { name: 'B' }] });
+    expect(bad({ heroes: ['Hero 2M'] })).toThrow(/2 distinct Heroes/);
+    expect(bad({ heroes: ['Hero 2M', 'Hero 4M'] })).toThrow(/no Hero 2\/1/);
+    expect(bad({ factory: [factory, [], [], []] })).toThrow(/both/);
+    expect(bad({ factory: [factory, [], []], laboratory: [laboratory, [], [], [], []] })).toThrow(/4 piles/);
+    // a card with Prerequisites can't wait in the Factory
+    const [first, ...rest] = laboratory;
+    expect(bad({ factory: [[...factory, first], [], [], []], laboratory: [rest, [], [], [], []] })).toThrow(/Factory holds/);
+    // the Heroes choice moves the spare Heroes: the default piles miss them
+    expect(bad({ heroes: ['Hero 2C', 'Hero 2S'], factory: [factory, [], [], []], laboratory: [laboratory, [], [], [], []] })).toThrow(/Factory holds/);
+  });
+
+  it('every named Opening is whole', () => {
+    for (const o of scenario.OPENINGS) expect(resolveOpening(o)).toEqual(o);
+  });
+
   it('the first player draws 3 cards, the other a full Hand', () => {
     const s = game(3);
-    const first = s.log[0].player;
+    const first = s.log.find((l) => l.text === 'starts')!.player;
     expect(s.homes[first].hand).toHaveLength(3);
     expect(s.homes[first === 'p1' ? 'p2' : 'p1'].hand).toHaveLength(5);
   });
@@ -268,7 +333,9 @@ describe('turn', () => {
     s = ok(s, 'p1', { type: 'takeoff', card: a, star: '21', end: 'strong' });
     s = ok(s, 'p1', { type: 'takeoff', card: b, star: '21', end: 'strong' });
     s = ok(s, 'p1', { type: 'endTurn' });
-    const entries = s.log.filter((l) => l.turn === 1).map((l) => `${entryNumber(l)} ${l.text}`);
+    // each player's Opening comes first, see [[Notation]] Game 2.1
+    expect(s.log.slice(0, 2).map((l) => `${entryNumber(l)} ${l.text}`)).toEqual(['1.0 Opening: Random deal', '1.0 Opening: Random deal']);
+    const entries = s.log.filter((l) => l.turn === 1 && !l.text.startsWith('Opening')).map((l) => `${entryNumber(l)} ${l.text}`);
     expect(entries.slice(0, 3)).toEqual(['1.0 starts', '1.1 Takeoff: S2m -> S21u1', '1.2 Takeoff: S2c -> S21u2']);
     expect(entries[3]).toMatch(/^1\.3 Draw: (S|H|T)/);
     expect(entries[4]).toBe('1.4 Restore: B1p@S21s5 => B2p');
@@ -277,7 +344,7 @@ describe('turn', () => {
     // Bob's Hand is empty, nothing to play is no fall: his Turn starts with .0, he passes, see [[Turn]] 3
     expect(entryLines(s, s.log[s.log.length - 1])[0]).toBe('2.0 B Energy: 5');
     expect(s.winner).toBeNull();
-    expect(entryLines(s, s.log[1])).toEqual(['1.1 A Takeoff: S2m -> S21u1']);
+    expect(entryLines(s, s.log[3])).toEqual(['1.1 A Takeoff: S2m -> S21u1']);
   });
 
   it('a player with no Star is over at the start of own Turn, a Disputed Star still counts', () => {

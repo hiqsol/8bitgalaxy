@@ -483,6 +483,10 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 	2. `Setup A:` the [[Structure]]s each player starts with
 2. A [[Turn]] starts with `.0` and the player's [[Energy]]:
    `5.0 A Energy: 2`
+	1. [[Turn]] 1 starts with each player's [[Opening]], then
+	   `1.0 A starts`: `1.0 A Opening: Quick start`, its lines the
+	   [[Card]]s each pile takes, bottom first, as they are laid:
+	   `H2m,H2p -> Reserve`, `H2s,C2s -> Fac1`
 3. Then the plays, then the phases, each a play with its number when
    it changes something:
 	1. `Check: Singularity: HS8c@S00s4,HS8p@S01s1,H8s@S00u2,S8m@Hand`,

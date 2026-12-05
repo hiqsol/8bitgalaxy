@@ -1,7 +1,7 @@
 // First duel [[Scenario]]: field, Star Slots and [[Setup]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
 import deck from './data/deck.json';
-import type { BagRow, CardDef, StarDef } from './types';
+import type { BagRow, CardDef, OpeningDef, StarDef } from './types';
 
 export type { BagRow };
 
@@ -69,8 +69,10 @@ export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];
  * [[Setup]] by RulesReview P27, Guidance G1: the whole Faction deck is dealt.
  */
 export const START = {
-  /** all Ships and Tools up to Level 2 and two Heroes 2/1 */
+  /** all Ships and Tools up to Level 2 and two Heroes 2/1, the default ones: an [[Opening]] chooses its own */
   reserve: [...STARTING_CARDS, 'Ship 2M', 'Ship 2C', 'Ship 2P', 'Ship 2S', 'Tool 1M', 'Tool 1C', 'Tool 1P', 'Tool 1S', 'Tool 2M', 'Tool 2C', 'Tool 2P', 'Tool 2S', 'Hero 2M', 'Hero 2P'],
+  /** the Heroes of the Reserve when the [[Opening]] chooses none, the random deal's, see [[Opening]] 3 */
+  heroes: ['Hero 2M', 'Hero 2P'],
   /** the Academy in the World slot of the home Star, its Homeworld, see [[Setup]] 3 */
   homeWorld: 'Colony 2C',
   /** the Shipyard in the last Structure Slot */
@@ -84,3 +86,6 @@ export const START = {
   handSize: 5,
   firstHand: 3,
 };
+
+/** The named [[Opening]]s of rules/Opening.md, as deck.json has them: Quick start first */
+export const OPENINGS = deck.openings as OpeningDef[];

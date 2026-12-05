@@ -1,6 +1,6 @@
 // A game session: hot-seat on this device, or online through the server.
 // Components read `game.view` and call `send(move)`, the same for both.
-import { actingPlayer, apply, createGame, type Move, type PlayerId, type State, type View, viewFor } from '@8bitgalaxy/engine';
+import { actingPlayer, apply, createGame, type Move, type Opening, type PlayerId, type State, type View, viewFor } from '@8bitgalaxy/engine';
 import { markRaw, reactive } from 'vue';
 import { connectOnline, type Online, reconnectRoom } from './online';
 
@@ -46,8 +46,14 @@ function save(): void {
   }
 }
 
-export function startLocal(names: [string, string], openHands: boolean, seed = Date.now()): void {
-  local = createGame({ seed, players: names.map((name) => ({ name })) });
+/** A hot-seat game; a broken Opening is shown as the error, no game starts */
+export function startLocal(names: [string, string], openHands: boolean, seed = Date.now(), openings: (Opening | undefined)[] = []): void {
+  try {
+    local = createGame({ seed, players: names.map((name, i) => ({ name, opening: openings[i] })) });
+  } catch (e) {
+    game.error = (e as Error).message;
+    return;
+  }
   openLocal(openHands);
 }
 
@@ -142,7 +148,8 @@ export function cancelCover(): void {
   save();
 }
 
-export async function startOnline(name: string, roomId?: string, rejoin = false): Promise<void> {
+/** Joins or creates a room; the Opening goes with the join, the server keeps it from the rival, see [[Opening]] 2 */
+export async function startOnline(name: string, roomId?: string, rejoin = false, opening?: Opening): Promise<void> {
   game.error = '';
   game.status = 'connecting...';
   online = await connectOnline(name, roomId, {
@@ -154,7 +161,7 @@ export async function startOnline(name: string, roomId?: string, rejoin = false)
     error: (error) => (game.error = error),
     status: (status) => (game.status = status),
     room: (id) => (game.roomId = id),
-  }, rejoin);
+  }, rejoin, opening);
 }
 
 /** After a reload: back to the game this tab was playing, the local one or the online room */

@@ -1,6 +1,6 @@
 // Parses the decks of the rules into definitions: the Deck, the World deck, the Ancient deck, the Space bag,
 // the Galaxy cards given by example, and the Technology catalog. Self-contained: run by plain node in scripts/cards.ts.
-import type { Ability, BagRow, CardDef, CardType, EndDef, GalaxyCardDef, Klass, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
+import type { Ability, BagRow, CardDef, CardType, EndDef, GalaxyCardDef, Klass, OpeningDef, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
 
 /** [[Type]] letters of the card notation, see [[Notation]] */
 const TYPES: Record<string, CardType> = {
@@ -272,3 +272,35 @@ export const parseEvents = (md: string) => parseGalaxyCards(md, 'Galaxy/Event.md
 
 /** The Hyperstructure examples of rules/Galaxy/Galaxy.md 6, one per Class */
 export const parseGalaxyHyperstructures = (md: string) => parseGalaxyCards(md, 'Galaxy/Galaxy.md', 'Hyperstructure', /\[\[Hyperstructure\]\] examples/);
+
+/** A card id by its Strong End in the notation: `HS4c` is `Hyperstructure 4C`, see [[Notation]] */
+function cardOfShort(short: string): string {
+  const m = /^(HS|[SHBCT])(\d)([mcps])$/.exec(short);
+  if (!m) throw new Error(`rules/Opening.md: ${short} is no card of the Deck`);
+  return `${TYPES[m[1]]} ${m[2]}${m[3].toUpperCase()}`;
+}
+
+/** The named Openings of rules/Opening.md: a column each, the rows Reserve, Fac1-4, Lab1-5, a pile top first */
+export function parseOpenings(md: string): OpeningDef[] {
+  const rows = md
+    .split('\n')
+    .filter((l) => l.startsWith('|'))
+    .map((l) => l.trim().split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()));
+  if (rows.length < 3) throw new Error('rules/Opening.md: no table of the Openings');
+  const [head, , ...body] = rows;
+  const pile = (cell: string) => (cell ? cell.split(/\s+/).map(cardOfShort).reverse() : []);
+  return head.slice(1).map((cell, i) => {
+    // the name may be bold or linked, as `uwiki link` marks a page's alias
+    const name = cell.replace(/\*\*|\[\[|\]\]/g, '').replace(/^.*\|/, '');
+    const o: OpeningDef = { name, heroes: [], factory: [], laboratory: [] };
+    for (const cells of body) {
+      const row = cells[0].replace(/\[\[|\]\]/g, '');
+      const cards = pile(cells[i + 1] ?? '');
+      if (row === 'Reserve') o.heroes = cards.reverse();
+      else if (/^Fac\d$/.test(row)) o.factory.push(cards);
+      else if (/^Lab\d$/.test(row)) o.laboratory.push(cards);
+      else throw new Error(`rules/Opening.md: unknown row ${row}`);
+    }
+    return o;
+  });
+}

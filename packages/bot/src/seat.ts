@@ -1,7 +1,9 @@
 // A seat at an online duel for a player outside the browser, e.g. an AI:
 // keeps the connection, writes the view to files, sends moves from an inbox.
 //
-//   tsx src/seat.ts <roomId | new> [--name Claude] [--first] [--dir seat] [--server ws://localhost:2567]
+//   tsx src/seat.ts <roomId | new> [--name Claude] [--first] [--opening 'Quick start' | opening.json] [--dir seat] [--server ws://localhost:2567]
+//
+// --opening: a named Opening of rules/Opening.md or a JSON file of one, else the random deal.
 //
 // Files in --dir: token to take the seat back after a drop; view.json and
 // view.txt after every update; status, the line `act`, `wait` or `over`; a
@@ -9,7 +11,7 @@
 // lands in outbox/ under the same name.
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Move, View } from '@8bitgalaxy/engine';
+import type { Move, Opening, View } from '@8bitgalaxy/engine';
 import { Client, type Room } from '@colyseus/sdk';
 import { colorEntry } from './color';
 import { mustAct, render } from './render';
@@ -21,13 +23,15 @@ function flag(name: string, fallback?: string): string | undefined {
 
 const roomId = process.argv[2];
 if (!roomId || roomId.startsWith('--')) {
-  console.error('usage: seat.ts <roomId> [--name Claude] [--first] [--dir seat] [--server ws://localhost:2567]');
+  console.error("usage: seat.ts <roomId> [--name Claude] [--first] [--opening 'Quick start' | opening.json] [--dir seat] [--server ws://localhost:2567]");
   process.exit(2);
 }
 const name = flag('name', 'Claude')!;
 const dir = flag('dir', 'seat')!;
 const server = flag('server', 'ws://localhost:2567')!;
 const first = process.argv.includes('--first');
+const openingArg = flag('opening');
+const opening: Opening | undefined = openingArg?.endsWith('.json') ? JSON.parse(readFileSync(openingArg, 'utf8')) : openingArg ? { name: openingArg } : undefined;
 for (const d of ['inbox', 'outbox']) mkdirSync(join(dir, d), { recursive: true });
 
 const client = new Client(server);
@@ -47,7 +51,7 @@ async function reconnect(): Promise<Room | null> {
 
 // `new` creates a room for the rival to join
 const room: Room =
-  (await reconnect()) ?? (roomId === 'new' ? await client.create('duel', { name, first }) : await client.joinById(roomId, { name, first }));
+  (await reconnect()) ?? (roomId === 'new' ? await client.create('duel', { name, first, opening }) : await client.joinById(roomId, { name, first, opening }));
 writeFileSync(tokenFile, room.reconnectionToken);
 console.log(`joined ${room.roomId} as ${name}`);
 let seq = 0;
