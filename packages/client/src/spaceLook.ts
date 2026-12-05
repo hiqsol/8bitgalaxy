@@ -37,7 +37,7 @@ export const spaceVars = (type: SpaceType) => `--sp-fill: ${SPACE_LOOK[type].fil
  * corner where three tiles meet, its flat end meets the other tile of the side, so the Lengths of a side meet in its
  * middle. It reads from the flat end on the left to the point on the right, `R|+2g picture>`: the Length, once and
  * large, then its sign, a two-way arrow across the tile, the way a Group crosses it from one Star to the other; right
- * by the arrow the Price `4o` and what the Type does in white icons; then the Type as a picture of flat shapes in
+ * by the arrow the Price `o4` and what the Type does in white icons; then the Type as a picture of flat shapes in
  * three tones of its hue toward the point, cut off by it. The stock is the night sky, black for the Types a route
  * passes only with Navigation, their edge and arrow dashed, and for a Black hole, no arrow at all.
  */
@@ -55,6 +55,8 @@ const LENGTH_X = 25;
 const ARROW_X = 50;
 const MARKS_X = 59;
 const ART_SCALE = 0.72;
+/** the Types whose picture is drawn smaller, a single body that would crowd the tile */
+const ART_SMALL: Partial<Record<SpaceType, number>> = { blackhole: 0.85, pulsar: 0.85, nebula: 0.85, hyperpass: 0.8 };
 
 const box = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
@@ -94,13 +96,15 @@ const PICTURE: Record<SpaceType, Art> = {
   normal: (x, y, L) =>
     [[-44, -14, 3.6], [-18, 10, 4.6], [8, -12, 3], [34, 12, 3.8], [52, -16, 2.6]].map(([a, b, k]) => sparkle(x + a, y + b, k, L)).join('') +
     [[-30, 16], [-6, -20], [20, 2], [44, -2], [-50, 6]].map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="1.1" fill="${L}"/>`).join(''),
-  /** rocks of three tones along the belt */
+  /** rocks of three tones scattered in a band that bows as it rises toward the point, clear of the marks by the arrow */
   belt: (x, y, L, h, D, r) => {
     let s = '';
-    for (let i = 0; i < 16; i++) {
-      const cx = x - 80 + i * 11 + (r() - 0.5) * 8;
-      const cy = y + (r() - 0.5) * 40 + (i - 8) * 1.5;
-      const k = 3 + r() * r() * 13;
+    for (let i = 0; i < 24; i++) {
+      const t = (i + r()) / 24;
+      const across = (r() - 0.5) * 34 - 22 * (Math.sin(t * Math.PI) - 0.6);
+      const cx = x + 58 - t * 116 - across * 0.56;
+      const cy = y + 36 - t * 72 + across * 0.83;
+      const k = 3 + r() * r() * 8;
       const pts = [0, 1, 2, 3, 4, 5].map((j) => {
         const a = (j / 6) * Math.PI * 2 + r();
         const rr = k * (0.75 + r() * 0.4);
@@ -233,14 +237,14 @@ function arrow(type: SpaceType, navi: boolean, bg: string, x: number): string {
   return line(y0 + hl - 0.5, 30 - k / 2 - 1) + line(30 + k / 2 + 1, y1 - hl + 0.5) + heads + at(x - k / 2, 30 - k / 2, k, MARK.deplete(INK, bg));
 }
 
-/** the Price `4o`: its number, then a coin, from x, its baseline y; its width */
+/** the Price `o4`: a coin, then its number, from x, its baseline y; its width */
 const PRICE_SIZE = 15;
-const priceWidth = (n: number) => String(n).length * PRICE_SIZE * ADVANCE + 12;
+const priceWidth = (n: number) => String(n).length * PRICE_SIZE * ADVANCE + 13;
 function price(x: number, y: number, n: number): string {
-  const cx = x + String(n).length * PRICE_SIZE * ADVANCE + 6.6;
+  const cx = x + 5.2;
   const cy = y - (PRICE_SIZE * DIGIT) / 2;
   return (
-    text(x, y, PRICE_SIZE, INK, n, 'start', 700) +
+    text(x + 12.6, y, PRICE_SIZE, INK, n, 'start', 700) +
     `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="5.2" fill="#e8c860"/><path d="M${r1(cx)} ${r1(cy - 3.2)}V${r1(cy + 3.2)}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>`
   );
 }
@@ -274,9 +278,9 @@ export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; 
   const ps = marks(t.type, deposit);
   // the picture toward the point, a plain Space's stars over the room right of the arrow; drawn for a point on
   // the left, so mirrored
-  const ax = t.type === 'normal' ? (ARROW_X + span) / 2 + 8 : span - (hole ? 52 : 44);
-  const art = PICTURE[t.type](ax, 30, light(h, 0.45), h, dark(h, 0.45), random(t.price * 11 + t.length * 3 + (deposit?.n ?? 0)));
-  const k = ART_SCALE;
+  const ax = t.type === 'normal' ? (ARROW_X + span) / 2 + 8 : span - (hole ? 46 : 44);
+  const art = PICTURE[t.type](ax, 30, light(h, 0.45), h, dark(h, 0.45), random(t.type === 'belt' ? 5 : t.price * 11 + t.length * 3 + (deposit?.n ?? 0)));
+  const k = ART_SCALE * (ART_SMALL[t.type] ?? 1);
   const picture = `<g clip-path="url(#${id}-art)">${turn(ax, 30, `<g transform="translate(${r1(ax)} 30) scale(${-k} ${k}) translate(${r1(-ax)} -30)">${art}</g>`)}</g>`;
 
   // the Price and the marks right by the arrow, past the card on a Pulsar's
@@ -284,8 +288,10 @@ export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; 
   let r = row(ps, 25);
   if (r.w > 80) r = row(ps, (25 * 80) / r.w);
   const pw = priceWidth(t.price);
+  // the Price a little further off the arrow than the marks, to stand apart from it
+  const px = x0 + 5;
   const middle =
-    turn(x0 + pw / 2, 30, `<g filter="url(#${id}-halo)">${price(x0, 19, t.price)}</g>`) +
+    turn(px + pw / 2, 30, `<g filter="url(#${id}-halo)">${price(px, 19, t.price)}</g>`) +
     (ps.length ? turn(x0 + r.w / 2, 30, `<g filter="url(#${id}-halo)">${r.at(x0, 46)}</g>`) : '');
 
   // a Black hole's cross as far from the flat end as from the long sides, the same either way up

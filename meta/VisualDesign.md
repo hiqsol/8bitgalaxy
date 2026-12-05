@@ -156,9 +156,12 @@ color, the marks large in white.
    with [[Navigation]]; black for a [[BlackHole|Black hole]] too
 4. **Picture**: the [[Type]] in flat shapes toward the point, cut off
    by it; a plain [[Space]] only a few small stars, a [[Void]]
-   nothing, a [[BlackHole|Black hole]] its ring in orange, the disc
-   across it level, the upper half running into the disc, the lower
-   half its mirror, apart from it
+   nothing, a [[Belt]] rocks scattered in a band that bows as it rises
+   toward the point, clear of the marks, the same on every [[Belt]]; a
+   [[Pulsar]], a [[Nebula]] and a [[HyperPass|Hyper pass]] a little
+   smaller, a [[BlackHole|Black hole]] too, its
+   ring in orange, the disc across it level, the upper half running
+   into the disc, the lower half its mirror, apart from it
 5. **Marks**: what the [[Type]] does, right by the arrow, in white
    icons, the Icons for amounts
 	1. [[Belt]] - `+2` and a crate
@@ -167,8 +170,9 @@ color, the marks large in white.
 	4. [[Pulsar]] - `+1` and the atom
 	5. [[HyperPass|Hyper pass]] - two rings linked
 	6. [[Cache]] - `+2` and a crate
-6. **Price**: its number and a coin, `4o`, above the marks by the
-   arrow, read only when the [[Tile]] is drawn
+6. **Price**: a coin and its number, `o4`, above the marks, a little
+   further off the arrow than they are, read only when the [[Tile]]
+   is drawn
 7. **Back**: a [[Tile]] not yet explored is plain dark grey, `#222`,
    none of the blue of a plain [[Space]], with a light edge
 
