@@ -2,6 +2,9 @@
 // kept in this browser per seat. Piles are bottom first, as the engine holds them.
 import { namedOpening, openingCards, type Opening, resolveOpening, scenario } from '@8bitgalaxy/engine';
 
+/** A plain copy: structuredClone refuses the reactive proxies of the lobby */
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+
 export const RANDOM = 'Random deal';
 export const CUSTOM = 'custom';
 
@@ -19,7 +22,7 @@ export const NAMES = scenario.OPENINGS.map((o) => o.name);
 /** The default: the first named Opening, Quick start */
 export function namedChoice(name = NAMES[0]): OpeningChoice {
   const o = namedOpening(name)!;
-  return { kind: name, heroes: [...o.heroes], factory: structuredClone(o.factory), laboratory: structuredClone(o.laboratory) };
+  return { kind: name, heroes: [...o.heroes], factory: clone(o.factory), laboratory: clone(o.laboratory) };
 }
 
 export const randomChoice = (heroes = [...scenario.START.heroes]): OpeningChoice => ({ kind: RANDOM, heroes, factory: [], laboratory: [] });
@@ -39,7 +42,7 @@ function dealt(cards: string[], n: number): string[][] {
 /** A custom stack to edit: the piles of the choice, a random deal stacked for real */
 export function toCustom(c: OpeningChoice): OpeningChoice {
   if (c.kind === CUSTOM) return c;
-  if (c.kind !== RANDOM) return { ...structuredClone(c), kind: CUSTOM };
+  if (c.kind !== RANDOM) return { ...clone(c), kind: CUSTOM };
   const cards = openingCards(c.heroes);
   return { kind: CUSTOM, heroes: [...c.heroes], factory: dealt(cards.factory, scenario.START.factoryPiles), laboratory: dealt(cards.laboratory, scenario.START.laboratoryPiles) };
 }
@@ -50,7 +53,7 @@ export function toCustom(c: OpeningChoice): OpeningChoice {
  */
 export function withHeroes(c: OpeningChoice, heroes: string[]): OpeningChoice {
   if (c.kind === RANDOM) return { ...c, heroes };
-  const out = toCustom(structuredClone(c));
+  const out = toCustom(clone(c));
   const gone = c.heroes.filter((h) => !heroes.includes(h));
   const come = heroes.filter((h) => !c.heroes.includes(h));
   come.forEach((h, i) => {
@@ -65,7 +68,7 @@ export function withHeroes(c: OpeningChoice, heroes: string[]): OpeningChoice {
 
 /** Put a card of a row above another card of the same row, or on top of a pile when `before` is null */
 export function moveCard(c: OpeningChoice, row: 'factory' | 'laboratory', card: string, pile: number, before: string | null): OpeningChoice {
-  const out = structuredClone(c);
+  const out = clone(c);
   const piles = out[row];
   const from = piles.find((p) => p.includes(card));
   if (!from || card === before) return c;
@@ -80,7 +83,7 @@ export function moveCard(c: OpeningChoice, row: 'factory' | 'laboratory', card: 
 /** The Opening the engine takes */
 export function toOpening(c: OpeningChoice): Opening {
   if (c.kind === RANDOM) return { heroes: [...c.heroes] };
-  if (c.kind === CUSTOM) return { heroes: [...c.heroes], factory: structuredClone(c.factory), laboratory: structuredClone(c.laboratory) };
+  if (c.kind === CUSTOM) return { heroes: [...c.heroes], factory: clone(c.factory), laboratory: clone(c.laboratory) };
   return { name: c.kind };
 }
 
