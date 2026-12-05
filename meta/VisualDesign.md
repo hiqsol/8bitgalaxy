@@ -132,39 +132,45 @@ A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
 
 ## Space tiles
 
-A [[Space]] [[Tile]] reads as a [[Card]] does: its [[Length]] first,
+A [[Space]] [[Tile]] reads as a [[Card]] does, from the flat end on
+the left to the point on the right, `R|+2g picture>`: its [[Length]],
 then whether a route passes it, then what its [[Type]] does. A flat
 poster: the [[Type]] a picture of flat shapes in three tones of its
 color, the marks large in white.
 
 1. **Shape**: a bar of 5 sides, as it lies along a [[Star]]'s side:
    its point fills the corner where three [[Tile]]s meet, its flat end
-   meets the other [[Tile]] of the side; the gallery shows it lying
+   meets the other [[Tile]] of the side; the gallery shows it lying,
+   its point to the right
 2. **Length**: once, large, at the flat end, so the two [[Length]]s of
    a side meet in its middle
-	1. **Arrow**: a two-way arrow left of it, across the [[Tile]], the
-	   way a [[Group]] crosses it from one [[Star]] to the other; the
-	   sign of a move, as a [[Range]] reads
-	2. A [[BlackHole|Black hole]] prints a cross for its [[Length]],
-	   its arrow stopped at both ends: no move through it
+	1. **Arrow**: a two-way arrow right of it, across the [[Tile]],
+	   the way a [[Group]] crosses it from one [[Star]] to the other;
+	   the sign of a move, after its number as a [[Range]] reads
+	2. A [[BlackHole|Black hole]] prints a cross for its [[Length]]
+	   and no arrow: no move through it
 	3. A [[Pulsar]]'s arrow is broken by a card sinking: a [[Group]]
 	   passing it [[Deplete|Depletes]] a card
 3. **Stock**: the night sky, but black for a [[Void]] and a
    [[Nebula]], its edge and arrow dashed: a route passes them only
-   with [[Navigation]]
-4. **Picture**: the [[Type]] in flat shapes left of the arrow, cut off
-   by the point; a plain [[Space]] only a few small stars, a [[Void]]
-   nothing
-5. **Marks**: what the [[Type]] does over the picture, in white icons,
-   the Icons for amounts
+   with [[Navigation]]; black for a [[BlackHole|Black hole]] too
+4. **Picture**: the [[Type]] in flat shapes toward the point, cut off
+   by it; a plain [[Space]] only a few small stars, a [[Void]]
+   nothing, a [[BlackHole|Black hole]] its ring in orange, the disc
+   across it level, the upper half running into the disc, the lower
+   half its mirror, apart from it
+5. **Marks**: what the [[Type]] does, right by the arrow, in white
+   icons, the Icons for amounts
 	1. [[Belt]] - `+2` and a crate
 	2. [[Nebula]] - `+1` and a bolt
 	3. [[Quasar]] - a crate, an arrow, a bolt
 	4. [[Pulsar]] - `+1` and the atom
 	5. [[HyperPass|Hyper pass]] - two rings linked
 	6. [[Cache]] - `+2` and a crate
-6. **Price**: a coin and its number above the marks, read only when
-   the [[Tile]] is drawn
+6. **Price**: its number and a coin, `4o`, above the marks by the
+   arrow, read only when the [[Tile]] is drawn
+7. **Back**: a [[Tile]] not yet explored is plain dark grey, `#222`,
+   none of the blue of a plain [[Space]], with a light edge
 
 ## Card anatomy
 

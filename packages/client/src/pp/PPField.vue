@@ -50,8 +50,8 @@ const tileClass = (sp: Space, bearing: number) => [
 
 /** The badge skin draws a tile as printed, as long as the legacy pentagon: 213 board pixels to its point, 56 across */
 const SPAN = (213.2 / 56) * 60;
-/** its contents turned half round where they would stand on their heads, the bearings turned 60 and 120 */
-const upturned = (bearing: number) => [60, 120].includes(spaceAt(bearing).rotate);
+/** its contents turned half round where they would stand on their heads, the bearings turned -60 and -120 */
+const upturned = (bearing: number) => [-60, -120].includes(spaceAt(bearing).rotate);
 /** the tiles drawn, by the tile and what it shows: the markup the same while the tile is, no redraw on every move, its ids its own */
 const drawn = new Map<string, string>();
 function badgeTile(sp: Space, bearing: number): string {

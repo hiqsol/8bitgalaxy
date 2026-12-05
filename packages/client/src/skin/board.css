@@ -29,11 +29,12 @@
 /* a Star: its number, the lengths of its Spaces */
 [data-skin="badge"] .Star .Id { font-family: var(--font-title); font-weight: 700; font-size: 46px; letter-spacing: 0.04em; color: rgba(170, 185, 220, 0.55); }
 /* a Space tile as printed, spaceLook.ts, in the box of the legacy pentagon, space.css: 56 across, its point at the
-   top, 213 to its flat end; the SVG lies across, 60 units to 56 pixels, turned upright about its top left corner */
+   top, 213 to its flat end; the SVG lies across, its point on the right, 60 units to 56 pixels, turned upright the
+   other way round about its top left corner */
 [data-skin="badge"] .Space .pp-tile { position: relative; width: 56px; height: 229.3px; }
 [data-skin="badge"] .Space .pp-tile svg {
   position: absolute; left: 0; top: 0; width: 216.91px; height: 59.73px; overflow: visible;
-  transform-origin: 0 0; transform: translate(57.87px, -1.87px) rotate(90deg);
+  transform-origin: 0 0; transform: translate(-1.87px, 215.04px) rotate(-90deg);
 }
 [data-skin="badge"] .Space .pp-tile:hover svg { filter: drop-shadow(0 0 10px #fff); }
 [data-skin="badge"] .Space.pp-dest .pp-tile svg { filter: drop-shadow(0 0 14px var(--warn)); }

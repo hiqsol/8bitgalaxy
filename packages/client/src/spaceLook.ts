@@ -35,10 +35,11 @@ export const spaceVars = (type: SpaceType) => `--sp-fill: ${SPACE_LOOK[type].fil
 /*
  * The printed tile, a flat poster: a bar 200 x 60 with 5 sides, as it lies along a Star's side: its point fills the
  * corner where three tiles meet, its flat end meets the other tile of the side, so the Lengths of a side meet in its
- * middle. At the flat end the Length, once and large, behind a two-way arrow across the tile, the way a Group
- * crosses it from one Star to the other. Left of the arrow the Type as a picture of flat shapes in three tones of its
- * hue, cut off by the point; over it what the Type does in white icons, the Price in a coin above them. The stock is
- * the night sky, black for the Types a route passes only with Navigation, their edge and arrow dashed.
+ * middle. It reads from the flat end on the left to the point on the right, `R|+2g picture>`: the Length, once and
+ * large, then its sign, a two-way arrow across the tile, the way a Group crosses it from one Star to the other; right
+ * by the arrow the Price `4o` and what the Type does in white icons; then the Type as a picture of flat shapes in
+ * three tones of its hue toward the point, cut off by it. The stock is the night sky, black for the Types a route
+ * passes only with Navigation, their edge and arrow dashed, and for a Black hole, no arrow at all.
  */
 const FONT = "'Barlow Condensed', 'Arial Narrow', sans-serif";
 const SKY = '#0f1838';
@@ -47,11 +48,12 @@ const SHADE = '#0b0f22';
 const INK = '#fff';
 /** the Science of a Pulsar in the Science text tone for a dark card */
 const SCIENCE = '#9fc0ff';
-/** the tile `span` long: 200 as printed, longer on the PP board, as the legacy pentagons */
-const shape = (span: number) => `M0 30L17 0H${span}V60H17Z`;
-/** the arrow 50 before the flat end, the Length's middle right of it */
-const ARROW_IN = 50;
-const LENGTH_IN = 25;
+/** the tile `span` long: 200 as printed, longer on the PP board, as the legacy pentagons; the flat end at 0 */
+const shape = (span: number, from = 0) => `M${from} 0H${span - 17}L${span} 30L${span - 17} 60H${from}Z`;
+/** the Length's middle, the arrow right of it, the Price and the marks right of the arrow */
+const LENGTH_X = 25;
+const ARROW_X = 50;
+const MARKS_X = 59;
 const ART_SCALE = 0.72;
 
 const box = (x: number, y: number, w: number, h: number, r: number) =>
@@ -130,9 +132,19 @@ const PICTURE: Record<SpaceType, Art> = {
     }
     return s + at(x - 16, y - 16, 32, CHEST(h, SKY));
   },
-  /** the dark disc in its lensed halo, the accretion band across it */
-  blackhole: (x, y, L, h, D) =>
-    `<circle cx="${x}" cy="${y}" r="34" fill="${D}"/><circle cx="${x}" cy="${y}" r="24" fill="${h}"/><circle cx="${x}" cy="${y}" r="17" fill="${L}"/><ellipse cx="${x}" cy="${y}" rx="70" ry="5.5" fill="${h}"/><circle cx="${x}" cy="${y}" r="14" fill="#000"/><path d="M${x - 70} ${y}A70 5.5 0 0 0 ${x + 70} ${y}H${x + 40}A40 3 0 0 1 ${x - 40} ${y}Z" fill="${L}"/>`,
+  /** the hole in its lensed ring, the halves mirrored across the accretion disc: the upper one runs into the disc, the
+   * lower one stands off it by a gap of the black; a thin ring of light inside, cut the same way */
+  blackhole: (x, y, L, h) => {
+    const g = 10;
+    const R = 30;
+    const r = 23;
+    const off = (k: number) => r1(Math.sqrt(k * k - g * g));
+    const upper = `<path d="M${r1(x - R)} ${y}A${R} ${R} 0 0 1 ${r1(x + R)} ${y}H${r1(x + r)}A${r} ${r} 0 0 0 ${r1(x - r)} ${y}Z" fill="${h}"/>`;
+    const lower = `<path d="M${r1(x - off(R))} ${y + g}A${R} ${R} 0 0 0 ${r1(x + off(R))} ${y + g}H${r1(x + off(r))}A${r} ${r} 0 0 1 ${r1(x - off(r))} ${y + g}Z" fill="${h}"/>`;
+    const thin = `<path d="M${r1(x - 17)} ${y}A17 17 0 0 1 ${r1(x + 17)} ${y}M${r1(x - off(17))} ${y + g}A17 17 0 0 0 ${r1(x + off(17))} ${y + g}" fill="none" stroke="${L}" stroke-width="2"/>`;
+    const disc = `<path d="M${r1(x - 70)} ${y}Q${r1(x)} ${y - 7} ${r1(x + 70)} ${y}Q${r1(x)} ${y + 7} ${r1(x - 70)} ${y}Z" fill="${h}"/>`;
+    return upper + lower + thin + disc;
+  },
   void: () => '',
 };
 
@@ -205,26 +217,33 @@ function marks(type: SpaceType, deposit: { n: number; what: 'goods' | 'energy' }
 }
 
 /**
- * The arrow across the tile, a move from one Star to the other: dashed where a route needs Navigation; a Black hole's
- * ends stopped, no move through it; a Pulsar's broken by the card a Group passing it Depletes
+ * The arrow across the tile, a move from one Star to the other: dashed where a route needs Navigation; a Pulsar's
+ * broken by the card a Group passing it Depletes; a Black hole has none, no move through it
  */
 function arrow(type: SpaceType, navi: boolean, bg: string, x: number): string {
   const w = 3.4;
   const [y0, y1] = [3, 57];
   const hl = 10.5;
   const hw = hl * 0.62;
-  const line = (a: number, z: number, dashed = navi) =>
-    `<path d="M${x} ${r1(a)}V${r1(z)}" stroke="${INK}" stroke-width="${w}"${dashed ? ' stroke-dasharray="6 3.5"' : ''}/>`;
-  if (type === 'blackhole') return line(y0 + 1, y1 - 1, false) + `<path d="M${r1(x - hw)} ${y0 + 1}H${r1(x + hw)}M${r1(x - hw)} ${y1 - 1}H${r1(x + hw)}" stroke="${INK}" stroke-width="${w * 1.5}"/>`;
+  const line = (a: number, z: number) => `<path d="M${x} ${r1(a)}V${r1(z)}" stroke="${INK}" stroke-width="${w}"${navi ? ' stroke-dasharray="6 3.5"' : ''}/>`;
+  if (type === 'blackhole') return '';
   const heads = `<path d="M${x} ${y0}L${r1(x - hw)} ${y0 + hl}H${r1(x + hw)}ZM${x} ${y1}L${r1(x - hw)} ${y1 - hl}H${r1(x + hw)}Z" fill="${INK}"/>`;
   if (type !== 'pulsar') return line(y0 + hl - 0.5, y1 - hl + 0.5) + heads;
   const k = 25;
   return line(y0 + hl - 0.5, 30 - k / 2 - 1) + line(30 + k / 2 + 1, y1 - hl + 0.5) + heads + at(x - k / 2, 30 - k / 2, k, MARK.deplete(INK, bg));
 }
 
-/** the Price: a coin and its number, its baseline y */
-const coin = (x: number, y: number, n: number) =>
-  `<circle cx="${x + 4.6}" cy="${y - 4.4}" r="4.6" fill="#e8c860"/><path d="M${x + 4.6} ${y - 7.2}V${y - 1.6}" stroke="rgba(0,0,0,.45)" stroke-width="1.4"/>` + text(x + 11.5, y, 12.5, INK, n, 'start', 700);
+/** the Price `4o`: its number, then a coin, from x, its baseline y; its width */
+const PRICE_SIZE = 15;
+const priceWidth = (n: number) => String(n).length * PRICE_SIZE * ADVANCE + 12;
+function price(x: number, y: number, n: number): string {
+  const cx = x + String(n).length * PRICE_SIZE * ADVANCE + 6.6;
+  const cy = y - (PRICE_SIZE * DIGIT) / 2;
+  return (
+    text(x, y, PRICE_SIZE, INK, n, 'start', 700) +
+    `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="5.2" fill="#e8c860"/><path d="M${r1(cx)} ${r1(cy - 3.2)}V${r1(cy + 3.2)}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>`
+  );
+}
 
 let tiles = 0;
 
@@ -235,56 +254,57 @@ export interface TileFit {
 }
 
 /**
- * A Space tile as printed, an SVG 200 x 60: the Length behind its arrow at the flat end, a Black hole's cross in its
- * place; the Type's picture, what it does and the Price left of it. `deposit` as in the Notation, `+2g`; the Deck
- * gallery, the action panel and the PP board in the badge skin alike. A longer tile gives the picture and the marks
- * the room
+ * A Space tile as printed, an SVG 200 x 60, read from the flat end on the left: the Length and its arrow, a Black
+ * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `deposit` as
+ * in the Notation, `+2g`; the Deck gallery, the action panel and the PP board in the badge skin alike. A longer tile
+ * gives the picture the room
  */
 export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; price: number }, fit: TileFit = {}): string {
   const span = fit.span ?? 200;
   const turn = (cx: number, cy: number, s: string) => (fit.turn ? `<g transform="rotate(180 ${r1(cx)} ${cy})">${s}</g>` : s);
-  const arrowX = span - ARROW_IN;
-  const lengthX = span - LENGTH_IN;
-  // the room past 200 split between the picture, the marks and the arrow
-  const d = (span - 200) / 2;
   const look = SPACE_LOOK[t.type];
   const navi = NAVI_SPACES.includes(t.type);
-  const bg = navi ? '#000' : SKY;
+  const hole = t.type === 'blackhole';
+  const bg = navi || hole ? '#000' : SKY;
   const h = look.hue;
   const m = /^\+(\d+)([eg])$/.exec(t.deposit ?? '');
   const deposit = m ? { n: +m[1], what: m[2] === 'e' ? ('energy' as const) : ('goods' as const) } : null;
   const id = `space-tile-${++tiles}`;
 
   const ps = marks(t.type, deposit);
-  // the picture at the left beside the marks, else in the middle
-  const ax = ps.length ? 34 + d : 84 + d;
+  // the picture toward the point, a plain Space's stars over the room right of the arrow; drawn for a point on
+  // the left, so mirrored
+  const ax = t.type === 'normal' ? (ARROW_X + span) / 2 + 8 : span - (hole ? 52 : 44);
   const art = PICTURE[t.type](ax, 30, light(h, 0.45), h, dark(h, 0.45), random(t.price * 11 + t.length * 3 + (deposit?.n ?? 0)));
-  const picture = `<g clip-path="url(#${id}-art)">${turn(ax, 30, `<g transform="translate(${r1(ax)} 30) scale(${ART_SCALE}) translate(${r1(-ax)} -30)">${art}</g>`)}</g>`;
+  const k = ART_SCALE;
+  const picture = `<g clip-path="url(#${id}-art)">${turn(ax, 30, `<g transform="translate(${r1(ax)} 30) scale(${-k} ${k}) translate(${r1(-ax)} -30)">${art}</g>`)}</g>`;
 
-  let r = row(ps, 26);
-  if (r.w > 76) r = row(ps, (26 * 76) / r.w);
-  const mx = 100 + 1.5 * d;
-  const middle = turn(mx, 30, `<g filter="url(#${id}-halo)">${ps.length ? r.at(mx - r.w / 2, 39) : ''}${coin(mx + 12, 15, t.price)}</g>`);
+  // the Price and the marks right by the arrow, past the card on a Pulsar's
+  const x0 = MARKS_X + (t.type === 'pulsar' ? 6 : 0);
+  let r = row(ps, 25);
+  if (r.w > 80) r = row(ps, (25 * 80) / r.w);
+  const pw = priceWidth(t.price);
+  const middle =
+    turn(x0 + pw / 2, 30, `<g filter="url(#${id}-halo)">${price(x0, 19, t.price)}</g>`) +
+    (ps.length ? turn(x0 + r.w / 2, 30, `<g filter="url(#${id}-halo)">${r.at(x0, 46)}</g>`) : '');
 
-  const length = turn(
-    lengthX,
-    30,
-    t.length
-      ? text(lengthX, 50, 54, INK, t.length)
-      : `<path d="M${lengthX - 11} 19L${lengthX + 11} 41M${lengthX + 11} 19L${lengthX - 11} 41" stroke="${INK}" stroke-width="6.5"/>`,
-  );
-  const rim = navi ? 'stroke="#777" stroke-width="2.2" stroke-dasharray="7 5"' : `stroke="${bg}" stroke-width="1"`;
+  // a Black hole's cross as far from the flat end as from the long sides, the same either way up
+  const length = t.length
+    ? turn(LENGTH_X, 30, text(LENGTH_X, 50, 54, INK, t.length))
+    : `<path d="M14 14L46 46M46 14L14 46" stroke="${INK}" stroke-width="8.5"/>`;
+  const rim = navi ? 'stroke="#777" stroke-width="2.2" stroke-dasharray="7 5"' : hole ? 'stroke="#666" stroke-width="2"' : `stroke="${bg}" stroke-width="1"`;
   const defs =
-    `<clipPath id="${id}-art"><path d="${shape(arrowX)}"/></clipPath>` +
+    `<clipPath id="${id}-art"><path d="${shape(span, ARROW_X + 6)}"/></clipPath>` +
     `<filter id="${id}-halo" x="-20%" y="-50%" width="140%" height="200%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${SHADE}"/><feComposite in2="d" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   const edge = shape(span);
-  return `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${edge}" fill="${bg}"/>${picture}${middle}${turn(arrowX, 30, arrow(t.type, navi, bg, arrowX))}${length}<path d="${edge}" fill="none" ${rim}/></svg>`;
+  return `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${edge}" fill="${bg}"/>${picture}${middle}${turn(ARROW_X, 30, arrow(t.type, navi, bg, ARROW_X))}${length}<path d="${edge}" fill="none" ${rim}/></svg>`;
 }
 
 /** The tile of a Space of the game, or of a drawn one */
 export const spaceTile = (sp: Pick<Space, 'type' | 'length' | 'deposit' | 'cost'>, fit?: TileFit) =>
   tileSvg({ type: sp.type, length: sp.length, deposit: sp.deposit && `+${sp.deposit.n}${sp.deposit.resource === 'energy' ? 'e' : 'g'}`, price: sp.cost }, fit);
 
-/** A tile not yet explored: its back, the plain stock in the same shape */
+/** A tile not yet explored: its back, a plain grey stock in the same shape, none of the blue of a plain Space;
+ * its colors the CSS variables --tile-back and --tile-back-rim, to tune them live */
 export const tileBackSvg = (span = 200) =>
-  `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="Hidden Space"><path d="${shape(span)}" fill="#161c2e" stroke="rgba(170, 185, 220, 0.45)" stroke-width="1.6"/></svg>`;
+  `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="Hidden Space"><path d="${shape(span)}" style="fill: var(--tile-back, #222); stroke: var(--tile-back-rim, rgba(200, 210, 235, 0.6))" stroke-width="1.6"/></svg>`;
