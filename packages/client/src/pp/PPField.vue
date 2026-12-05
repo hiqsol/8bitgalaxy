@@ -5,6 +5,7 @@ import { game } from '../session';
 import { act, clickSlot, clickTile, clickWorldSlot, slotPicked, ui, worldPicked } from '../ui';
 import { BADGE_FIELD } from './badge';
 import { skin } from '../skin/skin';
+import { spaceTile, tileBackSvg } from '../spaceLook';
 import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import PPCard from './PPCard.vue';
@@ -46,6 +47,23 @@ const tileClass = (sp: Space, bearing: number) => [
   `sp-${sp.type}`,
   { even: bearing % 2 === 0, Turned: !sp.revealed, 'pp-dest': ui.draft?.destination === sp.id },
 ];
+
+/** The badge skin draws a tile as printed, as long as the legacy pentagon: 213 board pixels to its point, 56 across */
+const SPAN = (213.2 / 56) * 60;
+/** its contents turned half round where they would stand on their heads, the bearings turned 60 and 120 */
+const upturned = (bearing: number) => [60, 120].includes(spaceAt(bearing).rotate);
+/** the tiles drawn, by the tile and what it shows: the markup the same while the tile is, no redraw on every move, its ids its own */
+const drawn = new Map<string, string>();
+function badgeTile(sp: Space, bearing: number): string {
+  const turn = upturned(bearing);
+  const key = sp.revealed ? `${sp.id} ${sp.type} ${sp.length} ${sp.deposit?.n}${sp.deposit?.resource} ${sp.cost} ${turn}` : 'back';
+  let svg = drawn.get(key);
+  if (!svg) drawn.set(key, (svg = sp.revealed ? spaceTile(sp, { span: SPAN, turn }) : tileBackSvg(SPAN)));
+  return svg;
+}
+/** a hover shows a revealed tile large in the Show box, as a card */
+const enterTile = (sp: Space) => void (sp.revealed && (ui.inspectTile = sp.id));
+const leaveTile = (sp: Space) => void (ui.inspectTile === sp.id && (ui.inspectTile = null));
 
 function hexPoints(star: Star) {
   const c = { x: at(star).x * M + STAR_CENTER.x, y: at(star).y * M + STAR_CENTER.y };
@@ -92,8 +110,11 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(s
         :title="tileTitle(t.sp)"
         :data-tile="t.sp.id"
         @click.stop="clickTile(t.sp.id)"
+        @mouseenter="enterTile(t.sp)"
+        @mouseleave="leaveTile(t.sp)"
       >
-        <div class="pentagon"><span /><div class="Type">{{ t.sp.length }}</div></div>
+        <div v-if="skin === 'badge'" class="pp-tile" v-html="badgeTile(t.sp, t.bearing)" />
+        <div v-else class="pentagon"><span /><div class="Type">{{ t.sp.length }}</div></div>
       </div>
       <div v-for="r in ROWS" :key="r.row" class="Slots" :class="r.dir" :style="px(r.at)">
         <div class="Name"><div class="Value">{{ r.name }}</div></div>

@@ -28,8 +28,16 @@
 
 /* a Star: its number, the lengths of its Spaces */
 [data-skin="badge"] .Star .Id { font-family: var(--font-title); font-weight: 700; font-size: 46px; letter-spacing: 0.04em; color: rgba(170, 185, 220, 0.55); }
-[data-skin="badge"] .Space:not(.Turned) .Type { font-family: var(--font-title); font-weight: 800; font-size: 48px; top: 122px; text-shadow: 0 0 8px #000; }
-/* a Space tile keeps the legacy look, space.css */
+/* a Space tile as printed, spaceLook.ts, in the box of the legacy pentagon, space.css: 56 across, its point at the
+   top, 213 to its flat end; the SVG lies across, 60 units to 56 pixels, turned upright about its top left corner */
+[data-skin="badge"] .Space .pp-tile { position: relative; width: 56px; height: 229.3px; }
+[data-skin="badge"] .Space .pp-tile svg {
+  position: absolute; left: 0; top: 0; width: 216.91px; height: 59.73px; overflow: visible;
+  transform-origin: 0 0; transform: translate(57.87px, -1.87px) rotate(90deg);
+}
+[data-skin="badge"] .Space .pp-tile:hover svg { filter: drop-shadow(0 0 10px #fff); }
+[data-skin="badge"] .Space.pp-dest .pp-tile svg { filter: drop-shadow(0 0 14px var(--warn)); }
+[data-skin="badge"] .Space.pp-drop .pp-tile svg { filter: drop-shadow(0 0 14px #fff); }
 
 /* the Energy: its count in the title over it, pp/badge.ts, the cubes alone and centred under it; the arrows only in Table mode */
 [data-skin="badge"] .Counter { justify-content: center; font-family: var(--font-title); font-weight: 800; color: #7d88a6; }
@@ -58,6 +66,9 @@
 :root[data-skin="badge"] { min-height: 100%; }
 /* the card shown on a hover right of the Scoreboard, not over its labels */
 [data-skin="badge"] #Show { left: 160px; }
+/* a hovered Space tile there, as printed, as wide as two Structures shown */
+#Show .pp-show-tile { position: absolute; left: 0; bottom: 0; width: 350px; filter: drop-shadow(0 0 10px #000); }
+#Show .pp-show-tile svg { display: block; width: 100%; }
 
 /* the Show box notes: what each place of a card is, in the panels' face */
 [data-skin="badge"] .Note .Text { font-family: var(--font-title); font-weight: 700; font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; }

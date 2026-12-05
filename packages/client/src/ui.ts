@@ -46,6 +46,8 @@ export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target'
 export const ui = reactive({
   /** card shown in the inspector */
   inspect: null as string | null,
+  /** the Space tile shown in the inspector, on a hover in the badge skin */
+  inspectTile: null as string | null,
   /** the card a hover on its note in the log lights on the board */
   logCard: null as string | null,
   /** own cards selected at rest, the menu offers the actions they take part in together */

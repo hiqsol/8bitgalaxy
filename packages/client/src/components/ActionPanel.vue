@@ -5,7 +5,7 @@ import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
 import { actionError, committed, contactGo, contacting, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
-import { tileSvg } from '../spaceLook';
+import { spaceTile } from '../spaceLook';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
 import ClassSymbol from './ClassSymbol.vue';
@@ -124,9 +124,7 @@ const offer = computed(() => {
   const p = view.value.pending;
   if (!exploring() || p?.kind !== 'tile') return [];
   return p.offer.map((t) => {
-    const spec = spaceSpec(t);
-    const deposit = t.deposit ? `+${t.deposit.n}${t.deposit.resource === 'energy' ? 'e' : 'g'}` : undefined;
-    return { spec, cost: t.cost, svg: tileSvg({ type: t.type, length: t.length, deposit, price: t.cost }) };
+    return { spec: spaceSpec(t), cost: t.cost, svg: spaceTile(t) };
   });
 });
 /** The World a declared Contact drew, its Cost twice its Price */

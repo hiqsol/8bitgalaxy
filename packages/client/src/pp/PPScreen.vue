@@ -10,6 +10,7 @@ import LogPanel from '../components/LogPanel.vue';
 import TablePanel from '../components/TablePanel.vue';
 import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
+import { spaceTile } from '../spaceLook';
 import { downloadLocal, game, importLocal, leave } from '../session';
 import { skin, toggleSkin } from '../skin/skin';
 import { act, endTurn, exploring, menu, onKey, reset, startManual, ui } from '../ui';
@@ -28,6 +29,12 @@ const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.
 const shown = computed(() => {
   const c = ui.inspect ? view.value.cards[ui.inspect] : undefined;
   return c && !isUnknown(c.def) ? ui.inspect : null;
+});
+
+/** a hovered Space tile as printed, large, when no card is shown; the badge skin only, the legacy board has no such tile */
+const shownTile = computed(() => {
+  const sp = ui.inspectTile ? view.value.spaces[ui.inspectTile] : undefined;
+  return !shown.value && skin.value === 'badge' && sp?.revealed ? spaceTile(sp) : null;
 });
 
 async function importFile(e: Event) {
@@ -64,6 +71,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         </div>
         <div id="Show" @click="ui.inspect = null">
           <PPCard v-if="shown" :uid="shown" show :style="{ left: '0px', bottom: '0px' }" />
+          <div v-else-if="shownTile" class="pp-show-tile" v-html="shownTile" />
         </div>
         <label :class="{ 'pp-off': !myTurn }" title="End the turn, with no play it passes: Ctrl-Enter" @click="endTurn">End turn</label>
         <select v-if="restoreOptions.length" v-model="ui.restore" class="pp-restore" title="Structure to restore at the end of Turn">

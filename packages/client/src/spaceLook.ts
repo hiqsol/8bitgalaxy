@@ -1,6 +1,6 @@
 // How a Space Type looks: the fill and the edge of its tile on the board's FieldView, and the printed tile,
 // tileSvg, of the Deck gallery and the action panel; see meta/VisualDesign.md, Space tiles
-import type { SpaceType } from '@8bitgalaxy/engine';
+import type { Space, SpaceType } from '@8bitgalaxy/engine';
 import { CLASS_SYMBOLS, iconId, iconMarkup } from './skin/symbols';
 
 export interface SpaceLook {
@@ -47,12 +47,11 @@ const SHADE = '#0b0f22';
 const INK = '#fff';
 /** the Science of a Pulsar in the Science text tone for a dark card */
 const SCIENCE = '#9fc0ff';
-const SHAPE = 'M0 30L17 0H200V60H17Z';
-/** the arrow, and the Length's middle right of it */
-const ARROW_X = 150;
-const LENGTH_X = 175;
-/** the picture: left of the arrow, scaled down */
-const ART = 'M0 30L17 0H150V60H17Z';
+/** the tile `span` long: 200 as printed, longer on the PP board, as the legacy pentagons */
+const shape = (span: number) => `M0 30L17 0H${span}V60H17Z`;
+/** the arrow 50 before the flat end, the Length's middle right of it */
+const ARROW_IN = 50;
+const LENGTH_IN = 25;
 const ART_SCALE = 0.72;
 
 const box = (x: number, y: number, w: number, h: number, r: number) =>
@@ -209,8 +208,7 @@ function marks(type: SpaceType, deposit: { n: number; what: 'goods' | 'energy' }
  * The arrow across the tile, a move from one Star to the other: dashed where a route needs Navigation; a Black hole's
  * ends stopped, no move through it; a Pulsar's broken by the card a Group passing it Depletes
  */
-function arrow(type: SpaceType, navi: boolean, bg: string): string {
-  const x = ARROW_X;
+function arrow(type: SpaceType, navi: boolean, bg: string, x: number): string {
   const w = 3.4;
   const [y0, y1] = [3, 57];
   const hl = 10.5;
@@ -230,12 +228,25 @@ const coin = (x: number, y: number, n: number) =>
 
 let tiles = 0;
 
+/** how a tile is drawn: `span` long, 200 as printed; `turn` its contents half round in place, upright on the board */
+export interface TileFit {
+  span?: number;
+  turn?: boolean;
+}
+
 /**
  * A Space tile as printed, an SVG 200 x 60: the Length behind its arrow at the flat end, a Black hole's cross in its
  * place; the Type's picture, what it does and the Price left of it. `deposit` as in the Notation, `+2g`; the Deck
- * gallery and the action panel alike
+ * gallery, the action panel and the PP board in the badge skin alike. A longer tile gives the picture and the marks
+ * the room
  */
-export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; price: number }): string {
+export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; price: number }, fit: TileFit = {}): string {
+  const span = fit.span ?? 200;
+  const turn = (cx: number, cy: number, s: string) => (fit.turn ? `<g transform="rotate(180 ${r1(cx)} ${cy})">${s}</g>` : s);
+  const arrowX = span - ARROW_IN;
+  const lengthX = span - LENGTH_IN;
+  // the room past 200 split between the picture, the marks and the arrow
+  const d = (span - 200) / 2;
   const look = SPACE_LOOK[t.type];
   const navi = NAVI_SPACES.includes(t.type);
   const bg = navi ? '#000' : SKY;
@@ -246,20 +257,34 @@ export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; 
 
   const ps = marks(t.type, deposit);
   // the picture at the left beside the marks, else in the middle
-  const ax = ps.length ? 34 : 84;
+  const ax = ps.length ? 34 + d : 84 + d;
   const art = PICTURE[t.type](ax, 30, light(h, 0.45), h, dark(h, 0.45), random(t.price * 11 + t.length * 3 + (deposit?.n ?? 0)));
-  const picture = `<g clip-path="url(#${id}-art)"><g transform="translate(${ax} 30) scale(${ART_SCALE}) translate(${-ax} -30)">${art}</g></g>`;
+  const picture = `<g clip-path="url(#${id}-art)">${turn(ax, 30, `<g transform="translate(${r1(ax)} 30) scale(${ART_SCALE}) translate(${r1(-ax)} -30)">${art}</g>`)}</g>`;
 
   let r = row(ps, 26);
   if (r.w > 76) r = row(ps, (26 * 76) / r.w);
-  const middle = `<g filter="url(#${id}-halo)">${ps.length ? r.at(100 - r.w / 2, 39) : ''}${coin(112, 15, t.price)}</g>`;
+  const mx = 100 + 1.5 * d;
+  const middle = turn(mx, 30, `<g filter="url(#${id}-halo)">${ps.length ? r.at(mx - r.w / 2, 39) : ''}${coin(mx + 12, 15, t.price)}</g>`);
 
-  const length = t.length
-    ? text(LENGTH_X, 50, 54, INK, t.length)
-    : `<path d="M${LENGTH_X - 11} 19L${LENGTH_X + 11} 41M${LENGTH_X + 11} 19L${LENGTH_X - 11} 41" stroke="${INK}" stroke-width="6.5"/>`;
+  const length = turn(
+    lengthX,
+    30,
+    t.length
+      ? text(lengthX, 50, 54, INK, t.length)
+      : `<path d="M${lengthX - 11} 19L${lengthX + 11} 41M${lengthX + 11} 19L${lengthX - 11} 41" stroke="${INK}" stroke-width="6.5"/>`,
+  );
   const rim = navi ? 'stroke="#777" stroke-width="2.2" stroke-dasharray="7 5"' : `stroke="${bg}" stroke-width="1"`;
   const defs =
-    `<clipPath id="${id}-art"><path d="${ART}"/></clipPath>` +
+    `<clipPath id="${id}-art"><path d="${shape(arrowX)}"/></clipPath>` +
     `<filter id="${id}-halo" x="-20%" y="-50%" width="140%" height="200%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${SHADE}"/><feComposite in2="d" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  return `<svg viewBox="-2 -2 204 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${SHAPE}" fill="${bg}"/>${picture}${middle}${arrow(t.type, navi, bg)}${length}<path d="${SHAPE}" fill="none" ${rim}/></svg>`;
+  const edge = shape(span);
+  return `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${edge}" fill="${bg}"/>${picture}${middle}${turn(arrowX, 30, arrow(t.type, navi, bg, arrowX))}${length}<path d="${edge}" fill="none" ${rim}/></svg>`;
 }
+
+/** The tile of a Space of the game, or of a drawn one */
+export const spaceTile = (sp: Pick<Space, 'type' | 'length' | 'deposit' | 'cost'>, fit?: TileFit) =>
+  tileSvg({ type: sp.type, length: sp.length, deposit: sp.deposit && `+${sp.deposit.n}${sp.deposit.resource === 'energy' ? 'e' : 'g'}`, price: sp.cost }, fit);
+
+/** A tile not yet explored: its back, the plain stock in the same shape */
+export const tileBackSvg = (span = 200) =>
+  `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="Hidden Space"><path d="${shape(span)}" fill="#161c2e" stroke="rgba(170, 185, 220, 0.45)" stroke-width="1.6"/></svg>`;
