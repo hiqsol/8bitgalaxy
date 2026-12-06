@@ -87,5 +87,5 @@ export const START = {
   firstHand: 3,
 };
 
-/** The named [[Opening]]s of rules/Opening.md, as deck.json has them: Quick start first */
+/** The named [[Opening]]s of rules/Opening.md, as deck.json has them: Warp Wake first */
 export const OPENINGS = deck.openings as OpeningDef[];

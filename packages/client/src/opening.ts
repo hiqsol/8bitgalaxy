@@ -19,7 +19,7 @@ export interface OpeningChoice {
 
 export const NAMES = scenario.OPENINGS.map((o) => o.name);
 
-/** The default: the first named Opening, Quick start */
+/** The default: the first named Opening, Warp Wake */
 export function namedChoice(name = NAMES[0]): OpeningChoice {
   const o = namedOpening(name)!;
   return { kind: name, heroes: [...o.heroes], factory: clone(o.factory), laboratory: clone(o.laboratory) };
@@ -99,7 +99,7 @@ export function openingError(c: OpeningChoice): string {
 
 const KEY = (seat: string) => `8bitgalaxy.opening.${seat}`;
 
-/** The choice kept for a seat of this browser, else Quick start */
+/** The choice kept for a seat of this browser, else Warp Wake */
 export function loadChoice(seat: string): OpeningChoice {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY(seat)) ?? 'null') as OpeningChoice | null;

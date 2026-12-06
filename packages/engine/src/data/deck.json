@@ -179,6 +179,6 @@
   "NovaBomb": "events"
  },
  "openings": [
-  {"name":"Quick start","heroes":["Hero 2M","Hero 2P"],"factory":[["Hero 2S","Colony 2S"],["Hero 2C","Colony 2P"],["Base 2C","Base 2S"],["Base 2M","Colony 2M"]],"laboratory":[["Base 6M","Colony 4M","Ship 8M","Ship 6M","Ship 4M"],["Hero 6C","Colony 4C","Base 8C","Hyperstructure 6C","Hyperstructure 4C"],["Ship 6P","Base 4P","Hyperstructure 8P","Hyperstructure 6P","Hyperstructure 4P"],["Hero 4S","Ship 4P","Base 6S","Ship 4S","Hyperstructure 4S"],["Hero 4C","Hero 8S","Hero 6S","Hero 4M"]]}
+  {"name":"Warp Wake","heroes":["Hero 2M","Hero 2P"],"factory":[["Hero 2S","Colony 2S"],["Hero 2C","Colony 2P"],["Base 2C","Base 2S"],["Base 2M","Colony 2M"]],"laboratory":[["Base 6M","Colony 4M","Ship 8M","Ship 6M","Ship 4M"],["Hero 6C","Colony 4C","Base 8C","Hyperstructure 6C","Hyperstructure 4C"],["Ship 6P","Base 4P","Hyperstructure 8P","Hyperstructure 6P","Hyperstructure 4P"],["Hero 4S","Ship 4P","Base 6S","Ship 4S","Hyperstructure 4S"],["Hero 4C","Hero 8S","Hero 6S","Hero 4M"]]}
  ]
 }

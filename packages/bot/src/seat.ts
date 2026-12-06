@@ -1,7 +1,7 @@
 // A seat at an online duel for a player outside the browser, e.g. an AI:
 // keeps the connection, writes the view to files, sends moves from an inbox.
 //
-//   tsx src/seat.ts <roomId | new> [--name Claude] [--first] [--opening 'Quick start' | opening.json] [--dir seat] [--server ws://localhost:2567]
+//   tsx src/seat.ts <roomId | new> [--name Claude] [--first] [--opening 'Warp Wake' | opening.json] [--dir seat] [--server ws://localhost:2567]
 //
 // --opening: a named Opening of rules/Opening.md or a JSON file of one, else the random deal.
 //
@@ -23,7 +23,7 @@ function flag(name: string, fallback?: string): string | undefined {
 
 const roomId = process.argv[2];
 if (!roomId || roomId.startsWith('--')) {
-  console.error("usage: seat.ts <roomId> [--name Claude] [--first] [--opening 'Quick start' | opening.json] [--dir seat] [--server ws://localhost:2567]");
+  console.error("usage: seat.ts <roomId> [--name Claude] [--first] [--opening 'Warp Wake' | opening.json] [--dir seat] [--server ws://localhost:2567]");
   process.exit(2);
 }
 const name = flag('name', 'Claude')!;

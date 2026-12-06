@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: duel
-aliases: [Openings, Quick start]
+aliases: [Openings, Warp Wake]
 tags: [topic/deck]
 ---
 
@@ -19,11 +19,11 @@ tags: [topic/deck]
 3. A player may take a named **Opening** of the table below instead,
    or deal at random: the [[Hero]]es 2M and 2P, the piles shuffled and
    dealt one by one
-4. **Quick start** is the named **Opening** for a fast tech: a
+4. **Warp Wake** is the named **Opening** for a fast tech: a
    [[Level]] 4 [[Card]] of every [[Class]] on top, under each the
    [[Level]] 6 it opens, then the [[Level]] 8 of [[Singularity]]
 
-| Pile | **Quick start** |
+| Pile | **Warp Wake** |
 |---|---|
 | [[Reserve]] | H2m H2p |
 | Fac1 | C2s H2s |
@@ -43,7 +43,7 @@ tags: [topic/deck]
    the quick way to start and leaves it to luck
 2. The cells list a pile top first, in [[Notation]]; the table checks
    by the engine, `npm run cards` reads it into the game
-3. **Quick start** walks to [[Singularity]], see [[TechLevel]]:
+3. **Warp Wake** walks to [[Singularity]], see [[TechLevel]]:
 	1. All the [[Level]] 4 [[Prerequisites]] are met at the start: the
 	   [[Reserve]] holds the [[Level]]s 1 and 2 of every [[Class]]
 	2. [[Hyperstructure]]s 4C, 4P, 4S and [[Ship]] 4M make a [[Level]]

@@ -204,7 +204,7 @@ games.
 
 - [ ] **P:121. Openings**, applied untested, see [[Opening]]: each
   player stacks its [[Factory]] and [[Laboratory]] in secret instead
-  of a random deal. a) Is **Quick start** the fastest tech, does it
+  of a random deal. a) Is **Warp Wake** the fastest tech, does it
   reach [[Singularity]] before I:116's 40 [[Turn]]s? b) Do the
   [[Laboratory]] moves still matter, see [[Laboratory#4]]? c) Does one
   **Opening** win so often that every game starts the same?

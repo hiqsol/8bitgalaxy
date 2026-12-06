@@ -153,20 +153,20 @@ describe('setup', () => {
 
   it('an Opening stacks the piles and chooses the Heroes, see [[Opening]]', () => {
     const defsOf = (s: State, piles: { cards: string[] }[]) => piles.map((p) => p.cards.map((u) => s.cards[u].def));
-    const quick = scenario.OPENINGS[0];
-    expect(quick.name).toBe('Quick start');
+    const wake = scenario.OPENINGS[0];
+    expect(wake.name).toBe('Warp Wake');
     // a name alone takes the named Opening, the piles bottom first as the table lists them top first
-    let s = createGame({ seed: 3, players: [{ name: 'A', opening: { name: 'Quick start' } }, { name: 'B' }] });
-    expect(defsOf(s, s.homes.p1.factory)).toEqual(quick.factory);
-    expect(defsOf(s, s.homes.p1.laboratory)).toEqual(quick.laboratory);
+    let s = createGame({ seed: 3, players: [{ name: 'A', opening: { name: 'Warp Wake' } }, { name: 'B' }] });
+    expect(defsOf(s, s.homes.p1.factory)).toEqual(wake.factory);
+    expect(defsOf(s, s.homes.p1.laboratory)).toEqual(wake.laboratory);
     expect(s.homes.p1.laboratory.map((p) => s.cards[p.cards.at(-1)!].def)).toEqual(['Ship 4M', 'Hyperstructure 4C', 'Hyperstructure 4P', 'Hyperstructure 4S', 'Hero 4M']);
-    // the Quick start tops are researchable from the start: every Level 4 Prerequisite is in the Reserve, see [[Opening#Notes#3]]
+    // the Warp Wake tops are researchable from the start: every Level 4 Prerequisite is in the Reserve, see [[Opening#Notes#3]]
     const reserve = s.homes.p1.reserve.map((u) => cardDef(s.cards[u].def));
-    for (const pile of quick.laboratory)
+    for (const pile of wake.laboratory)
       for (const pre of cardDef(pile.at(-1)!).prerequisites) expect(reserve.some((d) => d.strong.klass === pre.klass && d.strong.level >= pre.level), pile.at(-1)).toBe(true);
     // the record reveals both Openings before the start
     expect(entryLines(s, s.log[0])).toEqual([
-      '1.0 A Opening: Quick start',
+      '1.0 A Opening: Warp Wake',
       '    H2m,H2p -> Reserve',
       '    H2s,C2s -> Fac1',
       '    H2c,C2p -> Fac2',

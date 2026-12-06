@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // The Opening of one seat, see rules/Opening.md: a named one, the random deal or custom piles.
 // The editor stays closed until asked, so a hot-seat rival doesn't see the stack.
+// In the badge skin a card shows its badge, components/MiniBadge.vue, and the piles go dark glass.
 import { cardDef, cardName, fullName, openingHeroes } from '@8bitgalaxy/engine';
 import { computed, ref, watch } from 'vue';
+import { skin } from '../skin/skin';
+import MiniBadge from './MiniBadge.vue';
 import { CUSTOM, moveCard, NAMES, namedChoice, openingError, type OpeningChoice, RANDOM, randomChoice, saveChoice, toCustom, withHeroes } from '../opening';
 
 /** the seat the choice is kept for in this browser, see loadChoice */
@@ -56,7 +59,7 @@ function toTop(row: Row, pile: number) {
 </script>
 
 <template>
-  <div class="opening">
+  <div class="opening" :class="{ badge: skin === 'badge' }">
     <div class="row">
       Opening
       <select :value="choice.kind" @change="pick(($event.target as HTMLSelectElement).value)">
@@ -87,7 +90,7 @@ function toTop(row: Row, pile: number) {
               :class="[`k-${klass(c)}`, { picked: picked?.card === c }]"
               :title="fullName(c)"
               @click="clickCard(r.row, i, c)"
-              >{{ cardName(c) }}</span
+              ><MiniBadge v-if="skin === 'badge'" :def="c" />{{ cardName(c) }}</span
             >
           </div>
         </div>
@@ -111,4 +114,16 @@ function toTop(row: Row, pile: number) {
 .chip { border: 1px solid var(--line); padding: 0 4px; cursor: pointer; white-space: nowrap; }
 .chip:hover { border-color: #aaa; }
 .chip.picked { border-color: #fff; background: rgba(255, 255, 255, 0.15); }
+/* the badge skin, skin/ui.css: each pile a dark cell, a card its badge and name, the ▲ a readable button */
+.badge .piles { gap: 6px; }
+.badge .pile { gap: 3px; padding: 4px; border-radius: 9px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line); }
+.badge .pile .top { font-size: 13px; padding: 1px 4px; border-radius: 6px; }
+.badge .chip {
+  display: flex; align-items: center; gap: 3px; padding: 2px 3px 2px 2px; border-radius: 6px; overflow: hidden;
+  background: var(--ctl); border: 1px solid var(--ctl-line);
+  font-family: var(--font-title); font-weight: 700; font-size: 13px; line-height: 1;
+}
+.badge .chip :deep(.mini) { height: 18px; flex: none; }
+.badge .chip:hover { border-color: #7083ad; }
+.badge .chip.picked { border-color: #fff; background: rgba(255, 255, 255, 0.2); box-shadow: 0 0 0 1px #fff; }
 </style>

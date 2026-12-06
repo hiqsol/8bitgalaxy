@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { loadChoice, toOpening } from '../opening';
+import { skin } from '../skin/skin';
 import { game, importLocal, resumeLocal, savedLocal, startLocal, startOnline } from '../session';
 import OpeningPicker from './OpeningPicker.vue';
 
@@ -38,7 +39,7 @@ async function importFile(e: Event) {
 </script>
 
 <template>
-  <div class="lobby">
+  <div class="lobby" :class="{ badge: skin === 'badge' }">
     <h1>8-bit Galaxy</h1>
     <p class="muted">First duel: 2 players, core rules, see rules/. The rules engine checks every move, the Table mode handles the rest.</p>
     <p class="muted">
@@ -96,4 +97,9 @@ section { display: flex; flex-direction: column; gap: 8px; }
 .invite a { color: var(--p1); word-break: break-all; }
 .legacy { color: var(--p1); }
 .file span { border: 2px solid var(--line); padding: 2px 10px; cursor: pointer; }
+/* the badge skin, skin/ui.css: Import a button as the others, a seat a lit edge */
+.badge .file span { display: inline-block; font-family: var(--font-title); font-weight: 600; font-size: 15px; line-height: 1.25; background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 7px; padding: 4px 11px; }
+.badge .file span:hover { border-color: #7083ad; color: #fff; background: #243049; }
+.badge .seat { border-left-color: var(--ctl-line); }
+.badge .who { font-family: var(--font-title); font-weight: 700; font-size: 16px; color: var(--text); }
 </style>
