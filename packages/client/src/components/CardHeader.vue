@@ -71,7 +71,7 @@ function onLeave() {
 <template>
   <span
     class="ch"
-    :class="[structure ? 'structure' : 'unit', { alien, unknown: !def, turnable: inMyHand(uid) }]"
+    :class="[structure ? 'structure' : 'unit', { alien, weak: up === 'weak', unknown: !def, turnable: inMyHand(uid) }]"
     :title="inMyHand(uid) ? 'shift-click to turn it' : undefined"
     @click="onClick"
     @mousedown="$event.shiftKey && $event.preventDefault()"
@@ -161,6 +161,8 @@ function onLeave() {
 .lines { fill: none; stroke: var(--tone-2); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
 .lxp { position: absolute; left: 10px; top: -2px; height: 60px; display: flex; align-items: baseline; gap: 7px; font-weight: 800; line-height: 60px; white-space: nowrap; color: var(--ink); }
 .level { font-size: 56px; }
+/* the Weak End's L + X in outline, as skin/badge.css */
+.weak .lxp { color: transparent; -webkit-text-stroke: 3px var(--ink); }
 .price { display: flex; align-items: baseline; gap: 7px; font-size: 48px; }
 .price > :first-child { font-size: 60px; line-height: 0; }
 .primary { position: absolute; right: 10px; top: 0; line-height: 62px; font-weight: 700; white-space: nowrap; }

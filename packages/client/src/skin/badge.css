@@ -27,6 +27,7 @@
   --lxp-left: 10px;      /* the Level from the card's left edge */
   --lxp-top: -2px;       /* L + X up from the badge's top: the Level digits as far from the top of the Class color as from its bottom */
   --line: 2.5px;         /* the lines of the inner image */
+  --hollow: 3px;         /* the outline of the Weak End's L + X */
   --cube: 64px;          /* an Energy or Goods cube, on a card and in the piles, pp.css */
 }
 
@@ -79,6 +80,9 @@
 [data-skin="badge"] .Card .Badge-level { font-size: var(--fs-level); }
 [data-skin="badge"] .Card .Badge-price { display: flex; align-items: baseline; gap: var(--lxp-space); font-size: var(--fs-price); }
 [data-skin="badge"] .Card .Badge-price > :first-child { font-size: var(--fs-sign); line-height: 0; } /* the bigger sign must not set the baseline */
+/* the Weak End's L + X in outline, the Strong End's solid: which End is up reads at the number,
+   in a Slot, in a pile and in grey */
+[data-skin="badge"] .Card .Specs.Alternative .Badge-lxp { color: transparent; -webkit-text-stroke: var(--hollow) var(--ink); }
 
 /* the watermark: the Type shape, large and faint, nothing to read */
 [data-skin="badge"] .Card .Watermark { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; overflow: visible; pointer-events: none; }

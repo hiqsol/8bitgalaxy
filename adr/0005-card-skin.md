@@ -142,7 +142,8 @@ card, about 4 px a mm in the legacy pixels (250 × 350).
 	   left edge, the same space on both sides of the sign, in black,
 	   white on black cards; the [[Level]] digits as far from the top
 	   of the [[Class]] color as from its bottom, the sign centered on
-	   them, the price on their baseline
+	   them, the price on their baseline; on the [[Weak]] [[End]] only
+	   their outline, 3 px, the badge showing inside
 2. **Primary** and **Secondary**: a [[Power]] given prints as `+2`
    in both; a [[Plus]] of no [[Class]], energy, goods, range, cap,
    in black, white on black cards; a Secondary of several words

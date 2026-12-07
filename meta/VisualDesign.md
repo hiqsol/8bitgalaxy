@@ -195,6 +195,9 @@ What an [[End]] holds and where, without the measures: the skins in
 	   read as two
 	4. **L + X**: the [[Level]] and the [[ExtraPrice]] written over
 	   both, the [[Level]] alone when the price is 0
+	5. **Which End**: the [[Strong]] [[End]]'s L + X solid, the
+	   [[Weak]] one's hollow, only its outline: which [[End]] is up
+	   reads at the number, in a [[Slot]], in a pile, in grey
 2. **Primary** right of the badge on the top line, **Secondary** under
    it, a **Tertiary** under that, all in the [[Class]] color
 	1. A [[Power]] given prints as a [[Plus]]; a [[Plus]] of no
