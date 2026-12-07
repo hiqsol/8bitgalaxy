@@ -116,7 +116,8 @@ describe('cards', () => {
     expect(card('Hyperstructure 8P').strong.primary).toEqual([{ kind: 'tech', tech: 'StellarForge' }]);
     expect(card('Hyperstructure 8P').strong.secondary).toEqual([{ kind: 'plus', what: 'energy', n: 2 }]);
     expect(card('Base 8C').strong.primary).toEqual([{ kind: 'tech', tech: 'Heritage' }]);
-    expect(card('Base 8C').strong.secondary).toEqual([{ kind: 'plus', what: 'power', n: 7 }]);
+    expect(card('Base 8C').strong.secondary).toEqual([]);
+    expect(card('Base 2C').weak.primary).toEqual([{ kind: 'spent', of: { kind: 'tech', tech: 'Starter' } }]);
     expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(52);
   });
 });

@@ -18,10 +18,10 @@ scope: duel
 	3. [[Prerequisites]]: none at [[Level]] 2, else the [[Strong]]
 	   [[Level]] − 2 of its [[Class]]
 3. A [[World]] prints one [[Ability]], the Primary of its [[Strong]]
-   [[End]], on the [[Weak]] [[End]] too where its line gives it, `-`
+   [[End]], on the [[Weak]] [[End]] too, spent in brackets where it
    gives nothing; a line is the [[Card]] in [[Notation]], as in the
    [[Deck]]
-4. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +2 by its
+4. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +1 by its
    [[End]], and `+1power` is a [[Power]] [[Plus]] of any [[Class]]: it
    adds to an [[Action]] of any [[Class]] and to a [[Combat]]
 5. The **World discard** lies face up beside the **World deck**: every
@@ -41,15 +41,15 @@ scope: duel
 3× W2+1p/1+1p: +1p          / +1p
 3× W2+1s/1+1s: +1s          / +1s
 
-2× W4+1m/3+1m: +3defence    / +2defence  << *2m
+2× W4+1m/3+1m: +3defence    / +1defence  << *2m
 2× W4+1c/3+1c: +1goods      / +1power    << *2c
-2× W4+1p/3+1p: +3capacity   / +2capacity << *2p
-2× W4+1s/3+1s: +3range      / +2range    << *2s
+2× W4+1p/3+1p: +3capacity   / +1capacity << *2p
+2× W4+1s/3+1s: +3range      / +1range    << *2s
 
-1× W6+1m/5+1m: Disrupt      / -          << *4m
-1× W6+1c/5+1c: +1Draw       / -          << *4c
-1× W6+1p/5+1p: Teleport     / -          << *4p
-1× W6+1s/5+1s: +1energy     / -          << *4s
+1× W6+1m/5+1m: Disrupt      / (Disrupt)  << *4m
+1× W6+1c/5+1c: +1Draw       / (+1Draw)   << *4c
+1× W6+1p/5+1p: Teleport     / (Teleport) << *4p
+1× W6+1s/5+1s: +1energy     / (+1energy) << *4s
 ```
 
 #### Notes

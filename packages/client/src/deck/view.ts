@@ -122,17 +122,20 @@ function techMatches(t: Tech) {
 /** Abilities in Notation, a Technology with its catalog entry */
 function tok(list: Ability[], cls: Cls) {
   return list
-    .map((a) => {
-      if (a.kind === 'tech' || a.kind === 'spent') {
+    .map((given) => {
+      // a spent Ability in brackets, it gives nothing, see [[PlusHero]] 4
+      const spent = given.kind === 'spent';
+      const a = given.kind === 'spent' ? given.of : given;
+      const note = spent ? 'spent, gives nothing until a Restore. ' : '';
+      if (a.kind === 'tech') {
         const info = D.techs[a.tech];
         const printed = printedTech(a.tech, KLASS[cls]);
-        // a spent Technology in brackets, it gives nothing, see [[PlusHero]] 4
-        const label = a.kind === 'spent' ? `(${printed})` : printed;
-        const tip = info ? `${label}${printed === a.tech ? '' : ` (${a.tech})`}: ${a.kind === 'spent' ? 'spent, gives nothing until a Restore. ' : ''}${info.hub || info.kind}, ${info.scope}. ${info.desc}` : `${a.tech}: not in the Technology catalog`;
+        const label = spent ? `(${printed})` : printed;
+        const tip = info ? `${label}${printed === a.tech ? '' : ` (${a.tech})`}: ${note}${info.hub || info.kind}, ${info.scope}. ${info.desc}` : `${a.tech}: not in the Technology catalog`;
         return `<span class="t${info ? '' : ' unknown'}" data-tech="${esc(a.tech)}" title="${esc(tip)}">${esc(label)}</span>`;
       }
       const unit = unitOf(a, cls);
-      return `<span class="v ${(CLASSES as string[]).includes(unit) ? unit : 'u'}" title="${esc(UNITS[unit] || '')}">${esc(notation(a, cls))}</span>`;
+      return `<span class="v ${(CLASSES as string[]).includes(unit) ? unit : 'u'}" title="${esc(note + (UNITS[unit] || ''))}">${esc(notation(given, cls))}</span>`;
     })
     .join(' ');
 }

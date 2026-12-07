@@ -18,8 +18,8 @@ aliases: [Crown, Starting cards]
 	   spaces; [[Power]] `2m`, [[Plus]] `+1m`,
 	   `+1d` [[Defense]], `+1r` [[Range]], `+1l` [[Capacity]],
 	   [[Technology]] by name, a combined [[Ability]] joined by `+`,
-	   a spent [[Technology]] in brackets: printed grey, it gives
-	   nothing, `(PlusHero)`
+	   a spent [[Ability]] in brackets: printed grey, it gives
+	   nothing, `(PlusHero)`, `(+1Draw)`
 	3. Then `<<` the [[Prerequisites]] as [[Level]] and [[Class]]
 	   pairs, `*2m`, same for both [[End]]s
 	4. `2×` - two copies
@@ -60,16 +60,16 @@ H4+1c/3+1s:    3c Fix Upgrade        / 3s Navi Recycle    << *2c *1s
 H4+1s/3+1m:    3s Navi Extract       / 3m Hijack Recon    << *2s *1m
 H6+1c/5+1m:    4c Envoy              / 4m Defection       << *4c *3m
 H6+1s/5+1p:    4s Invent             / 4p FieldRepair     << *4s *3p
-H8+1s/7+1m:    5s UnifiedTheory      / 5m Counterintelligence << *4m *4p *6s
+H8+1s/7+1m:    5s UnifiedTheory      / 5m Counterintelligence << *6s *5m
 
 B2+1m/1+1m:    Hijack +1m            / Hijack
-B2+1c/1+1c:    Starter +1c           / Starter
+B2+1c/1+1c:    Starter +1c           / (Starter)
 B2+1p/1+1p:    Shipyard +1p          / Shipyard
 B2+1s/1+1s:    Recycle +1s           / Recycle
 B4+1p/3+1p:    +3l +3p               / +1l                << *2p
 B6+1m/5+1m:    Jamming +5m           / Jamming            << *4m
-B6+1s/5+1s:    PlusPile +5s          / PlusPile           << *4s *4p
-B8+1c/7+1c:    Heritage +7c          / Heritage           << *4m *4p *6c
+B6+1s/5+1s:    PlusPile              / PlusPile           << *4s *4p
+B8+1c/7+1c:    Heritage              / Heritage           << *6c *5s
 
 C2+1m/1+1m:    Explore +2m           / Explore
 C2+1c/1+1c:    Academy +2c           / Academy
@@ -83,7 +83,7 @@ HS4+0p/3+0p:   MegaYard +1e          / MegaYard           << *2p
 HS4+0s/3+0s:   Navigation +1e        / Navigation         << *2s
 HS6+0p/5+0p:   DysonCollector +1e    / DysonCollector     << *4p
 HS6+0c/5+0c:   PlusHero +1e          / (PlusHero)         << *4c
-HS8+0p/7+0p:   StellarForge +2e      / StellarForge       << *4c *4s *6p
+HS8+0p/7+0p:   StellarForge +2e      / StellarForge       << *6p *5s
 
 T1+0m/0+1m:    1m                    / 0m
 T1+0c/0+1c:    1c                    / 0c

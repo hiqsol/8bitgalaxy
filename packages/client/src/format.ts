@@ -41,6 +41,7 @@ const TECH_SHORT: Record<string, string> = {
 };
 
 export function abilityText(a: Ability, short = false): string {
+  if (a.kind === 'spent') return `(${abilityText(a.of, short)})`;
   if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : a.what === 'anypower' ? `+${a.n} ${short ? 'pow' : 'power'}` : `+${a.n} ${short ? a.what.slice(0, 3) : a.what}`;
   const name = short ? (TECH_SHORT[a.tech] ?? a.tech.slice(0, 4)) : a.tech;
@@ -117,6 +118,8 @@ export const isClassless = (a: Ability) => a.kind === 'plus' && CLASSLESS.has(a.
 
 /** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1range`, `academy` */
 export function cardWord(a: Ability, klass?: Klass): string {
+  // a spent one prints what it would give, grey, see isSpent
+  if (a.kind === 'spent') return cardWord(a.of, klass);
   if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${PLUS_WORDS[a.what]}`;
   const tech = printedTech(a.tech, klass);
@@ -138,11 +141,12 @@ const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
 const TECH_ICONS: Record<string, { number: string; word: string; icon: IconName }> = {
   PlusHero: { number: '+', word: 'hero', icon: 'hero' },
 };
-/** A spent Technology, printed grey: it gives nothing, see [[PlusHero]] 4 */
+/** A spent Ability, printed grey: it gives nothing, see [[PlusHero]] 4 */
 export const isSpent = (a: Ability) => a.kind === 'spent';
 /** A Plus as the badge skin prints it: its number, and the icon that stands for its word, see [[Notation]] */
 export function plusIcon(a: Ability): { number: string; word: string; icon: IconName } | undefined {
-  if (a.kind === 'tech' || a.kind === 'spent') return TECH_ICONS[a.tech];
+  if (a.kind === 'spent') return plusIcon(a.of);
+  if (a.kind === 'tech') return TECH_ICONS[a.tech];
   if (a.kind !== 'plus') return undefined;
   const icon = PLUS_ICONS[a.what];
   return icon && { number: `+${a.n}`, word: PLUS_WORDS[a.what as Exclude<PlusKind, 'power'>], icon };
