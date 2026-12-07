@@ -1,5 +1,5 @@
 ---
-status: polish
+status: issues
 scope: core
 aliases: [Social hub, Industrial hub, Research hub]
 tags: [tech/hub, topic/build]

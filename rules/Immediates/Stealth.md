@@ -1,5 +1,5 @@
 ---
-status: polish
+status: issues
 scope: duel
 tags: [tech/immediate, class/military, on/hero, topic/hidden]
 ---

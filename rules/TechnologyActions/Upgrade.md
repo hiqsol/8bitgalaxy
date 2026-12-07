@@ -1,5 +1,5 @@
 ---
-status: draft
+status: issues
 scope: duel
 aliases: [Grow, Enhance, Paid End]
 tags: [tech/action, class/culture, class/production, on/hero, topic/build]

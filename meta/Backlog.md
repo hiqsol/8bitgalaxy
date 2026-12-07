@@ -200,6 +200,48 @@ games.
   chose; a [[Pulsar]] [[Deplete]]s a [[Card]] only of a [[Move]]'s
   moving [[Group]].
 
+## Rule conflicts
+
+Found by the 2026-12-06 review of `rules/`: two rules that can't both
+hold.
+
+- [ ] **I:123. The Hub of a Hero's Grow**: [[Upgrade#5.6]] takes the
+  [[Hub]] of [[Create]], for a [[Hero]] a [[PlusHero]], see
+  [[PlusHero#2]]; [[PlusHero#Notes#4]] and P:122e keep [[Grow]] of a
+  [[Hero]] at the [[Social hub]], so does the engine. To fix: an
+  exception for a [[Hero]] in [[Upgrade#5.6]].
+- [ ] **I:124. PlusHero's kind in the catalog**: [[Technology]] List
+  40 names it a [[Social Hub]], which by [[Hub#2]] and [[Hub#3]]
+  [[Create]]s and [[Research]]es every [[Social]] [[Card]], a second
+  [[Academy]]; [[PlusHero#2]] says a [[Hero]]'s [[Create]] goes never
+  to a [[Social hub]], the engine keeps it apart. To fix: a kind of
+  its own, the **Hero hub** of [[PlusHero#1]].
+- [ ] **I:125. A stolen Hero and the leader check**:
+  [[PaxGalactica#3.2]] counts as no leader only a [[Damaged]]
+  [[Hero]], one in the [[Factory]] or the [[Laboratory]], and
+  [[PaxGalactica#Notes#3]] calls the others alive wherever they are:
+  a [[Hero]] stolen into a rival's [[History]] stays a leader.
+  [[History#5]], [[History#Notes#1]] and [[Recover#Notes#2]] say it
+  is lost, so does the engine. To fix: add a rival's [[History]] to
+  [[PaxGalactica#3.2]].
+- [ ] **I:126. Stealth on itself at Takeoff**: [[Stealth#3]] lets a
+  [[Card]] take off [[Hidden]] by its own **Stealth**, [[Stealth#4]]
+  [[Deplete]]s the [[Card]] providing it, and a [[Unit]] that
+  [[Deplete]]s goes to [[Discard]], see [[Deplete#1.1]]: the [[Hero]]
+  2S or 4M hides into its [[Discard]]. The engine doesn't [[Deplete]]
+  it. To fix: [[Stealth#4]] spares the [[Card]] taking off.
+- [ ] **I:127. A Space hidden again**: by [[Space#4]] a [[Hidden]]
+  [[Space]] has no [[Tile]] laid, revealing it draws 2 from the
+  [[Space bag]], see [[SpaceBag#3]]; [[Barrier#2]] turns a laid
+  [[Tile]] face down, [[Barrier#Notes#2]] reopens it for the same
+  [[Price]], the **Collapse** and **Darkness** [[Event]]s hide too.
+  Open: does an [[Explore]] of it flip the [[Tile]] or draw 2, and
+  where does the old [[Tile]] go?
+- [ ] **I:128. Settlers puts Structures into the Discard**: the
+  **Settlers** [[Event]] of [[GalaxyDeck]] moves a [[Factory]] top,
+  mostly a [[Colony]] or a [[Base]], into [[Discard]], then into
+  [[Hand]], which [[Structure#2.2]] forbids; decide with P:69.
+
 ## Watch in playtest
 
 - [ ] **P:121. Openings**, applied untested, see [[Opening]]: each
