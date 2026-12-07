@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { loadChoice, toOpening } from '../opening';
-import { skin } from '../skin/skin';
 import { game, importLocal, resumeLocal, savedLocal, startLocal, startOnline } from '../session';
 import OpeningPicker from './OpeningPicker.vue';
 
@@ -39,67 +38,144 @@ async function importFile(e: Event) {
 </script>
 
 <template>
-  <div class="lobby" :class="{ badge: skin === 'badge' }">
-    <h1>8-bit Galaxy</h1>
-    <p class="muted">First duel: 2 players, core rules, see rules/. The rules engine checks every move, the Table mode handles the rest.</p>
-    <p class="muted">
-      Looks: <a class="legacy" href="/legacy/">legacy</a> prototype, <a class="legacy" href="/pp/">pixel perfect</a> legacy look,
-      <a class="legacy" href="/">new</a> look, see adr/0002-appearance.md
-    </p>
+  <!-- in the look of the Action panel, components/ActionPanel.vue, whatever the skin: a panel a card,
+       the corner then the title, the sections, the main button green in the footer -->
+  <div class="lobby">
+    <header class="intro">
+      <h1>8-bit Galaxy</h1>
+      <p>First duel: 2 players, core rules, see rules/. The rules engine checks every move, the Table mode handles the rest.</p>
+      <p>
+        Looks: <a href="/legacy/">legacy</a> prototype, <a href="/pp/">pixel perfect</a> legacy look,
+        <a href="/">new</a> look, see adr/0002-appearance.md
+      </p>
+    </header>
     <div class="cards">
-      <section class="panel">
-        <h2>Hot seat</h2>
-        <p class="muted">Two players at one screen, the screen is covered between turns.</p>
-        <div class="row"><input v-model="names[0]" /> vs <input v-model="names[1]" /></div>
-        <div v-for="(n, i) in names" :key="i" class="seat">
-          <div class="who">{{ n }}</div>
-          <OpeningPicker v-model="openings[i]" :seat="`p${i + 1}`" />
+      <section class="glass">
+        <div class="head">
+          <span class="corner"><span class="ccost">2</span><span class="cwhat">seats</span></span>
+          <span class="kind">Hot seat<small>Two players at one screen, the screen is covered between turns.</small></span>
         </div>
-        <p class="muted">Each player prepares an Opening in secret, the other looks away: the Heroes to start with and the Factory and Laboratory piles.</p>
-        <label class="row"><input v-model="openHands" type="checkbox" /> open hands: no secrets, no cover</label>
-        <div class="row">
-          <button class="primary" @click="hotSeat">New game</button>
-          <button v-if="canResume" @click="resumeLocal">Resume</button>
+        <div class="section">
+          <div class="stitle">Players</div>
+          <div class="rows">
+            <div v-for="(_, i) in names" :key="i" class="srow">
+              <OpeningPicker v-model="openings[i]" :seat="`p${i + 1}`"><input v-model="names[i]" class="name" :title="`player ${i + 1}`" /></OpeningPicker>
+            </div>
+          </div>
+          <p class="hint">Each player prepares an Opening in secret, the other looks away: the Heroes to start with and the Factory and Laboratory piles.</p>
+        </div>
+        <div class="section">
+          <label class="choice"><input v-model="openHands" type="checkbox" /> open hands: no secrets, no cover</label>
+        </div>
+        <div class="footer">
+          <div class="status">
+            <span v-if="game.error && !game.roomId && !game.status" class="bad">{{ game.error }}</span>
+          </div>
           <label class="file"><input type="file" accept=".json" @change="importFile" /> <span>Import…</span></label>
+          <button v-if="canResume" @click="resumeLocal">Resume</button>
+          <button class="perform" @click="hotSeat">New game</button>
         </div>
-        <div v-if="game.error && !game.roomId && !game.status" class="error">{{ game.error }}</div>
       </section>
-      <section class="panel">
-        <h2>Online</h2>
-        <p class="muted">Create a game and send the link to the rival, or join by the room id.</p>
-        <div class="row">name <input v-model="onlineName" placeholder="your name" /></div>
-        <OpeningPicker v-model="onlineOpening" seat="online" />
-        <div class="row">
-          <button class="primary" :disabled="!!roomParam" @click="online(true)">Create game</button>
+      <section class="glass">
+        <div class="head">
+          <span class="corner"><span class="ccost">1</span><span class="cwhat">seat</span></span>
+          <span class="kind">Online<small>Create a game and send the link to the rival, or join by the room id.</small></span>
         </div>
-        <div class="row">
-          room <input v-model="roomId" placeholder="room id" />
-          <button :disabled="!roomId" @click="online(false)">Join</button>
+        <div class="section">
+          <div class="stitle">You</div>
+          <div class="rows">
+            <div class="srow">
+              <OpeningPicker v-model="onlineOpening" seat="online"><input v-model="onlineName" class="name" placeholder="your name" /></OpeningPicker>
+            </div>
+          </div>
         </div>
-        <div v-if="game.status" class="ok">{{ game.status }}</div>
-        <div v-if="game.roomId" class="invite">
-          invite the rival: <a :href="inviteLink">{{ inviteLink }}</a>
-          <button @click="copy">copy</button>
+        <div class="section">
+          <div class="stitle">Join</div>
+          <div class="field-row">
+            <input v-model="roomId" class="room" placeholder="room id" />
+            <button :disabled="!roomId" @click="online(false)">Join</button>
+          </div>
         </div>
-        <div v-if="game.error" class="error">{{ game.error }}</div>
+        <div v-if="game.roomId" class="section">
+          <div class="stitle">Invite the rival</div>
+          <div class="field-row invite">
+            <a :href="inviteLink">{{ inviteLink }}</a>
+            <button @click="copy">copy</button>
+          </div>
+        </div>
+        <div class="footer">
+          <div class="status">
+            <span v-if="game.status" class="good">{{ game.status }}</span>
+            <span v-if="game.error" class="bad">{{ game.error }}</span>
+          </div>
+          <button class="perform" :disabled="!!roomParam" @click="online(true)">Create game</button>
+        </div>
       </section>
     </div>
   </div>
 </template>
 
 <style scoped>
-.lobby { max-width: 880px; margin: 40px auto; padding: 0 16px; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start; }
-section { display: flex; flex-direction: column; gap: 8px; }
+/* the tokens and controls of ActionPanel.vue: dark glass, Barlow Condensed for titles, names, buttons
+   and amounts, Barlow for the text; the controls of OpeningPicker.vue too */
+.lobby {
+  --fg: #edf0f7; --dim: #9aa3b8; --rule: rgba(255, 255, 255, 0.11);
+  --row-a: rgba(255, 255, 255, 0.02); --row-b: rgba(255, 255, 255, 0.065);
+  --ctl: #1c2438; --ctl-line: #3a4868; --off: #3a4256; --off-fg: #8c95aa;
+  --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --body: 'Barlow', Arial, sans-serif;
+  max-width: 900px; margin: 40px auto; padding: 0 16px;
+  color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.3;
+}
+.lobby :deep(button) { font-family: var(--head); font-weight: 600; font-size: 14px; line-height: 1.3; color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 8px; letter-spacing: 0.02em; box-shadow: none; }
+.lobby :deep(button:hover:not(:disabled)) { border-color: #7083ad; color: #fff; background: #243049; }
+.lobby :deep(button.on) { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.16); }
+.lobby :deep(button:disabled) { opacity: 1; color: var(--off-fg); background: var(--off); border-color: transparent; cursor: not-allowed; }
+.lobby :deep(select), .lobby :deep(input:not([type])) { font-family: var(--body); font-size: 13px; font-weight: 500; color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 5px; max-width: 100%; }
+.lobby :deep(input::placeholder) { color: var(--off-fg); }
+.lobby :deep(input[type='checkbox']) { accent-color: #1fae50; }
+
+.intro h1 { margin: 0 0 6px; font-family: var(--head); font-weight: 800; font-size: 34px; letter-spacing: 0.01em; }
+.intro p { margin: 0 0 4px; color: var(--dim); }
+.intro a { color: #86abff; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
+
+/* a panel: dark glass with a lit top edge */
+.glass {
+  display: flex; flex-direction: column; gap: 8px; padding: 0 10px 10px;
+  border: 1px solid #33405e; border-radius: 14px;
+  background: linear-gradient(180deg, rgba(21, 28, 44, 0.96), rgba(13, 18, 29, 0.96));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+/* the head: the corner as a card's Level box, then the title in the condensed face */
+.head { display: flex; align-items: stretch; gap: 10px; margin: 0 -10px; min-height: 46px; }
+.corner { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 56px; padding: 0 10px; border-radius: 13px 0 16px 0; background: var(--off); font-family: var(--head); font-weight: 800; }
+.ccost { font-size: 32px; line-height: 1; }
+.cwhat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.kind { align-self: center; flex: 1; min-width: 0; padding: 6px 10px 6px 0; font-family: var(--head); font-weight: 800; font-size: 25px; line-height: 1; }
+.kind small { display: block; margin-top: 3px; color: var(--dim); font-family: var(--body); font-weight: 500; font-size: 12px; line-height: 1.25; }
+
+.section { display: flex; flex-direction: column; gap: 3px; padding-top: 7px; border-top: 1px solid var(--rule); }
+.stitle { padding: 0 5px 2px; font-family: var(--head); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.srow { padding: 4px 5px; border-radius: 6px; background: var(--row-a); }
+.srow:nth-child(odd) { background: var(--row-b); }
+.name { width: 110px; font-family: var(--head) !important; font-weight: 700 !important; font-size: 15px !important; }
+.hint { margin: 0; padding: 1px 5px 0; font-size: 12.5px; color: var(--dim); }
+.choice { display: flex; gap: 6px; align-items: center; padding: 0 5px; color: var(--dim); cursor: pointer; }
+.field-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 0 5px; }
+.room { flex: 1; }
+.invite a { color: #86abff; word-break: break-all; font-size: 13px; }
+
+.footer { display: flex; align-items: center; gap: 8px; padding-top: 9px; border-top: 1px solid var(--rule); }
+.status { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--dim); }
+.good { color: #5fe08a; }
+.bad { color: #ff6a4d; }
 .file input { display: none; }
-.seat { border-left: 2px solid var(--line); padding-left: 8px; }
-.who { color: var(--muted); }
-.invite a { color: var(--p1); word-break: break-all; }
-.legacy { color: var(--p1); }
-.file span { border: 2px solid var(--line); padding: 2px 10px; cursor: pointer; }
-/* the badge skin, skin/ui.css: Import a button as the others, a seat a lit edge */
-.badge .file span { display: inline-block; font-family: var(--font-title); font-weight: 600; font-size: 15px; line-height: 1.25; background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 7px; padding: 4px 11px; }
-.badge .file span:hover { border-color: #7083ad; color: #fff; background: #243049; }
-.badge .seat { border-left-color: var(--ctl-line); }
-.badge .who { font-family: var(--font-title); font-weight: 700; font-size: 16px; color: var(--text); }
+.file span { display: inline-block; font-family: var(--head); font-weight: 600; font-size: 14px; line-height: 1.3; letter-spacing: 0.02em; background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.file span:hover { border-color: #7083ad; color: #fff; background: #243049; }
+/* the main button: green, as Perform */
+.lobby button.perform { font-weight: 800; font-size: 17px; padding: 7px 16px; border: 0; border-radius: 8px; background: #1fae50; color: #fff; box-shadow: 0 2px 0 #137535; }
+.lobby button.perform:hover:not(:disabled) { background: #25c25c; }
+.lobby button.perform:disabled { background: var(--off); color: var(--off-fg); box-shadow: none; }
 </style>
