@@ -48,7 +48,8 @@ upper [[End]]: `S2m` is a [[Ship]] with its [[Level]] 2 [[Military]]
 the upper first, when its short form names another [[Card]]:
 `S1c/1p` is the [[Ship]]-1p/1c on its [[Weak]] [[End]]. A place is a
 [[Star]] and a [[Slot]]: `S00u4` is [[Unit]] [[Slot]] 4, `S00s1`
-[[Structure]] [[Slot]] 1, `S00o3` the [[Space]] [[Tile]] at 3 o'clock.
+[[Structure]] [[Slot]] 1, `S00o3` the [[Sector]] [[Tile]] at 3
+o'clock.
 `#` starts a comment, `RG1-5` names a ruling of the referee.
 The rest is in [meta/Notation.md](../meta/Notation.md).
 
@@ -56,7 +57,7 @@ The rest is in [meta/Notation.md](../meta/Notation.md).
 
 The games follow the playtest digest `RULES.md`, not today's docs:
 
-1. [[Star]]s and [[Space]]s start face down,
+1. [[Star]]s and [[Sector]]s start face down,
    [Explore](../rules/TechnologyActions/Explore.md) reveals them. A
    revealed [[Star]] shows its kind and its [[Unit]]+[[Structure]]
    split, and as many [[Ancient]]s appear in it as its ExtraPrice:
@@ -67,7 +68,7 @@ The games follow the playtest digest `RULES.md`, not today's docs:
    [[Military power]]), [[Science]] (+1
    [[Science power]]), [[Shipyard]] (a [[Hub]]),
    [[Energy]] (+1 [[Energy]]). [[Home]] [[Star]]s have 4+4 [[Slot]]s.
-3. Every [[Space]] [[Tile]] is Normal, [[Length]] 1, [[Price]] 2:
+3. Every [[Sector]] [[Tile]] is Normal, [[Length]] 1, [[Price]] 2:
    `S00o3 => Space+1r`. A [[Tile]] is named by the o'clock bearing of
    a [[Star]], as in the playtest table: `S00o3` lies between S00 and
    S01.

@@ -477,13 +477,13 @@ describe('Explore', () => {
     expect(s.turn.played).toBe(1);
   });
 
-  it('Explore reveals a Space, never a Star: Stars are open tiles', () => {
+  it('Explore reveals a Sector, never a Star: Stars are open tiles', () => {
     const s = duel();
     revealBetween(s, '21', [1]);
     const scout = toSlot(s, 'p1', 'Ship 2S', '21');
     const starter = toHand(s, 'p1', 'Ship 1S');
     const explore = action({ kind: 'explore', starter, source: '21', destination: '12', target: { kind: 'tile', id: '12' }, participants: [{ card: scout }] });
-    expect(err(s, 'p1', explore)).toMatch(/Explore reveals a Space: a Star is an open tile/);
+    expect(err(s, 'p1', explore)).toMatch(/Explore reveals a Sector: a Star is an open tile/);
   });
 });
 
@@ -1621,7 +1621,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(err(s, 'p1', extract({}, false))).toMatch(`can't go to ${tileFrom(s, belt, '21')} and on to 21: distance 2, Range 0`);
     const back = ok(s, 'p1', extract());
     expect(back.stars['21'].goods).toBe(1);
-    // the Belt taken from flips to its Weak face, a plain Space with its Goods spent, see [[Space]]
+    // the Belt taken from flips to its Weak face, a plain Space with its Goods spent, see [[Sector]]
     expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileFrom(s, belt, '21')} via ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
     expect(spaceSpec(back.spaces[belt])).toBe('Space1r(+1g)');
     expect(back.spaces[belt].deposit).toBeUndefined();
@@ -1741,7 +1741,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.stars['21'].goods).toBeUndefined();
     expect(s.stars['12'].goods).toBeUndefined();
     expect(s.homes.p1.energy).toBe(2);
-    // the fed Quasar goes dark: a Black hole, a wall for the fleets, see [[Space]]
+    // the fed Quasar goes dark: a Black hole, a wall for the fleets, see [[Sector]]
     expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1 via ${tileFrom(s, quasar, '21')}, 2g@S21 -> ${tileFrom(s, quasar, '21')} => 2e, ${tileFrom(s, quasar, '21')} Quasar1r+g->e => BlackHole(g->e) << 2r2l`);
     expect(s.spaces[quasar]).toMatchObject({ type: 'blackhole', length: 0, strong: { type: 'quasar', length: 1 } });
     // `Quasar1r+g->e` is one Tile, its arrow no separator: the line reads back as written

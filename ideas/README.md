@@ -9,12 +9,12 @@ scope: idea
 
 1. [[Archive]] - a [[Science]] [[Hub]] for any [[Laboratory]]
    [[Card]], the [[Research hub]] of the old [[Homeworld]]
-2. [[Cache]] - a [[Space]] that gives its explorer 2 [[Goods]] once,
+2. [[Cache]] - a [[Sector]] that gives its explorer 2 [[Goods]] once,
    out of the [[SpaceBag|Space bag]] for now
 3. [[EarlyIdeas]] - ideas of the first design notes that neither the
    rules nor the [[Backlog]] hold
 4. [[GalaxyMixes]] - the [[Galaxy]] as a full [[Faction]] that wakes
-   at a conquest, a revealed [[Space]] and an [[Attack]]: the rival
+   at a conquest, a revealed [[Sector]] and an [[Attack]]: the rival
    places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, a
    [[Level]] 8 [[Event]] ends the game, nine rules
 5. [[GalaxyQuestions]] - the questionnaire to finalize the
@@ -25,5 +25,5 @@ scope: idea
 8. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
    other games
 9. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
-10. [[TwoSidedSpace]] - what the [[Back]] of a [[Space]] [[Tile]]
+10. [[TwoSidedSpace]] - what the [[Back]] of a [[Sector]] [[Tile]]
     could be, and short variants of a Gravity well with an arrow

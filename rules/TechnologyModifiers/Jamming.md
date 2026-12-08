@@ -9,7 +9,7 @@ tags: [tech/modifier, class/military, on/ship, on/base, topic/movement]
    routes of the rivals of its controller, see [[Distance]] and
    [[ControlledBy]]:
 	1. They can't pass the [[Star]], they can end there
-	2. They pass a [[Space]] bordering the [[Star]] only on the way
+	2. They pass a [[Sector]] bordering the [[Star]] only on the way
 	   into or out of it
 3. Every [[Range]] check obeys it: [[Move]], [[Attack]], a remote
    [[Support]] [[Group]], [[Explore]] reach and [[Create]] placement

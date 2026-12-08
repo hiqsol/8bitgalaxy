@@ -18,7 +18,7 @@ scope: meta
 3. Taking [[Card]]s to [[Field]] thins the deck, that's intended: no
    scrap [[Technology]] needed
 4. [[Field]] space is limited to [[Slot]]s, no unlimited parking:
-	1. [[Space]] pressure is good: it pushes to expand
+	1. [[Sector]] pressure is good: it pushes to expand
 	2. It limits deck thinning: [[Field]] can't hold all weak
 	   [[Card]]s
 5. Limited free [[Restore]] per [[Turn]], no free return from

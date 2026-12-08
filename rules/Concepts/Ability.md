@@ -16,7 +16,7 @@ scope: core
 	6. [[Defense]], in a [[Combat]] only, see [[Defense#5]]
 4. A [[Direct participant]] gives all its **Abilities**, a
    [[Supporter]] one of them, see [[Support]]
-5. A [[Space]] gives the **Abilities** of its [[Type]]
+5. A [[Sector]] gives the **Abilities** of its [[Type]]
 6. A combined print, several items in one [[PrimaryAbility]],
    [[SecondaryAbility]] or [[TertiaryAbility]], is one **Ability**,
    e.g. a [[Technology]] with a [[Plus]]

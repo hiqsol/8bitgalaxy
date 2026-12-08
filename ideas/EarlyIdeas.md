@@ -84,14 +84,14 @@ scope: idea
 
 ## Field
 
-1. **Space draw**: [[Space]] [[Tile]]s aren't laid out at setup,
+1. **Space draw**: [[Sector]] [[Tile]]s aren't laid out at setup,
    [[Explore]] draws two and places one: a choice instead of luck, and
    a faster setup on paper
 2. **Growing Field**: a new [[Star]] joins the [[Field]] where a
    [[Faction]] brings 6 [[Power]] of every [[Class]] into an empty
    place
 3. **Field draft**: each player builds own side of the [[Field]] from
-   [[Star]] and [[Space]] [[Tile]]s
+   [[Star]] and [[Sector]] [[Tile]]s
 4. **Layouts** for more players, from the first [[Field]] sketch:
 	1. 3 players: a triangle of 10 = 4+3+2+1 or 15 = 5+4+3+2+1
 	   [[Star]]s, a home corner each

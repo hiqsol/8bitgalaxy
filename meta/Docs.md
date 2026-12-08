@@ -68,8 +68,8 @@ bin/checkdocs keeps them so; then the topic tags, set by hand.
 5. Topic, what the page is about:
 	1. `topic/combat` - fighting: [[Attack]], [[Combat]] and
 	   [[Defense]]
-	2. `topic/hidden` - [[Hidden]] [[Card]]s and [[Space]]s, revealing
-	   them
+	2. `topic/hidden` - [[Hidden]] [[Card]]s and [[Sector]]s,
+	   revealing them
 	3. `topic/movement` - [[Move]], routes, [[Distance]] and
 	   [[Pinning]]
 	4. `topic/deck` - the deck building cycle: [[Reserve]], [[Hand]],

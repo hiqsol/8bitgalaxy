@@ -142,8 +142,8 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
 4. **Caravan** - [[Production]] 2: each player [[Faction]] puts 2
    [[Goods]] into a [[Star]] it controls
 5. **Warp Storm** - [[Science]] 2: the resolving player puts the
-   [[WarpStorm|Warp storm]] on two neighbouring [[Space]]s, or moves
-   it by one [[Space]]
+   [[WarpStorm|Warp storm]] on two neighbouring [[Sector]]s, or moves
+   it by one [[Sector]]
 6. **Flare** - [[Science]] 2: every [[Hidden]] [[Card]] on the
    [[Field]] is revealed, the [[Ancient]]s too
 7. **Renaissance** - [[Culture]] 4: each player [[Faction]] draws 1
@@ -152,7 +152,7 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
 8. **Boom** - [[Production]] 4: each player [[Faction]] takes 1
    [[Energy]], the one with the fewest [[VictoryPoints]] 2
 9. **Collapse** - [[Science]] 4: the resolving player turns two
-   revealed [[Space]]s [[Hidden]] again, as a [[Barrier]] does
+   revealed [[Sector]]s [[Hidden]] again, as a [[Barrier]] does
 10. **Ancient Crusade** - [[Military]] 6: every active [[Ancient]]
     attacks a bordering [[Star]] with player [[Card]]s alone, with its
     [[Power]], those of the [[Faction]] with the most
@@ -176,7 +176,7 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
 16. **Monuments** - [[Production]] 8: each [[Hyperstructure]] adds 2
     to the [[VictoryPoints]] of the [[Faction]] that possesses it,
     till the end of the game
-17. **Darkness** - [[Science]] 8: every revealed [[Space]] but a
+17. **Darkness** - [[Science]] 8: every revealed [[Sector]] but a
     [[Void]] turns [[Hidden]] again
 
 #### Notes

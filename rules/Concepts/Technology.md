@@ -30,7 +30,7 @@ scope: core
 #### List
 
 1. [[Explore]]: 2ms 4m - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
-   Player - duel -[[Hidden]]: reveals a [[Hidden]] [[Space]] or a
+   Player - duel -[[Hidden]]: reveals a [[Hidden]] [[Sector]] or a
    [[Hidden]] [[Card]], the [[Cost]] shows only after the start
 2. [[Retreat]]: 2m - [[Immediate]] - [[Ship]] - Player - duel
    escapes a [[Combat]], loses it as by a Rout, the winner takes no
@@ -204,13 +204,13 @@ scope: core
 63. [[Invent]]: 6s - [[Action]] - [[Hero]] - Player - advanced
     [[Research]] takes any [[Card]] from any own [[Laboratory]] pile
 64. [[Jump]]: 6s - Modifier - [[Ship]] - Player - advanced
-    A [[Move]] passes one [[Hidden]] [[Space]] and reveals it
+    A [[Move]] passes one [[Hidden]] [[Sector]] and reveals it
 65. [[MinusRequirement]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Prerequisites]]: [[Research]] ignores one pair of them
 66. [[SensorArray]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Hidden]]: rival [[Card]]s in its [[Star]] can't stay [[Hidden]]
 67. [[Barrier]]: 8s - [[Action]] - [[Ship]] - Player - advanced
-    +[[Hidden]]: takes a revealed [[Space]]'s [[Tile]] next to the
+    +[[Hidden]]: takes a revealed [[Sector]]'s [[Tile]] next to the
     [[Source]] back into the [[Space bag]]
 68. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
     +[[Class]]: its [[Card]] provides its [[Level]] in one more

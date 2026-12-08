@@ -372,7 +372,7 @@ B [[Grow]]s C2p into C4p, MegaYard.
 A [[Research]]es S6m and [[Enhance]]s a Starting card into it; B
 [[Research]]es S4m and [[Enhance]]s S2m into it. Neither side can
 reach the other: the [[Void]]s around S11 and the [[Hidden]]
-[[Space]]s close every route.
+[[Sector]]s close every route.
 
 ```text
 25.0 A Energy: 1

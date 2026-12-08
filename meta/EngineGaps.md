@@ -67,13 +67,13 @@ ruling replaces it.
    won **Raid** takes, the [[Goods]] by default when the target has
    some
 5. **[[Jump]]**: only a [[Move]] out of [[Range]] jumps; the
-   [[Hidden]] [[Space]] passed counts its own [[Length]] and is
+   [[Hidden]] [[Sector]] passed counts its own [[Length]] and is
    revealed with its own [[Tile]], no draw of 2
 6. **[[Hyperstructure]]**: one [[Create]] builds one half of one
    **Hyperstructure**, no other [[Card]] with it; a [[Social]] half
    not completed in the [[Turn]] is lost
 7. **[[Barrier]]**: the [[Tile]] goes back into the bag, the bag is
-   shuffled over the [[Hidden]] [[Space]]s; a [[Void]] of the setup
+   shuffled over the [[Hidden]] [[Sector]]s; a [[Void]] of the setup
    goes too, a `Nebula1r+1e` on its **Weak** face, see [[SpaceBag#7]]
 8. **[[Intercept]]**: the [[Attacker]] starts with no [[Card]]s, it
    adds them in the rounds; a [[Structure]] of its own in that

@@ -486,14 +486,14 @@ function setTeleported(e: Event) {
       </div>
     </div>
 
-    <div v-if="draftOffers.length" class="section" title="a revealed Space beside the Source with a Plus of the Action's Power gives it when you take it, then flips to its Weak face, see [[Space]] 8">
-      <div class="stitle">Spaces</div>
+    <div v-if="draftOffers.length" class="section" title="a revealed Space beside the Source with a Plus of the Action's Power gives it when you take it, then flips to its Weak face, see [[Sector]] 8">
+      <div class="stitle">Sectors</div>
       <label v-for="o in draftOffers" :key="o.space" class="field-row">
         <input type="checkbox" :checked="d.spaces?.includes(o.space) ?? false" @change="toggleSpace(o.space)" />
         {{ note(o.space) }} <code>{{ spaceSpec(view.spaces[o.space]) }}</code>
         <b class="amount kc">+{{ o.n }}<ClassSymbol :klass="klass!" /></b>
       </label>
-      <div v-if="!d.spaces?.length" class="muted hint">click a lit Space tile, or tick it here, to take its Power</div>
+      <div v-if="!d.spaces?.length" class="muted hint">click a lit Sector, or tick it here, to take its Power</div>
     </div>
 
     <div v-if="route" class="section">
@@ -509,7 +509,7 @@ function setTeleported(e: Event) {
         </span>
         <span class="muted">distance {{ fmtD(route.length) }}</span>
       </div>
-      <div v-if="!waypoints().length" class="muted hint">the engine's route: click Space tiles to route by them</div>
+      <div v-if="!waypoints().length" class="muted hint">the engine's route: click Sectors to route by them</div>
       <div v-if="routePulsars.length" class="field-row" title="a Group passing a revealed Pulsar Depletes one of its cards, it stays behind, see [[Pulsar]] 2">
         Pulsar {{ routePulsars.map(note).join(', ') }} Depletes
         <select :value="d.beam ?? ''" @change="setBeam(($event.target as HTMLSelectElement).value)">
@@ -525,7 +525,7 @@ function setTeleported(e: Event) {
         </select>
       </div>
       <div v-if="wormholed" class="field-row" title="a Move through the wormhole collapses it, see [[HyperPass]] 3">through the wormhole: every Hyper pass collapses to a Pulsar</div>
-      <div v-if="jumped" class="field-row" title="Jump passes one Hidden Space, it gets revealed, see [[Jump]]">Jump reveals {{ note(jumped) }}</div>
+      <div v-if="jumped" class="field-row" title="Jump passes one Hidden Sector, it gets revealed, see [[Jump]]">Jump reveals {{ note(jumped) }}</div>
       <div v-if="route.error" class="field-row bad">{{ route.error }}</div>
     </div>
 
@@ -677,7 +677,7 @@ function setTeleported(e: Event) {
       <template v-if="d.kind === 'barrier'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'destination' }" @click="ui.pick = 'destination'">pick</button>
-          <span class="muted">{{ view.spaces[d.destination] ? `the Space ${note(d.destination)} turns face down` : 'a revealed Space bordering the Source' }}</span>
+          <span class="muted">{{ view.spaces[d.destination] ? `the Sector ${note(d.destination)} turns face down` : 'a revealed Sector bordering the Source' }}</span>
         </div>
       </template>
 
@@ -754,7 +754,7 @@ function setTeleported(e: Event) {
           <span v-else>{{ op.op === 'labShift' ? 'Laboratory' : 'Factory' }} pile {{ op.from + 1 }} → {{ op.to < 0 ? '(click a pile)' : op.to + 1 }}</span>
           <button class="x" aria-label="drop it" @click="d.manage!.splice(i, 1)">✕</button>
         </div>
-        <div class="hint">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles; restore: click a Space on its Weak face beside the Source, not with Military</div>
+        <div class="hint">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles; restore: click a Sector on its Weak face beside the Source, not with Military</div>
       </template>
     </div>
 

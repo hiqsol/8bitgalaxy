@@ -82,14 +82,14 @@ function setupField(state: State): void {
   for (const seed of buildSpaces(FIELD_ROWS)) {
     const placed = seed.sides.some((s) => START_SPACES[s.star]?.includes(s.bearing));
     const tile = placed ? start.pop() : bag.pop();
-    check(tile, placed ? 'the Duel lays a Tile on every Space it places' : 'the Space bag holds a Tile for every Hidden Space');
+    check(tile, placed ? 'the Duel lays a Tile on every Sector it places' : 'the Space bag holds a Tile for every Hidden Sector');
     // the bag lies on the Hidden Spaces: an Explore draws a Space's own Tile and another, see [[SpaceBag]] 3
     const space = { ...seed, revealed: placed } as Space;
     setFace(space, placed ? weakFace(tile!)! : tile!, placed ? tile! : undefined);
     state.spaces[seed.id] = space;
   }
   check(!start.length, 'the Duel places every Tile it lays at the start');
-  check(!bag.length, 'the Space bag holds a Tile for every Hidden Space, no more');
+  check(!bag.length, 'the Space bag holds a Tile for every Hidden Sector, no more');
 }
 
 function setupHome(state: State, player: PlayerId, homeStar: string, opening: Opening): void {

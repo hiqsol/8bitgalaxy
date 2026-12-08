@@ -33,7 +33,7 @@ export const ACTION_HINTS: Record<ActionKind, string> = {
   recycle:
     'Pick a card on the Field: your own, your wreck or a rival wreck in a Star you control. Needs Recycle and Power of its Class, P or S, equal to its Level. The card is Destroyed, its Level turns into Goods in its Star, up to the Star Capacity.',
   manage: "Add operations: rotate or shift cards in the destination Star, or shift piles. 1 power of the starter's Class each; a rival card needs Hijack and costs its Level.",
-  barrier: 'Pick a revealed Space bordering the Source Star: it turns face down, Hidden again. Needs Barrier and the Space Price in Science power.',
+  barrier: 'Pick a revealed Sector bordering the Source Star: it turns face down, Hidden again. Needs Barrier and the Sector Price in Science power.',
   defection:
     'Pick a rival Damaged Hero in a Star you control: it goes to its Factory, your own copy of it from your Factory or Laboratory piles joins your Discard. Needs Defection, the rival Hero\'s Level in Military power.',
   contact: 'Pick a Wild Star: the World is drawn as for a conquest, no Ancients come; then its Cost shows, twice its Price in Culture power: commit more cards and pay, or stop and the World goes to the World discard.',

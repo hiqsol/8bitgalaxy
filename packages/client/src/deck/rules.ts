@@ -255,7 +255,7 @@ export interface Tile {
   spec: string;
   /** its Plus in Notation: a Deposit `+2g`, a Plus of Power `+1p` */
   plus?: string;
-  /** the Weak face it flips to once used, its Strong face's Plus spent, see [[Space]] */
+  /** the Weak face it flips to once used, its Strong face's Plus spent, see [[Sector]] */
   weak?: { type: SpaceType; length: number; spent?: string; was: SpaceType; spec: string };
   /** how many of the copies are laid face up at the start, not drawn from the bag */
   placed?: number;

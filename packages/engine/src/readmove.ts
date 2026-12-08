@@ -280,7 +280,7 @@ function participantsOf(state: State, player: PlayerId, text: string | undefined
     const items = t.t === 'group' ? t.items : [t];
     const star = t.t === 'group' ? starId(t.at) : undefined;
     for (const item of items) {
-      // a Space the player takes the Power of, `1s@S21o3` of a Pulsar: what it gives follows from the Field, see [[Space]] 8
+      // a Space the player takes the Power of, `1s@S21o3` of a Pulsar: what it gives follows from the Field, see [[Sector]] 8
       const space = item.t === 'amount' ? /@(S(?:[+-]?\d){2}o\d+)$/.exec(item.text) : null;
       if (space) {
         spaces.push(space[1]);
@@ -507,7 +507,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const decl = declare(state, player, kind, parts);
   if (spaces.length) decl.spaces = spaces.map((t) => tileOf(state, t));
   if (via) {
-    if (kind !== 'move' && kind !== 'extract') throw new NotationError(`${name} goes by no route of its own: only a Move or an Extract from a Space has \`via\``);
+    if (kind !== 'move' && kind !== 'extract') throw new NotationError(`${name} goes by no route of its own: only a Move or an Extract from a Sector has \`via\``);
     decl.via = via.map((t) => tileOf(state, t));
   }
   const settle = words.includes('Settle');
@@ -629,7 +629,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     return withStars(sources(state, player, parts), [star]);
   }
   if (kind === 'manage' && main.lists[0][0]?.t === 'place' && /o\d+$/.test(main.lists[0][0].place)) {
-    // `Manage: S21o1 Space1r(+2g) => Belt2r+2g`: a Space on its Weak face restored, see [[Space]]
+    // `Manage: S21o1 Space1r(+2g) => Belt2r+2g`: a Space on its Weak face restored, see [[Sector]]
     const id = tileOf(state, main.lists[0][0].place);
     decl.manage = [{ op: 'restore', space: id }];
     return withStars(sources(state, player, parts, namedFrom(main.lists[0][0].place)), [id]);
@@ -637,7 +637,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (kind === 'barrier') {
     // `Barrier: S21o1 Space1r => Hidden`
     const t = main.lists[0][0];
-    if (t?.t !== 'place') throw new NotationError('Barrier: the Space Hidden again, `Barrier: S21o1 Space1r => Hidden`');
+    if (t?.t !== 'place') throw new NotationError('Barrier: the Sector Hidden again, `Barrier: S21o1 Space1r => Hidden`');
     return withStars(sources(state, player, parts, namedFrom(t.place)), [tileOf(state, t.place)]);
   }
   const outcome = cardsOf(state, player, main.lists[0], new Set());

@@ -84,7 +84,7 @@ work.
 | [[Base]] | Station |
 | [[Tool]] | Ballast |
 | [[Hyperstructure]] | Megastructure |
-| [[Space]] | Lane |
+| [[Sector]] | Lane |
 | [[Void]] | the Flat |
 | [[Hidden]] | Muffled |
 | [[Damaged]] | Wrecked |

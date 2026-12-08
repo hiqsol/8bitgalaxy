@@ -56,7 +56,7 @@ Reopen one only with evidence from a played game, not from a review.
 18. **Victory points**: the current [[Level]]s of controlled
     non-[[Damaged]] [[Social]] [[Card]]s; no win by [[Objective]]
     points (I:43b)
-19. **Space length**: the printed [[Length]] whatever the [[Type]], a
+19. **Sector length**: the printed [[Length]] whatever the [[Type]], a
     [[BlackHole|Black hole]] prints none; P:24
     [[BlackHole|Black hole]] a, b and [[Void]] b rejected, see
     [[Distance]]
@@ -64,7 +64,7 @@ Reopen one only with evidence from a played game, not from a review.
     c), see [[Void]]
 21. **Belt**, was [[Asteroids]]: only [[Extract]] (P:24 [[Asteroids]]
     b-d), moving by a route through it, see [[Extract#3]]
-22. **Duel Space tiles**: every revealed position takes a [[Tile]]
+22. **Duel Sector tiles**: every revealed position takes a [[Tile]]
     (P:35a), see [[Duel]]
 23. **Symmetric Human and Alien** decks, asymmetry is for later
     [[Faction]]s, see [[Faction]]
@@ -73,18 +73,18 @@ Reopen one only with evidence from a played game, not from a review.
     [[BlackHole|Black hole]] c), see [[Pulsar]]; the new
     [[BlackHole|Black hole]] stops moving [[Card]]s only
 26. **Routes**: [[Tile]]s connect at an edge or a corner, a route may
-    go around a [[Star]] (S:71), see [[Space]]
+    go around a [[Star]] (S:71), see [[Sector]]
 27. **Distance**: all [[Tile]]s but the first, a [[Star]] by its
     [[Level]], see [[Distance]]
-28. **Space Length** up to 8, the [[Scenario]] sets the [[Space bag]]
+28. **Sector Length** up to 8, the [[Scenario]] sets the [[Space bag]]
     (P:67a, P:67b)
-29. **Space Price**: printed, by use to the explorer, at least 1: a
-    shorter [[Space]] and a [[Deposit]] cost more, see [[SpaceBag]]
-30. **No Space Class**: a [[Star]] takes its [[World]]'s, see
-    [[Space]]
+29. **Sector Price**: printed, by use to the explorer, at least 1: a
+    shorter [[Sector]] and a [[Deposit]] cost more, see [[SpaceBag]]
+30. **No Sector Class**: a [[Star]] takes its [[World]]'s, see
+    [[Sector]]
 31. **Jamming**: one modifier stops rival routes through and around
     its [[Star]], see [[Jamming]]
-32. **Space types**: [[HyperPass|Hyper pass]] a wormhole pair, a
+32. **Sector types**: [[HyperPass|Hyper pass]] a wormhole pair, a
     [[Relic]] draws an [[Event]], a [[Supernova]] +1 [[Power]] beside
     it (P:24 HyperPass a, c, [[Relic]] a, b); a [[Belt]] and a
     [[Nebula]] are far [[Deposit]]s, a [[Quasar]] turns [[Goods]] into
@@ -145,7 +145,7 @@ Reopen one only with evidence from a played game, not from a review.
     [[End]] needs no rule (S:41)
 44. **One Restore**: the free [[Restore]] at the end of the [[Turn]]
     turns one [[Structure]], not 3, see [[Turn]]
-45. **Explore Range**: a [[Hidden]] [[Space]] takes no [[Range]],
+45. **Explore Range**: a [[Hidden]] [[Sector]] takes no [[Range]],
     only the revealed [[Tile]] it borders needs it (I:101), see
     [[Explore#5]]
 46. **Research**: the [[Hub]] is only the [[Destination]]; one
@@ -175,11 +175,11 @@ Reopen one only with evidence from a played game, not from a review.
     [[MegaYard]] and [[Navigation]], two 6/5 and one 8/7; [[Jamming]],
     [[PlusPile]] and [[Heritage]] are [[Base]]s 6/5 and 8/7 (I:119),
     see [[Deck#Notes#4]]
-54. **Two-sided Space**: a [[Space]] [[Tile]] is laid on its
+54. **Two-sided Space**: a [[Sector]] [[Tile]] is laid on its
     **Strong** face and flips to its **Weak** one once used, a
     [[Manage]] of any [[Class]] but [[Military]] restores it, see
-    [[Space#9]]: [[Belt]] to plain 1 shorter, [[Nebula]] to [[Void]] 1
-    shorter, [[Quasar]] to [[BlackHole|Black hole]], [[Pulsar]] to
+    [[Sector#9]]: [[Belt]] to plain 1 shorter, [[Nebula]] to [[Void]]
+    1 shorter, [[Quasar]] to [[BlackHole|Black hole]], [[Pulsar]] to
     plain, [[HyperPass|Hyper pass]] to [[Pulsar]], a [[Plus]] of
     [[Power]] to none; every [[Tile]] two faces that differ, plain,
     [[Void]] and [[BlackHole|Black hole]] by a [[Plus]] of [[Power]],
@@ -247,10 +247,10 @@ hold.
   it. To fix: [[Stealth#4]] spares the [[Card]] taking off.
 - [x] **I:127. A Space hidden again**: settled, [[Barrier]] puts the
   [[Tile]] back into the [[Space bag]], an [[Explore]] draws 2 as for
-  any [[Hidden]] [[Space]], see Settled 54. Was: by [[Space#4]] a
-  [[Hidden]] [[Space]] has no [[Tile]] laid, revealing it draws 2 from
-  the [[Space bag]], see [[SpaceBag#3]]; [[Barrier#2]] turns a laid
-  [[Tile]] face down, [[Barrier#Notes#2]] reopens it for the same
+  any [[Hidden]] [[Sector]], see Settled 54. Was: by [[Sector#4]] a
+  [[Hidden]] [[Sector]] has no [[Tile]] laid, revealing it draws 2
+  from the [[Space bag]], see [[SpaceBag#3]]; [[Barrier#2]] turns a
+  laid [[Tile]] face down, [[Barrier#Notes#2]] reopens it for the same
   [[Price]], the **Collapse** and **Darkness** [[Event]]s hide too.
   Open: does an [[Explore]] of it flip the [[Tile]] or draw 2, and
   where does the old [[Tile]] go?
@@ -268,7 +268,7 @@ hold.
   [[Laboratory]] moves still matter, see [[Laboratory#4]]? c) Does one
   **Opening** win so often that every game starts the same?
 - [ ] **I:114. The homes never meet** (F:6): [[Void]]s around S11, all
-  [[Space]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
+  [[Sector]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
   one rival [[Combat]] in 119 [[Turn]]s; kept
   as is for now.
 - [ ] **I:116. No achievement in 40 Turns** (F:9): [[Singularity]] 3

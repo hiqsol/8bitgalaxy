@@ -93,7 +93,7 @@ export function spaceAt(state: State, star: string, bearing: number): string | n
   return null;
 }
 
-/** A Star is an open tile, a [[Space]] is [[Hidden]] until its tile is laid */
+/** A Star is an open tile, a [[Sector]] is [[Hidden]] until its tile is laid */
 export function isRevealed(state: State, id: string): boolean {
   return !!state.stars[id] || state.spaces[id].revealed;
 }

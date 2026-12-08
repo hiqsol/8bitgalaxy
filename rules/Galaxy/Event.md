@@ -36,7 +36,7 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 3. **Events** can affect:
 	1. [[Card]]s: add, remove, move, hide or reveal
 	2. [[Resource]]s: add or remove reserves
-	3. [[Field]]: hide or reveal [[Space]], or move a
+	3. [[Field]]: hide or reveal [[Sector]], or move a
 	   [[WarpStorm|Warp storm]]
 
 ### Event Examples
@@ -45,7 +45,7 @@ Each example names its [[Class]] and [[Level]], see rules 5 and 7:
 
 1. **Supernova** - [[Science]] 6: [[Destroy]] everything in the most
    occupied [[Star]] and put [[Supernova]] at any preferably
-   unexplored [[Space]] around it
+   unexplored [[Sector]] around it
 2. **Ancient Outbreak** - [[Military]] 2: add 1 [[Ancient]] to each
    [[Star]] with an [[Ancient]] in it
 3. **Ancient Invasion** - [[Military]] 4: add 1 [[Ancient]] [[Unit]]

@@ -5,10 +5,10 @@ aliases: [Black hole]
 tags: [topic/movement]
 ---
 
-1. **Black hole** is a [[Space]] type
+1. **Black hole** is a [[Sector]] type
 2. No [[Card]] moves through a **Black hole**: a route of moving
    [[Card]]s can't pass it, of a [[Move]], an [[Attack]], an
-   [[Intercept]] or an [[Extract]] from a [[Space]], see
+   [[Intercept]] or an [[Extract]] from a [[Sector]], see
    [[Extract#3]]
 3. A route that moves no [[Card]] passes it, e.g. of an [[Explore]]
    or a [[Support]] [[Group]]

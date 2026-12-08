@@ -25,7 +25,7 @@
 .pp-area.pp-route { fill: rgba(255, 233, 168, 0.08); }
 .Space.pp-route .pentagon { box-shadow: 0 0 22px var(--route); }
 .Space.pp-via .pentagon { box-shadow: 0 0 30px 8px var(--route); }
-/* a Space whose Power the drafted Action can take, brighter when taken, see [[Space]] 8 */
+/* a Space whose Power the drafted Action can take, brighter when taken, see [[Sector]] 8 */
 .Space.pp-offer .pentagon { box-shadow: 0 0 18px var(--ok); }
 .Space.pp-taken .pentagon { box-shadow: 0 0 30px 8px var(--ok); }
 

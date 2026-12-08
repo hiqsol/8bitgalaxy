@@ -15,12 +15,12 @@ scope: duel
 	2. `10` and `12`: 5 [[Unit]] and 3 [[Structure]] [[Slot]]s
 	3. `01` and `20`: 3 [[Unit]] and 5 [[Structure]] [[Slot]]s
 5. [[Home]] [[Star]]s in opposite corners: `00` and `21`
-6. [[Space]]s:
+6. [[Sector]]s:
 	1. The 8 `Nebula1r+1e` [[Tile]]s are laid around `11`, at 1, 4,
 	   5, 6, 7, 10, 11 and 12 o'clock, as in `game.png`, on their
 	   **Weak** face, [[Void]]s `Void1r(+1e)`, taken out of the
 	   [[Space bag]], see [[SpaceBag#7]];
-	   the other 52 [[Space]]s are [[Hidden]]
+	   the other 52 [[Sector]]s are [[Hidden]]
 	2. The [[Space bag]] holds their 52 [[Tile]]s, see [[SpaceBag]];
 	   their [[Type]] pages are played, `advanced` ones too
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
@@ -33,7 +33,7 @@ scope: duel
     page, an `advanced` one too, with the `advanced` rules it needs
 11. [[Setup]]
 12. [[Field]] schematic: hex is a [[Star]], `[ ]` home [[Star]], each
-    side has 2 [[Space]] [[Tile]]s, one per symbol:
+    side has 2 [[Sector]]s, one per symbol:
 ```
 		     ╱ ╲   ╱ ╲
 		    ╱   ╲ ╱   ╲

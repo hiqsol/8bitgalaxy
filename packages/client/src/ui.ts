@@ -785,7 +785,7 @@ export function clickTile(id: string): void {
   // a hidden Space clicked at rest starts an Explore of it with the selected cards, a Star is an open tile
   const hidden = v.spaces[id] ? !v.spaces[id].revealed : false;
   if (ui.mode === 'idle' && hidden && myTurn()) startAction('explore');
-  // a Space on its Weak face clicked at rest starts a Manage that restores it, see [[Space]]
+  // a Space on its Weak face clicked at rest starts a Manage that restores it, see [[Sector]]
   const weak = !!v.spaces[id]?.revealed && !!v.spaces[id].strong;
   if (ui.mode === 'idle' && weak && myTurn()) startAction('manage');
   if (ui.mode === 'action' && ui.draft?.kind === 'manage' && weak) {
@@ -811,7 +811,7 @@ export function clickTile(id: string): void {
     if (id !== d.destination && id !== d.source) toggleWaypoint(id);
     return;
   }
-  // a Space beside the Source with a Plus of the Action's Power: the player takes it or leaves it, see [[Space]] 8
+  // a Space beside the Source with a Plus of the Action's Power: the player takes it or leaves it, see [[Sector]] 8
   if (draftOffers.value.some((o) => o.space === id)) {
     toggleSpace(id);
     return;
@@ -826,7 +826,7 @@ export function clickTile(id: string): void {
   if (ui.pick === 'destination') ui.pick = 'participant';
 }
 
-/** The Spaces beside the Source that can give the drafted Action Power of its Class, the player's to pick, see [[Space]] 8 */
+/** The Spaces beside the Source that can give the drafted Action Power of its Class, the player's to pick, see [[Sector]] 8 */
 export const draftOffers = computed(() => {
   const d = ui.draft;
   if (ui.mode !== 'action' || !d || !game.view) return [];
@@ -847,7 +847,7 @@ const setSpaces = (ids: string[]) => {
   else delete ui.draft!.spaces;
 };
 
-/** Take the Power of a Space beside the Source, or leave it: a Space taken flips after the Action, see [[Space]] 10 */
+/** Take the Power of a Space beside the Source, or leave it: a Space taken flips after the Action, see [[Sector]] 10 */
 export function toggleSpace(id: string): void {
   const now = ui.draft?.spaces ?? [];
   setSpaces(now.includes(id) ? now.filter((x) => x !== id) : [...now, id]);
@@ -1028,7 +1028,7 @@ export const KEYS: [string, string][] = [
   ['1-9', 'run the action of the selection menu by its number'],
   // only the pixel perfect look shows a Hand card turned
   ...(PP ? [['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'] as [string, string]] : []),
-  ...(PP ? [['Drag', 'a card or a pile top onto a pile, Slot, card, Star or Space starts the action it shows, with the selected cards'] as [string, string]] : []),
+  ...(PP ? [['Drag', 'a card or a pile top onto a pile, Slot, card, Star or Sector starts the action it shows, with the selected cards'] as [string, string]] : []),
   ['Tab, Shift-Tab', 'switch what a click picks in the action'],
   ['Backspace', 'take back the last participant, Cargo or Manage step'],
   ['Space', 'add the picked card in Combat; pass the hot-seat cover'],

@@ -4,7 +4,7 @@ scope: core
 ---
 
 1. **Level** is [[Explicit]] [[Component]] [[Property]], of a [[Card]]
-   [[End]], a [[Star]] or a [[Space]]
+   [[End]], a [[Star]] or a [[Sector]]
 2. **Level** is number from 0 to 8
 3. A [[Card]] has a **strong** and a **weak** [[End]], each with its
    own **Level**

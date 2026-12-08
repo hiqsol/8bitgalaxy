@@ -166,7 +166,7 @@ export const spacePlus = (sp: Pick<Space, 'type' | 'deposit' | 'power'>): string
 /**
  * A Space Tile: its Type and the Range its Length takes, then its Plus: `Space2r`, `Belt2r+2g`, `Space1r+1p`,
  * `Quasar1r+g->e`, a Black hole has no Length; on its Weak face the Strong face's Plus spent, in brackets:
- * `Space1r(+2g)`, a dark Quasar's `BlackHole(g->e)`, see [[Space]]
+ * `Space1r(+2g)`, a dark Quasar's `BlackHole(g->e)`, see [[Sector]]
  */
 export function spaceSpec(space: Pick<Space, 'type' | 'length' | 'deposit' | 'power' | 'strong'>): string {
   // a dark Quasar's spent `g->e`, what it did, no plus sign: see [[SpaceBag]] 4

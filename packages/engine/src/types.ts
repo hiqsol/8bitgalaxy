@@ -116,7 +116,7 @@ export interface Star {
   goods?: number;
 }
 
-/** [[Space]] types, see [[SpaceBag]]: `normal` is the plain Space */
+/** [[Sector]] types, see [[SpaceBag]]: `normal` is the plain Space */
 export type SpaceType = 'normal' | 'belt' | 'nebula' | 'quasar' | 'pulsar' | 'hyperpass' | 'void' | 'blackhole';
 
 /** A line of the [[SpaceBag]] list: how many Tiles of a Strong face, their Price, the Weak face they flip to */
@@ -126,7 +126,7 @@ export interface BagRow {
   price: number;
   n: number;
   deposit?: { resource: Resource; n: number };
-  /** a Space's [[Plus]] of Power, `Space1r+1p`: an Action of its Class started beside it gets it, see [[Space]] */
+  /** a Space's [[Plus]] of Power, `Space1r+1p`: an Action of its Class started beside it gets it, see [[Sector]] */
   power?: SpacePower;
   weak?: SpaceFace;
 }
@@ -171,7 +171,7 @@ export interface GalaxyCardDef {
   source: string;
 }
 
-/** [[Space]] tile, shared by the Stars it borders */
+/** [[Sector]] tile, shared by the Stars it borders */
 export interface Space {
   id: string;
   /** the Stars it borders with the o'clock bearing at each */
@@ -184,13 +184,13 @@ export interface Space {
   cost: number;
   /** a Deposit of no Faction: `Belt2r+2g`, `Nebula3r+1e`, see [[Belt]], [[Nebula]] */
   deposit?: { resource: Resource; n: number };
-  /** a Space's Plus of Power, `Space1r+1p`, `Void1r+1m`, see [[Space]] */
+  /** a Space's Plus of Power, `Space1r+1p`, `Void1r+1m`, see [[Sector]] */
   power?: SpacePower;
   /** on the Strong face, the Weak face it flips to, see [[SpaceBag]] 4; none in older games: by its Type */
   weak?: SpaceFace;
   /**
    * the Weak face is up, the fields above are its own: this is the Strong face the Tile was laid with and a
-   * [[Manage]] restores, see [[Space]]
+   * [[Manage]] restores, see [[Sector]]
    */
   strong?: Tile;
 }
@@ -259,7 +259,7 @@ export type ManageOp =
   | { op: 'shift'; card: string; slot: number }
   | { op: 'labShift'; from: number; to: number }
   | { op: 'factoryShift'; from: number; to: number }
-  /** a revealed Space on its Weak face flips back to its Strong one, see [[Space]] */
+  /** a revealed Space on its Weak face flips back to its Strong one, see [[Sector]] */
   | { op: 'restore'; space: string };
 
 /** Where [[Teleport]] sends a landed Unit: Hand, the top of the Reserve, Discard or a free Unit Slot of a Star active for the player */
@@ -307,7 +307,7 @@ export interface ActionDecl {
   via?: string[];
   /**
    * the revealed Spaces beside the Source whose [[Plus]] of Power the Action takes, the player's pick, each flips;
-   * none by default, see [[Space]] 8
+   * none by default, see [[Sector]] 8
    */
   spaces?: string[];
   /** extract: the Star the route through a Space Deposit ends at, the Source by default, see [[Extract]] 3 */

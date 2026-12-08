@@ -4,13 +4,13 @@ scope: advanced
 tags: [topic/economy]
 ---
 
-1. **Quasar** is a [[Space]] type
+1. **Quasar** is a [[Sector]] type
 2. A [[Move]] whose route passes a **Quasar** may turn the [[Goods]]
    it carries into [[Energy]], one to one: the moving [[Group]]'s
    route from the [[Source]] passes it, the [[Energy]] comes to
    [[Hand]], no [[Goods]] arrive
 3. Then it flips to its **Weak** face, a [[BlackHole|Black hole]],
-   `BlackHole(g->e)`, see [[Space#11]]
+   `BlackHole(g->e)`, see [[Sector#11]]
 
 #### Notes
 

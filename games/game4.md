@@ -206,7 +206,7 @@ B's deck thins fast by [[Recycle]], B4p's [[Goods]] pay for the first
 
 ### Turns 11 to 14
 
-A finds no route to S21: every [[Space]] is [[Hidden]] and the
+A finds no route to S21: every [[Sector]] is [[Hidden]] and the
 [[Void]]s wall off S11, its [[Attack]] is invalid. A starts Exploring.
 B builds DysonCollector, both [[Create]]s in one [[Turn]] (RG4-8).
 
@@ -642,11 +642,11 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
   only the [[Action]]s "of any [[Class]]" ([[Manage]], Receive).
   Pages: PerformAction, [[Deck]], [[Manage]], Receive.
 - **RG4-7: Range of an Explore to a bordering Space.** Gap:
-  [[Explore]] 5.1 lets a [[Hidden]] [[Space]] be explored when it
+  [[Explore]] 5.1 lets a [[Hidden]] [[Sector]] be explored when it
   "borders the [[Source]] [[Star]] or a revealed [[Tile]] reachable
   within [[Range]]", while [[Range]] counts the [[Destination]]
   [[Tile]], whose [[Length]] is unknown until it is laid. Ruling: a
-  [[Hidden]] [[Space]] bordering the [[Source]] needs no [[Range]];
+  [[Hidden]] [[Sector]] bordering the [[Source]] needs no [[Range]];
   one bordering a revealed [[Tile]] needs the [[Distance]] to that
   [[Tile]] (or to a bordering [[Star]]), the [[Hidden]] one not
   counted. Pages: [[Explore]], [[Distance]], [[Range]].

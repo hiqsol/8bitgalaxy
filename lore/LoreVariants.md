@@ -29,7 +29,7 @@ Read a story first, then its variant page.
 | Tone | Hard SF, documentary | Kafka with starships, legal puzzle | Myth, lyrical |
 | Story | [[Homefall]]: comeback after the homeworld falls | [[Habeas]]: a captured hero | [[TheHeldChord]]: a great battle in [[Twilight]] |
 | Story form | Literary story in Ukrainian, few epigraphs | Asimov edge case | A tale told to children |
-| Explains best | The tear, visibility, [[Space]] | Presence, the struck, leaders as legal facts | The tear as sound, held versus spent |
+| Explains best | The tear, visibility, [[Sector]] | Presence, the struck, leaders as legal facts | The tear as sound, held versus spent |
 | Weakest point | The [[Ancient]]s' projections need saying | Everything by fiat, so it tests nothing | Built on a deck pattern, can drift into fantasy |
 
 ## Recommendation

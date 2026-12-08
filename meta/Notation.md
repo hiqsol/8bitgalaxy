@@ -41,7 +41,7 @@ scope: playtest
 	2. `S00u1` - [[Unit]] [[Slot]] 1 at S00, [[Slot]]s count from 1
 	3. `S-1-1s2` - [[Structure]] [[Slot]] 2 at [[Star]] at `[-1,-1]`
 	4. `S00w` - [[World slot]] at S00
-	5. `S00o3` - [[Space]] [[Tile]] at 3 o'clock of S00
+	5. `S00o3` - [[Sector]] at 3 o'clock of S00
 		1. A shared [[Tile]] has two names: `S00o3` is `S01o10`; a
 		   play names it from its [[Source]], `Explore: S21o1` from
 		   S21, not `S12o8`, a [[Tile]] beside no [[Source]] by either
@@ -49,13 +49,13 @@ scope: playtest
 		2. A revealed [[Tile]] with its [[Type]], the [[Range]] its
 		   [[Length]] takes and its [[Deposit]]: `S11o1=Void1r`,
 		   `S00o3=Belt2r+2g`
-		3. A plain [[Space]] is just `Space2r`, the others by name:
+		3. A plain [[Sector]] is just `Space2r`, the others by name:
 		   `Nebula3r+1e`, a [[Quasar]] with what it does,
 		   `Quasar1r+g->e`; a [[BlackHole|Black hole]] has no
 		   [[Length]]: `BlackHole`; the older `Space+2r` reads too
-		4. A [[Space]] with a [[Plus]] of [[Power]]: `Space1r+1p`,
+		4. A [[Sector]] with a [[Plus]] of [[Power]]: `Space1r+1p`,
 		   `Void2r+1m`
-		5. A **Weak** face, see [[Space#9]], by what it shows, the
+		5. A **Weak** face, see [[Sector#9]], by what it shows, the
 		   **Strong** face's [[Plus]] spent in brackets:
 		   `Space1r(+2g)`, `Void2r(+1e)`, `Space1r(+1p)`; a dark
 		   [[Quasar]] what it did, `BlackHole(g->e)`, a collapsed
@@ -198,11 +198,11 @@ Full                 |short | normal  | alternative
 	2. A [[Combat]] [[Boost]] is written the same way: `+e1m`, `+e1d`
 	3. [[Energy]] over the [[Hand]] size ends the outcome as lost, see
 	   [[Energy#7]]: `+2e from W6s@S12w, 1e lost`
-	4. A [[Space]] beside the [[Source]] the player takes the
+	4. A [[Sector]] beside the [[Source]] the player takes the
 	   [[Power]] of adds to the [[Action]] as an amount at its
 	   [[Tile]], a [[Pulsar]] to a [[Science]] one:
-	   `S1s@[[Hand]]:1s + 1s@S21o3 = 2s`; a [[Space]] not written
-	   gives nothing, see [[Space#8]]; a moving [[Card]] it
+	   `S1s@[[Hand]]:1s + 1s@S21o3 = 2s`; a [[Sector]] not written
+	   gives nothing, see [[Sector#8]]; a moving [[Card]] it
 	   [[Deplete]]s is left out of the [[Move]]'s first line, the
 	   [[Deplete]] line takes it, see [[Pulsar]] 2
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
@@ -224,10 +224,11 @@ Full                 |short | normal  | alternative
     as a rival sees it
 11. A table move, [[Card]]s moved by hand for what the engine doesn't
     do, is a play of its own: `5.2 A Table: S1s@Hand -> Discard`
-12. A [[Move]] to another [[Star]] and an [[Extract]] from a [[Space]]
-    write the route of the moving [[Group]] after its outcome, `via`
-    and the [[Tile]]s between its ends, see [[Distance]]:
-    `S2m@S21u1 -> S2m@S12u1 via S21o1`, `+1e from S21o1 via S21o1`
+12. A [[Move]] to another [[Star]] and an [[Extract]] from a
+    [[Sector]] write the route of the moving [[Group]] after its
+    outcome, `via` and the [[Tile]]s between its ends, see
+    [[Distance]]: `S2m@S21u1 -> S2m@S12u1 via S21o1`,
+    `+1e from S21o1 via S21o1`
 	1. The route is the player's: the shortest one through the
 	   [[Tile]]s picked, by default the harmless one in [[Range]],
 	   off the [[Pulsar]]s, then off the wormhole of the
@@ -275,7 +276,7 @@ to the [[Destination]], see [[Goods#3]]:
     S1c@Hand:1c + S2m@S21u1:Retreat+2r1m = 2r1m1c; S1c->Discard
 ```
 
-[[Explore]] [[Space]]:
+[[Explore]] [[Sector]]:
 ```text
 3.1 A Explore with Survey: S00o3 => Space2r << 2r2s
     Hand[S2s:Survey + S3m:3r] + C2s@S00s1:2s+e1s = 3r3s
@@ -318,15 +319,15 @@ another [[Star]], the [[World]] goes to the [[World]] discard, see
     S1m@Hand:1m = 1m; S1m->Discard
 ```
 
-[[Manage]] restores a [[Space]] on its **Weak** face, a [[Belt]]
-taken from, see [[Space#12]]:
+[[Manage]] restores a [[Sector]] on its **Weak** face, a [[Belt]]
+taken from, see [[Sector#12]]:
 ```text
 7.2 A Manage: S21o1 Space1r(+2g) => Belt2r+2g << 1p
     S1p@Hand:1p = 1p; S1p->Discard
 ```
 
-An [[Action]] that used a [[Space]] flips it after its outcome, the
-**Strong** face, `=>`, the **Weak** one, see [[Space#10]]:
+An [[Action]] that used a [[Sector]] flips it after its outcome, the
+**Strong** face, `=>`, the **Weak** one, see [[Sector#10]]:
 ```text
 7.3 A Extract: +2g@S21 from S21o1, S21o1 Belt2r+2g => Space1r(+2g) << 2r2p
 ```
@@ -388,7 +389,7 @@ for the [[Factory]]:
 [[Extract]] from a [[Belt]], a route through it on to a [[Star]], the
 [[Goods]] go there, see [[Extract#3]]; from a [[Nebula]] an arrow
 tells the [[Star]] the route ends at, `+1e from S21o1 -> S12`, none
-the [[Source]]; `via` the route, the [[Space]] on it:
+the [[Source]]; `via` the route, the [[Sector]] on it:
 ```text
 13.3 A Extract: +1g@S12 from S21o1 via S21o1 << 2r1p
      Hand[S2p:Extract + S1p:1p + S2m:2r] = 2r1p; S2p,S1p,S2m->Discard
@@ -589,7 +590,7 @@ Player B: Bob, Alien, home S21
 	   `Total`
 	5. Where a play leaves a [[Star]] open, the source of an
 	   [[Explore]] or the [[Hub]] of a [[Research]], the first
-	   [[Star]] that works is taken, the one a [[Space]] is named
+	   [[Star]] that works is taken, the one a [[Sector]] is named
 	   from first: `S21` of `Explore: S21o1`
 	6. A [[Card]] of the first line of a [[Move]] that gives nothing
 	   is [[Cargo]]

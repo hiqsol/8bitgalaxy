@@ -4,14 +4,14 @@ scope: advanced
 tags: [topic/economy, topic/movement]
 ---
 
-1. **Nebula** is a [[Space]] type
+1. **Nebula** is a [[Sector]] type
 2. A route passes or enters a **Nebula** only with [[Navigation]]
 3. A **Nebula** is an [[Energy]] [[Deposit]] of the amount it prints,
    `Nebula3r+1e` is one of 1, of no [[Faction]]: any player's
    [[Extract]] takes from it
 4. Once taken from it flips to its **Weak** face, a [[Void]] with its
    [[Energy]] spent, 1 shorter, 1 at least: `Nebula3r+1e` to
-   `Void2r(+1e)`, see [[Space#11]]
+   `Void2r(+1e)`, see [[Sector#11]]
 
 #### Notes
 

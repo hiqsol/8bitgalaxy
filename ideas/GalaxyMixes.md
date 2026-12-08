@@ -6,7 +6,7 @@ scope: idea
 # Galaxy mixes
 
 The fifth round after [[GalaxyVariants]]: the [[Galaxy]] as a full
-[[Faction]] that wakes at a conquest, a revealed [[Space]] and an
+[[Faction]] that wakes at a conquest, a revealed [[Sector]] and an
 [[Attack]] on it, its [[Card]]s made as [[Deck]] [[Card]]s and placed
 only into its own [[Star]]s. Nothing here is a rule; it answers
 [[Backlog]] I:89, P:68 and P:69, and [[GalaxyQuestions]] holds what is
@@ -28,7 +28,7 @@ decks, is in git.
    [[Structure]] [[Slot]]s
 4. **It wakes** at:
 	1. A conquest of a [[Wild]] [[Star]]
-	2. A revealed [[Space]]: one [[Card]]
+	2. A revealed [[Sector]]: one [[Card]]
 	3. An [[Attack]] on a **stronghold**: one [[Card]], the
 	   reinforcements
 	4. An [[Event]] that draws
@@ -38,7 +38,7 @@ decks, is in git.
 6. **One place, no exceptions**: a [[Galaxy]] [[Card]] goes into a
    **Galaxy Star**, a [[Wild]] [[Star]] or a **stronghold**, whatever
    woke it; the cursed planets and the bordering limit of a
-   [[Space]]'s wake go
+   [[Sector]]'s wake go
 7. **No place**: a [[Card]] no **Galaxy Star** takes goes to the
    **Galaxy Discard**
 8. **[[Hidden]] or face up**, as the rival chooses
@@ -47,8 +47,8 @@ decks, is in git.
 11. **[[Relic]]**: not laid; 4 [[Relic]] [[Tile]]s in the [[Duel]]'s
     [[SpaceBag|Space bag]], 2 of [[Price]] 2 that give one [[Card]], 2
     of [[Price]] 4 that give two; the explorer draws and plays them by
-    answer 6, the [[Tile]] goes back into the bag, the [[Space]] stays
-    [[Hidden]]
+    answer 6, the [[Tile]] goes back into the bag, the [[Sector]]
+    stays [[Hidden]]
 12. **One deck**: the **Galaxy Reserve** holds every [[Galaxy]]
     [[Card]], the [[World]]s too, in one shuffle, no **Ages**; the
     **Galaxy Discard** is shuffled into a new one when it runs out
@@ -59,8 +59,8 @@ decks, is in git.
     automaton for solo and co-op later
 15. **The clock**: an [[Event]] of [[Level]] 8 triggers [[Twilight]];
     it plays only when its [[Prerequisites]] are met
-16. **Sector**: the name of the place and its piece, a **Sector**
-    [[Tile]] only where the cardboard matters; the
+16. **[[Sector]]**, done in the rules: the name of the place and its
+    piece, a [[Sector]] [[Tile]] only where the cardboard matters; the
     [[SpaceBag|Space bag]] keeps its name
 
 ## The core
@@ -79,7 +79,7 @@ decks, is in git.
 4. **Wake**: the rival draws from the **Galaxy Reserve** and plays
    what it draws, rule 6:
 	1. A conquest, rule 5
-	2. A revealed [[Space]]: one [[Card]]
+	2. A revealed [[Sector]]: one [[Card]]
 	3. An [[Attack]] on a **stronghold**, not a conquest: one [[Card]]
 	4. An [[Event]] that draws, e.g. **Outbreak**
 5. **Conquest**, an [[Attack]] on a [[Wild]] [[Star]]:
@@ -104,7 +104,7 @@ decks, is in git.
 8. **[[Relic]]**: a [[Relic]] [[Tile]] is not laid: its explorer draws
    the [[Card]]s it prints, one or two, and plays them by rule 6, not
    the rival; the [[Tile]] goes back into the [[SpaceBag|Space bag]],
-   the [[Space]] stays [[Hidden]]
+   the [[Sector]] stays [[Hidden]]
 9. **Clock**: a [[Level]] 8 [[Event]] plays only when the
    [[Faction]] whose [[Turn]] wakes it meets its [[Prerequisites]],
    else it has no place; the first that plays triggers [[Twilight]],
@@ -157,7 +157,7 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
 1. **One line for three cases**: the conquered [[Star]], a [[Star]]
    [[ActiveFor]] the [[Galaxy]], a [[Star]] with a [[Galaxy]]
    [[Card]] not [[Damaged]], and the bordering limit of a
-   [[Space]]'s wake, all in rule 6
+   [[Sector]]'s wake, all in rule 6
 2. **The cursed planets go**: a player's [[Star]] is neither [[Wild]]
    nor the [[Galaxy]]'s, so the [[Galaxy]] never lands where a player
    holds, it is met where it stands; a conquered [[Star]] wants no
@@ -173,8 +173,8 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
    **stronghold** on the [[Attacker]]'s route, the [[World]] left to
    its own [[Defense]]: a richer [[End]] feeds the whole [[Galaxy]],
    not only its [[Star]]
-5. **A [[Space]]'s wake aims anywhere**: the rival drops the
-   [[Card]] where the explorer is heading, not beside the [[Space]]:
+5. **A [[Sector]]'s wake aims anywhere**: the rival drops the
+   [[Card]] where the explorer is heading, not beside the [[Sector]]:
    exploring wakes the whole frontier
 6. **A [[Wild]] [[Star]] a player stands in**: a [[Move]] into a
    [[Wild]] [[Star]] doesn't conquer it, [[Wild#Notes#2]], it stays
@@ -188,7 +188,7 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
    into an empty [[Wild]] [[Star]], it is a planet nobody holds,
    [[World#5]]: the first [[Move]] takes it with no [[Combat]]. A
    third of the **Galaxy Reserve** is [[World]]s, a [[Duel]] wakes up
-   to 52 [[Space]]s: some 16 free planets, and the rival aims them
+   to 52 [[Sector]]s: some 16 free planets, and the rival aims them
    beside its own [[Home]]. The cure, a clause in rule 6: a [[World]]
    only into a **stronghold**, a [[Wild]] [[Star]] the [[Galaxy]]
    already holds, else it has no place. A found [[World]] then has
@@ -217,9 +217,9 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
    [[Objective]] serve the [[Attacker]]; the raider still blocks its
    route. Lost: see **A lost conquest**
 
-### A revealed Space
+### A revealed Sector
 
-1. An [[Explore]] lays a [[Space]] [[Tile]], and the rival draws one
+1. An [[Explore]] lays a [[Sector]] [[Tile]], and the rival draws one
    [[Card]]: an [[Ancient]], an [[Objective]] or a [[Derelict]] goes
    into any **Galaxy Star**; an [[Event]] happens; a [[World]] goes
    only into a **stronghold**
@@ -232,13 +232,13 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
    **Galaxy Discard**
 4. **[[Slot]]s cap it**: a [[Star]] holds as many [[Ancient]]s as its
    [[Unit]] [[Slot]]s, a full one takes no more
-5. **A [[Duel]]** has 52 [[Hidden]] [[Space]]s: up to 52 wakes, most
+5. **A [[Duel]]** has 52 [[Hidden]] [[Sector]]s: up to 52 wakes, most
    early, beside the conquests
 6. **[[Relic]]**: a gamble the explorer takes on purpose, of the two
    [[Tile]]s drawn it picks the [[Relic]], [[SpaceBag#3]]: 2
    [[Power]] for one [[Card]] or 4 for two, played by the explorer,
    e.g. an [[Ancient]] into the [[Wild]] [[Star]] the rival is heading
-   for; the [[Space]] waits for another [[Explore]]
+   for; the [[Sector]] waits for another [[Explore]]
 
 ### A lost conquest
 
@@ -306,10 +306,10 @@ holds four, **Reckoning**, **Council**, **Monuments** and
    hurries the end by exploring and conquering, the one behind can't
    end it
 4. **The pace follows play**: a [[Duel]] draws a [[Card]] a revealed
-   [[Space]], up to 52, and some five a conquest; once a [[Faction]]
+   [[Sector]], up to 52, and some five a conquest; once a [[Faction]]
    shows a [[Level]] 6 [[Card]], each of its wakes ends the game one
    time in 75 for every [[Class]] it meets, in 19 with all four;
-   **Darkness** hides the [[Space]]s again and speeds it
+   **Darkness** hides the [[Sector]]s again and speeds it
 5. **The end as now**: the player in whose [[Turn]] it happens
    triggers [[Twilight]], the others make one last [[Turn]],
    [[Twilight#3]], the [[VictoryPoints]] decide, as [[GalaxyMove#3]]
@@ -395,7 +395,7 @@ not to [[History]], [[Recover#5.2]].
 
 ### The decisions it adds
 
-1. **The explorer**: which [[Space]] to reveal, and when: every one
+1. **The explorer**: which [[Sector]] to reveal, and when: every one
    wakes a [[Card]] the rival aims, a [[Relic]] one the explorer aims
 2. **The [[Attacker]]**: which [[Wild]] [[Star]] and when; which
    [[End]] of the [[World]], a richer planet for more guards; show a
@@ -499,7 +499,7 @@ Parts to add only if playtests ask:
 
 ## Recommendation
 
-1. **Wake** at a conquest, a revealed [[Space]] and an [[Attack]] on
+1. **Wake** at a conquest, a revealed [[Sector]] and an [[Attack]] on
    the [[Galaxy]]: nine rules, all else the [[Faction]] rules
 2. **One place**, the **Galaxy Star**; a [[World]] only into a
    **stronghold**, the conquest's own last
@@ -520,7 +520,7 @@ The choices left, each with its variants to tick, are in
    [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]],
    [[GalaxyScrap]] go
 2. [[Wild]]: rule 7, and 3 the conquest of rule 5
-3. [[Explore]] or [[Space]] 4: a revealed [[Space]] wakes the
+3. [[Explore]] or [[Sector]] 4: a revealed [[Sector]] wakes the
    [[Galaxy]]
 4. [[Ancient]]: a [[Galaxy]] [[Hero]]; the [[Ancient deck]] and its
    rules go

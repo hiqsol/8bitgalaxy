@@ -1,5 +1,5 @@
 // The two faces of a Space Tile: the Strong one laid by the Explore, the Weak one it flips to once used, a Manage
-// restores the Strong one, see [[Space]]
+// restores the Strong one, see [[Sector]]
 import type { BagRow, Klass, Space, SpaceType, Tile } from './types';
 
 /** What each Type's Strong face flips to in a game laid before the Tiles printed their Weak face */
@@ -51,7 +51,7 @@ export function setFace(sp: Space, face: Tile, strong?: Tile): void {
 /** Is a revealed Space on its Strong face with a Weak one to flip to */
 export const canWeaken = (sp: Space): boolean => sp.revealed && !sp.strong && !!(sp.weak || sp.power || WEAK[sp.type]);
 
-/** Flip a used Space to its Weak face, see [[Space]] */
+/** Flip a used Space to its Weak face, see [[Sector]] */
 export function weaken(sp: Space): void {
   const strong = strongTile(sp);
   setFace(sp, weakFace(strong)!, strong);

@@ -177,7 +177,7 @@ off three [[Ship]]s.
 
 ### Turns 9 and 10
 
-A takes S12, [[Explore]]s the last [[Space]] with the [[Hero]] that
+A takes S12, [[Explore]]s the last [[Sector]] with the [[Hero]] that
 just fought and moves one S1m into the last free [[Slot]] of S21. S21
 is [[Disputed]], B controls no [[Star]].
 

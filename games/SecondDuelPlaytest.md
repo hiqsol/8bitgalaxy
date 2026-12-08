@@ -38,7 +38,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
 ### Games in brief
 
 **Game 4, Warlord 1-0 Industrialist (Turn 40, B Fallen).**
-- A's first [[Attack]] on S21 (T13) was invalid: every [[Space]]
+- A's first [[Attack]] on S21 (T13) was invalid: every [[Sector]]
   between the homes was [[Hidden]], the [[Void]]s wall off S11. Four
   [[Explore]]s, one failed, opened S00-S01-S12-S21 by T19,
   [[Distance]] 6.
@@ -58,7 +58,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
   [[Fallen]].
 
 **Game 5, Scholar 27:20 Gambler (cap).**
-- No route between the homes for 40 [[Turn]]s: two [[Space]]s
+- No route between the homes for 40 [[Turn]]s: two [[Sector]]s
   revealed, both by B; A never explored.
 - A ran a pure [[Science]] engine from T11: [[Archive]] with the
   [[Homeworld]]'s +1e, C4s, [[Megacademy]]; 2-3 [[Action]]s a
@@ -74,8 +74,9 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
 
 **Game 6, Turtle 10:12 Brute (cap).**
 - The same wall: no [[Unit]] ever left its home [[Star]].
-- A never explored. B laid [[Space]]s toward S12 and S20 by T10, never
-  moved out, then explored dead-end tiles around its home (T20-T36).
+- A never explored. B laid [[Sector]]s toward S12 and S20 by T10,
+  never moved out, then explored dead-end tiles around its home
+  (T20-T36).
 - Both homes were full by T15-T16: no more [[Takeoff]], and as a
   player can't pass, 4 empty Receives (RG6-7) and 4 for +1e only.
 - B won by one more home [[Colony]].
@@ -119,8 +120,8 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
 ### 3.1 What didn't work
 
 - **F:6. The homes never meet.** The 8 [[Void]]s around S11
-  ([[Duel#6.1]]), all [[Space]]s [[Hidden]] and "a route can't pass a
-  [[Hidden]] [[Space]]" leave no route between the homes. Only one
+  ([[Duel#6.1]]), all [[Sector]]s [[Hidden]] and "a route can't pass a
+  [[Hidden]] [[Sector]]" leave no route between the homes. Only one
   game opened a lane, at T19 after four [[Explore]]s, and the first
   rival [[Combat]] came at T39. A [[Unit]] that explores [[Deplete]]s
   to [[Discard]], so the explorer leaves the [[Star]] it opened from
@@ -194,7 +195,7 @@ in the [[Backlog]], to be answered in [[Guidance]].
 | [[Asteroids]] ExtraPrice by [[Length]] | RG4-3, RG5-2, RG6-1 | three different splits of "1 on 7, 2 on 6" | I:98 |
 | [[Setup]]: piles, starting [[Slot]]s, [[Energy]] | RG4-1, RG5-3, RG5-5, RG6-3, RG6-4 | each player orders its open piles and picks the [[Slot]]s; [[Energy]] 0 | I:99 |
 | Starting [[Ship]]s' [[Weak]] [[End]]s | RG5-1 | the [[Deck]] text over the list; resolved, the list rules | – |
-| [[Explore]] [[Range]] to a bordering [[Hidden]] [[Space]] | RG4-7, RG6-6 | read two ways: no [[Range]]; the laid [[Tile]]'s [[Length]] | I:101 |
+| [[Explore]] [[Range]] to a bordering [[Hidden]] [[Sector]] | RG4-7, RG6-6 | read two ways: no [[Range]]; the laid [[Tile]]'s [[Length]] | I:101 |
 | [[Class]] of the [[Starter]] | RG4-6, RG5-10 | any [[Actor]] starts any [[Action]], only [[Manage]] and Receive take its [[Class]] | I:102 |
 | [[Research]] details | RG4-4, RG4-11, RG5-9, RG5-11 | any [[Factory]] pile; the [[Hub]] is the [[Destination]]; several [[Laboratory]] moves at 1 each, not with a [[Factory]] move | I:103 |
 | [[Recycle]] | RG4-5, RG4-10 | no [[Power]] [[Cost]]; only a [[Field]] [[Card]] | I:104 |

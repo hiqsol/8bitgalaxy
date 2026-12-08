@@ -166,7 +166,8 @@ B4p: P4 on the [[Field]].
 ### Turns 9 and 10
 
 B [[Shift]]s S4p in the [[Laboratory]] and [[Research]]es S4c; S4m
-takes off: M4 on the [[Field]]. A [[Explore]]s both [[Space]]s to S10.
+takes off: M4 on the [[Field]]. A [[Explore]]s both [[Sector]]s to
+S10.
 
 ```text
 9.0 A Energy: 1

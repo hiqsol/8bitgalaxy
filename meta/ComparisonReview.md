@@ -11,7 +11,7 @@ distinctive and what to take from others.
 ## Closest games
 
 1. **A Handful of Stars** is the closest overall:
-	1. [[Space]] empire deck building on a shared map.
+	1. Space empire deck building on a shared map.
 	2. [[Hand]] [[Card]]s power colonization, technology, movement and
 	   control.
 	3. [[Deck]]s cycle and develop during play.
@@ -32,7 +32,7 @@ distinctive and what to take from others.
 	   built during play.
 4. **Andromeda's Edge** is the closest match to the stated genre
    mixture:
-	1. [[Space]] 4X, ship placement and engine building on a modular
+	1. Space 4X, ship placement and engine building on a modular
 	   board.
 	2. Unlike this game, it has no central deck-building loop and
 	   combat uses dice.
@@ -107,7 +107,7 @@ distinctive and what to take from others.
 | Voidfall | 3 cycles, each ends with evaluation: scoring and upkeep; Focus cards come back at the cycle end. Diceless combat, defender wins ties, max 2 fleets per sector (already: [[Combat]], [[Slot]]). [[Trade]] tokens unlock an extra action. | [[ReviewIdeas]] |
 | Imperium: Classics | Reshuffle is the progress tick: gain or develop a card. [[History]] pile: cards out of the deck still score. Game ends when a supply runs out. | [[Twilight]], [[Legacy]] |
 | Twilight Imperium | [[Ship]]s can't pass systems with enemy ships. Planets exhaust and ready every round. [[Home]] system has a space dock. Mecatol Rex is a prize in the center. | [[Pinning]], [[Restore]], [[ReviewIdeas]] |
-| Eclipse | [[Pinning]]. Sector tiles are drawn as the map is explored (already: the [[Space bag]]). [[Ancient]]s guard the good hexes. | [[Ancient]], [[Pinning]] |
+| Eclipse | [[Pinning]]. Its sector tiles are drawn as the map is explored (already: the [[Space bag]]). [[Ancient]]s guard the good hexes. | [[Ancient]], [[Pinning]] |
 | Star Realms | Authority is the clock. Outposts must be destroyed first. One cost curve for every faction, thinning toward the top, a single card of cost 8 each (already: [[Deck]] [[Level]]s and [[Crown]]s). | [[Guard]], [[Deck]] |
 | Mage Knight | [[DeckBuilding\|Deck building]], hex exploration and diceless combat in one game. Wounds go to the deck and clog the hand: not taken, a [[Damaged]] card from a pile goes to the [[Field]]. | [[Academy]] |
 | Tyrants of the Underdark | [[DeckBuilding\|Deck building]] with area control. Promoting a card takes it out of the deck for points. | [[Legacy]] |

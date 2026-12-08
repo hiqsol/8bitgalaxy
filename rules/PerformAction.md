@@ -19,7 +19,7 @@ aliases: [Action, Direction, Source, Destination, Participants, Direct participa
 	   where it starts, to the **destination**, where it finishes; its
 	   length is the [[Distance]] between them:
 		1. **Source**: any [[Star]] [[ActiveFor]] own [[Faction]]
-		2. **Destination**: a [[Star]] or a [[Space]]; an **Action**
+		2. **Destination**: a [[Star]] or a [[Sector]]; an **Action**
 		   directed to a [[Card]], e.g. to a [[Hub]], is directed to
 		   the [[Star]] the [[Card]] is in
 	4. **Participants**: [[Card]]s [[ActiveFor]] own [[Faction]] that

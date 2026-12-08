@@ -44,7 +44,7 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
       });
     }
   }
-  // a Hidden Space is unknown, its Length, Type and Price come together when its Tile is laid, see [[Space]]
+  // a Hidden Space is unknown, its Length, Type and Price come together when its Tile is laid, see [[Sector]]
   for (const space of Object.values(v.spaces)) {
     if (space.revealed) continue;
     setFace(space, { type: 'normal', length: 1, cost: 1 });

@@ -104,10 +104,10 @@ export function render(v: View): string {
   const spaces = Object.values(v.spaces);
   const sides = (sp: (typeof spaces)[number]) => sp.sides.map((x) => `S${x.star}`).join('-');
   const revealed = spaces.filter((sp) => sp.revealed && sp.type !== 'void');
-  out.push(`Spaces revealed: ${revealed.map((sp) => `${tileNote(sp.id)}=${spaceSpec(sp)} (${sides(sp)})`).join(', ') || 'none'}`);
+  out.push(`Sectors revealed: ${revealed.map((sp) => `${tileNote(sp.id)}=${spaceSpec(sp)} (${sides(sp)})`).join(', ') || 'none'}`);
   // a Hidden Space's Tile and Price are found when it is laid, see [[SpaceBag]]
   const open = spaces.filter((sp) => !sp.revealed).map((sp) => `${tileNote(sp.id)} (${sides(sp)})`);
-  out.push(`Spaces hidden, Explore cost unknown, 1 to 5: ${open.join(', ')}`);
+  out.push(`Sectors hidden, Explore cost unknown, 1 to 5: ${open.join(', ')}`);
   out.push(`Voids: ${spaces.filter((sp) => sp.type === 'void').map((sp) => tileNote(sp.id)).join(', ')}`);
   for (const s of Object.values(v.stars)) {
     if (controller(v, s.id) !== me) continue;
@@ -147,7 +147,7 @@ export function render(v: View): string {
     if (p.kind === 'tile') {
       // an Explore of a Hidden Space waits for the Tile laid of the 2 drawn, see [[SpaceBag]] 3
       out.push('', `## Pending: ${mark(p.player)} explores and picks the Tile to lay, nothing else goes on until then`);
-      if (p.player === me) out.push(`  Drawn: ${p.offer.map((x) => `${spaceSpec(x)} Price ${x.cost}`).join(', ')}`, '  Move: Explore: <the Space> => <a Tile drawn> | => none (the Explore fails)');
+      if (p.player === me) out.push(`  Drawn: ${p.offer.map((x) => `${spaceSpec(x)} Price ${x.cost}`).join(', ')}`, '  Move: Explore: <the Sector> => <a Tile drawn> | => none (the Explore fails)');
     } else if (p.kind === 'world') {
       // a Contact learned its Cost: twice the World's Price, see [[Contact]] 5
       out.push('', `## Pending: ${mark(p.player)} contacts S${p.decl.destination}, ${cardName(p.world)} drawn, it pays or stops, nothing else goes on until then`);

@@ -4,10 +4,10 @@ scope: core
 tags: [topic/movement]
 ---
 
-1. **Void** is a [[Space]] type
+1. **Void** is a [[Sector]] type
 2. A route can't pass **Void**, see [[Distance]]
 3. A **Void** [[Tile]] prints a [[Plus]] of [[Power]] on its
-   **Strong** face, `Void1r+1m`, see [[Space#8]], or it is the
+   **Strong** face, `Void1r+1m`, see [[Sector#8]], or it is the
    **Weak** face of a [[Nebula]], see [[SpaceBag]]
 
 #### Notes

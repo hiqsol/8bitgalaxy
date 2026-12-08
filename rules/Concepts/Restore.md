@@ -8,8 +8,8 @@ scope: core
 2. **Restore** is done:
 	1. With [[Manage]]
 	2. For free at **Restore** phase of own [[Turn]]
-3. A [[Space]] on its **Weak** face is restored only with [[Manage]],
-   never for free, see [[Space#12]]
+3. A [[Sector]] on its **Weak** face is restored only with [[Manage]],
+   never for free, see [[Sector#12]]
 
 #### Notes
 

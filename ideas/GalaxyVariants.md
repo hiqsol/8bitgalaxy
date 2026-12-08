@@ -248,13 +248,13 @@ for the engine, heavy on a table. **Changes**: many; it fits a
 ## 6. Faction: the Galaxy defends
 
 Your idea of the [[Galaxy]] as a full [[Faction]] that wakes at a
-conquest, a revealed [[Space]] and an [[Attack]] on it, worked out
+conquest, a revealed [[Sector]] and an [[Attack]] on it, worked out
 in [[GalaxyMixes]],
 choices left in [[GalaxyQuestions]]. Like the guardians of Eclipse
 with Awakening's trigger, the barbarian camps of Civilization the
 rival stocks, the minor powers of a wargame a neutral player moves.
 
-1. **Flow**: no move a [[Turn]]; a revealed [[Space]] wakes one
+1. **Flow**: no move a [[Turn]]; a revealed [[Sector]] wakes one
    [[Card]], an [[Attack]] on the [[Galaxy]] one more; a conquest of
    a [[Wild]] [[Star]], one with an empty [[World slot]], puts a
    [[World]] in with the [[End]] the [[Attacker]] chooses, then the
@@ -359,7 +359,7 @@ Best: the measure first, then the player behind.
 
 | | 1 Clockwork | 2 In hand | 3 Awakening | 4 Frontier | 5 Empire | 6 [[Faction]] |
 |---|---|---|---|---|---|---|
-| Trigger | a round | a [[Turn]], each player | conquest, [[Relic]] | a round | a round | conquest, revealed [[Space]] |
+| Trigger | a round | a [[Turn]], each player | conquest, [[Relic]] | a round | a round | conquest, revealed [[Sector]] |
 | Waits in | [[CurrentEvents]], a row | **Galaxy hand** | **Wrath** | [[Star]]s | [[Star]]s | [[Star]]s |
 | Decides | measure | holder | rule | rule, the player behind | rule | the rival |
 | [[Ancient]]s | guard, raid by [[Event]] | placed by the holder | guard, raid by **Wrath** | guard, raid when **awake** | a [[Faction]] | a [[Faction]] that guards |

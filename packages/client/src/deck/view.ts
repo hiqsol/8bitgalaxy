@@ -1,5 +1,5 @@
 // The Deck viewer's tabs: the Human and the Alien Deck (one list, two looks), the Galaxy deck of GalaxyDeck with the
-// Worlds of WorldDeck, the Galaxy's cards given by example, the Space tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
+// Worlds of WorldDeck, the Galaxy's cards given by example, the Sector tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
 import { type Ability, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
@@ -22,7 +22,7 @@ const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'A', 'E', 'O', 'D', 'W'];
 const KINDS = ['Action', 'Modifier', 'Immediate', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map((t) => t.scope))];
 const ALL_LEVELS = Object.keys(EXPECTED_ENDS).map(Number);
-type DeckName = 'Human' | 'Alien' | 'Galaxy' | 'Examples' | 'Space' | 'Anatomy';
+type DeckName = 'Human' | 'Alien' | 'Galaxy' | 'Examples' | 'Sector' | 'Anatomy';
 interface Deck {
   cards?: DeckCard[];
   race?: string;
@@ -35,7 +35,7 @@ const DECKS: Record<DeckName, Deck> = {
   Alien: { cards: D.cards, race: 'Alien', source: SOURCES.Deck, expected: EXPECTED_ENDS },
   Galaxy: { cards: D.galaxyDeck, race: 'Galaxy', source: SOURCES.Galaxy, expected: null },
   Examples: { source: SOURCES.Examples },
-  Space: { source: SOURCES.Space },
+  Sector: { source: SOURCES.Space },
   Anatomy: { source: SOURCES.Anatomy },
 };
 const HINTS: Partial<Record<DeckName, string>> = {
@@ -361,7 +361,7 @@ const TAB_COUNTS: Record<DeckName, () => string> = {
   Alien: () => `${copies(D.cards)} cards`,
   Galaxy: () => `${copies(D.galaxyDeck)} cards`,
   Examples: () => `${copies(galaxyCards)} cards`,
-  Space: () => `${copies(spaceTiles)} tiles`,
+  Sector: () => `${copies(spaceTiles)} tiles`,
   Anatomy: () => `${Object.keys(A.properties).length} Properties`,
 };
 function renderTabs() {
@@ -382,7 +382,7 @@ function setDeck(deck: DeckName) {
   $('v-deck').hidden = !d.cards;
   $('filters').hidden = !d.cards;
   $('v-galaxy').hidden = deck !== 'Examples';
-  $('v-space').hidden = deck !== 'Space';
+  $('v-space').hidden = deck !== 'Sector';
   $('v-anatomy').hidden = deck !== 'Anatomy';
   $('meta').textContent = `${d.source} · ${TAB_COUNTS[deck]()} · ${Object.keys(D.techs).length} Technologies`;
   if (d.cards) {
@@ -434,10 +434,10 @@ function renderGalaxy() {
   $('galaxy').innerHTML = h + '</tbody>';
 }
 
-/* Space tiles: rows Types, columns Lengths, a Black hole has none; a tile lies across its cell as printed, see spaceLook.ts */
+/* Sector tiles: rows Types, columns Lengths, a Black hole has none; a tile lies across its cell as printed, see spaceLook.ts */
 const tiles = (n: number) => `${n} tile${n === 1 ? '' : 's'}`;
 const lengthName = (l: number) => (l ? `Length ${l}` : 'no Length');
-/** a Tile, and under it, framed together, the Weak face it flips to once used, its Length hollow, see [[Space]] */
+/** a Tile, and under it, framed together, the Weak face it flips to once used, its Length hollow, see [[Sector]] */
 function tileHtml(t: Tile) {
   const look = SPACE_LOOK[t.type];
   const weak = t.weak ? tileSvg({ type: t.weak.type, length: t.weak.length, spent: t.weak.spent, weak: true, was: t.weak.was, price: t.price }) : '';
@@ -480,7 +480,7 @@ function showSpaceDetail(t: Tile) {
   dialog().innerHTML = `<button class="close" aria-label="close">×</button>
     <h3>${esc(SPACE_LOOK[t.type].name)} · ${lengthName(t.length)} <span class="tag">${t.copies}×</span></h3>
     <div class="sub"><code>${esc(t.spec)}</code> · Price ${t.price} · ${t.placed ? `${t.placed} laid on the Weak face at the start, Duel 6.1, SpaceBag 7${t.copies > t.placed ? `, ${t.copies - t.placed} in the Space bag, SpaceBag` : ''}` : 'in the Space bag, SpaceBag'}${t.weak ? ` · used, it flips to its Weak face <code>${esc(t.weak.spec)}</code>, a Manage restores it, Space 9-12, SpaceBag 4` : ''}</div>
-    ${rules.length ? '<ol>' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol>' : '<p class="sub">A plain Space: no rules of its own.</p>'}`;
+    ${rules.length ? '<ol>' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol>' : '<p class="sub">A plain Sector: no rules of its own.</p>'}`;
   dialog().showModal();
 }
 

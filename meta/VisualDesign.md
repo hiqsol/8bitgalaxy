@@ -135,9 +135,9 @@ A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
    on the [[Weak]] [[End]] its place tells it in black and white,
    see [[PlusHero]]
 
-## Space tiles
+## Sector tiles
 
-A [[Space]] [[Tile]] reads as a [[Card]] does, from the flat end on
+A [[Sector]] [[Tile]] reads as a [[Card]] does, from the flat end on
 the left to the point on the right, `R|+2g picture>`: its [[Length]],
 then whether a route passes it, then what its [[Type]] does. A flat
 poster: the [[Type]] a picture of flat shapes in three tones of its
@@ -160,7 +160,7 @@ color, the marks large in white.
    [[Nebula]], its edge and arrow dashed: a route passes them only
    with [[Navigation]]; black for a [[BlackHole|Black hole]] too
 4. **Picture**: the [[Type]] in flat shapes toward the point, cut off
-   by it; a plain [[Space]] only a few small stars, a [[Void]]
+   by it; a plain [[Sector]] only a few small stars, a [[Void]]
    nothing, a [[Belt]] rocks scattered in a band that bows as it rises
    toward the point, clear of the marks, the same on every [[Belt]]; a
    [[Pulsar]], a [[Nebula]] and a [[HyperPass|Hyper pass]] a little
@@ -175,13 +175,13 @@ color, the marks large in white.
 	3. [[Quasar]] - a crate, an arrow, a bolt
 	4. [[Pulsar]] - `+1` and the atom
 	5. [[HyperPass|Hyper pass]] - two rings linked
-	6. A [[Space]] with a [[Plus]] of [[Power]], plain or a
+	6. A [[Sector]] with a [[Plus]] of [[Power]], plain or a
 	   [[Void]] - `+1` and its [[Class]] symbol,
 	   both in the [[Class]]'s text tone for a dark card
 6. **Price**: a coin and its number, `o4`, above the marks, a little
    further off the arrow than they are, read when the [[Tile]] is
    drawn and when a [[Barrier]] takes it; the same on both faces
-7. **Weak face**, the [[Back]], see [[Space#9]]: drawn as the
+7. **Weak face**, the [[Back]], see [[Sector#9]]: drawn as the
    [[Type]] it shows, on its own stock, told the way a [[Card]]
    tells its **Weak** [[End]]
 	1. The **Length** hollow, only its outline in white, the stock
@@ -195,15 +195,15 @@ color, the marks large in white.
 	   [[Notation]]'s; what a [[Type]] did grey too: a dark
 	   [[Quasar]]'s crate, arrow and bolt on its
 	   [[BlackHole|Black hole]], a quiet [[Pulsar]]'s `+1` and atom
-	   on its [[Space]]
-	4. **Silhouette**: a plain [[Space]] or a [[Void]] that was
+	   on its [[Sector]]
+	4. **Silhouette**: a plain [[Sector]] or a [[Void]] that was
 	   another [[Type]] shows its picture as a silhouette, one faint
 	   shade, under its own: a mined [[Belt]]'s rocks, a drained
 	   [[Nebula]]'s cloud, a quiet [[Pulsar]]'s star and beams
 	5. The gallery frames the two faces together, the **Weak** one
 	   under the **Strong** one, a pair apart from the next
-8. **Unexplored**: a [[Space]] with no [[Tile]] laid is plain dark
-   grey, `#222`, none of the blue of a plain [[Space]], with a light
+8. **Unexplored**: a [[Sector]] with no [[Tile]] laid is plain dark
+   grey, `#222`, none of the blue of a plain [[Sector]], with a light
    edge
 
 ## Card anatomy

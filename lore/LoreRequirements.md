@@ -51,7 +51,7 @@ their Laws tables by number.
 	   [[SecondaryAbility|Secondary Ability]], [[Slot#5]]
 	4. Follows: a wreck keeps its [[Slot]] until it is Destroyed or
 	   face up, [[Damaged#4]]
-2. **No stop in Space**. [[Space#5]]. [[Card]]s can't stop between
+2. **No stop in Space**. [[Sector#5]]. [[Card]]s can't stop between
    [[Star]]s, they only pass through.
 	1. Follows: every [[Star]] passed on the way counts in the
 	   [[Distance]]
@@ -61,10 +61,10 @@ their Laws tables by number.
 	1. Follows: hiding takes a [[Technology]], today [[Stealth]]
 	2. Follows: a [[Hidden]] [[Card]] moves as a minimal [[Ship]],
 	   because what can't be seen can't be checked, [[Hidden#Notes#1]]
-4. **Unknown until explored**. [[Space#4]], [[Space#Notes#1]]. A
-   [[Space]] nobody has explored is unknown, its [[Length]] too.
+4. **Unknown until explored**. [[Sector#4]], [[Sector#Notes#1]]. A
+   [[Sector]] nobody has explored is unknown, its [[Length]] too.
    Exploring finds its [[Length]], [[Type]] and [[Price]] together.
-	1. Follows: [[Space]] types are features found by exploring, e.g.
+	1. Follows: [[Sector]] types are features found by exploring, e.g.
 	   a [[Void]] can't be passed, [[Belt]]s yield [[Goods]]
 5. **A group reaches farther**. [[Range#4]]. A [[Group]]'s [[Range]]
    is the sum of its [[Card]]s' [[Range]]s, so a fleet reaches farther
@@ -176,6 +176,6 @@ and must not build on it:
    [[Technology]]
 8. **The Homeworld** and its rebuilding in a [[Wild]] [[Star]], see
    [[Homeworld]]
-9. **Field layouts and Space tiles** of a [[Scenario]], see [[Duel]]
+9. **Field layouts and Sector tiles** of a [[Scenario]], see [[Duel]]
 10. **Ancient counts**: as many as the [[World]]'s [[Price]] is a
     first guess, see [[Ancient#Notes#4]]

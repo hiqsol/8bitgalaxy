@@ -85,7 +85,7 @@ right one.
 | [[Tool]] | Petty warrant |
 | [[Hyperstructure]] | Great Work |
 | [[Star]] | Post |
-| [[Space]] | Passage |
+| [[Sector]] | Passage |
 | [[Void]] | Wall |
 | [[Wild]] | Unclaimed |
 | [[Ancient]] | Assayer |

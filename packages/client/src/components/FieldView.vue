@@ -189,7 +189,7 @@ const tileText = (sp: Space) => (!sp.revealed ? '' : (sp.type === 'normal' || sp
 .tile.destination polygon { stroke: var(--warn); stroke-width: 10; }
 .tile.route polygon { stroke: var(--route); stroke-width: 8; }
 .tile.via polygon { stroke: var(--route); stroke-width: 14; }
-/* a Space whose Power the drafted Action can take, brighter when taken, see [[Space]] 8 */
+/* a Space whose Power the drafted Action can take, brighter when taken, see [[Sector]] 8 */
 .tile.offer polygon { stroke: var(--ok); stroke-width: 6; stroke-dasharray: 18 10; }
 .tile.taken polygon { stroke: var(--ok); stroke-width: 14; }
 .star.route .area { fill: rgba(255, 233, 168, 0.08); }

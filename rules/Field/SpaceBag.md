@@ -5,25 +5,25 @@ aliases: [Space bag, Tile deck]
 tags: [topic/movement]
 ---
 
-1. The **Space bag** holds the [[Space]] [[Tile]]s not laid, see
-   [[Space#4]]
+1. The **Space bag** holds the [[Sector]] [[Tile]]s not laid, see
+   [[Sector#4]]
 2. In the [[Duel]] it holds 52 [[Tile]]s, one for each [[Hidden]]
-   [[Space]]: the 60 of the list below but the 8 laid at the start,
+   [[Sector]]: the 60 of the list below but the 8 laid at the start,
    see 7; a line is a [[Tile]] in the
    [[Notation]]: its copies, its **Strong** face, `/`, its **Weak**
    face, then `<<` and its [[Price]], the [[Cost]] of the [[Explore]]
    that lays it: `2× Space1r+1p / Space1r(+1p) << 3×Explore`
-3. Revealing a [[Hidden]] [[Space]] draws 2 [[Tile]]s from the
+3. Revealing a [[Hidden]] [[Sector]] draws 2 [[Tile]]s from the
    **Space bag**, the last one if only one is left: the player picks
    one to lay, its [[Price]] is the [[Cost]] of the [[Explore]], the
    other goes back into the bag; a failed [[Explore]] lays none, both
    go back
-4. Every [[Tile]] has two faces that differ, see [[Space#9]]: the
+4. Every [[Tile]] has two faces that differ, see [[Sector#9]]: the
    **Weak** one is what is left once the **Strong** one is used:
 	1. The **Strong** face's [[Plus]] spent, printed grey; a
 	   [[Quasar]] goes dark to a [[BlackHole|Black hole]], what it
 	   did spent, `BlackHole(g->e)`, a
-	   [[Pulsar]] quiet to a plain [[Space]], a
+	   [[Pulsar]] quiet to a plain [[Sector]], a
 	   [[HyperPass|Hyper pass]] collapses to a [[Pulsar]]
 	2. The [[Length]] the same, but where the **Strong** face holds
 	   matter in the way: a [[Belt]]'s rocks, a [[Nebula]]'s gas;
@@ -122,7 +122,7 @@ Principles to discuss; the list follows them.
 	6. A [[Plus]] of [[Power]] nothing: one [[Power]] of one
 	   [[Class]], once, to an [[Action]] started beside it; each
 	   [[Class]] has much the same [[Tile]]s, see 9, so it colours a
-	   [[Space]] and moves no [[Price]]
+	   [[Sector]] and moves no [[Price]]
 5. **A wall is cheap**: a [[Void]], a [[Nebula]] pass only with
    [[Navigation]], they cost a [[Price]] less than a route of their
    [[Length]], 2 for 1, 1 for longer, and what their [[Deposit]]

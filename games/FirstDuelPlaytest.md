@@ -144,7 +144,7 @@ The decisive [[Turn]] of game 1:
 
 [[Attack]] S12 from S01 with a remote [[Group]] from S00, win 7:4
 against two
-[[Ancient]]s, [[Explore]] the [[Space]] to S21 with the [[Hero]] that
+[[Ancient]]s, [[Explore]] the [[Sector]] to S21 with the [[Hero]] that
 just fought, move one [[Level]]-1 [[Ship]] into the last free [[Slot]]
 of B's home. B can not make a move.
 
@@ -201,7 +201,7 @@ of B's home. B can not make a move.
 - **F:4. No interaction, zero rival Combats in 51 Turns**: [[Star]]s
   are open [[Tile]]s ([[Wild#Notes#1]]), a taken [[Star]] captures the
   rival [[Structure]]s ([[ControlledBy#4]]), [[Singularity]] is far
-  and answerable (F:2); damage in I:81, a reward for a [[Space]] in
+  and answerable (F:2); damage in I:81, a reward for a [[Sector]] in
   [[Relic]].
 - **F:5. Home Structure row, overlap and no exit**: [[Recycle]] frees
   a [[Slot]]; [[Manage]] swap in S:62, [[Weak]] [[End]] Secondary in
@@ -235,7 +235,7 @@ All are stated in the rules now or open in the [[Backlog]].
 | RG1-9 | a [[Star]]'s [[Power]] bonus counts for any own [[Action]] | a [[World]]'s +1 is a [[Plus]] of a participant, WorldDeck |
 | RG1-10 | the [[Source]] must be own | [[PerformAction#1.3.1]] |
 | RG2-1 | the [[Hub]] of [[Research]] is the [[Destination]], not a participant | [[Research#3]], [[Hub]] 3 |
-| RG2-3 | an Explored [[Space]] reveals nothing | [[Duel#6]], [[Relic]] |
+| RG2-3 | an Explored [[Sector]] reveals nothing | [[Duel#6]], [[Relic]] |
 | RG2-6, RG3-6 | a [[Hub]] can't be the [[Hub]] of its own [[Upgrade]] | [[Upgrade#5.2]] |
 | RG2-7, RG3-5 | a fighting [[Structure]] never [[Deplete]]s | S:53 |
 | RG2-8 | the [[Attacker]] picks the survivors that move in | [[Combat#9.3]], [[Slot#6]] |
@@ -258,9 +258,9 @@ into an [[Ancient]] [[Star]] is obsolete; [[Retreat]] works in any
 Made before play where the docs were silent, in `RULES.md` section 11:
 
 - PR-1 [[Void]]s face up: [[Duel#6]] places them.
-- PR-2 a Normal [[Space]] has [[Length]] 1 and [[Price]] 2: [[Length]]
-  in [[Duel#6]], [[Price]] in [[Price#4]].
-- PR-3 routes go [[Star]]–[[Space]]–[[Star]] only: rejected,
+- PR-2 a Normal [[Sector]] has [[Length]] 1 and [[Price]] 2:
+  [[Length]] in [[Duel#6]], [[Price]] in [[Price#4]].
+- PR-3 routes go [[Star]]–[[Sector]]–[[Star]] only: rejected,
   [[Backlog]] Settled 26.
 - PR-4 home [[Star]]s 8 [[Slot]]s (4 [[Unit]] + 4 [[Structure]]),
   others 4: home [[Star]]s and S11 have 5+5, S10 and S12 5 [[Unit]] +
@@ -302,8 +302,8 @@ Answered:
 - [x] **Q:1. The snowball**: by F:1–F:3.
 - [x] **Q:2. Prerequisites**: by F:1–F:3.
 - [x] **Q:3. Envoy**: by F:1–F:3.
-- [x] **Q:4. Tools**: [[Star]]s open and [[Space]]s [[Hidden]]
-  ([[Space#4]]).
+- [x] **Q:4. Tools**: [[Star]]s open and [[Sector]]s [[Hidden]]
+  ([[Sector#4]]).
 - [x] **Q:5. Siege**: by PR-4.
 - [x] **Q:6. Pax**: by PR-8.
 - [x] **Q:7.** By PR-17.

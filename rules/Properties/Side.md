@@ -12,5 +12,5 @@ aliases: [Front, Back, Flip]
 	   [[Structure]], and by its dashing the [[End]] up: [[Hidden]] or
 	   [[Damaged]]
 2. Changing the **Side** is called **flip**
-3. A [[Space]] [[Tile]] is laid **Front** up, its **Strong** face;
-   used, it flips to its **Back**, the **Weak** face, see [[Space#9]]
+3. A [[Sector]] [[Tile]] is laid **Front** up, its **Strong** face;
+   used, it flips to its **Back**, the **Weak** face, see [[Sector#9]]

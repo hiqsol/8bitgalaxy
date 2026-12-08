@@ -87,7 +87,7 @@ the physics stays exact. Resonance is the hard SF here.
 | [[Tool]] | Rattle |
 | [[Academy]] | Choir School |
 | [[Shipyard]] | Workshop |
-| [[Space]] | Lane |
+| [[Sector]] | Lane |
 | [[Void]] | Silence |
 | [[Slot]] | Place |
 | [[Hidden]] | Hushed |

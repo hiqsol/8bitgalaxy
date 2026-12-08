@@ -10,12 +10,12 @@ export interface SpaceLook {
   hue: string;
   /** a word for the tile: the plain Space is just Space, `Hyper pass`, `Black hole` */
   name: string;
-  /** the rules page of the Type, see [[Space]] */
+  /** the rules page of the Type, see [[Sector]] */
   page: string;
 }
 
 export const SPACE_LOOK: Record<SpaceType, SpaceLook> = {
-  normal: { fill: '#1c2a52', stroke: 'rgba(255, 255, 255, 0.7)', hue: '#8fa6ff', name: 'Space', page: 'Space' },
+  normal: { fill: '#1c2a52', stroke: 'rgba(255, 255, 255, 0.7)', hue: '#8fa6ff', name: 'Space', page: 'Sector' },
   belt: { fill: '#5a4632', stroke: 'rgba(255, 220, 160, 0.7)', hue: '#e0a05a', name: 'Belt', page: 'Belt' },
   nebula: { fill: '#000', stroke: 'rgba(220, 160, 255, 0.8)', hue: '#c07cff', name: 'Nebula', page: 'Nebula' },
   quasar: { fill: '#5e5420', stroke: 'rgba(255, 240, 140, 0.8)', hue: '#ffd84a', name: 'Quasar', page: 'Quasar' },
@@ -268,7 +268,7 @@ export interface TileFit {
  * A Space tile as printed, an SVG 200 x 60, read from the flat end on the left: the Length and its arrow, a Black
  * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `plus` as
  * in the Notation, a Deposit `+2g` or a Plus of Power `+1p`; a `weak` face prints its Length hollow, as a card its
- * Weak End's L + X, the same Price on a grey coin, the Strong face's Plus `spent` in grey, see [[Space]]; the Deck gallery, the action panel and the PP board in the badge skin
+ * Weak End's L + X, the same Price on a grey coin, the Strong face's Plus `spent` in grey, see [[Sector]]; the Deck gallery, the action panel and the PP board in the badge skin
  * alike. A longer tile gives the picture the room
  */
 export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spent?: string; price?: number; weak?: boolean; was?: SpaceType }, fit: TileFit = {}): string {

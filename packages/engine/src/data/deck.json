@@ -162,7 +162,7 @@
   {"type":"void","length":2,"price":1,"n":1,"power":{"klass":"S","n":1},"weak":{"type":"void","length":2}}
  ],
  "events": [
-  {"name":"Supernova","type":"Event","klass":"S","level":6,"text":"[[Destroy]] everything in the most occupied [[Star]] and put [[Supernova]] at any preferably unexplored [[Space]] around it","source":"Galaxy/Event.md"},
+  {"name":"Supernova","type":"Event","klass":"S","level":6,"text":"[[Destroy]] everything in the most occupied [[Star]] and put [[Supernova]] at any preferably unexplored [[Sector]] around it","source":"Galaxy/Event.md"},
   {"name":"Ancient Outbreak","type":"Event","klass":"M","level":2,"text":"add 1 [[Ancient]] to each [[Star]] with an [[Ancient]] in it","source":"Galaxy/Event.md"},
   {"name":"Ancient Invasion","type":"Event","klass":"M","level":4,"text":"add 1 [[Ancient]] [[Unit]] openly to every bordering [[Star]] and attack where possible","source":"Galaxy/Event.md"},
   {"name":"Ancient production","type":"Event","klass":"M","level":2,"text":"[[Ancient]]s produce 2 [[Goods]] in every [[Star]] [[ControlledBy]] them","source":"Galaxy/Event.md"},

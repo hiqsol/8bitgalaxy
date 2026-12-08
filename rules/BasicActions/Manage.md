@@ -5,7 +5,7 @@ aliases: [Rotate, Shift]
 ---
 
 1. **Manage** is [[BasicAction]] of any [[Class]]
-2. **Manage** changes [[Card]]s, or a [[Space]]:
+2. **Manage** changes [[Card]]s, or a [[Sector]]:
 	1. **Rotate**: to the other [[End]]
 	2. **Shift**:
 		1. A [[Card]] to another [[Slot]] of its row in its [[Star]],
@@ -13,18 +13,18 @@ aliases: [Rotate, Shift]
 		   see [[Star]] 4
 		2. A [[Card]] to another pile of its [[Laboratory]] or
 		   [[Factory]] row, directed to a [[Hub]] that takes it
-	3. **Restore** a [[Space]]: one on its **Weak** face bordering the
-	   [[Source]] [[Star]] flips to its **Strong** face, see
-	   [[Space#12]]; the **Manage** does nothing else
+	3. **Restore** a [[Sector]]: one on its **Weak** face bordering
+	   the [[Source]] [[Star]] flips to its **Strong** face, see
+	   [[Sector#12]]; the **Manage** does nothing else
 3. **Direction**: any [[Star]] to the [[Card]]'s [[Star]], or to a
    [[Hub]] for a [[Card]] in a pile, the [[Source]] [[Star]] to the
-   [[Space]] it restores
+   [[Sector]] it restores
 4. **Cost**: 1 [[Power]] of the [[Starter]]'s [[Class]] per [[Card]]
 5. **Manage** works only on [[Card]]s the [[Starter]]'s [[Class]]
-   handles, see [[Class#5]], and on a [[Space]] of no [[Class]] with
+   handles, see [[Class#5]], and on a [[Sector]] of no [[Class]] with
    any [[Class]] but [[Military]]
 6. **Manage** works on own [[Card]]s, on rival ones with [[Hijack]]
-   for their [[Level]]; a [[Space]] is of no [[Faction]], anyone
+   for their [[Level]]; a [[Sector]] is of no [[Faction]], anyone
    restores it
 
 #### Notes

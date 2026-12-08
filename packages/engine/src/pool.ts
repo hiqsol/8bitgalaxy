@@ -198,7 +198,7 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   // `+1power` adds to the Action's Class whatever it is, see [[WorldDeck]]
   if (klass) for (const c of contributions) power[klass] += plusOf(c.abilities, 'anypower');
   // the player picks the revealed Spaces beside the Source whose Plus of the Action's Power it takes, a Pulsar +1
-  // Science, see [[Space]] 8 and [[Pulsar]] 3
+  // Science, see [[Sector]] 8 and [[Pulsar]] 3
   const bonus = spaceBonuses(state, decl, klass);
   for (const b of bonus) power[klass!] += b.n;
   const spend = noSpend();
@@ -233,19 +233,19 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   };
 }
 
-/** The Spaces the player picked to give the Action Power of its Class, each once, beside the Source, see [[Space]] 8 */
+/** The Spaces the player picked to give the Action Power of its Class, each once, beside the Source, see [[Sector]] 8 */
 function spaceBonuses(state: State, decl: ActionDecl, klass: Klass | null): { space: string; n: number }[] {
   const picked = decl.spaces ?? [];
-  if (new Set(picked).size !== picked.length) throw new RuleError('a Space gives its Power once');
+  if (new Set(picked).size !== picked.length) throw new RuleError('a Sector gives its Power once');
   const offers = spaceOffers(state, decl.source, klass);
   return picked.map((space) => {
     const o = offers.find((x) => x.space === space);
-    if (!o) throw new RuleError(`Space ${space} gives no Power to this Action: a revealed Space beside the Source with a Plus of its Class gives it`);
+    if (!o) throw new RuleError(`Sector ${space} gives no Power to this Action: a revealed Sector beside the Source with a Plus of its Class gives it`);
     return o;
   });
 }
 
-/** The Spaces beside the Source that can give the Action Power of its Class, the player's to pick, see [[Space]] 8 */
+/** The Spaces beside the Source that can give the Action Power of its Class, the player's to pick, see [[Sector]] 8 */
 export function spaceOffers(state: State, source: string, klass: Klass | null): { space: string; n: number }[] {
   if (!klass || !state.stars[source]) return [];
   return neighbours(state, source)
