@@ -12,7 +12,16 @@ const TYPES: Record<string, CardType> = {
   T: 'Tool',
   // a World is a Colony of no Faction, see [[WorldDeck]]
   W: 'Colony',
+  // the Galaxy's Types are the Deck's under Galaxy names, see [[GalaxyDeck]] 6
+  A: 'Hero',
+  E: 'Ship',
+  O: 'Base',
+  D: 'Tool',
 };
+/** The Galaxy's own names of its Types by letter, a card's id starts with one, see [[GalaxyDeck]] 6 */
+export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict' };
+/** The letter of a Galaxy card by its id, none for a Deck card */
+export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) => id.startsWith(`${GALAXY_NAMES[l]} `));
 /** [[Plus]] letters besides a Class letter: power of that Class */
 const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw' };
 /** [[Plus]] words as a card prints them whole, see [[WorldDeck]]: `+3defence`, `+1power` is a Power of any Class */
@@ -104,7 +113,7 @@ export function parseAliases(pages: Record<string, string>): Aliases {
   return aliases;
 }
 
-/** Card definitions from rules/Cards/Deck.md or rules/Galaxy/WorldDeck.md, a line per card in [[Notation]] */
+/** Card definitions from rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md or rules/Galaxy/GalaxyDeck.md, a line per card in [[Notation]] */
 export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
   return deckLines(md).map((line) => {
     const m = line.match(/^(?:(\d+)× )?([A-Z]+)(\d+)([+-]\d+)([mcps])\/(\d+)([+-]\d+)([mcps]):\s+(.*?)\s*\/\s*(.*?)\s*(?:<<\s*(.*))?$/);
@@ -115,7 +124,7 @@ export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
     const strong = { level: Number(sLevel), extraCost: Number(sExtra), klass: klassOf(sKlass) };
     const weak = { level: Number(wLevel), extraCost: Number(wExtra), klass: klassOf(wKlass) };
     const def: CardDef = {
-      id: `${letter === 'W' ? 'World' : type} ${strong.level}${strong.klass}`,
+      id: `${GALAXY_NAMES[letter] ?? type} ${strong.level}${strong.klass}`,
       type,
       strong: parseGives(sGives, strong, aliases),
       weak: parseGives(wGives, weak, aliases),
@@ -150,7 +159,7 @@ function printGives(e: EndDef): string {
 
 /** A card's line of the Deck listing in [[Notation]], the inverse of parseDeck: `2× S2+1m/1+2s: 1m Retreat / 1s +1s << *2m` */
 export function deckLine(def: CardDef): string {
-  const letter = def.id.startsWith('World') ? 'W' : Object.keys(TYPES).find((l) => l !== 'W' && TYPES[l] === def.type)!;
+  const letter = galaxyLetter(def.id) ?? Object.keys(TYPES).find((l) => !GALAXY_NAMES[l] && TYPES[l] === def.type)!;
   const head = (e: EndDef) => `${e.level}${e.extraCost < 0 ? '-' : '+'}${Math.abs(e.extraCost)}${e.klass.toLowerCase()}`;
   const prereqs = def.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ');
   return `${def.copies ? `${def.copies}× ` : ''}${letter}${head(def.strong)}/${head(def.weak)}: ${printGives(def.strong)} / ${printGives(def.weak)}${prereqs ? ` << ${prereqs}` : ''}`;

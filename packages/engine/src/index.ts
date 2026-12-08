@@ -19,4 +19,4 @@ export { hasLeader, PATH_NAMES, restorable, topLevels } from './turn';
 export { achievements, galacticDiaspora, hyperstructures, KARDASHEV, kardashevAscension, victoryPoints, type Achievement } from './goal';
 export { RuleError } from './errors';
 export * as scenario from './scenario';
-export { deckLine, deckLines, parseAliases, parseDeck, printAbility, TECH_FOLDERS } from './deck/parse';
+export { deckLine, deckLines, GALAXY_NAMES, galaxyLetter, parseAliases, parseDeck, printAbility, TECH_FOLDERS } from './deck/parse';

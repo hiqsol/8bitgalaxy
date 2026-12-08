@@ -156,6 +156,7 @@ table { border-collapse: collapse; }
 .v { color: var(--k, inherit); font-weight: 700; white-space: nowrap; }
 .t { border-bottom: 1px dotted currentColor; cursor: help; }
 .t.unknown { color: var(--bad); }
+.t.event { font-style: italic; }
 
 /* balance */
 .bal td, .bal th { padding: 6px 10px; text-align: center; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }

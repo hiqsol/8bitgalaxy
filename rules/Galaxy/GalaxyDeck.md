@@ -18,8 +18,8 @@ aliases: [Galaxy card]
 	2. `E` [[Event]]: a [[Galaxy]] [[Ship]]
 	3. `O` [[Objective]]: a [[Galaxy]] [[Base]]
 	4. `D` [[Derelict]]: a [[Galaxy]] [[Tool]]
-	5. `W` [[World]]: a [[Galaxy]] [[Colony]], in the
-	   [[WorldDeck|World deck]], not in the **Galaxy deck**
+	5. `W` [[World]]: a [[Galaxy]] [[Colony]], listed in the
+	   [[WorldDeck|World deck]]
 7. The [[Strong]] [[End]] is the [[Galaxy]]'s: a [[Technology]] there
    works for the [[Galaxy]], every player [[Faction]] is its rival
 8. A [[GalaxyMove]] plays a **Galaxy card** by its [[Type]]:
@@ -56,12 +56,10 @@ aliases: [Galaxy card]
 	4. A face-up [[Ship]] in its [[Star]] carries a [[Derelict]] as
 	   [[Cargo]], as a [[Tool]]; carried, it joins the [[Ship]]'s
 	   [[Faction]] and goes to its [[Discard]] when it [[Deplete]]s
-10. The **Galaxy deck** comes in four **Ages**, by the [[Strong]]
-    [[Level]]: 2, 4, 6 and 8. Each **Age** is shuffled apart and laid
-    on the next one, **Age** 2 on top
-11. An **Age** holds 16, 12, 8 and 4 [[Card]]s, as many of each
-    [[Class]] by the [[Strong]] [[End]]: 40 [[Card]]s, 40
-    [[GalaxyMove]]s to [[Twilight]]
+10. The **Galaxy deck** is shuffled as one, no **Ages**: a
+    [[Card]] of any [[Level]] may come first
+11. It holds 51 [[Card]]s: 16 [[Ancient]]s, 22 [[Event]]s, 8
+    [[Objective]]s and 5 [[Derelict]]s
 12. An [[Objective]], a [[Derelict]] and a [[World]] stop at [[Level]]
     6: a [[Faction]] shows them. [[Ancient]]s and [[Event]]s reach 8:
     they stay the [[Galaxy]]'s
@@ -71,6 +69,10 @@ aliases: [Galaxy card]
 ```text
 A2+1m/1+1s:    2m Ambush             / 2s Explore
 A2+1m/1+1c:    2m SensorArray        / 2c Settle
+A2+1m/1+1p:    2m Siege              / 2p Salvage
+A2+1m/1+1s:    2m Raid               / 2s Scan
+A2+1m/1+1c:    2m Tactics            / 2c Envoy
+A2+1m/1+1p:    2m Cloak              / 2p FieldRepair
 E2+1m/1+2p:    AncientOutbreak       / -
 E2+1m/1+2s:    AncientProduction     / -
 E2+1c/1+2m:    Settlers              / -
@@ -88,6 +90,9 @@ D2+0s/1+1s:    2s Forecast           / Forecast
 
 A4+1m/3+1s:    3m Jamming            / 3s Navigation
 A4+1m/3+1c:    3m Occupation         / 3c Recover
+A4+1m/3+1p:    3m Raid               / 3p Logistics
+A4+1m/3+1s:    3m Cloak              / 3s Forecast
+A4+1m/3+1c:    3m Defection          / 3c Mentor
 E4+1m/3+2c:    AncientInvasion       / -
 E4+1c/3+2m:    PeaceTreaty           / -
 E4+1c/3+2p:    Renaissance           / -
@@ -100,6 +105,8 @@ D4+0p/3+1p:    4p Salvage            / Salvage            << *2p
 D4+0s/3+1s:    4s Espionage          / Espionage          << *2s
 
 A6+1m/5+1p:    4m Ambush+Jamming     / 4p Teleport
+A6+1m/5+1s:    4m Siege+Tactics      / 4s Jump
+A6+1m/5+1c:    4m Decapitation       / 4c Heritage
 E6+1m/5+2s:    AncientCrusade        / -
 E6+1c/5+2p:    GoldenAge             / -
 E6+1p/5+2c:    Bounty                / +1energy
@@ -107,6 +114,9 @@ E6+1s/5+2m:    Supernova             / -
 E6+1s/5+2c:    Blackout              / -
 O6+1c/5+1c:    +1Draw +5c            / +1Draw             << *6c *4p
 O6+1p/5+1p:    +2energy +5p          / +1energy           << *6p *4s
+
+A8+1m/7+1p:    5m Raid+Cloak         / 5p StellarForge
+A8+1m/7+1s:    5m NovaBomb           / 5s UnifiedTheory
 
 E8+1m/7+2c:    Reckoning             / -
 E8+1c/7+2s:    Council               / -
@@ -186,14 +196,16 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
 3. The [[Strong]] [[End]] is the [[Galaxy]]'s, the [[Weak]] one goes
    to a [[Faction]]: a beaten [[Ancient]], an aftermath, the lower
    [[End]] of a [[Depleted]] [[Objective]]
-4. **Ages** like Through the **Ages**: windfalls first, threats later;
-   the deck is the clock of the game, see [[GalaxyMove#3]]
+4. One shuffle: the [[Prerequisites]] of a [[World]] and the rarity
+   of high [[Level]]s pace the deck, 2 [[Ancient]]s of [[Level]] 8 in
+   51; the deck is the clock of the game, see [[GalaxyMove#3]]
 5. Catch-up, see [[Event#Notes#1]]: windfalls give more to the fewest
    [[VictoryPoints]], threats aim at the most
 6. A claimed [[Objective]] is out of play in [[History]], yet shows
    its [[Level]] for the [[TechLevel|Tech level]]: claiming trades its
    [[Ability]] on the [[Field]] for points and [[Level]]
-7. [[Ancient]] names by [[Level]]: Sentinel 2, Warden 4, Archon 6
+7. [[Ancient]] names by [[Level]]: Sentinel 2, Warden 4, Archon 6,
+   Primarch 8
 8. The [[Hyperstructure]] examples of [[Galaxy]] 6 are not in the
-   **Galaxy deck**: a [[Scenario]] may add them to **Age** 6
+   **Galaxy deck**: a [[Scenario]] may add them
 9. Open: [[Backlog]] P:69

@@ -2,7 +2,7 @@
 // deck.json: the cards, the Worlds, the Ancient deck, the Space bag and the Voids a new Duel lays, the Event and
 // Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
 // Technology catalog, the rules of a Space Type and the Anatomy.
-import { type Ability, allCardDefs, bagTile, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, printedOf, scenario, type SpaceType, spacePlus, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
+import { type Ability, allCardDefs, bagTile, type CardDef, createGame, deckLine, galaxyDeckDefs, galaxyDefs, galaxyLetter, type Klass, LETTER, printedOf, scenario, type SpaceType, spacePlus, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
 import { printedTech } from '../format';
 import { SPACE_LOOK } from '../spaceLook';
 
@@ -26,8 +26,8 @@ const folder = (dir: string): Record<string, string> =>
 
 export const SOURCES = {
   Deck: 'engine deck.json, of rules/Cards/Deck.md',
-  World: 'engine deck.json, of rules/Galaxy/WorldDeck.md',
-  Galaxy: 'engine deck.json, of rules/Duel.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
+  Galaxy: 'engine deck.json, of rules/Galaxy/GalaxyDeck.md and rules/Galaxy/WorldDeck.md',
+  Examples: 'engine deck.json, of rules/Duel.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
   Space: 'engine deck.json, of rules/Field/SpaceBag.md, and setup',
   Anatomy: 'rules/Cards/Card.md, rules/Properties, rules/States',
 };
@@ -37,7 +37,7 @@ export const CLASSES: Cls[] = ['m', 'c', 'p', 's'];
 export const CLASS_NAMES: Record<Cls, string> = { m: 'Military', c: 'Culture', p: 'Production', s: 'Science' };
 const CLASS_LETTERS: Record<string, Cls> = { Military: 'm', Culture: 'c', Production: 'p', Science: 's' };
 export const KLASS: Record<Cls, Klass> = { m: 'M', c: 'C', p: 'P', s: 'S' };
-export const TYPE_NAMES: Record<string, string> = { S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool', W: 'World' };
+export const TYPE_NAMES: Record<string, string> = { S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool', W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict' };
 /** Ends per Level of every Class, see Deck#6 */
 export const EXPECTED_ENDS: Record<number, number> = { 0: 2, 1: 6, 2: 4, 3: 4, 4: 4, 5: 2, 6: 2, 7: 1, 8: 1 };
 
@@ -64,7 +64,7 @@ export interface DeckCard {
   /** `S4M`, a duplicate `S4M.2` */
   key: string;
   id: string;
-  /** the Type letter of Notation, W a World */
+  /** the Type letter of Notation, a Galaxy one by its own name: W a World, A an Ancient, see GalaxyDeck 6 */
   type: string;
   /** the Type the rules give it: a World is a Colony */
   typeName: string;
@@ -105,8 +105,8 @@ function deck(defs: CardDef[]): DeckCard[] {
   const seen: Record<string, number> = {};
   return defs.map((def) => {
     const line = deckLine(def);
-    // a World is a Colony of no Faction, its own letter, see WorldDeck
-    const type = def.id.startsWith('World') ? 'W' : LETTER[def.type];
+    // a Galaxy card has its own letter, a World is a Colony of no Faction, see WorldDeck and GalaxyDeck 6
+    const type = galaxyLetter(def.id) ?? LETTER[def.type];
     const strong = end(def.strong);
     const weak = end(def.weak);
     const id = `${type}${strong.level}${def.strong.klass}`;
@@ -229,6 +229,19 @@ function galaxy(): GalaxyCard[] {
     name: g.name, type: g.type, cls: g.klass.toLowerCase() as Cls, level: g.level, text: plain(g.text), copies: 1, source: g.source.split('/').pop()!.slice(0, -3),
   }));
   return [...ancients, ...examples].map((c, i) => ({ ...c, key: `g${i}` }));
+}
+
+/** The key of an Event's name, as printed or as written: `AncientProduction`, `Ancient production` */
+export const eventKey = (name: string) => name.replace(/[^A-Za-z]/g, '').toLowerCase();
+/** The Events of the Galaxy deck by the name a card prints, `AncientOutbreak`: their text, from GalaxyDeck and the Event examples */
+function events(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [path, start] of [['Galaxy/Event.md', /^### Event Examples/], ['Galaxy/GalaxyDeck.md', /^### Events/]] as const)
+    for (const item of items(page(path), start, /^#/)) {
+      const m = plain(item).match(/^\d+\. (.+?) - (.+)$/);
+      if (m) out[eventKey(m[1])] = `${m[1]}, ${m[2]}`;
+    }
+  return out;
 }
 
 export interface Tile {
@@ -401,6 +414,9 @@ function indexed(cards: DeckCard[]): DeckCard[] {
 export const D = {
   cards: indexed(deck(allCardDefs())),
   world: indexed(deck(worldDefs())),
+  /** the Galaxy deck: its list and the Worlds, one shuffle, see GalaxyDeck */
+  galaxyDeck: indexed(deck([...galaxyDeckDefs(), ...worldDefs()])),
+  events: events(),
   galaxy: galaxy(),
   space: space(),
   techs,

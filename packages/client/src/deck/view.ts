@@ -1,5 +1,5 @@
-// The Deck viewer's tabs: the Human and the Alien Deck (one list, two looks), the World deck of WorldDeck,
-// the Galaxy's cards, the Space tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
+// The Deck viewer's tabs: the Human and the Alien Deck (one list, two looks), the Galaxy deck of GalaxyDeck with the
+// Worlds of WorldDeck, the Galaxy's cards given by example, the Space tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
 import { type Ability, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
@@ -10,7 +10,7 @@ import { printedTech } from '../format';
 import { keyOf } from '../keys';
 import { faceHtml, type FaceOptions } from './face';
 import {
-  CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, EXPECTED_ENDS, type GalaxyCard, KLASS, notation, plain,
+  CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, eventKey, EXPECTED_ENDS, type GalaxyCard, KLASS, notation, plain,
   type Rules, SOURCES, type Tech, type Tile, TYPE_NAMES, unitOf,
 } from './rules';
 
@@ -18,30 +18,30 @@ const UNITS: Record<string, string> = {
   m: 'Military', c: 'Culture', p: 'Production', s: 'Science', d: 'Defense', r: 'Range',
   l: 'Load (Capacity)', e: 'Energy', g: 'Goods', Draw: 'Draw',
 };
-const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'W'];
+const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'A', 'E', 'O', 'D', 'W'];
 const KINDS = ['Action', 'Modifier', 'Immediate', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map((t) => t.scope))];
 const ALL_LEVELS = Object.keys(EXPECTED_ENDS).map(Number);
-type DeckName = 'Human' | 'Alien' | 'World' | 'Galaxy' | 'Space' | 'Anatomy';
+type DeckName = 'Human' | 'Alien' | 'Galaxy' | 'Examples' | 'Space' | 'Anatomy';
 interface Deck {
   cards?: DeckCard[];
   race?: string;
   source: string;
   expected?: Record<number, number> | null;
 }
-/* the tabs: the Human and the Alien Deck are one list in two looks, the World deck in the Galaxy tint */
+/* the tabs: the Human and the Alien Deck are one list in two looks, the Galaxy deck in the Galaxy tint */
 const DECKS: Record<DeckName, Deck> = {
   Human: { cards: D.cards, race: 'Human', source: SOURCES.Deck, expected: EXPECTED_ENDS },
   Alien: { cards: D.cards, race: 'Alien', source: SOURCES.Deck, expected: EXPECTED_ENDS },
-  World: { cards: D.world, race: 'Galaxy', source: SOURCES.World, expected: null },
-  Galaxy: { source: SOURCES.Galaxy },
+  Galaxy: { cards: D.galaxyDeck, race: 'Galaxy', source: SOURCES.Galaxy, expected: null },
+  Examples: { source: SOURCES.Examples },
   Space: { source: SOURCES.Space },
   Anatomy: { source: SOURCES.Anatomy },
 };
 const HINTS: Partial<Record<DeckName, string>> = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as the pp look of the game draws them, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
   Alien: 'The Alien Deck: the same cards as the Human one, drawn on black, see Duel 3. Rows are Types, columns the Level of the Strong End. Click a card for details; hover a Technology to highlight every card that carries it.',
-  World: 'The World deck of WorldDeck: Colonies of no Faction in the Galaxy tint, both Ends of one Class, the Weak End one Level lower. A World prints one Ability, `-` gives nothing. Click a card for details.',
+  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, see GalaxyDeck 6. An Event prints its name, `-` gives nothing. Click a card for details.',
 };
 let cards: DeckCard[] = [];
 let byKey: Record<string, DeckCard> = {};
@@ -131,6 +131,8 @@ function tok(list: Ability[], cls: Cls) {
         const info = D.techs[a.tech];
         const printed = printedTech(a.tech, KLASS[cls]);
         const label = spent ? `(${printed})` : printed;
+        const event = info ? undefined : D.events[eventKey(a.tech)];
+        if (event) return `<span class="t event" title="${esc(`Event ${event}`)}">${esc(label)}</span>`;
         const tip = info ? `${label}${printed === a.tech ? '' : ` (${a.tech})`}: ${note}${info.hub || info.kind}, ${info.scope}. ${info.desc}` : `${a.tech}: not in the Technology catalog`;
         return `<span class="t${info ? '' : ' unknown'}" data-tech="${esc(a.tech)}" title="${esc(tip)}">${esc(label)}</span>`;
       }
@@ -357,8 +359,8 @@ const copies = (list: { copies: number }[]) => list.reduce((n, c) => n + c.copie
 const TAB_COUNTS: Record<DeckName, () => string> = {
   Human: () => `${copies(D.cards)} cards`,
   Alien: () => `${copies(D.cards)} cards`,
-  World: () => `${copies(D.world)} cards`,
-  Galaxy: () => `${copies(galaxyCards)} cards`,
+  Galaxy: () => `${copies(D.galaxyDeck)} cards`,
+  Examples: () => `${copies(galaxyCards)} cards`,
   Space: () => `${copies(spaceTiles)} tiles`,
   Anatomy: () => `${Object.keys(A.properties).length} Properties`,
 };
@@ -379,7 +381,7 @@ function setDeck(deck: DeckName) {
   }
   $('v-deck').hidden = !d.cards;
   $('filters').hidden = !d.cards;
-  $('v-galaxy').hidden = deck !== 'Galaxy';
+  $('v-galaxy').hidden = deck !== 'Examples';
   $('v-space').hidden = deck !== 'Space';
   $('v-anatomy').hidden = deck !== 'Anatomy';
   $('meta').textContent = `${d.source} · ${TAB_COUNTS[deck]()} · ${Object.keys(D.techs).length} Technologies`;
@@ -390,10 +392,10 @@ function setDeck(deck: DeckName) {
     $('hint-cards').textContent = HINTS[deck] ?? '';
     $('hint-bal').textContent = d.expected
       ? 'Ends of each Class at each Level, Strong + Weak, against Deck rule 6. Click a cell to filter by that Level and Class.'
-      : 'Ends of each Class at each Level, Strong + Weak; WorldDeck 1 counts the Strong Ends: 2 of each Class at Levels 2 and 4, 1 at Level 6. Click a cell to filter by that Level and Class.';
+      : 'Ends of each Class at each Level, Strong + Weak, of every Galaxy card, the Worlds too: an Ancient is Military on its Strong End, see GalaxyDeck 9.1. Click a cell to filter by that Level and Class.';
     $('hint-tech').textContent = d.expected
       ? 'The catalog in Technology, filtered with the cards. Grey rows are planned: no card carries them yet. Click a row to filter cards by it.'
-      : 'The Technologies the Worlds print, from the catalog in Technology; a red one is not in the catalog. Click a row to filter cards by it.';
+      : 'The Technologies the Galaxy cards print, from the catalog in Technology; an Event prints its name instead. Click a row to filter cards by it.';
     (document.querySelector('.legend .rule6') as HTMLElement).hidden = !d.expected;
     renderGrid();
     renderTechTable();
