@@ -67,8 +67,8 @@
 :root[data-skin="badge"] { min-height: 100%; }
 /* the card shown on a hover right of the Scoreboard, not over its labels */
 [data-skin="badge"] #Show { left: 160px; }
-/* a hovered Space tile there, as printed, as wide as two Structures shown */
-#Show .pp-show-tile { position: absolute; left: 0; bottom: 0; width: 350px; filter: drop-shadow(0 0 10px #000); }
+/* a hovered Space tile there, as printed, a little wider than a card shown (175: the legacy zoom 0.5 of its 350), to look as large: the face up, the other one under it */
+#Show .pp-show-tile { position: absolute; left: 0; bottom: 0; width: 200px; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 0 6px #000); }
 #Show .pp-show-tile svg { display: block; width: 100%; }
 
 /* the Show box notes: what each place of a card is, in the panels' face */

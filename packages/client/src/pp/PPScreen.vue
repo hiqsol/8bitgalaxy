@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PATH_NAMES, victoryPoints, isUnknown, restorable } from '@8bitgalaxy/engine';
+import { PATH_NAMES, victoryPoints, isUnknown, restorable, strongTile, weakFace } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
 import CombatPanel from '../components/CombatPanel.vue';
@@ -31,10 +31,17 @@ const shown = computed(() => {
   return c && !isUnknown(c.def) ? ui.inspect : null;
 });
 
-/** a hovered Space tile as printed, large, when no card is shown; the badge skin only, the legacy board has no such tile */
+/**
+ * a hovered Space tile as printed, large, when no card is shown: the face up on top, the other one under it, a Tile
+ * with no Weak face only the one; the badge skin only, the legacy board has no such tile
+ */
 const shownTile = computed(() => {
   const sp = ui.inspectTile ? view.value.spaces[ui.inspectTile] : undefined;
-  return !shown.value && skin.value === 'badge' && sp?.revealed ? spaceTile(sp) : null;
+  if (shown.value || skin.value !== 'badge' || !sp?.revealed) return null;
+  const strong = strongTile(sp);
+  const weak = weakFace(strong);
+  const other = sp.strong ? spaceTile(strong) : weak ? spaceTile({ ...weak, strong }) : null;
+  return [spaceTile(sp), ...(other ? [other] : [])];
 });
 
 async function importFile(e: Event) {
@@ -71,7 +78,9 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         </div>
         <div id="Show" @click="ui.inspect = null">
           <PPCard v-if="shown" :uid="shown" show :style="{ left: '0px', bottom: '0px' }" />
-          <div v-else-if="shownTile" class="pp-show-tile" v-html="shownTile" />
+          <div v-else-if="shownTile" class="pp-show-tile">
+            <div v-for="(svg, i) in shownTile" :key="i" v-html="svg" />
+          </div>
         </div>
         <label :class="{ 'pp-off': !myTurn }" title="End the turn, with no play it passes: Ctrl-Enter" @click="endTurn">End turn</label>
         <select v-if="restoreOptions.length" v-model="ui.restore" class="pp-restore" title="Structure to restore at the end of Turn">
