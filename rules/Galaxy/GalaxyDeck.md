@@ -118,10 +118,10 @@ O6+1p/5+1p:    +2energy +5p          / +1energy           << *6p *4s
 A8+1m/7+1p:    5m Raid+Cloak         / 5p StellarForge
 A8+1m/7+1s:    5m NovaBomb           / 5s UnifiedTheory
 
-E8+1m/7+2c:    Reckoning             / -
-E8+1c/7+2s:    Council               / -
-E8+1p/7+2m:    Monuments             / -
-E8+1s/7+2p:    Darkness              / -
+E8+1m/7+2c:    Reckoning             / -  << *6m
+E8+1c/7+2s:    Council               / -  << *6c
+E8+1p/7+2m:    Monuments             / -  << *6p
+E8+1s/7+2p:    Darkness              / -  << *6s
 ```
 
 ### Events
@@ -196,9 +196,11 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
 3. The [[Strong]] [[End]] is the [[Galaxy]]'s, the [[Weak]] one goes
    to a [[Faction]]: a beaten [[Ancient]], an aftermath, the lower
    [[End]] of a [[Depleted]] [[Objective]]
-4. One shuffle: the [[Prerequisites]] of a [[World]] and the rarity
-   of high [[Level]]s pace the deck, 2 [[Ancient]]s of [[Level]] 8 in
-   51; the deck is the clock of the game, see [[GalaxyMove#3]]
+4. One shuffle: the [[Prerequisites]] of a [[World]] and of a
+   [[Level]] 8 [[Event]], a [[Level]] 6 of its [[Class]] as a
+   [[World]]'s, and the rarity of high [[Level]]s pace the deck, 2
+   [[Ancient]]s of [[Level]] 8 in 51; the deck is the clock of the
+   game, see [[GalaxyMove#3]]
 5. Catch-up, see [[Event#Notes#1]]: windfalls give more to the fewest
    [[VictoryPoints]], threats aim at the most
 6. A claimed [[Objective]] is out of play in [[History]], yet shows

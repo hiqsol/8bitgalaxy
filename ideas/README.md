@@ -15,7 +15,8 @@ scope: idea
    rules nor the [[Backlog]] hold
 4. [[GalaxyMixes]] - the [[Galaxy]] as a full [[Faction]] that wakes
    at a conquest, a revealed [[Space]] and an [[Attack]]: the rival
-   places its [[Card]]s, eight rules
+   places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, a
+   [[Level]] 8 [[Event]] ends the game, nine rules
 5. [[GalaxyQuestions]] - the questionnaire to finalize the
    [[Galaxy]], variants to tick
 6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,

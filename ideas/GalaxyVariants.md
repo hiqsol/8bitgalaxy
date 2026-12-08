@@ -258,29 +258,29 @@ rival stocks, the minor powers of a wargame a neutral player moves.
    [[Card]], an [[Attack]] on the [[Galaxy]] one more; a conquest of
    a [[Wild]] [[Star]], one with an empty [[World slot]], puts a
    [[World]] in with the [[End]] the [[Attacker]] chooses, then the
-   rival draws as many [[Card]]s as its [[Level]] and places them,
-   [[Hidden]] or not, into any [[Star]] with a [[Galaxy]] [[Card]],
-   the captured planets too; [[Event]]s drawn happen; a [[Relic]] is
-   not laid, its explorer plays a [[Galaxy]] [[Card]]
+   rival draws as many [[Card]]s as its [[Level]]; every woken
+   [[Card]] goes, [[Hidden]] or not, into a **Galaxy Star**, a
+   [[Wild]] one or a **stronghold**, never a player's; [[Event]]s
+   drawn happen; a [[Relic]] is not laid, its explorer plays one or
+   two [[Galaxy]] [[Card]]s
 2. **A [[Faction]]**: one shuffled deck of every [[Galaxy]] [[Card]],
    the [[World]]s too; its [[Ancient]]s give [[Control]], fight,
    [[Deplete]] into its own **Galaxy Discard**, which is shuffled as a
    player's is; only [[World#5]] stays an exception
-3. **Ancients** guard, and land on the cursed planets, taking a
-   [[Star]] held by [[Structure]]s alone; a lost conquest leaves its
-   [[World]], a **stronghold**; they attack only when an [[Event]]
-   says
+3. **Ancients**, [[Hero]]es, guard the frontier and the
+   **strongholds**; a lost conquest leaves its [[World]], a
+   **stronghold**; they attack only when an [[Event]] says
 4. **Decisions**: the explorer picks where to wake the [[Galaxy]],
    the [[Attacker]] the [[Star]], the moment and the [[End]], the
    rival where the [[Card]]s go
-5. **End**: no clock of its own; **the frontier closes** when no
-   [[Wild]] [[Star]] is left, an option
+5. **End**: the first [[Level]] 8 [[Event]] that plays, its
+   [[Prerequisites]] met, triggers [[Twilight]]
 
-**For**: few rules, eight; the frontier fills as it is explored; the
+**For**: few rules, nine; the frontier fills as it is explored; the
 rival plays a part in every wake; no foreign [[Card]]s in the decks;
 catch-up by the [[Event]]s' own measures and the rival's aim.
-**Against**: no clock without an option; a wake at every [[Explore]]
-is a small pause; a conquered [[Star]] wants a garrison.
+**Against**: a wake at every [[Explore]] is a small pause; the
+[[Galaxy]] never threatens a player [[Star]] but by an [[Event]].
 **Changes**: [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]],
 [[GalaxyScrap]], the [[Ancient deck]], the [[WorldDeck|World deck]]
 go; [[Wild]] 2 and 3 rewritten, [[Relic]] too.
@@ -364,7 +364,7 @@ Best: the measure first, then the player behind.
 | Decides | measure | holder | rule | rule, the player behind | rule | the rival |
 | [[Ancient]]s | guard, raid by [[Event]] | placed by the holder | guard, raid by **Wrath** | guard, raid when **awake** | a [[Faction]] | a [[Faction]] that guards |
 | [[Objective]]s | public row | secret, drawn | found | sites | co-op goals, trophies | loot, [[World]]s found |
-| Clock | yes | yes | hardly | yes | yes | an option |
+| Clock | yes | yes | hardly | yes | yes | a [[Level]] 8 [[Event]] |
 | Players meet | no | some | no | yes | yes | some |
 | Catch-up | measure | weak | strong | placement | measure | measure |
 | Agency | low | high | medium | high | medium | high |
