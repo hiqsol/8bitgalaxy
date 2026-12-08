@@ -6,8 +6,8 @@ tags: [tech/action, class/science, on/ship, topic/hidden, topic/movement]
 
 1. **Barrier** is [[Science]] [[TechnologyAction]]
 2. **Barrier** takes a revealed [[Space]]'s [[Tile]] off the [[Field]]
-   back into the [[Space bag]], **Strong** face up: the [[Space]] is
-   [[Hidden]] again, [[Card]]s can't pass it until it is revealed
+   back into the [[Space bag]]: the [[Space]] is [[Hidden]] again,
+   [[Card]]s can't pass it until it is revealed
 3. **Direction**: [[Source]] [[Star]] to the [[Space]]
 4. **Requirements**: the [[Space]] borders the [[Source]] [[Star]] and
    is not a [[Supernova]]
