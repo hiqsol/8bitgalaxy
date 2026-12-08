@@ -198,9 +198,11 @@ Full                 |short | normal  | alternative
 	2. A [[Combat]] [[Boost]] is written the same way: `+e1m`, `+e1d`
 	3. [[Energy]] over the [[Hand]] size ends the outcome as lost, see
 	   [[Energy#7]]: `+2e from W6s@S12w, 1e lost`
-	4. A [[Pulsar]] beside the [[Source]] adds to a [[Science]]
-	   [[Action]] as an amount at its [[Tile]]:
-	   `S1s@[[Hand]]:1s + 1s@S21o3 = 2s`; a moving [[Card]] it
+	4. A [[Space]] beside the [[Source]] the player takes the
+	   [[Power]] of adds to the [[Action]] as an amount at its
+	   [[Tile]], a [[Pulsar]] to a [[Science]] one:
+	   `S1s@[[Hand]]:1s + 1s@S21o3 = 2s`; a [[Space]] not written
+	   gives nothing, see [[Space#8]]; a moving [[Card]] it
 	   [[Deplete]]s is left out of the [[Move]]'s first line, the
 	   [[Deplete]] line takes it, see [[Pulsar]] 2
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings

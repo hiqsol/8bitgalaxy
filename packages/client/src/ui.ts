@@ -34,6 +34,7 @@ import {
   prepareAction,
   printedOf,
   type Route,
+  spaceOffers,
   validate,
 } from '@8bitgalaxy/engine';
 import { computed, reactive, watch } from 'vue';
@@ -810,6 +811,11 @@ export function clickTile(id: string): void {
     if (id !== d.destination && id !== d.source) toggleWaypoint(id);
     return;
   }
+  // a Space beside the Source with a Plus of the Action's Power: the player takes it or leaves it, see [[Space]] 8
+  if (draftOffers.value.some((o) => o.space === id)) {
+    toggleSpace(id);
+    return;
+  }
   // an Extract from another Space goes by another route
   if (d.kind === 'extract' && id !== d.destination) delete d.via;
   d.destination = id;
@@ -820,6 +826,39 @@ export function clickTile(id: string): void {
   if (ui.pick === 'destination') ui.pick = 'participant';
 }
 
+/** The Spaces beside the Source that can give the drafted Action Power of its Class, the player's to pick, see [[Space]] 8 */
+export const draftOffers = computed(() => {
+  const d = ui.draft;
+  if (ui.mode !== 'action' || !d || !game.view) return [];
+  const { spaces: _, ...rest } = JSON.parse(JSON.stringify(d)) as ActionDecl;
+  return spaceOffers(view(), d.source, draftPool(rest)?.klass ?? null);
+});
+
+// a Space picked that gives no more, the Source or the Class changed, goes
+watch(draftOffers, (offers) => {
+  const d = ui.draft;
+  if (!d?.spaces) return;
+  const kept = d.spaces.filter((id) => offers.some((o) => o.space === id));
+  if (kept.length !== d.spaces.length) setSpaces(kept);
+});
+
+const setSpaces = (ids: string[]) => {
+  if (ids.length) ui.draft!.spaces = ids;
+  else delete ui.draft!.spaces;
+};
+
+/** Take the Power of a Space beside the Source, or leave it: a Space taken flips after the Action, see [[Space]] 10 */
+export function toggleSpace(id: string): void {
+  const now = ui.draft?.spaces ?? [];
+  setSpaces(now.includes(id) ? now.filter((x) => x !== id) : [...now, id]);
+}
+
+/** How a Space shows for the drafted Action: its Power taken, offered to take, else neither */
+export function spaceMark(id: string): 'taken' | 'offer' | null {
+  if (ui.draft?.spaces?.includes(id)) return 'taken';
+  return draftOffers.value.some((o) => o.space === id) ? 'offer' : null;
+}
+
 /** Does the drafted Action go by a route the player may pick: a Move to another Star, an Extract from a Space */
 export const routed = (): boolean => {
   const d = ui.draft;
@@ -827,8 +866,7 @@ export const routed = (): boolean => {
 };
 
 /** The pool of the drafted Action: what the participants give, also when the boosts don't pay yet */
-function draftPool() {
-  const d = JSON.parse(JSON.stringify(ui.draft)) as ActionDecl;
+function draftPool(d: ActionDecl = JSON.parse(JSON.stringify(ui.draft))) {
   for (const f of [prepareAction, buildPool]) {
     try {
       return f(view(), seat(), d);

@@ -1697,9 +1697,12 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const chosen = ok(s, 'p1', move(hero));
     expect(locate(chosen, hero)).toEqual({ zone: 'discard', player: 'p1' });
     expect(locate(chosen, ship)).toMatchObject({ zone: 'slot', star: '12' });
-    // a Science Action from 21 gets 1s: a Research of a pile move for 1 with nothing else, see [[Pulsar]] 3
+    // a Science Action from 21 gets 1s when the player picks the Pulsar: a Research of a pile move for 1 with
+    // nothing else, see [[Pulsar]] 3
     s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
-    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
+    const research = (spaces?: string[]) => action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 }, ...(spaces ? { spaces } : {}) });
+    expect(err(s, 'p1', research())).toMatch(/power/);
+    s = ok(s, 'p1', research([pulsar]));
     expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileFrom(s, pulsar, '21')} = 1r1s; S1s->Discard`);
   });
 
@@ -1746,37 +1749,49 @@ describe('Space bag, see [[SpaceBag]]', () => {
   });
 
   it('a Pulsar that fired its beam or gave its 1s is quiet: a plain Space', () => {
-    let s = duel();
+    const s = duel();
     const pulsar = lay(s, '21', 1, { type: 'pulsar', length: 1, cost: 3 });
     const ship = toSlot(s, 'p1', 'Ship 2M', '21');
     const hero = toSlot(s, 'p1', 'Hero 2C', '21');
     const moved = ok(s, 'p1', action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: ship }, { card: hero }] }));
     expect(moved.log.at(-1)!.text).toMatch(`, ${tileFrom(s, pulsar, '21')} Pulsar1r => Space1r <<`);
     expect(spaceSpec(moved.spaces[pulsar])).toBe('Space1r');
-    s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
-    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
-    expect(s.spaces[pulsar].type).toBe('normal');
+    // the quiet Pulsar gives a Science Action beside it nothing
+    moved.homes.p1.laboratory[0].cards.push(moved.homes.p1.laboratory[1].cards.pop()!);
+    expect(err(moved, 'p1', action({ kind: 'research', starter: toHand(moved, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 }, spaces: [pulsar] }))).toMatch(/gives no Power/);
   });
 
   it('a Space with a Plus of Power gives it to an Action of its Class beside it, then is plain', () => {
     let s = duel();
     const plus = lay(s, '21', 1, { type: 'normal', length: 1, cost: 4, power: { klass: 'S', n: 1 } });
     s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
-    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
+    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 }, spaces: [plus] }));
     expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileFrom(s, plus, '21')} = 1r1s; S1s->Discard`);
     expect(s.log.at(-1)!.text).toMatch(`, ${tileFrom(s, plus, '21')} Space1r+1s => Space1r(+1s)`);
     expect(s.spaces[plus]).toMatchObject({ type: 'normal', strong: { power: { klass: 'S', n: 1 } } });
     expect(s.spaces[plus].power).toBeUndefined();
   });
 
-  it('every Space beside the Source gives its Power, each flips: a Pulsar and a Space1r+1s give 2s', () => {
-    let s = duel();
+  it('the player picks the Spaces beside the Source that give their Power, each picked flips: a Pulsar and a Space1r+1s give 2s', () => {
+    const s = duel();
     const pulsar = lay(s, '21', 1, { type: 'pulsar', length: 1, cost: 3 });
     const plus = lay(s, '21', 2, { type: 'normal', length: 1, cost: 4, power: { klass: 'S', n: 1 } });
+    const far = lay(s, '00', 9, { type: 'normal', length: 1, cost: 4, power: { klass: 'S', n: 1 } });
     s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
-    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
-    expect(s.log.at(-1)!.lines![0]).toMatch(/^S1s@Hand:1r \+ 1s@\S+ \+ 1s@\S+ = 1r2s;/);
-    expect([spaceSpec(s.spaces[pulsar]), spaceSpec(s.spaces[plus])]).toEqual(['Space1r', 'Space1r(+1s)']);
+    const research = (spaces: string[]) => action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 }, spaces });
+    // one picked: the other stays Strong
+    const one = ok(s, 'p1', research([plus]));
+    expect([spaceSpec(one.spaces[pulsar]), spaceSpec(one.spaces[plus])]).toEqual(['Pulsar1r', 'Space1r(+1s)']);
+    // both picked
+    const both = ok(s, 'p1', research([pulsar, plus]));
+    expect(both.log.at(-1)!.lines![0]).toMatch(/^S1s@Hand:1r \+ 1s@\S+ \+ 1s@\S+ = 1r2s;/);
+    expect([spaceSpec(both.spaces[pulsar]), spaceSpec(both.spaces[plus])]).toEqual(['Space1r', 'Space1r(+1s)']);
+    // the line reads back with the Spaces picked
+    const entry = both.log.at(-1)!;
+    expect(readMove(s, 'p1', `${entry.text}\n    ${entry.lines![0]}`)).toMatchObject({ type: 'action', action: { spaces: [pulsar, plus] } });
+    // a Space not beside the Source, one picked twice, give nothing
+    expect(err(s, 'p1', research([far]))).toMatch(/gives no Power/);
+    expect(err(s, 'p1', research([plus, plus]))).toMatch(/once/);
   });
 
   it('a jump through the Hyper passes collapses them into Pulsars', () => {

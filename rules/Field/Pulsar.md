@@ -8,8 +8,8 @@ tags: [topic/movement]
 2. A [[Group]] passing a revealed **Pulsar** [[Deplete]]s one of its
    [[Card]]s, its player chooses which
 3. A [[Science]] [[Action]] started in a [[Star]] bordering a revealed
-   **Pulsar** gets +1 [[Science power]], with what the other
-   [[Space]]s bordering it give, see [[Space#8]]
+   **Pulsar** gets +1 [[Science power]] when its player picks the
+   **Pulsar**, with the other [[Space]]s picked, see [[Space#8]]
 4. A **Pulsar** whose beam [[Deplete]]d a [[Card]] or that gave its
    [[Science power]] flips to its **Weak** face, a plain [[Space]],
    see [[Space#11]]; the **Pulsar** a [[HyperPass|Hyper pass]]

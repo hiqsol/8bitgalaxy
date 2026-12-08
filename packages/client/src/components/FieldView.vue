@@ -3,7 +3,7 @@ import { controller, isDisputed, isOverlapped, isWild, type Row, type Space, spa
 import { spaceTitle, spaceVars } from '../spaceLook';
 import { computed } from 'vue';
 import { game } from '../session';
-import { clickSlot, clickTile, routeMark, slotPicked, ui } from '../ui';
+import { clickSlot, clickTile, routeMark, slotPicked, spaceMark, ui } from '../ui';
 import CardView from './CardView.vue';
 import TokenPile from './TokenPile.vue';
 
@@ -98,7 +98,7 @@ const slotPos = (id: string, row: Row, i: number) => ({
   top: `${centers.value[id].y - 215 + i * SLOT_STEP}px`,
 });
 
-const tileClass = (id: string) => ({ destination: ui.draft?.destination === id, route: routeMark(id) === 'route', via: routeMark(id) === 'via' });
+const tileClass = (id: string) => ({ destination: ui.draft?.destination === id, route: routeMark(id) === 'route', via: routeMark(id) === 'via', offer: spaceMark(id) === 'offer', taken: spaceMark(id) === 'taken' });
 /** A revealed Space shows its Tile, `Belt2r+2g`, a plain one only a Length other than 1, see [[SpaceBag]] */
 const tileText = (sp: Space) => (!sp.revealed ? '' : (sp.type === 'normal' || sp.type === 'void') && !sp.power && !sp.strong ? (sp.length !== 1 ? `${sp.length}` : '') : spaceSpec(sp));
 </script>
@@ -189,6 +189,9 @@ const tileText = (sp: Space) => (!sp.revealed ? '' : (sp.type === 'normal' || sp
 .tile.destination polygon { stroke: var(--warn); stroke-width: 10; }
 .tile.route polygon { stroke: var(--route); stroke-width: 8; }
 .tile.via polygon { stroke: var(--route); stroke-width: 14; }
+/* a Space whose Power the drafted Action can take, brighter when taken, see [[Space]] 8 */
+.tile.offer polygon { stroke: var(--ok); stroke-width: 6; stroke-dasharray: 18 10; }
+.tile.taken polygon { stroke: var(--ok); stroke-width: 14; }
 .star.route .area { fill: rgba(255, 233, 168, 0.08); }
 .tile:hover polygon { stroke: #fff; filter: drop-shadow(0 0 20px #fff); }
 .tile-text { text-anchor: middle; fill: #fff; font-family: var(--font-title); font-size: 24px; pointer-events: none; }

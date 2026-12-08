@@ -305,6 +305,11 @@ export interface ActionDecl {
    * them; none, the route the engine picks: the harmless one in Range, see [[Distance]]
    */
   via?: string[];
+  /**
+   * the revealed Spaces beside the Source whose [[Plus]] of Power the Action takes, the player's pick, each flips;
+   * none by default, see [[Space]] 8
+   */
+  spaces?: string[];
   /** extract: the Star the route through a Space Deposit ends at, the Source by default, see [[Extract]] 3 */
   to?: string;
   /** move, create: destination slot per card, else the first free */

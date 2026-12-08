@@ -4,7 +4,7 @@ import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, committed, contactGo, contacting, draftRoute, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, toggleWaypoint, ui, waypoints, where } from '../ui';
+import { actionError, committed, contactGo, contacting, draftOffers, draftRoute, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, toggleSpace, toggleWaypoint, ui, waypoints, where } from '../ui';
 import { spaceTile } from '../spaceLook';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
@@ -484,6 +484,16 @@ function setTeleported(e: Event) {
         <span class="need">/ {{ l.need === null ? '?' : fmtD(l.need) }}</span>
         <span class="mark" :class="okOf(l) === null ? 'unknown' : okOf(l) ? 'ok' : 'bad'">{{ okOf(l) === null ? '?' : okOf(l) ? '✓' : '✗' }}</span>
       </div>
+    </div>
+
+    <div v-if="draftOffers.length" class="section" title="a revealed Space beside the Source with a Plus of the Action's Power gives it when you take it, then flips to its Weak face, see [[Space]] 8">
+      <div class="stitle">Spaces</div>
+      <label v-for="o in draftOffers" :key="o.space" class="field-row">
+        <input type="checkbox" :checked="d.spaces?.includes(o.space) ?? false" @change="toggleSpace(o.space)" />
+        {{ note(o.space) }} <code>{{ spaceSpec(view.spaces[o.space]) }}</code>
+        <b class="amount kc">+{{ o.n }}<ClassSymbol :klass="klass!" /></b>
+      </label>
+      <div v-if="!d.spaces?.length" class="muted hint">click a lit Space tile, or tick it here, to take its Power</div>
     </div>
 
     <div v-if="route" class="section">

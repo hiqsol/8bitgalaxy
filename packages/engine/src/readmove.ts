@@ -265,8 +265,8 @@ function directBoost(state: State, f: Found, gives: string | undefined, from: st
   return own ? undefined : oldBoost(rest);
 }
 
-/** The Participants line: the starter first, then the others with what they give */
-function participantsOf(state: State, player: PlayerId, text: string | undefined, used: Set<string>) {
+/** The Participants line: the starter first, then the others with what they give; the Spaces giving Power go to `spaces` */
+function participantsOf(state: State, player: PlayerId, text: string | undefined, used: Set<string>, spaces: string[] = []) {
   if (!text) throw new NotationError('an Action needs its Participants line, the starter first: `S1m@Hand:1m + S2m@S21u1`');
   const { toks } = bodyOf(`    ${text}`);
   const terms: Term[] = [];
@@ -280,8 +280,12 @@ function participantsOf(state: State, player: PlayerId, text: string | undefined
     const items = t.t === 'group' ? t.items : [t];
     const star = t.t === 'group' ? starId(t.at) : undefined;
     for (const item of items) {
-      // what a Space gives, `1s@S21o3` of a Pulsar, follows from the Field, see [[Pulsar]] 3
-      if (item.t === 'amount' && /@S(?:[+-]?\d){2}o\d+$/.test(item.text)) continue;
+      // a Space the player takes the Power of, `1s@S21o3` of a Pulsar: what it gives follows from the Field, see [[Space]] 8
+      const space = item.t === 'amount' ? /@(S(?:[+-]?\d){2}o\d+)$/.exec(item.text) : null;
+      if (space) {
+        spaces.push(space[1]);
+        continue;
+      }
       if (item.t !== 'card') throw new NotationError(`"${termText(item)}" is no card`);
       const place = item.at ?? (t.t === 'group' && !star ? t.at : undefined);
       const found = findCard(state, player, item, used, star, place);
@@ -498,8 +502,10 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (!main) throw new NotationError(`${name}: what it plays on`);
   // the Field cards of the first line are found before the Participants take them
   const firstCards = kind === 'move' || kind === 'attack' ? cardsOf(state, player, main.lists[0], new Set()) : [];
-  const parts = participantsOf(state, player, more.join(' '), used);
+  const spaces: string[] = [];
+  const parts = participantsOf(state, player, more.join(' '), used, spaces);
   const decl = declare(state, player, kind, parts);
+  if (spaces.length) decl.spaces = spaces.map((t) => tileOf(state, t));
   if (via) {
     if (kind !== 'move' && kind !== 'extract') throw new NotationError(`${name} goes by no route of its own: only a Move or an Extract from a Space has \`via\``);
     decl.via = via.map((t) => tileOf(state, t));

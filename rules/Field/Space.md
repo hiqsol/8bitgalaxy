@@ -48,9 +48,11 @@ tags: [topic/movement]
 	10. [[Relic]]
 8. A **Space** with a [[Plus]] of [[Power]], plain or a [[Void]],
    `Space1r+1p`, `Void1r+1m`: an [[Action]] of that [[Class]] started
-   in a [[Star]] bordering it gets that [[Power]], see [[Plus]]; an
-   [[Action]] uses the [[Ability|Abilities]] of any number of
-   **Spaces**, every **Space** bordering its [[Star]] gives its own
+   in a [[Star]] bordering it gets that [[Power]], see [[Plus]]:
+	1. The player picks the **Spaces** that give, any number of
+	   those bordering the [[Star]], each its own [[Power]]
+	2. A **Space** not picked gives nothing and keeps its
+	   **Strong** face
 9. A **Space** [[Tile]] has two faces, see [[Side]]:
 	1. **Strong** - the [[Front]], laid by the [[Explore]]
 	2. **Weak** - the [[Back]], what is left once the **Strong** face
