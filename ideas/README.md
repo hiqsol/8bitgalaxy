@@ -14,8 +14,8 @@ scope: idea
 3. [[EarlyIdeas]] - ideas of the first design notes that neither the
    rules nor the [[Backlog]] hold
 4. [[GalaxyMixes]] - the [[Galaxy]] as a full [[Faction]] that wakes
-   at a conquest and a revealed [[Space]]: the rival places its
-   [[Card]]s, seven rules
+   at a conquest, a revealed [[Space]] and an [[Attack]]: the rival
+   places its [[Card]]s, eight rules
 5. [[GalaxyQuestions]] - the questionnaire to finalize the
    [[Galaxy]], variants to tick
 6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,

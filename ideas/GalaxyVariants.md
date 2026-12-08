@@ -248,37 +248,42 @@ for the engine, heavy on a table. **Changes**: many; it fits a
 ## 6. Faction: the Galaxy defends
 
 Your idea of the [[Galaxy]] as a full [[Faction]] that wakes at a
-conquest and a revealed [[Space]], worked out in [[GalaxyMixes]],
+conquest, a revealed [[Space]] and an [[Attack]] on it, worked out
+in [[GalaxyMixes]],
 choices left in [[GalaxyQuestions]]. Like the guardians of Eclipse
 with Awakening's trigger, the barbarian camps of Civilization the
 rival stocks, the minor powers of a wargame a neutral player moves.
 
 1. **Flow**: no move a [[Turn]]; a revealed [[Space]] wakes one
-   [[Card]]; a conquest of a [[Wild]] [[Star]] puts a [[World]] in
-   with the [[End]] the [[Attacker]] chooses, then the rival draws as
-   many [[Card]]s as its [[Level]] and places them [[Hidden]] into the
-   conquered [[Star]] or any [[Star]] [[ActiveFor]] the [[Galaxy]];
-   [[Event]]s drawn happen
-2. **A [[Faction]]**: one deck of every [[Galaxy]] [[Card]], the
-   [[World]]s too; its [[Ancient]]s give [[Control]], fight,
+   [[Card]], an [[Attack]] on the [[Galaxy]] one more; a conquest of
+   a [[Wild]] [[Star]], one with an empty [[World slot]], puts a
+   [[World]] in with the [[End]] the [[Attacker]] chooses, then the
+   rival draws as many [[Card]]s as its [[Level]] and places them,
+   [[Hidden]] or not, into any [[Star]] with a [[Galaxy]] [[Card]],
+   the captured planets too; [[Event]]s drawn happen; a [[Relic]] is
+   not laid, its explorer plays a [[Galaxy]] [[Card]]
+2. **A [[Faction]]**: one shuffled deck of every [[Galaxy]] [[Card]],
+   the [[World]]s too; its [[Ancient]]s give [[Control]], fight,
    [[Deplete]] into its own **Galaxy Discard**, which is shuffled as a
    player's is; only [[World#5]] stays an exception
-3. **Ancients** guard; a found or lost [[World]] waits in its
-   [[Wild]] [[Star]], a **stronghold** with its guards; they attack
-   only when an [[Event]] says
+3. **Ancients** guard, and land on the cursed planets, taking a
+   [[Star]] held by [[Structure]]s alone; a lost conquest leaves its
+   [[World]], a **stronghold**; they attack only when an [[Event]]
+   says
 4. **Decisions**: the explorer picks where to wake the [[Galaxy]],
    the [[Attacker]] the [[Star]], the moment and the [[End]], the
-   rival where the guards go
+   rival where the [[Card]]s go
 5. **End**: no clock of its own; **the frontier closes** when no
    [[Wild]] [[Star]] is left, an option
 
-**For**: few rules, seven; the frontier fills as it is explored; the
+**For**: few rules, eight; the frontier fills as it is explored; the
 rival plays a part in every wake; no foreign [[Card]]s in the decks;
-catch-up by the [[Event]]s' own measures. **Against**: no clock
-without an option; a wake at every [[Explore]] is a small pause.
+catch-up by the [[Event]]s' own measures and the rival's aim.
+**Against**: no clock without an option; a wake at every [[Explore]]
+is a small pause; a conquered [[Star]] wants a garrison.
 **Changes**: [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]],
 [[GalaxyScrap]], the [[Ancient deck]], the [[WorldDeck|World deck]]
-go; [[Wild]] 2 and 3 rewritten.
+go; [[Wild]] 2 and 3 rewritten, [[Relic]] too.
 
 ## Toolbox
 
