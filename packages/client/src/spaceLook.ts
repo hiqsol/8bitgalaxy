@@ -243,15 +243,16 @@ function arrow(type: SpaceType, navi: boolean, bg: string, x: number): string {
   return line(y0 + hl - 0.5, 30 - k / 2 - 1) + line(30 + k / 2 + 1, y1 - hl + 0.5) + heads + at(x - k / 2, 30 - k / 2, k, MARK.deplete(INK, bg));
 }
 
-/** the Price `o4`: a coin, then its number, from x, its baseline y; its width */
+/** the Price `o4`: a coin, then its number, from x, its baseline y; its width; on a Weak face the coin
+ * `spent` grey as its spent Plus, the face told apart at a glance */
 const PRICE_SIZE = 15;
 const priceWidth = (n: number) => String(n).length * PRICE_SIZE * ADVANCE + 13;
-function price(x: number, y: number, n: number): string {
+function price(x: number, y: number, n: number, spent = false): string {
   const cx = x + 5.2;
   const cy = y - (PRICE_SIZE * DIGIT) / 2;
   return (
     text(x + 12.6, y, PRICE_SIZE, INK, n, 'start', 700) +
-    `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="5.2" fill="#e8c860"/><path d="M${r1(cx)} ${r1(cy - 3.2)}V${r1(cy + 3.2)}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>`
+    `<circle cx="${r1(cx)}" cy="${r1(cy)}" r="5.2" fill="${spent ? SPENT : '#e8c860'}"/><path d="M${r1(cx)} ${r1(cy - 3.2)}V${r1(cy + 3.2)}" stroke="rgba(0,0,0,.45)" stroke-width="1.5"/>`
   );
 }
 
@@ -267,7 +268,7 @@ export interface TileFit {
  * A Space tile as printed, an SVG 200 x 60, read from the flat end on the left: the Length and its arrow, a Black
  * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `plus` as
  * in the Notation, a Deposit `+2g` or a Plus of Power `+1p`; a `weak` face prints its Length hollow, as a card its
- * Weak End's L + X, the same Price, the Strong face's Plus `spent` in grey, see [[Space]]; the Deck gallery, the action panel and the PP board in the badge skin
+ * Weak End's L + X, the same Price on a grey coin, the Strong face's Plus `spent` in grey, see [[Space]]; the Deck gallery, the action panel and the PP board in the badge skin
  * alike. A longer tile gives the picture the room
  */
 export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spent?: string; price?: number; weak?: boolean; was?: SpaceType }, fit: TileFit = {}): string {
@@ -308,7 +309,7 @@ export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spe
   // the Price a little further off the arrow than the marks, to stand apart from it, on both faces
   const px = x0 + 5;
   const middle =
-    (t.price !== undefined ? turn(px + priceWidth(t.price) / 2, 30, `<g filter="url(#${id}-halo)">${price(px, 19, t.price)}</g>`) : '') +
+    (t.price !== undefined ? turn(px + priceWidth(t.price) / 2, 30, `<g filter="url(#${id}-halo)">${price(px, 19, t.price, t.weak)}</g>`) : '') +
     (ps.length ? turn(x0 + r.w / 2, 30, `<g filter="url(#${id}-halo)">${r.at(x0, t.price !== undefined ? 46 : 39)}</g>`) : '');
 
   // a Black hole's cross as far from the flat end as from the long sides, the same either way up; a Weak face's
