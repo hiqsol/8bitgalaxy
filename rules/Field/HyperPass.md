@@ -8,9 +8,9 @@ tags: [topic/movement]
 1. **Hyper pass** is a [[Space]] type
 2. All laid **Hyper pass** [[Tile]]s connect to each other, wherever
    they lie
-3. A [[Move]] whose moving [[Group]] reaches its [[Destination]] only
-   through them collapses the wormhole: every laid **Hyper pass**
-   flips to its **Weak** face, a [[Pulsar]], see [[Space#11]]
+3. A [[Move]] whose moving [[Group]]'s route goes from one to another
+   through the wormhole collapses it: every laid **Hyper pass** flips
+   to its **Weak** face, a [[Pulsar]], see [[Space#11]], [[Move#7]]
 
 #### Notes
 

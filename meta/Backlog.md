@@ -183,7 +183,7 @@ Reopen one only with evidence from a played game, not from a review.
     plain, [[HyperPass|Hyper pass]] to [[Pulsar]], a [[Plus]] of
     [[Power]] to none; every [[Tile]] two faces that differ, plain,
     [[Void]] and [[BlackHole|Black hole]] by a [[Plus]] of [[Power]],
-    the 8 [[Void]]s of the [[Duel]] [[Nebula]]e Weak face up; the
+    the 8 [[Void]]s of the [[Duel]] [[Nebula]]e [[Weak]] face up; the
     [[SpaceBag]] a list as the other decks, the [[Price]] the route of
     the better face and one use, principles to discuss in its
     Balancing; [[Barrier]] puts the [[Tile]] back into the

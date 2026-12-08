@@ -566,7 +566,7 @@ describe('Move', () => {
     expect(err(s, 'p1', move(3, { participants: [{ card: warship, boost: goods(1, '21', 'capacity') }] }))).toMatch(/not enough Goods at S21 to carry: 3 of 2/);
     const plain = ok(s, 'p1', move(2));
     expect([plain.stars['21'].goods, plain.stars['12'].goods]).toEqual([1, 2]);
-    expect(plain.log.at(-1)!.text).toBe('Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> S12 << 2r2l');
+    expect(plain.log.at(-1)!.text).toBe('Move: S2m@S21u1 -> S2m@S12u1 via S21o1, 2g@S21 -> S12 << 2r2l');
     s = ok(s, 'p1', boosted);
     expect(s.stars['21'].goods).toBeUndefined();
     expect(s.stars['12'].goods).toBe(2);
@@ -1622,7 +1622,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const back = ok(s, 'p1', extract());
     expect(back.stars['21'].goods).toBe(1);
     // the Belt taken from flips to its Weak face, a plain Space with its Goods spent, see [[Space]]
-    expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
+    expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileFrom(s, belt, '21')} via ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
     expect(spaceSpec(back.spaces[belt])).toBe('Space1r(+1g)');
     expect(back.spaces[belt].deposit).toBeUndefined();
     // a Star of no room takes no Goods, whoever controls it, see [[Goods]] 6
@@ -1630,7 +1630,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     toSlot(s, 'p1', 'Base 2P', '12');
     const on = ok(s, 'p1', extract({ to: '12' }));
     expect([on.stars['21'].goods, on.stars['12'].goods]).toEqual([undefined, 1]);
-    expect(on.log.at(-1)!.text).toBe(`Extract: +1g@S12 from ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
+    expect(on.log.at(-1)!.text).toBe(`Extract: +1g@S12 from ${tileFrom(s, belt, '21')} via ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
   });
 
   it('an Extract from a Nebula needs Navigation, its route ends at any Star, the Energy comes to Hand', () => {
@@ -1654,10 +1654,10 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(err(s, 'p1', extract(false))).toMatch(/distance no route/);
     const after = ok(s, 'p1', extract(true));
     expect(after.homes.p1.energy).toBe(1);
-    expect(after.log.at(-1)!.text).toBe(`Extract: +1e from ${tileFrom(s, nebula, '21')}, ${tileFrom(s, nebula, '21')} Nebula2r+1e => Void2r(+1e) << 3r1p`);
+    expect(after.log.at(-1)!.text).toBe(`Extract: +1e from ${tileFrom(s, nebula, '21')} via ${tileFrom(s, nebula, '21')}, ${tileFrom(s, nebula, '21')} Nebula2r+1e => Void2r(+1e) << 3r1p`);
     const on = ok(s, 'p1', extract(true, { to: '12' }));
     expect(on.homes.p1.energy).toBe(1);
-    expect(on.log.at(-1)!.text).toMatch(new RegExp(`^Extract: \\+1e from ${tileFrom(s, nebula, '21')} -> S12, ${tileFrom(s, nebula, '21')} Nebula2r\\+1e => Void2r\\(\\+1e\\) << \\dr1p$`));
+    expect(on.log.at(-1)!.text).toMatch(new RegExp(`^Extract: \\+1e from ${tileFrom(s, nebula, '21')} -> S12 via ${tileFrom(s, nebula, '21')}, ${tileFrom(s, nebula, '21')} Nebula2r\\+1e => Void2r\\(\\+1e\\) << \\dr1p$`));
   });
 
   it('Energy over the Hand size is lost when the Action ends, see [[Energy]] 7', () => {
@@ -1703,6 +1703,30 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileFrom(s, pulsar, '21')} = 1r1s; S1s->Discard`);
   });
 
+  it('a Move goes by the harmless route in Range, or by the tiles the player picks; the line writes it, see [[Distance]]', () => {
+    const s = duel();
+    const pulsar = lay(s, '21', 1, { type: 'pulsar', length: 1, cost: 3 });
+    const plain = lay(s, '21', 2, { type: 'normal', length: 1, cost: 2 });
+    const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+    const hero = toSlot(s, 'p1', 'Hero 2C', '21');
+    const move = (via?: string[]) => action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: ship }, { card: hero }], ...(via ? { via } : {}) });
+    // the engine keeps off the Pulsar: nothing Depletes
+    const off = ok(s, 'p1', move());
+    expect(locate(off, ship)).toMatchObject({ zone: 'slot', star: '12' });
+    expect(off.log.at(-1)!.text).toMatch(` via ${tileFrom(s, plain, '21')} <<`);
+    // routed by the Pulsar: its beam Depletes the lowest Level, it flips quiet
+    const by = ok(s, 'p1', move([pulsar]));
+    expect(locate(by, ship)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(spaceSpec(by.spaces[pulsar])).toBe('Space1r');
+    const entry = by.log.at(-1)!;
+    expect(entry.text).toMatch(` via ${tileFrom(s, pulsar, '21')}, ${tileFrom(s, pulsar, '21')} Pulsar1r => Space1r <<`);
+    // the line reads back with its route
+    const back = readMove(s, 'p1', `${entry.text}\n    ${entry.lines![0]}`);
+    expect(back).toMatchObject({ type: 'action', action: { via: [pulsar] } });
+    // a route by a Hidden Space needs Jump
+    expect(err(s, 'p1', move([spaceAt(s, '21', 3)!]))).toMatch(/no route|Hidden/);
+  });
+
   it('a Move passing a Quasar turns the Goods it carries into Energy', () => {
     let s = duel();
     const quasar = lay(s, '21', 1, { type: 'quasar', length: 1, cost: 4 });
@@ -1715,7 +1739,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.stars['12'].goods).toBeUndefined();
     expect(s.homes.p1.energy).toBe(2);
     // the fed Quasar goes dark: a Black hole, a wall for the fleets, see [[Space]]
-    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> ${tileFrom(s, quasar, '21')} => 2e, ${tileFrom(s, quasar, '21')} Quasar1r+g->e => BlackHole(g->e) << 2r2l`);
+    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1 via ${tileFrom(s, quasar, '21')}, 2g@S21 -> ${tileFrom(s, quasar, '21')} => 2e, ${tileFrom(s, quasar, '21')} Quasar1r+g->e => BlackHole(g->e) << 2r2l`);
     expect(s.spaces[quasar]).toMatchObject({ type: 'blackhole', length: 0, strong: { type: 'quasar', length: 1 } });
     // `Quasar1r+g->e` is one Tile, its arrow no separator: the line reads back as written
     expect(readsBack(`1.1 A ${s.log.at(-1)!.text}`)).toBeNull();

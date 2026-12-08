@@ -68,6 +68,21 @@ function clauses(toks: Tok[]): Clause[] {
   return out.filter((c) => c.lists.length);
 }
 
+/**
+ * The tiles a route passes, `via S21o3,S13`, taken out of the clause: a Move's, an Extract's from a Space, see
+ * [[Notation]]; undefined when the line names none
+ */
+function takeVia(c: Clause | undefined): string[] | undefined {
+  for (const list of c?.lists ?? []) {
+    const at = list.findIndex((t) => t.t === 'word' && t.text === 'via');
+    if (at < 0) continue;
+    const tiles = list.splice(at).slice(1);
+    if (!tiles.length || tiles.some((t) => t.t !== 'place')) throw new NotationError('via: the tiles the route passes, `via S21o3,S13`');
+    return tiles.map((t) => (t as { place: string }).place);
+  }
+  return undefined;
+}
+
 const bodyOf = (text: string): { labels: string[]; toks: Tok[] } => {
   const line = parseLine(text);
   if (typeof line.body === 'string') throw new NotationError(`"${text}" is no move`);
@@ -382,6 +397,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const words = label.split(' ');
   const name = words[0];
   const cs = clauses(toks);
+  const via = takeVia(cs[0]);
   const used = new Set<string>();
   // an Explore waiting for its Tile: the line names the one laid, see [[SpaceBag]] 3
   if (state.pending?.kind === 'tile' && state.pending.player === player && name === 'Explore') {
@@ -484,6 +500,10 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   const firstCards = kind === 'move' || kind === 'attack' ? cardsOf(state, player, main.lists[0], new Set()) : [];
   const parts = participantsOf(state, player, more.join(' '), used);
   const decl = declare(state, player, kind, parts);
+  if (via) {
+    if (kind !== 'move' && kind !== 'extract') throw new NotationError(`${name} goes by no route of its own: only a Move or an Extract from a Space has \`via\``);
+    decl.via = via.map((t) => tileOf(state, t));
+  }
   const settle = words.includes('Settle');
   const withStars = (srcs: string[], dests: string[], fill: (d: ActionDecl) => void = () => {}) =>
     firstThatWorks(

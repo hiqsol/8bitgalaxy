@@ -222,6 +222,15 @@ Full                 |short | normal  | alternative
     as a rival sees it
 11. A table move, [[Card]]s moved by hand for what the engine doesn't
     do, is a play of its own: `5.2 A Table: S1s@Hand -> Discard`
+12. A [[Move]] to another [[Star]] and an [[Extract]] from a [[Space]]
+    write the route of the moving [[Group]] after its outcome, `via`
+    and the [[Tile]]s between its ends, see [[Distance]]:
+    `S2m@S21u1 -> S2m@S12u1 via S21o1`, `+1e from S21o1 via S21o1`
+	1. The route is the player's: the shortest one through the
+	   [[Tile]]s picked, by default the harmless one in [[Range]],
+	   off the [[Pulsar]]s, then off the wormhole of the
+	   [[HyperPass|Hyper passes]]
+	2. A line without `via` reads as that default route
 
 ## Examples
 
@@ -238,7 +247,7 @@ there [[Boost]] the [[Capacity]]:
 
 [[Move]] a [[Colony]] as [[Cargo]]:
 ```text
-2.1 A Move: S00[C1c@s2 + S2c@u1] -> S01[C1c@s1 + S2c@u1] << 3r2l
+2.1 A Move: S00[C1c@s2 + S2c@u1] -> S01[C1c@s1 + S2c@u1] via S00o3 << 3r2l
     S1m@Hand:1r + S2c@S00u1:2r2l = 3r2l; S1m->Discard
 ```
 
@@ -253,14 +262,14 @@ place it goes to, see [[Star]] 4:
 [[Move]] [[Goods]] as [[Cargo]]: the [[Goods]] of the [[Source]] go
 to the [[Destination]], see [[Goods#3]]:
 ```text
-2.3 A Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> S12 << 2r2l
+2.3 A Move: S2m@S21u1 -> S2m@S12u1 via S21o2, 2g@S21 -> S12 << 2r2l
     S1c@Hand:1c + S2m@S21u1:Retreat+2r1m = 2r1m1c; S1c->Discard
 ```
 
 [[Move]] [[Goods]] past a [[Quasar]]: they turn into [[Energy]] in
-[[Hand]], none arrive:
+[[Hand]], none arrive; the route goes by it:
 ```text
-2.4 A Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> S21o1 => 2e << 2r2l
+2.4 A Move: S2m@S21u1 -> S2m@S12u1 via S21o1, 2g@S21 -> S21o1 => 2e << 2r2l
     S1c@Hand:1c + S2m@S21u1:Retreat+2r1m = 2r1m1c; S1c->Discard
 ```
 
@@ -377,9 +386,9 @@ for the [[Factory]]:
 [[Extract]] from a [[Belt]], a route through it on to a [[Star]], the
 [[Goods]] go there, see [[Extract#3]]; from a [[Nebula]] an arrow
 tells the [[Star]] the route ends at, `+1e from S21o1 -> S12`, none
-the [[Source]]:
+the [[Source]]; `via` the route, the [[Space]] on it:
 ```text
-13.3 A Extract: +1g@S12 from S21o1 << 2r1p
+13.3 A Extract: +1g@S12 from S21o1 via S21o1 << 2r1p
      Hand[S2p:Extract + S1p:1p + S2m:2r] = 2r1p; S2p,S1p,S2m->Discard
 ```
 
@@ -409,7 +418,7 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 16.1 A Research with Invent at Shipyard: S4m@Lab1 -> Fac1 << 5s
 16.2 A Create at Academy: HS6c@Fac1 -> S21 << 6c
 16.3 A Create at Shipyard: HS6c@Fac1 -> S21s1 << 5p
-16.4 A Move with Jump: S5s@S21u1 -> S5s@S12u1, S12o7 => Space1r
+16.4 A Move with Jump: S5s@S21u1 -> S5s@S12u1 via S12o7, S12o7 => Space1r
 16.5 A Explore with Recon: B.C2c@S00w => Hand[B.S2c] << 2r3m
 16.6 A Barrier: S21o1 Space1r => Hidden << 1s
 16.7 A Defection: B.H4m@S12u1 Damaged -> B.Fac1, H4m@Lab2 -> Discard << 2r4m

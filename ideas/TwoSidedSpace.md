@@ -175,7 +175,7 @@ The [[Card]]'s two [[End]]s made a [[Tile]]'s two [[Side]]s: using a
 
 ### Pairs
 
-Strong → Weak, the [[Length]] the same unless said:
+[[Strong]] → [[Weak]], the [[Length]] the same unless said:
 
 1. **[[Belt]] → [[Space]]** `Belt2r+2g` → `Space1r(+2g)`: an
    [[Extract]] takes the [[Goods]], the rocks are mined out
@@ -188,7 +188,7 @@ Strong → Weak, the [[Length]] the same unless said:
    and the fed hole goes dark; the [[Length]] is gone, a wall for the
    fleets and 0 for a route moving nothing, so the converting
    [[Group]] closes the lane behind itself; restoring it is A.4,
-   lighting a Quasar
+   lighting a [[Quasar]]
 4. **[[Pulsar]] → [[Space]]** `Pulsar1r` → `Space1r`: the beam
    [[Deplete]]s a passing [[Card]], then the star is quiet, B.1 made
    one way; the +1 [[Science power]] beside it is used too and flips
@@ -343,7 +343,7 @@ The principles are in [[SpaceBag]] Balancing, the questions open:
 ## Recommendation
 
 1. H and I, taken: watch in play whether a [[Space]] is restored at
-   all, and settle the Prices to discuss
+   all, and settle the [[Price]]s to discuss
 2. I's Debris and Lane next: printed data only, no rule, the
    [[Class]]es' [[Tile]]s each their own way
 3. A.1 now: free, it makes rules the game already has physical

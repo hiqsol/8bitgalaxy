@@ -244,7 +244,7 @@ describe('routes: Jamming and Jump, see [[Jamming]], [[Jump]]', () => {
     s = ok(s, 'p1', move);
     expect(locate(s, ship)).toMatchObject({ zone: 'slot', star: '12' });
     expect(s.spaces[space].revealed).toBe(true);
-    expect(s.log.at(-1)!.text).toBe(`Move with Jump: S5s@S21u1 -> S5s@S12u1, ${tileFrom(s, space, '21')} => Space1r << 2r`);
+    expect(s.log.at(-1)!.text).toBe(`Move with Jump: S5s@S21u1 -> S5s@S12u1 via ${tileFrom(s, space, '21')}, ${tileFrom(s, space, '21')} => Space1r << 2r`);
   });
 });
 

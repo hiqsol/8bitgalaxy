@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, neighbours, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, committed, contactGo, contacting, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, ui, where } from '../ui';
+import { actionError, committed, contactGo, contacting, draftRoute, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, toggleWaypoint, ui, waypoints, where } from '../ui';
 import { spaceTile } from '../spaceLook';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
@@ -79,12 +79,33 @@ const carried = computed(() => (d.value.kind === 'move' ? (d.value.goods ?? 0) :
 const sourceGoods = computed(() => goodsAt(view.value, d.value.source));
 /** the revealed [[Quasar]]s a Move carrying Goods may sell them at */
 const quasars = computed(() => Object.values(view.value.spaces).filter((sp) => sp.revealed && sp.type === 'quasar').map((sp) => sp.id));
+/** a Quasar to sell at: the route goes by it, a waypoint when the player routes the Move, see [[Quasar]] */
 function setQuasar(id: string) {
+  if (id && d.value.via && !d.value.via.includes(id)) toggleWaypoint(id);
   if (id) d.value.quasar = id;
   else delete d.value.quasar;
 }
+/** The route of the moving Group, see [[Distance]]: the engine's pick or by the waypoints the player clicks */
+const route = computed(() => draftRoute.value);
+const spaceOf = (id: string) => view.value.spaces[id];
 /** a tile in [[Notation]], a Space named from the Source: `S21o1`, `S21` */
 const note = (id: string) => tileFrom(view.value, id, d.value.source);
+/** the revealed Pulsars the route passes: one moving card Depletes, see [[Pulsar]] 2 */
+const routePulsars = computed(() => (d.value.kind === 'move' ? (route.value?.tiles ?? []).filter((id) => spaceOf(id)?.revealed && spaceOf(id).type === 'pulsar') : []));
+/** the cards that move from the Source, one of them a Pulsar Depletes, the lowest Level by default */
+const movingCards = computed(() => [d.value.starter, ...d.value.participants.map((p) => p.card)].filter((uid) => uid && starOf(uid) === d.value.source));
+function setBeam(uid: string) {
+  if (uid) d.value.beam = uid;
+  else delete d.value.beam;
+}
+/** the route goes from one Hyper pass to another by the wormhole: every laid one collapses, see [[HyperPass]] */
+const wormholed = computed(() => {
+  const tiles = d.value.kind === 'move' ? (route.value?.tiles ?? []) : [];
+  const pass = (id: string) => spaceOf(id)?.revealed && spaceOf(id).type === 'hyperpass';
+  return tiles.some((id, i) => i > 0 && pass(id) && pass(tiles[i - 1]) && !neighbours(view.value, tiles[i - 1], false).includes(id));
+});
+/** the Hidden Space a [[Jump]] passes, revealed */
+const jumped = computed(() => (route.value?.tiles ?? []).find((id) => spaceOf(id) && !spaceOf(id).revealed));
 /** an Extract from a Space Deposit: its route goes on to a Star, the Source by default, see [[Extract]] 3 */
 const fromSpace = computed(() => d.value.kind === 'extract' && !!view.value.spaces[d.value.destination]);
 function setRouteEnd(star: string) {
@@ -115,7 +136,8 @@ const lines = computed<Line[]>(() => {
   if (ranged.value && !p?.groups.length) list.push({ what: 'Range', have: 0, need: dist.value });
   if (ranged.value && p)
     for (const g of p.groups) {
-      const n = distance(view.value, g.star, d.value.destination);
+      // the Source's Group goes by its route, the others by the shortest one
+      const n = g.star === d.value.source && route.value ? route.value.length : distance(view.value, g.star, d.value.destination);
       list.push({ what: 'Range', have: g.range, need: n, at: p.groups.length > 1 ? g.star : undefined });
     }
   if ((cargo.value.length || carried.value) && p) list.push({ what: 'Capacity', have: p.capacity, need: cargo.value.reduce((s, uid) => s + sizeOf(view.value.cards[uid]), carried.value) });
@@ -464,6 +486,39 @@ function setTeleported(e: Event) {
       </div>
     </div>
 
+    <div v-if="route" class="section">
+      <div class="stitle">Route</div>
+      <div class="field-row" title="the tiles the moving Group passes: the engine's harmless route in Range, or one by the tiles you click; click a waypoint to drop it, see [[Distance]]">
+        <button :class="{ on: ui.pick === 'route' }" @click="ui.pick = 'route'">pick route</button>
+        <span class="chain">
+          <template v-for="(t, i) in route.tiles" :key="i">
+            <span v-if="i" class="muted">→</span>
+            <button v-if="waypoints().includes(t)" class="via" :title="`a waypoint: drop ${note(t)}`" @click="toggleWaypoint(t)">{{ note(t) }} ✕</button>
+            <span v-else :class="{ stop: i === 0 || i === route.tiles.length - 1 }">{{ note(t) }}</span>
+          </template>
+        </span>
+        <span class="muted">distance {{ fmtD(route.length) }}</span>
+      </div>
+      <div v-if="!waypoints().length" class="muted hint">the engine's route: click Space tiles to route by them</div>
+      <div v-if="routePulsars.length" class="field-row" title="a Group passing a revealed Pulsar Depletes one of its cards, it stays behind, see [[Pulsar]] 2">
+        Pulsar {{ routePulsars.map(note).join(', ') }} Depletes
+        <select :value="d.beam ?? ''" @change="setBeam(($event.target as HTMLSelectElement).value)">
+          <option value="">the lowest Level</option>
+          <option v-for="uid in movingCards" :key="uid" :value="uid">{{ cardName(view.cards[uid]) }}</option>
+        </select>
+      </div>
+      <div v-if="d.kind === 'move' && carried && quasars.length" class="field-row" title="the route passes a Quasar: the Goods carried turn into Energy there, see [[Quasar]]">
+        sell at
+        <select :value="d.quasar ?? ''" @change="setQuasar(($event.target as HTMLSelectElement).value)">
+          <option value="">no Quasar</option>
+          <option v-for="q in quasars" :key="q" :value="q">{{ note(q) }}</option>
+        </select>
+      </div>
+      <div v-if="wormholed" class="field-row" title="a Move through the wormhole collapses it, see [[HyperPass]] 3">through the wormhole: every Hyper pass collapses to a Pulsar</div>
+      <div v-if="jumped" class="field-row" title="Jump passes one Hidden Space, it gets revealed, see [[Jump]]">Jump reveals {{ note(jumped) }}</div>
+      <div v-if="route.error" class="field-row bad">{{ route.error }}</div>
+    </div>
+
     <div v-if="SECTIONS[d.kind]" class="section">
       <div class="stitle">{{ SECTIONS[exploring() && d.kind === 'explore' ? 'drawn' : d.kind] }}</div>
 
@@ -475,13 +530,6 @@ function setTeleported(e: Event) {
         <div class="field-row">
           <button :class="{ on: ui.pick === 'cargo' }" @click="ui.pick = 'cargo'">pick Cargo</button>
           <span v-if="!d.cargo?.length && !carried" class="muted">no Cargo</span>
-        </div>
-        <div v-if="carried && quasars.length" class="field-row" title="the route passes a Quasar: the Goods carried turn into Energy there, see [[Quasar]]">
-          sell at
-          <select :value="d.quasar ?? ''" @change="setQuasar(($event.target as HTMLSelectElement).value)">
-            <option value="">no Quasar</option>
-            <option v-for="q in quasars" :key="q" :value="q">{{ note(q) }}</option>
-          </select>
         </div>
         <div v-if="sourceGoods || carried" class="field-row" title="any Ship carries Goods of the Source to the Destination, each weighs 1">
           <span>Goods from {{ note(d.source) }}</span>
@@ -714,6 +762,10 @@ function setTeleported(e: Event) {
 
 <style scoped>
 .rows.pick { box-shadow: -3px 0 0 var(--ok); }
+.chain { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.chain .stop { font-weight: bold; }
+.chain .via { color: var(--route); border-color: var(--route); padding: 0 4px; }
+.field-row.bad { color: var(--warn); }
 .tops { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 5px; }
 .action-panel button.top { display: flex; flex-direction: column; gap: 2px; padding: 3px 4px 4px; background: transparent; border: 1px solid transparent; border-radius: 6px; }
 .action-panel button.top.on { border-color: #fff; background: rgba(255, 255, 255, 0.12); }

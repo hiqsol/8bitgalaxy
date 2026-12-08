@@ -112,8 +112,8 @@ export interface RouteRules {
   pins?: Set<string>;
   /** a route that keeps off the revealed [[Pulsar]]s */
   pulsar?: boolean;
-  /** with `pulsar`: the one Pulsar the route may pass */
-  pulsarBut?: string;
+  /** with `pulsar`: the Pulsars the route may pass, the ones the player routes through */
+  pulsarBut?: Set<string>;
   /** a route that doesn't go through the wormhole: no [[HyperPass|Hyper pass]] links to another */
   noLinks?: boolean;
   /** [[Jamming]]: Stars the route can't pass, a Space bordering one it passes only into or out of that Star */
@@ -125,34 +125,41 @@ export interface RouteRules {
 /** A route can't pass or enter the Space: a [[Void]] or a [[Nebula]] without Navigation, a [[Black hole]] when it moves Cards */
 export function blocks(space: Space, rules: RouteRules): boolean {
   if ((space.type === 'void' || space.type === 'nebula') && !rules.navigation) return true;
-  if (space.type === 'pulsar' && rules.pulsar && space.id !== rules.pulsarBut) return true;
+  if (space.type === 'pulsar' && rules.pulsar && !rules.pulsarBut?.has(space.id)) return true;
   return space.type === 'blackhole' && !!rules.moving;
 }
 
-/** The shortest route to a tile: its Distance, the Hidden Space a [[Jump]] passes */
+/** The shortest route to a tile: its Distance, the Hidden Space a [[Jump]] passes, the search node it ends at */
 interface Reach {
   d: number;
   hop: string | null;
+  key: string;
 }
+
+/** The Space tiles bordering a [[Jamming|jammed]] Star */
+const jammedBy = (state: State, rules: RouteRules, id: string) => (rules.jammed?.size && state.spaces[id] ? state.spaces[id].sides.map((s) => s.star).filter((st) => rules.jammed!.has(st)) : []);
 
 /**
  * The shortest routes from one tile to every reachable one, by [[Distance]]: the sum of lengths of all its
  * tiles but the first. A route can't pass a hidden Space, but one with [[Jump]], nor a Space that [[blocks]]
- * it; it ends at a pinned or [[Jamming|jammed]] Star, passes a Space bordering a jammed Star only into or out of it
+ * it; it ends at a pinned or [[Jamming|jammed]] Star, passes a Space bordering a jammed Star only into or out of it.
+ * Each search node keeps the one before, to trace the route back
  */
-function routes(state: State, from: string, rules: RouteRules): Map<string, Reach> {
-  const jammedBy = (id: string) => (rules.jammed?.size && state.spaces[id] ? state.spaces[id].sides.map((s) => s.star).filter((st) => rules.jammed!.has(st)) : []);
+function search(state: State, from: string, rules: RouteRules): { out: Map<string, Reach>; parent: Map<string, string> } {
   // a node is a tile, the Hidden Space passed, and the tile before when the rule of a jammed Star needs it
-  const best = new Map<string, number>();
+  const start = `${from}||`;
+  // the start is reached at 0: no route back to it gets in, the trace back ends there
+  const best = new Map<string, number>([[start, 0]]);
+  const parent = new Map<string, string>();
   const out = new Map<string, Reach>();
-  const queue: { id: string; d: number; hop: string | null; prev: string | null }[] = [{ id: from, d: 0, hop: null, prev: null }];
+  const queue: { id: string; d: number; hop: string | null; prev: string | null; key: string }[] = [{ id: from, d: 0, hop: null, prev: null, key: start }];
   while (queue.length) {
     queue.sort((a, b) => a.d - b.d || Number(!!a.hop) - Number(!!b.hop));
     const n = queue.shift()!;
     const was = out.get(n.id);
-    if (isRevealed(state, n.id) && (!was || n.d < was.d)) out.set(n.id, { d: n.d, hop: n.hop });
+    if (isRevealed(state, n.id) && (!was || n.d < was.d)) out.set(n.id, { d: n.d, hop: n.hop, key: n.key });
     if (n.id !== from && (rules.pins?.has(n.id) || rules.jammed?.has(n.id))) continue; // can finish there, not pass
-    const jams = n.id !== from ? jammedBy(n.id) : [];
+    const jams = n.id !== from ? jammedBy(state, rules, n.id) : [];
     for (const next of neighbours(state, n.id, !rules.noLinks)) {
       if (jams.length && !(n.prev && jams.includes(n.prev)) && !jams.includes(next)) continue;
       const hidden = !isRevealed(state, next);
@@ -161,15 +168,18 @@ function routes(state: State, from: string, rules: RouteRules): Map<string, Reac
       if (space && blocks(space, rules)) continue;
       const nd = n.d + tileLength(state, next);
       const hop = hidden ? next : n.hop;
-      const key = `${next}|${hop ?? ''}|${jammedBy(next).length ? n.id : ''}`;
+      const key = `${next}|${hop ?? ''}|${jammedBy(state, rules, next).length ? n.id : ''}`;
       if (nd < (best.get(key) ?? Infinity)) {
         best.set(key, nd);
-        queue.push({ id: next, d: nd, hop, prev: n.id });
+        parent.set(key, n.key);
+        queue.push({ id: next, d: nd, hop, prev: n.id, key });
       }
     }
   }
-  return out;
+  return { out, parent };
 }
+
+const routes = (state: State, from: string, rules: RouteRules) => search(state, from, rules).out;
 
 /** [[Distance]] of the shortest route from one tile to every reachable one */
 export function distances(state: State, from: string, rules: RouteRules = {}): Map<string, number> {
@@ -183,6 +193,65 @@ export function distance(state: State, from: string, to: string, rules: RouteRul
 /** The Hidden Space the shortest route passes with [[Jump]], null when it passes none */
 export function jumpedSpace(state: State, from: string, to: string, rules: RouteRules): string | null {
   return routes(state, from, rules).get(to)?.hop ?? null;
+}
+
+/** The tiles of the shortest route, both ends in, null when there is none */
+export function shortestRoute(state: State, from: string, to: string, rules: RouteRules = {}): string[] | null {
+  const { out, parent } = search(state, from, rules);
+  const end = out.get(to);
+  if (!end) return null;
+  const tiles: string[] = [];
+  for (let k: string | undefined = end.key; k !== undefined; k = parent.get(k)) tiles.unshift(k.split('|')[0]);
+  return tiles;
+}
+
+/**
+ * The route through the tiles picked, in order: the shortest one between each two, a step straight on to a
+ * picked tile that connects; a Pulsar picked is passed even when the rules keep off the others
+ */
+export function routeVia(state: State, from: string, via: string[], to: string, rules: RouteRules = {}): string[] | null {
+  const tiles = [from];
+  const legRules = rules.pulsar ? { ...rules, pulsarBut: new Set([...(rules.pulsarBut ?? []), ...via]) } : rules;
+  for (const next of [...via, to]) {
+    const at = tiles[tiles.length - 1];
+    if (next === at) continue;
+    const leg = neighbours(state, at).includes(next) ? [at, next] : shortestRoute(state, at, next, legRules);
+    if (!leg) return null;
+    tiles.push(...leg.slice(1));
+  }
+  return tiles;
+}
+
+/** [[Distance]] of a route: the lengths of all its tiles but the first */
+export const routeLength = (state: State, tiles: string[]): number => tiles.slice(1).reduce((n, id) => n + tileLength(state, id), 0);
+
+/** A tile as [[Notation]] writes it: `S12`, `S12o3` */
+const note = (id: string) => `S${id.replace('.', 'o')}`;
+
+/**
+ * Why a route breaks the rules, undefined when it keeps them: each tile connects to the one before, no Space that
+ * [[blocks]] it, one [[Hidden]] Space with [[Jump]] only, a pinned or jammed Star at its end only, a Space
+ * bordering a jammed Star passed only into or out of it, see [[Distance]], [[Pinning]], [[Jamming]]
+ */
+export function routeError(state: State, tiles: string[], rules: RouteRules): string | undefined {
+  let hidden = 0;
+  for (let i = 1; i < tiles.length; i++) {
+    const [a, b] = [tiles[i - 1], tiles[i]];
+    if (!state.stars[b] && !state.spaces[b]) return `the route goes by tiles: ${b} is none`;
+    if (!neighbours(state, a).includes(b)) return `the route breaks: ${note(a)} doesn't connect to ${note(b)}`;
+    const space = state.spaces[b];
+    if (space && !space.revealed) {
+      if (!rules.jump) return `the route can't pass the Hidden ${note(b)}: Jump passes one`;
+      if (++hidden > 1) return 'Jump passes one Hidden Space, the route passes more';
+    }
+    if (space?.revealed && blocks(space, { ...rules, pulsar: false })) return `the route can't pass ${note(b)}, a ${space.type === 'blackhole' ? 'Black hole' : space.type === 'nebula' ? 'Nebula without Navigation' : 'Void without Navigation'}`;
+    if (i === tiles.length - 1) continue;
+    if (rules.pins?.has(b)) return `rival Military Actors at ${note(b)} pin the route: it can end there, not pass`;
+    if (rules.jammed?.has(b)) return `a rival's Jamming at ${note(b)} stops the route: it can end there, not pass`;
+    const jams = jammedBy(state, rules, b);
+    if (jams.length && !jams.includes(a) && !jams.includes(tiles[i + 1])) return `a rival's Jamming at ${note(jams[0])}: the route passes ${note(b)} only into or out of it`;
+  }
+  return undefined;
 }
 
 /** Hex center of a Star in field units, for clients */

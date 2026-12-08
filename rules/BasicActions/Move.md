@@ -28,6 +28,9 @@ tags: [topic/movement]
 	   [[Star]] 4
 6. Its [[Unit]] [[Direct participant]]s don't [[Deplete]]: they hold
    their [[Slot]]s, the moving ones in the [[Destination]]
+7. The player picks the route of the moving [[Group]], any one within
+   its [[Range]], see [[Distance]]: what the route passes acts on it,
+   a [[Pulsar]], a [[Quasar]], a [[HyperPass|Hyper pass]]
 
 #### Notes
 

@@ -39,6 +39,8 @@
 [data-skin="badge"] .Space .pp-tile:hover svg { filter: drop-shadow(0 0 10px #fff); }
 [data-skin="badge"] .Space.pp-dest .pp-tile svg { filter: drop-shadow(0 0 14px var(--warn)); }
 [data-skin="badge"] .Space.pp-drop .pp-tile svg { filter: drop-shadow(0 0 14px #fff); }
+[data-skin="badge"] .Space.pp-route .pp-tile svg { filter: drop-shadow(0 0 10px var(--route)); }
+[data-skin="badge"] .Space.pp-via .pp-tile svg { filter: drop-shadow(0 0 16px var(--route)) drop-shadow(0 0 6px var(--route)); }
 
 /* the Energy: its count in the title over it, pp/badge.ts, the cubes alone and centred under it; the arrows only in Table mode */
 [data-skin="badge"] .Counter { justify-content: center; font-family: var(--font-title); font-weight: 800; color: #7d88a6; }

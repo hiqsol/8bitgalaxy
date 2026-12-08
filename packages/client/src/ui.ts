@@ -2,6 +2,8 @@
 import {
   type ActionDecl,
   type ActionKind,
+  actionRoute,
+  buildPool,
   canSettle,
   contribution,
   controller,
@@ -29,10 +31,12 @@ import {
   isUnknown,
   type Klass,
   landingRefusal,
+  prepareAction,
   printedOf,
+  type Route,
   validate,
 } from '@8bitgalaxy/engine';
-import { reactive, watch } from 'vue';
+import { computed, reactive, watch } from 'vue';
 import { ACTION_KINDS } from './components/actions';
 import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes';
 import { cardName } from './format';
@@ -41,7 +45,7 @@ import { PP } from './look';
 import { cancelCover, game, passCover, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
-export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift' | 'land' | 'teleport';
+export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift' | 'land' | 'teleport' | 'route';
 
 export const ui = reactive({
   /** card shown in the inspector */
@@ -434,7 +438,7 @@ export async function combatAdd(): Promise<void> {
 /** What a click picks in the drafted action, as the action panel offers it; Tab cycles them */
 function picks(kind: ActionKind): Pick[] {
   if (exploring()) return ['participant'];
-  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'], defection: ['target'], plusPile: ['target'] };
+  const more: Partial<Record<ActionKind, Pick[]>> = { move: ['cargo', 'route'], extract: ['route'], explore: ['target'], upgrade: ['old'], recover: ['recover'], recycle: ['recycle'], manage: ['rotate', 'shift'], landing: ['land', 'teleport'], defection: ['target'], plusPile: ['target'] };
   return ['participant', 'source', 'destination', ...(more[kind] ?? [])];
 }
 
@@ -453,6 +457,7 @@ function takeBack(): boolean {
   const d = ui.draft;
   if (ui.mode !== 'action' || !d) return false;
   if (ui.pick === 'shift' && ui.shiftCard) ui.shiftCard = '';
+  else if (ui.pick === 'route' && waypoints().length) toggleWaypoint(waypoints().at(-1)!);
   else if (ui.pick === 'cargo' && d.cargo?.length) d.cargo.pop();
   else if ((ui.pick === 'rotate' || ui.pick === 'shift') && d.manage?.length) d.manage.pop();
   else if (ui.pick === 'teleport' && d.teleport) delete d.teleport;
@@ -800,12 +805,77 @@ export function clickTile(id: string): void {
     ui.pick = 'participant';
     return;
   }
+  // a tile the route goes by: any one when the route is picked, a Space a Move can't end in, see [[Distance]]
+  if (routed() && (ui.pick === 'route' || (d.kind === 'move' && v.spaces[id]))) {
+    if (id !== d.destination && id !== d.source) toggleWaypoint(id);
+    return;
+  }
+  // an Extract from another Space goes by another route
+  if (d.kind === 'extract' && id !== d.destination) delete d.via;
   d.destination = id;
   if (d.kind === 'explore') {
     const tile = v.spaces[id];
     if (tile && !tile.revealed) d.target = { kind: 'tile', id };
   }
   if (ui.pick === 'destination') ui.pick = 'participant';
+}
+
+/** Does the drafted Action go by a route the player may pick: a Move to another Star, an Extract from a Space */
+export const routed = (): boolean => {
+  const d = ui.draft;
+  return ui.mode === 'action' && !!d && ((d.kind === 'move' && d.source !== d.destination) || (d.kind === 'extract' && !!view().spaces[d.destination]));
+};
+
+/** The pool of the drafted Action: what the participants give, also when the boosts don't pay yet */
+function draftPool() {
+  const d = JSON.parse(JSON.stringify(ui.draft)) as ActionDecl;
+  for (const f of [prepareAction, buildPool]) {
+    try {
+      return f(view(), seat(), d);
+    } catch {
+      // the next one, or nothing yet
+    }
+  }
+  return null;
+}
+
+/** The route of the drafted Move or Extract from a Space: the engine's pick, or the one by the waypoints, see [[Distance]] */
+export const draftRoute = computed<Route | null>(() => {
+  if (!routed() || !game.view) return null;
+  return actionRoute(view(), seat(), JSON.parse(JSON.stringify(ui.draft)), draftPool());
+});
+
+/** The tiles the player routes by, the Space of an Extract apart: it is always on the route */
+export const waypoints = (): string[] => (ui.draft?.via ?? []).filter((id) => !(ui.draft!.kind === 'extract' && id === ui.draft!.destination));
+
+/**
+ * A waypoint clicked again leaves the route, a new one goes in where the route gets shortest, see [[Distance]];
+ * an Extract's route goes by its Space
+ */
+export function toggleWaypoint(id: string): void {
+  const d = ui.draft!;
+  const via = d.via ?? (d.kind === 'extract' ? [d.destination] : []);
+  if (via.includes(id)) {
+    const rest = via.filter((x) => x !== id);
+    if (rest.length && !(d.kind === 'extract' && rest.length === 1)) d.via = rest;
+    else delete d.via;
+    return;
+  }
+  const pool = draftPool();
+  const tries = via.map((_, i) => [...via.slice(0, i), id, ...via.slice(i)]).concat([[...via, id]]);
+  const score = (v: string[]) => {
+    const r = actionRoute(view(), seat(), { ...(JSON.parse(JSON.stringify(d)) as ActionDecl), via: v }, pool);
+    // a route that keeps the rules first, then the shortest
+    return !r ? Infinity : r.length + (r.error ? 1000 : 0);
+  };
+  d.via = tries.reduce((best, v) => (score(v) < score(best) ? v : best));
+}
+
+/** How a tile shows on the route of the drafted Action: a waypoint, passed, else not on it */
+export function routeMark(id: string): 'via' | 'route' | null {
+  if (waypoints().includes(id)) return 'via';
+  const tiles = draftRoute.value?.tiles ?? [];
+  return tiles.slice(1, -1).includes(id) ? 'route' : null;
 }
 
 export async function clickPile(to: Location): Promise<void> {

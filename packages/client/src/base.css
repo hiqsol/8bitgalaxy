@@ -21,6 +21,8 @@
   --void: #000;
   --hidden: #2c3147;
   --warn: #ff8c5a;
+  /* the route of a drafted Move or Extract, see [[Distance]] */
+  --route: #ffe9a8;
   --ok: #6be38a;
   --font-title: 'Press Start 2P', monospace;
   --font: 'VT323', monospace;

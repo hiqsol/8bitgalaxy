@@ -2,7 +2,7 @@
 import { controller, isWild, type Row, type Space, spaceSpec, type SpaceType, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
-import { act, clickSlot, clickTile, clickWorldSlot, slotPicked, ui, worldPicked } from '../ui';
+import { act, clickSlot, clickTile, clickWorldSlot, routeMark, slotPicked, ui, worldPicked } from '../ui';
 import { BADGE_FIELD } from './badge';
 import { skin } from '../skin/skin';
 import { spaceTile, spaceTitle, tileBackSvg } from '../spaceLook';
@@ -45,7 +45,7 @@ const tileClass = (sp: Space, bearing: number) => [
   `oclock${bearing}`,
   sp.revealed ? LEGACY_TYPE[sp.type] : 'Type1',
   `sp-${sp.type}`,
-  { even: bearing % 2 === 0, Turned: !sp.revealed, 'pp-dest': ui.draft?.destination === sp.id },
+  { even: bearing % 2 === 0, Turned: !sp.revealed, 'pp-dest': ui.draft?.destination === sp.id, 'pp-route': routeMark(sp.id) === 'route', 'pp-via': routeMark(sp.id) === 'via' },
 ];
 
 /** The badge skin draws a tile as printed, as long as the legacy pentagon: 213 board pixels to its point, 56 across */
@@ -75,6 +75,7 @@ function hexPoints(star: Star) {
 const areaClass = (star: Star) => ({
   'pp-dest': ui.draft?.destination === star.id || (ui.mode === 'takeoff' && ui.takeoff.star === star.id),
   'pp-source': ui.draft?.source === star.id,
+  'pp-route': !!routeMark(star.id),
 });
 
 const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [

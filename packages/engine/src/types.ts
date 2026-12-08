@@ -300,6 +300,11 @@ export interface ActionDecl {
   goods?: number;
   /** move: the [[Quasar]] the route passes, the Goods carried turn into Energy there */
   quasar?: string;
+  /**
+   * move, extract from a Space: the tiles the moving Group's route passes, in order, the shortest route between
+   * them; none, the route the engine picks: the harmless one in Range, see [[Distance]]
+   */
+  via?: string[];
   /** extract: the Star the route through a Space Deposit ends at, the Source by default, see [[Extract]] 3 */
   to?: string;
   /** move, create: destination slot per card, else the first free */

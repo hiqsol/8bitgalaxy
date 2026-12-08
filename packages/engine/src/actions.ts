@@ -29,7 +29,7 @@ import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
 import { canWeaken, restoreFace, setFace, strongTile, weaken } from './face';
-import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
+import { distance, distances, isRevealed, neighbours, routeError, routeLength, type RouteRules, routeVia } from './field';
 import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileFrom, tileSpec } from './notation';
 import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
@@ -413,6 +413,68 @@ export function rangeNeeded(state: State, pool: Pool, destination: string, rules
 
 const fmt = (d: number) => (d === Infinity ? 'no route' : String(d));
 
+/** The route of an Action's moving Group: its tiles, both ends in, its [[Distance]], the Range of the Group, what is wrong with it */
+export interface Route {
+  tiles: string[];
+  length: number;
+  range: number;
+  error?: string;
+}
+
+/**
+ * The route through the tiles picked: the first that is in Range of the rules tried in turn, else the shortest
+ * of them. The harmless tries first: off the [[Pulsar]]s, then off the wormhole of the [[HyperPass|Hyper passes]];
+ * with [[Jump]] the ones passing a [[Hidden]] Space last
+ */
+function pickRoute(state: State, from: string, via: string[], to: string, rules: RouteRules, range: number, opts: { harmless: boolean; jump: boolean }): string[] | null {
+  const plain: RouteRules[] = opts.harmless ? [{ ...rules, pulsar: true, noLinks: true }, { ...rules, pulsar: true }, { ...rules, noLinks: true }, rules] : [rules];
+  const tries = opts.jump ? [...plain, ...plain.map((r) => ({ ...r, jump: true }))] : plain;
+  let best: string[] | null = null;
+  for (const r of tries) {
+    const tiles = routeVia(state, from, via, to, r);
+    if (!tiles || routeError(state, tiles, { ...rules, jump: opts.jump })) continue;
+    const length = routeLength(state, tiles);
+    if (length <= range) return tiles;
+    if (!best || length < routeLength(state, best)) best = tiles;
+  }
+  return best;
+}
+
+/**
+ * The route of the moving Group of a [[Move]] or of an [[Extract]] from a [[Space]], from the Source: through the
+ * tiles the player picked, the harmless route in Range by default, see [[Distance]]; a Move to a Quasar to sell
+ * at goes by it, an Extract goes by its Space on to the Star it ends at. None for other Actions, nor in one Star
+ */
+export function actionRoute(state: State, player: PlayerId, decl: ActionDecl, pool: Pool | null): Route | null {
+  const space = decl.kind === 'extract' && state.spaces[decl.destination] ? decl.destination : null;
+  if (decl.kind !== 'move' && !space) return null;
+  const to = space ? routeEnd(decl) : decl.destination;
+  if (!space && decl.source === to) return null;
+  // no participants yet, a preview: the route of no Technology, no Range to keep within
+  const range = pool ? (pool.groups.find((g) => g.star === decl.source)?.range ?? 0) : Infinity;
+  // a Move's route moves the Cards and is pinned, an Extract's moves them past no Black hole
+  const rules = !pool ? { moving: true } : space ? routeRules(state, player, pool, false, true) : routeRules(state, player, pool, true);
+  const jump = !!pool && !space && hasTech(pool, 'Jump');
+  const via = decl.via ?? (space ? [space] : decl.quasar ? [decl.quasar] : []);
+  const tiles = pickRoute(state, decl.source, via, to, rules, range, { harmless: !space, jump });
+  // out of Range: by the tiles picked, else as any Group that can't reach
+  const far = (d: number, by: string[]) =>
+    `the group at ${decl.source} ${decl.via ? `can't go by ${by.map((id) => tileFrom(state, id, decl.source)).join(' -> ')}` : space ? `can't go to ${tileFrom(state, space, decl.source)} and on to ${to}` : `can't reach ${to}`}: distance ${fmt(d)}, Range ${range}`;
+  if (!tiles) {
+    // the tiles picked break a rule: why, else there is no route at all
+    const raw = decl.via ? routeVia(state, decl.source, via, to, { ...rules, jump }) : null;
+    const why = raw ? routeError(state, raw, { ...rules, jump }) : undefined;
+    return { tiles: raw ?? [], length: raw ? routeLength(state, raw) : Infinity, range, error: why ?? far(Infinity, [decl.source, ...via, to]) };
+  }
+  const length = routeLength(state, tiles);
+  const error = space && !tiles.slice(1, -1).includes(space) ? `the route of an Extract passes ${tileFrom(state, space, decl.source)}` : length > range ? far(length, tiles) : undefined;
+  return { tiles, length, range, ...(error ? { error } : {}) };
+}
+
+/** The tiles a route passes, in [[Notation]], named from its start: ` via S21o3,S12o9` */
+const viaNote = (state: State, route: Route | null) =>
+  route && route.tiles.length > 2 ? lit(` via ${route.tiles.slice(1, -1).map((id) => tileFrom(state, id, route.tiles[0])).join(',')}`) : '';
+
 function requireHub(state: State, star: string, player: PlayerId, tech: string): void {
   check(state.stars[star] && starTechs(state, star, player).includes(tech), `${star} has no ${tech} of yours`);
 }
@@ -445,8 +507,10 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   const moving = pool.contributions.filter((c) => c.mode === 'direct' && c.from === decl.source && actsAsActor(card(state, c.card)));
   const cargo = decl.cargo ?? [];
   check(moving.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
-  // a Pulsar the route must pass Depletes one moving card: it stays behind, see [[Pulsar]] 2
-  const beam = pulsarBeam(state, decl, pool, routeRules(state, player, pool, true), moving);
+  // the moving Group goes by its route, see [[Distance]]
+  const route = actionRoute(state, player, decl, pool);
+  // a Pulsar the route passes Depletes one moving card: it stays behind, see [[Pulsar]] 2
+  const beam = pulsarBeam(state, decl, route, moving);
   const beamed = beam?.card;
   const movers = moving.filter((m) => m.card !== beamed);
   check(movers.length > 0, `a Pulsar on the route Depletes ${beamed && publicName(state, beamed)}: no card left to move`);
@@ -488,35 +552,29 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     check(cargo.includes(decl.world) && typeOf(card(state, decl.world)) === 'Colony', 'only a Colony carried as Cargo goes into the World slot');
     check(dest.world === null || cargo.includes(dest.world), `the World slot at ${dest.id} is taken`);
   }
-  let rules = routeRules(state, player, pool, true);
-  // [[Jump]]: a Group out of Range passes one Hidden Space, it gets revealed
-  let jumped: string | null = null;
-  if (hasTech(pool, 'Jump') && decl.source !== decl.destination) {
-    const g = pool.groups.find((x) => x.star === decl.source);
-    if (g && distance(state, decl.source, decl.destination, rules) > g.range) {
-      rules = { ...rules, jump: true };
-      jumped = jumpedSpace(state, decl.source, decl.destination, rules);
-    }
-  }
-  if (decl.source !== decl.destination) checkGroups(state, pool, decl.destination, rules);
+  const rules = routeRules(state, player, pool, true);
+  check(!route?.error, route?.error ?? '');
+  // the other Groups reach the Destination without moving, by the shortest route
+  if (decl.source !== decl.destination) checkGroups(state, { ...pool, groups: pool.groups.filter((g) => g.star !== decl.source) }, decl.destination, rules);
   else if (worldMove) {
     const range = pool.contributions.filter((c) => (c.from === 'hand' ? c.group : c.from) === decl.source).reduce((n, c) => n + c.range + (c.boost?.to === 'range' ? tokensOf(c.boost.tokens) : 0), 0);
     check(range >= 1, `the World slot is entered or left with Range 1, the movers give ${range}`);
   }
+  // [[Jump]]: the route passes one Hidden Space, it gets revealed
+  const jumped = route?.tiles.find((id) => state.spaces[id] && !state.spaces[id].revealed) ?? null;
   // the moving Group's route passes a Quasar, the Goods carried turn into Energy there, see [[Quasar]]
-  let via = 0;
   if (decl.quasar) {
     const q = state.spaces[decl.quasar];
     check(q?.revealed && q.type === 'quasar', `${tileFrom(state, decl.quasar, decl.source)} is no revealed Quasar`);
     check(goods > 0, 'a Quasar turns the Goods carried into Energy: carry some');
-    const g = pool.groups.find((x) => x.star === decl.source);
-    via = distance(state, decl.source, q.id, rules) + distance(state, q.id, decl.destination, rules);
-    check(via <= (g?.range ?? 0), `the group at ${decl.source} can't pass ${tileFrom(state, q.id, decl.source)} on its way to ${decl.destination}: distance ${fmt(via)}, Range ${g?.range ?? 0}`);
+    check(route?.tiles.includes(q.id), `the route doesn't pass ${tileFrom(state, q.id, decl.source)}: route the Move by it`);
   }
-  const viaReq = via > rangeNeeded(state, pool, decl.destination, rules) ? `${via}r${size}l` : undefined;
+  // the Range the Move needs: its route, the farthest of the other Groups
+  const others = pool.groups.filter((g) => g.star !== decl.source).map((g) => distance(state, g.star, decl.destination, rules));
+  const need = Math.max(route?.length ?? 0, ...others.filter((d) => d < Infinity));
   // the Spaces the Move used flip to their Weak face: the beam that fired, the wormhole jumped, the Quasar fed
-  const used = [...(beam?.pulsar ? [beam.pulsar] : []), ...wormhole(state, decl, pool, rules), ...(decl.quasar ? [decl.quasar] : [])];
-  const req = worldMove && decl.source === decl.destination ? `1r${size ? `${size}l` : ''}` : (viaReq ?? withRange(state, pool, decl, rules, size ? `${size}l` : ''));
+  const used = [...(beam?.pulsar ? [beam.pulsar] : []), ...wormhole(state, route), ...(decl.quasar ? [decl.quasar] : [])];
+  const req = worldMove && decl.source === decl.destination ? `1r${size ? `${size}l` : ''}` : `${need ? `${need}r` : ''}${size ? `${size}l` : ''}` || undefined;
 
   const travellers = [...movers.map((m) => m.card), ...cargo];
   const from = two(player, (sees) => groupNote(state, decl.source, travellers, player, sees));
@@ -539,12 +597,13 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   }
   const to = two(player, (sees) => groupNote(state, dest.id, travellers, player, sees));
   const jump = jumped ? lit(`, ${tileFrom(state, jumped, decl.source)} => ${revealJumped(state, jumped)}`) : '';
+  const by = viaNote(state, route);
   if (decl.quasar) {
     // `, 2g@S21 -> S21o3 => 2e`: the Goods leave the Source and come to Hand as Energy
     state.stars[decl.source].goods = goodsAt(state, decl.source) - goods;
     if (!state.stars[decl.source].goods) delete state.stars[decl.source].goods;
     const sold = lit(`, ${goods}g@S${decl.source} -> ${tileFrom(state, decl.quasar, decl.source)} => ${goods}e`);
-    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, sold), req, energy: goods, label: jumped ? ' with Jump' : '', used };
+    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, by, jump, sold), req, energy: goods, label: jumped ? ' with Jump' : '', used };
   }
   // the Goods arrive once the Cargo is in, its Structures add to the Star Capacity: `, 2g@S00 -> S01`
   if (goods) {
@@ -555,7 +614,7 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     dest.goods = goodsAt(state, dest.id) + goods;
   }
   const carried = goods ? lit(`, ${goods}g@S${decl.source} -> S${dest.id}`) : '';
-  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, carried), req, label: jumped ? ' with Jump' : '', used };
+  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, by, jump, carried), req, label: jumped ? ' with Jump' : '', used };
 }
 
 /** The Hidden Space a [[Jump]] passed is revealed with its own Tile, the bag reshuffled: its spec */
@@ -566,33 +625,29 @@ function revealJumped(state: State, id: string): string {
 }
 
 /**
- * The moving card a [[Pulsar]] Depletes when every route within the moving Group's Range passes a revealed
- * one: the player's choice, the lowest Level by default. ASSUMPTION: only a Move's moving Group passes, the
- * other Groups reach without moving and Deplete after the Action anyway
+ * The moving card a [[Pulsar]] Depletes when the route passes a revealed one: the player's choice, the lowest
+ * Level by default. ASSUMPTION: only a Move's moving Group passes, the other Groups reach without moving and
+ * Deplete after the Action anyway; a route by several Pulsars Depletes one card, the first Pulsar that can flips
  */
-function pulsarBeam(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules, movers: Contribution[]): { card: string; pulsar?: string } | undefined {
-  const g = pool.groups.find((x) => x.star === decl.source);
-  // no route in Range is checked later, a route off the Pulsars costs nothing
-  const reach = (r: RouteRules) => distance(state, decl.source, decl.destination, r) <= g!.range;
-  if (!g || decl.source === decl.destination || !reach(rules) || reach({ ...rules, pulsar: true })) {
+function pulsarBeam(state: State, decl: ActionDecl, route: Route | null, movers: Contribution[]): { card: string; pulsar?: string } | undefined {
+  const pulsars = (route?.tiles ?? []).map((id) => state.spaces[id]).filter((sp) => sp?.revealed && sp.type === 'pulsar');
+  if (!pulsars.length) {
     check(!decl.beam, 'no Pulsar on the route: nothing Depletes');
     return undefined;
   }
   const pick = decl.beam ?? [...movers].sort((a, b) => a.level - b.level)[0].card;
   check(movers.some((m) => m.card === pick), 'a Pulsar Depletes one of the moving cards');
-  // the beam that fired is used: a Strong Pulsar the route passes alone flips quiet, see [[Pulsar]]
-  const pulsar = Object.values(state.spaces).find((sp) => sp.type === 'pulsar' && canWeaken(sp) && reach({ ...rules, pulsar: true, pulsarBut: sp.id }))?.id;
+  // the beam that fired is used: a Strong Pulsar flips quiet, see [[Pulsar]]
+  const pulsar = pulsars.find((sp) => canWeaken(sp))?.id;
   return { card: pick, ...(pulsar ? { pulsar } : {}) };
 }
 
-/** The Hyper passes a moving Group goes through: all laid ones when it reaches only through the wormhole, see [[HyperPass]] */
-function wormhole(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules): string[] {
-  const g = pool.groups.find((x) => x.star === decl.source);
-  // no Hyper pass revealed, no wormhole: the route search is spared
-  const passes = Object.values(state.spaces).filter((sp) => sp.type === 'hyperpass' && sp.revealed).map((sp) => sp.id);
-  if (!passes.length || !g || decl.source === decl.destination) return [];
-  if (distance(state, decl.source, decl.destination, { ...rules, noLinks: true }) <= g.range) return [];
-  return passes;
+/** The Hyper passes a moving Group goes through: all laid ones when its route goes from one to another by the wormhole, see [[HyperPass]] */
+function wormhole(state: State, route: Route | null): string[] {
+  const tiles = route?.tiles ?? [];
+  const pass = (id: string) => state.spaces[id]?.revealed && state.spaces[id].type === 'hyperpass';
+  const through = tiles.some((id, i) => i > 0 && pass(id) && pass(tiles[i - 1]) && !neighbours(state, tiles[i - 1], false).includes(id));
+  return through ? Object.values(state.spaces).filter((sp) => sp.type === 'hyperpass' && sp.revealed).map((sp) => sp.id) : [];
 }
 
 // --- Explore
@@ -1145,12 +1200,14 @@ function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, p
   requirePower(pool, klass, 1, 'Extract');
   const x = extractGain(state, player, decl, pool.power[klass]);
   check(x.room > 0, `no room for Goods at ${end}: its Star Capacity is ${starCapacity(state, end)}`);
-  // the route moves the Groups: no Black hole on the way, a Nebula only with Navigation; the cheapest one
-  // through the Space, from the Group's Star to it and on from it, the Space counted once, see [[Distance]] 1
+  // the route moves the Groups: no Black hole on the way, a Nebula only with Navigation; the Source's Group
+  // by its route through the Space, the others by the cheapest one, from the Group's Star to it and on from
+  // it, the Space counted once, see [[Distance]] 1
+  const route = actionRoute(state, player, decl, pool)!;
+  check(!route.error, route.error ?? '');
   const rules = routeRules(state, player, pool, false, true);
-  const groups = pool.groups.length ? pool.groups : [{ star: decl.source, range: 0, cards: [] }];
-  let range = 0;
-  for (const g of groups) {
+  let range = route.length;
+  for (const g of pool.groups.filter((x) => x.star !== decl.source)) {
     const d = distance(state, g.star, space.id, rules) + distance(state, space.id, end, rules);
     check(d <= g.range, `the group at ${g.star} can't go to ${tileFrom(state, space.id, decl.source)} and on to ${end}: distance ${fmt(d)}, Range ${g.range}`);
     range = Math.max(range, d);
@@ -1160,9 +1217,9 @@ function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, p
   // the Energy comes to Hand, the route's end tells where the Groups went: `+1e from S21o1 -> S12`
   // the Deposit taken from is used: the Tile flips to its Weak face, see [[Space]]
   const used = x.gain ? [space.id] : [];
-  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}${end === decl.source ? '' : ` -> S${end}`}`), req, energy: x.gain, used };
+  if (x.resource === 'energy') return { keep: new Set(), outcome: cat(lit(`+${x.gain}e from ${from}${end === decl.source ? '' : ` -> S${end}`}`), viaNote(state, route)), req, energy: x.gain, used };
   state.stars[end].goods = goodsAt(state, end) + x.gain;
-  return { keep: new Set(), outcome: lit(`+${x.gain}g@S${end} from ${from}`), req, used };
+  return { keep: new Set(), outcome: cat(lit(`+${x.gain}g@S${end} from ${from}`), viaNote(state, route)), req, used };
 }
 
 // --- Recycle
