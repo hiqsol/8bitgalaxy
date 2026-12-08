@@ -73,8 +73,8 @@ ruling replaces it.
    **Hyperstructure**, no other [[Card]] with it; a [[Social]] half
    not completed in the [[Turn]] is lost
 7. **[[Barrier]]**: the [[Tile]] goes back into the bag, the bag is
-   shuffled over the [[Hidden]] [[Space]]s; a [[Void]] of the setup is
-   no [[Tile]] and stays
+   shuffled over the [[Hidden]] [[Space]]s; a [[Void]] of the setup
+   goes too, a `Nebula1r+1e` on its **Weak** face, see [[SpaceBag#7]]
 8. **[[Intercept]]**: the [[Attacker]] starts with no [[Card]]s, it
    adds them in the rounds; a [[Structure]] of its own in that
    [[Star]] serves the new controller, see [[ControlledBy]] 4

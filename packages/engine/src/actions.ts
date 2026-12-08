@@ -1397,7 +1397,6 @@ function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(space, 'Barrier takes a Space Tile off the Field');
   check(space.revealed, `${tileNote(space.id)} is Hidden already`);
   check(space.sides.some((s) => s.star === decl.source), `${tileNote(space.id)} doesn't border the Source S${decl.source}`);
-  check(space.type !== 'void', 'a Void is no Tile of the bag: it stays');
   const k = pool.klass!;
   requirePower(pool, k, space.cost, 'Barrier');
   // the Space borders the Source: a Group from another Star reaches it within its Range

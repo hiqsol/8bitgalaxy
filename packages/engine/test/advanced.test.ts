@@ -282,6 +282,16 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     expect(Object.values(s.spaces).some((sp) => sp.strong && !sp.revealed)).toBe(false);
   });
 
+  it('Barrier: a Void of the setup is a Tile too, a Nebula on its Weak face: it goes back into the bag', () => {
+    let s = duel();
+    const space = Object.values(s.spaces).find((sp) => sp.revealed && sp.strong?.type === 'nebula')!.id;
+    const ship = toSlot(s, 'p1', 'Ship 8M', '11');
+    s.cards[ship].end = 'weak';
+    s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '11', destination: space, participants: [{ card: ship }] }));
+    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Void1r(+1e) => Hidden << 3s`);
+    expect(Object.values(s.spaces).filter((sp) => !sp.revealed).map((sp) => spaceSpec(sp))).toContain('Nebula1r+1e');
+  });
+
   it('Defection: a rival Damaged Hero in a controlled Star goes home, the own copy joins the Discard', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
