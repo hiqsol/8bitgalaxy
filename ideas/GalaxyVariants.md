@@ -248,32 +248,37 @@ for the engine, heavy on a table. **Changes**: many; it fits a
 ## 6. Faction: the Galaxy defends
 
 Your idea of the [[Galaxy]] as a full [[Faction]] that wakes at a
-conquest, worked out in [[GalaxyMixes]]. Like the guardians of
-Eclipse with Awakening's trigger, the barbarian camps of Civilization
-the rival stocks, the minor powers of a wargame a neutral player
-moves.
+conquest and a revealed [[Space]], worked out in [[GalaxyMixes]],
+choices left in [[GalaxyQuestions]]. Like the guardians of Eclipse
+with Awakening's trigger, the barbarian camps of Civilization the
+rival stocks, the minor powers of a wargame a neutral player moves.
 
-1. **Flow**: no move a [[Turn]]; a conquest of a [[Wild]] [[Star]]
-   puts a [[World]] in, then the rival draws [[Galaxy]] [[Card]]s,
-   half the [[World]]'s [[Level]], and places them [[Hidden]] into the
+1. **Flow**: no move a [[Turn]]; a revealed [[Space]] wakes one
+   [[Card]]; a conquest of a [[Wild]] [[Star]] puts a [[World]] in
+   with the [[End]] the [[Attacker]] chooses, then the rival draws as
+   many [[Card]]s as its [[Level]] and places them [[Hidden]] into the
    conquered [[Star]] or any [[Star]] [[ActiveFor]] the [[Galaxy]];
-   [[Event]]s drawn happen; a [[Relic]] draws one
-2. **A [[Faction]]**: its [[Ancient]]s give [[Control]], fight,
+   [[Event]]s drawn happen
+2. **A [[Faction]]**: one deck of every [[Galaxy]] [[Card]], the
+   [[World]]s too; its [[Ancient]]s give [[Control]], fight,
    [[Deplete]] into its own **Galaxy Discard**, which is shuffled as a
    player's is; only [[World#5]] stays an exception
-3. **Ancients** guard; a lost conquest leaves a **stronghold**, the
-   [[World]] and its guards; they attack only when an [[Event]] says
-4. **Decisions**: the [[Attacker]] picks the [[Star]] and the moment,
-   the rival where the guards go
+3. **Ancients** guard; a found or lost [[World]] waits in its
+   [[Wild]] [[Star]], a **stronghold** with its guards; they attack
+   only when an [[Event]] says
+4. **Decisions**: the explorer picks where to wake the [[Galaxy]],
+   the [[Attacker]] the [[Star]], the moment and the [[End]], the
+   rival where the guards go
 5. **End**: no clock of its own; **the frontier closes** when no
-   [[Wild]] [[Star]] and no **stronghold** is left, an option
+   [[Wild]] [[Star]] is left, an option
 
-**For**: the fewest rules, six; free when nobody conquers; the rival
-plays a part in every conquest; no foreign [[Card]]s in the decks.
-**Against**: no clock without an option; a turtle meets little; the
-rival aims, so catch-up is weak. **Changes**: [[GalaxyMove]],
-[[FutureEvents]], [[CurrentEvents]], [[GalaxyScrap]], the
-[[Ancient deck]] go; [[Wild]] 3 rewritten.
+**For**: few rules, seven; the frontier fills as it is explored; the
+rival plays a part in every wake; no foreign [[Card]]s in the decks;
+catch-up by the [[Event]]s' own measures. **Against**: no clock
+without an option; a wake at every [[Explore]] is a small pause.
+**Changes**: [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]],
+[[GalaxyScrap]], the [[Ancient deck]], the [[WorldDeck|World deck]]
+go; [[Wild]] 2 and 3 rewritten.
 
 ## Toolbox
 
@@ -349,14 +354,14 @@ Best: the measure first, then the player behind.
 
 | | 1 Clockwork | 2 In hand | 3 Awakening | 4 Frontier | 5 Empire | 6 [[Faction]] |
 |---|---|---|---|---|---|---|
-| Trigger | a round | a [[Turn]], each player | conquest, [[Relic]] | a round | a round | conquest, [[Relic]] |
+| Trigger | a round | a [[Turn]], each player | conquest, [[Relic]] | a round | a round | conquest, revealed [[Space]] |
 | Waits in | [[CurrentEvents]], a row | **Galaxy hand** | **Wrath** | [[Star]]s | [[Star]]s | [[Star]]s |
 | Decides | measure | holder | rule | rule, the player behind | rule | the rival |
 | [[Ancient]]s | guard, raid by [[Event]] | placed by the holder | guard, raid by **Wrath** | guard, raid when **awake** | a [[Faction]] | a [[Faction]] that guards |
-| [[Objective]]s | public row | secret, drawn | found | sites | co-op goals, trophies | **Sites**, loot |
+| [[Objective]]s | public row | secret, drawn | found | sites | co-op goals, trophies | loot, [[World]]s found |
 | Clock | yes | yes | hardly | yes | yes | an option |
 | Players meet | no | some | no | yes | yes | some |
-| Catch-up | measure | weak | strong | placement | measure | weak |
+| Catch-up | measure | weak | strong | placement | measure | measure |
 | Agency | low | high | medium | high | medium | high |
 | Time a round | low | low | low, in bursts | medium | high | low, in bursts |
 | Solo, co-op | weak | no | weak | good | best | by automaton |

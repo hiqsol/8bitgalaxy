@@ -14,12 +14,15 @@ scope: idea
 3. [[EarlyIdeas]] - ideas of the first design notes that neither the
    rules nor the [[Backlog]] hold
 4. [[GalaxyMixes]] - the [[Galaxy]] as a full [[Faction]] that wakes
-   at a conquest: the rival places its [[Card]]s, six rules
-5. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,
+   at a conquest and a revealed [[Space]]: the rival places its
+   [[Card]]s, seven rules
+5. [[GalaxyQuestions]] - the questionnaire to finalize the
+   [[Galaxy]], variants to tick
+6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,
    compared
-6. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
-7. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
+7. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
+8. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
    other games
-8. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
-9. [[TwoSidedSpace]] - what the [[Back]] of a [[Space]] [[Tile]] could
-   be, and short variants of a Gravity well with an arrow
+9. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
+10. [[TwoSidedSpace]] - what the [[Back]] of a [[Space]] [[Tile]]
+    could be, and short variants of a Gravity well with an arrow
