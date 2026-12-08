@@ -30,7 +30,7 @@ import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
 import { canWeaken, restoreFace, setFace, strongTile, weaken } from './face';
 import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
-import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
+import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileFrom, tileSpec } from './notation';
 import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
@@ -193,7 +193,7 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
   const lost = gainEnergy(state, player, res.energy ?? 0);
-  const flipped = weakenUsed(state, [...(res.used ?? []), ...(pool.bonus ?? []).map((b) => b.space)]);
+  const flipped = weakenUsed(state, decl.source, [...(res.used ?? []), ...(pool.bonus ?? []).map((b) => b.space)]);
   const outcome = cat(res.outcome, lost ? `, ${lost}e lost` : '', flipped);
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
   const world = res.worldLine ? [lit(`World: ${res.worldLine}`)] : [];
@@ -204,16 +204,16 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
 
 /**
  * The Spaces an Action used flip to their Weak face as its Participants Deplete, once each, a Weak face stays:
- * `, S21o1 Belt2r+2g => Space1r(+2g)`, see [[Space]]
+ * `, S21o1 Belt2r+2g => Space1r(+2g)`, named from the Source, see [[Space]]
  */
-function weakenUsed(state: State, ids: string[]): string {
+function weakenUsed(state: State, source: string, ids: string[]): string {
   let out = '';
   for (const id of new Set(ids)) {
     const sp = state.spaces[id];
     if (!sp || !canWeaken(sp)) continue;
     const was = spaceSpec(sp);
     weaken(sp);
-    out += `, ${tileNote(id)} ${was} => ${spaceSpec(sp)}`;
+    out += `, ${tileFrom(state, id, source)} ${was} => ${spaceSpec(sp)}`;
   }
   return out;
 }
@@ -348,7 +348,7 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
     // the Spaces beside the Source give the Action Power of its Class, see [[Space]] 8: `1s@S21o3`
     for (const { space, n } of pool.bonus ?? []) {
       const k = pool.klass!.toLowerCase();
-      addends.push(`${n}${k}@${tileNote(space)}`);
+      addends.push(`${n}${k}@${tileFrom(state, space, decl.source)}`);
       total[k] = (total[k] ?? 0) + n;
     }
     return `${addends.join(' + ')} = ${amounts(total) || '0'}`;
@@ -507,11 +507,11 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   let via = 0;
   if (decl.quasar) {
     const q = state.spaces[decl.quasar];
-    check(q?.revealed && q.type === 'quasar', `${tileNote(decl.quasar)} is no revealed Quasar`);
+    check(q?.revealed && q.type === 'quasar', `${tileFrom(state, decl.quasar, decl.source)} is no revealed Quasar`);
     check(goods > 0, 'a Quasar turns the Goods carried into Energy: carry some');
     const g = pool.groups.find((x) => x.star === decl.source);
     via = distance(state, decl.source, q.id, rules) + distance(state, q.id, decl.destination, rules);
-    check(via <= (g?.range ?? 0), `the group at ${decl.source} can't pass ${tileNote(q.id)} on its way to ${decl.destination}: distance ${fmt(via)}, Range ${g?.range ?? 0}`);
+    check(via <= (g?.range ?? 0), `the group at ${decl.source} can't pass ${tileFrom(state, q.id, decl.source)} on its way to ${decl.destination}: distance ${fmt(via)}, Range ${g?.range ?? 0}`);
   }
   const viaReq = via > rangeNeeded(state, pool, decl.destination, rules) ? `${via}r${size}l` : undefined;
   // the Spaces the Move used flip to their Weak face: the beam that fired, the wormhole jumped, the Quasar fed
@@ -538,12 +538,12 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     place(state, uid, { zone: 'slot', star: dest.id, row, index });
   }
   const to = two(player, (sees) => groupNote(state, dest.id, travellers, player, sees));
-  const jump = jumped ? lit(`, ${tileNote(jumped)} => ${revealJumped(state, jumped)}`) : '';
+  const jump = jumped ? lit(`, ${tileFrom(state, jumped, decl.source)} => ${revealJumped(state, jumped)}`) : '';
   if (decl.quasar) {
     // `, 2g@S21 -> S21o3 => 2e`: the Goods leave the Source and come to Hand as Energy
     state.stars[decl.source].goods = goodsAt(state, decl.source) - goods;
     if (!state.stars[decl.source].goods) delete state.stars[decl.source].goods;
-    const sold = lit(`, ${goods}g@S${decl.source} -> ${tileNote(decl.quasar)} => ${goods}e`);
+    const sold = lit(`, ${goods}g@S${decl.source} -> ${tileFrom(state, decl.quasar, decl.source)} => ${goods}e`);
     return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, sold), req, energy: goods, label: jumped ? ' with Jump' : '', used };
   }
   // the Goods arrive once the Cargo is in, its Structures add to the Star Capacity: `, 2g@S00 -> S01`
@@ -615,7 +615,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     // a failed Explore lays none, both Tiles go back, see [[SpaceBag]] 3
     if (t.lay === 'none') {
       backToBag(state, t.id, []);
-      return { keep: new Set(), outcome: lit(`${tileNote(t.id)} => none`), req: range ? `${range}r` : undefined };
+      return { keep: new Set(), outcome: lit(`${tileFrom(state, t.id, decl.source)} => none`), req: range ? `${range}r` : undefined };
     }
     layTile(state, t.id, t.lay);
   } else {
@@ -635,7 +635,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     const space = state.spaces[t.id];
     space.revealed = true;
     backToBag(state, t.id, []);
-    return { keep: new Set(), outcome: lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`), req };
+    return { keep: new Set(), outcome: lit(`${tileFrom(state, t.id, decl.source)} => ${tileSpec(state, t.id)}`), req };
   }
   const c = card(state, t.card);
   if (c.face !== 'hidden') {
@@ -1138,9 +1138,9 @@ function resolveExtract(state: State, player: PlayerId, decl: ActionDecl, pool: 
 function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const space = state.spaces[decl.destination];
   const deposit = spaceDeposit(state, space.id);
-  check(deposit, `${tileNote(space.id)} is no Deposit: only a revealed Belt or Nebula`);
+  check(deposit, `${tileFrom(state, space.id, decl.source)} is no Deposit: only a revealed Belt or Nebula`);
   const end = routeEnd(decl);
-  check(state.stars[end], `the route from ${tileNote(space.id)} goes on to a Star`);
+  check(state.stars[end], `the route from ${tileFrom(state, space.id, decl.source)} goes on to a Star`);
   const klass = pool.klass!;
   requirePower(pool, klass, 1, 'Extract');
   const x = extractGain(state, player, decl, pool.power[klass]);
@@ -1152,11 +1152,11 @@ function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, p
   let range = 0;
   for (const g of groups) {
     const d = distance(state, g.star, space.id, rules) + distance(state, space.id, end, rules);
-    check(d <= g.range, `the group at ${g.star} can't go to ${tileNote(space.id)} and on to ${end}: distance ${fmt(d)}, Range ${g.range}`);
+    check(d <= g.range, `the group at ${g.star} can't go to ${tileFrom(state, space.id, decl.source)} and on to ${end}: distance ${fmt(d)}, Range ${g.range}`);
     range = Math.max(range, d);
   }
   const req = `${range ? `${range}r` : ''}${x.gain}${klass.toLowerCase()}`;
-  const from = tileNote(space.id);
+  const from = tileFrom(state, space.id, decl.source);
   // the Energy comes to Hand, the route's end tells where the Groups went: `+1e from S21o1 -> S12`
   // the Deposit taken from is used: the Tile flips to its Weak face, see [[Space]]
   const used = x.gain ? [space.id] : [];
@@ -1251,13 +1251,13 @@ function resolveManage(state: State, player: PlayerId, decl: ActionDecl, pool: P
     check(ops.length === 1, 'a Manage restores one Space, nothing else');
     check(klass !== 'M', 'Military power never restores a Space: Production, Culture or Science does');
     const space = state.spaces[restore.space];
-    check(space?.revealed && space.strong, `${tileNote(restore.space)} is no Space on its Weak face`);
+    check(space?.revealed && space.strong, `${tileFrom(state, restore.space, decl.source)} is no Space on its Weak face`);
     check(decl.destination === space.id, 'direct Manage to the Space it restores');
-    check(space.sides.some((s) => s.star === decl.source), `${tileNote(space.id)} doesn't border the Source S${decl.source}`);
+    check(space.sides.some((s) => s.star === decl.source), `${tileFrom(state, space.id, decl.source)} doesn't border the Source S${decl.source}`);
     checkGroups(state, { ...pool, groups: pool.groups.filter((g) => g.star !== decl.source) }, space.id, rules);
     const before = spaceSpec(space);
     restoreFace(space);
-    return { keep: new Set(), outcome: lit(`${tileNote(space.id)} ${before} => ${spaceSpec(space)}`), req: `${cost}${klass.toLowerCase()}` };
+    return { keep: new Set(), outcome: lit(`${tileFrom(state, space.id, decl.source)} ${before} => ${spaceSpec(space)}`), req: `${cost}${klass.toLowerCase()}` };
   }
   checkGroups(state, pool, decl.destination, rules);
   const req = withRange(state, pool, decl, rules, `${cost}${klass.toLowerCase()}`);
@@ -1394,8 +1394,8 @@ function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(hasTech(pool, 'Barrier'), 'Barrier needs a participant with Barrier');
   const space = state.spaces[decl.destination];
   check(space, 'Barrier takes a Space Tile off the Field');
-  check(space.revealed, `${tileNote(space.id)} is Hidden already`);
-  check(space.sides.some((s) => s.star === decl.source), `${tileNote(space.id)} doesn't border the Source S${decl.source}`);
+  check(space.revealed, `${tileFrom(state, space.id, decl.source)} is Hidden already`);
+  check(space.sides.some((s) => s.star === decl.source), `${tileFrom(state, space.id, decl.source)} doesn't border the Source S${decl.source}`);
   const k = pool.klass!;
   requirePower(pool, k, space.cost, 'Barrier');
   // the Space borders the Source: a Group from another Star reaches it within its Range
@@ -1405,7 +1405,7 @@ function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const before = tileSpec(state, space.id);
   space.revealed = false;
   backToBag(state, space.id, []);
-  return { keep: new Set(), outcome: lit(`${tileNote(space.id)} ${before} => Hidden`), req };
+  return { keep: new Set(), outcome: lit(`${tileFrom(state, space.id, decl.source)} ${before} => Hidden`), req };
 }
 
 // --- Defection

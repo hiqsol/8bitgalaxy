@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileNote, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, buildPool, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
@@ -83,6 +83,8 @@ function setQuasar(id: string) {
   if (id) d.value.quasar = id;
   else delete d.value.quasar;
 }
+/** a tile in [[Notation]], a Space named from the Source: `S21o1`, `S21` */
+const note = (id: string) => tileFrom(view.value, id, d.value.source);
 /** an Extract from a Space Deposit: its route goes on to a Star, the Source by default, see [[Extract]] 3 */
 const fromSpace = computed(() => d.value.kind === 'extract' && !!view.value.spaces[d.value.destination]);
 function setRouteEnd(star: string) {
@@ -383,7 +385,7 @@ function setTeleported(e: Event) {
 </script>
 
 <template>
-  <div class="panel action-panel" :class="corner.klass ? `on-${corner.klass}` : 'no-power'">
+  <div class="panel glass action-panel" :class="corner.klass ? `on-${corner.klass}` : 'no-power'">
     <div class="head">
       <span class="corner" :title="corner.klass ? `${KLASS_NAMES[corner.klass]}${corner.n ? ' needed' : ''}` : corner.what ? 'no Power: the Range needed' : 'the Class comes with the starter'">
         <template v-if="corner.klass"><span v-if="corner.n" class="ccost">{{ corner.n }}</span><ClassSymbol :klass="corner.klass" :px="corner.n ? 26 : 30" /></template>
@@ -394,9 +396,9 @@ function setTeleported(e: Event) {
         <small>{{ klass ? KLASS_NAMES[klass] : d.kind === 'move' ? 'needs no Power' : 'pick the starter' }}</small>
       </span>
       <span class="route">
-        <button :class="{ on: ui.pick === 'source' }" :disabled="exploring()" title="pick the Source" @click="ui.pick = 'source'">{{ d.source }}</button>
+        <button :class="{ on: ui.pick === 'source' }" :disabled="exploring()" title="pick the Source" @click="ui.pick = 'source'">{{ note(d.source) }}</button>
         →
-        <button :class="{ on: ui.pick === 'destination' }" :disabled="exploring()" title="pick the Destination" @click="ui.pick = 'destination'">{{ d.destination }}</button>
+        <button :class="{ on: ui.pick === 'destination' }" :disabled="exploring()" title="pick the Destination" @click="ui.pick = 'destination'">{{ note(d.destination) }}</button>
       </span>
       <button v-if="!exploring()" class="close" title="Esc" aria-label="cancel" @click="reset">✕</button>
     </div>
@@ -430,8 +432,8 @@ function setTeleported(e: Event) {
           </select>
           <template v-else>{{ r.hidden ? 'hidden' : 'direct' }}</template>
           <select v-if="!r.starter && r.hand && participant(r.uid)?.use === 'range'" v-model="participant(r.uid)!.group" title="the group it adds Range to" @click.stop>
-            <option :value="undefined">group at {{ d.source }}</option>
-            <option v-for="s in handStars.slice(1)" :key="s" :value="s">group at {{ s }}</option>
+            <option :value="undefined">group at {{ note(d.source) }}</option>
+            <option v-for="s in handStars.slice(1)" :key="s" :value="s">group at {{ note(s) }}</option>
           </select>
           <select v-if="cubesOn(r.uid) && boostable(r.uid).length > 1" :value="boostOf(r.uid)?.to ?? boostable(r.uid)[0]" title="what the cubes boost" @click.stop @change="setBoostTo(r.uid, ($event.target as HTMLSelectElement).value as BoostTo)">
             <option v-for="to in boostable(r.uid)" :key="to" :value="to">cubes: {{ TO_TEXT[to] }}</option>
@@ -478,11 +480,11 @@ function setTeleported(e: Event) {
           sell at
           <select :value="d.quasar ?? ''" @change="setQuasar(($event.target as HTMLSelectElement).value)">
             <option value="">no Quasar</option>
-            <option v-for="q in quasars" :key="q" :value="q">{{ tileNote(q) }}</option>
+            <option v-for="q in quasars" :key="q" :value="q">{{ note(q) }}</option>
           </select>
         </div>
         <div v-if="sourceGoods || carried" class="field-row" title="any Ship carries Goods of the Source to the Destination, each weighs 1">
-          <span>Goods from {{ d.source }}</span>
+          <span>Goods from {{ note(d.source) }}</span>
           <button aria-label="fewer Goods" :disabled="!carried" @click="carryGoods(-1)">−</button>
           <b>{{ carried }}</b>
           <button aria-label="more Goods" :disabled="carried >= sourceGoods" @click="carryGoods(1)">+</button>
@@ -522,7 +524,7 @@ function setTeleported(e: Event) {
       <template v-else-if="d.kind === 'explore'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'target' }" @click="ui.pick = 'target'">pick a hidden card</button>
-          <span v-if="d.target?.kind === 'tile'">tile {{ d.target.id }}</span>
+          <span v-if="d.target?.kind === 'tile'">tile {{ note(d.target.id) }}</span>
           <template v-else-if="d.target?.kind === 'card'">
             <CardHeader :uid="d.target.card" bare />
             <label><input v-model="d.target.reveal" type="checkbox" /> reveal to all</label>
@@ -617,7 +619,7 @@ function setTeleported(e: Event) {
       <template v-if="d.kind === 'barrier'">
         <div class="field-row">
           <button :class="{ on: ui.pick === 'destination' }" @click="ui.pick = 'destination'">pick</button>
-          <span class="muted">{{ view.spaces[d.destination] ? `the Space ${d.destination} turns face down` : 'a revealed Space bordering the Source' }}</span>
+          <span class="muted">{{ view.spaces[d.destination] ? `the Space ${note(d.destination)} turns face down` : 'a revealed Space bordering the Source' }}</span>
         </div>
       </template>
 
@@ -690,7 +692,7 @@ function setTeleported(e: Event) {
         <div v-for="(op, i) in d.manage" :key="i" class="field-row">
           <template v-if="op.op === 'rotate'">rotate <CardHeader :uid="op.card" bare /></template>
           <template v-else-if="op.op === 'shift'">shift <CardHeader :uid="op.card" bare /> to slot {{ op.slot + 1 }}</template>
-          <template v-else-if="op.op === 'restore'">restore {{ tileNote(op.space) }} <code>{{ spaceSpec(view.spaces[op.space]) }}</code> → <code>{{ view.spaces[op.space]?.strong ? spaceSpec(view.spaces[op.space].strong!) : '?' }}</code></template>
+          <template v-else-if="op.op === 'restore'">restore {{ note(op.space) }} <code>{{ spaceSpec(view.spaces[op.space]) }}</code> → <code>{{ view.spaces[op.space]?.strong ? spaceSpec(view.spaces[op.space].strong!) : '?' }}</code></template>
           <span v-else>{{ op.op === 'labShift' ? 'Laboratory' : 'Factory' }} pile {{ op.from + 1 }} → {{ op.to < 0 ? '(click a pile)' : op.to + 1 }}</span>
           <button class="x" aria-label="drop it" @click="d.manage!.splice(i, 1)">✕</button>
         </div>
@@ -708,80 +710,10 @@ function setTeleported(e: Event) {
   </div>
 </template>
 
+<style scoped src="./glass.css"></style>
+
 <style scoped>
-/* dark glass, Barlow: the condensed face of the cards for names and amounts, plain Barlow for the text */
-.panel.action-panel {
-  --fg: #edf0f7; --dim: #9aa3b8; --rule: rgba(255, 255, 255, 0.11);
-  --row-a: rgba(255, 255, 255, 0.02); --row-b: rgba(255, 255, 255, 0.065); --row-st: rgba(255, 255, 255, 0.14);
-  --ctl: #1c2438; --ctl-line: #3a4868; --off: #3a4256; --off-fg: #8c95aa;
-  --head: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --body: 'Barlow', Arial, sans-serif;
-  position: relative; display: flex; flex-direction: column; gap: 8px;
-  padding: 0 10px 10px; border: 1px solid #33405e; border-radius: 14px;
-  background: linear-gradient(180deg, rgba(21, 28, 44, 0.96), rgba(13, 18, 29, 0.96));
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.3;
-}
-/* the Class: the corner in the card's Class colour, the name and the amounts in a light tone of it */
-.on-M { --kfill: #ff6f69; --kc: #ff7f79; } .on-C { --kfill: #43cc77; --kc: #4fd884; }
-.on-P { --kfill: #ffc62e; --kc: #ffc62e; } .on-S { --kfill: #6e9bff; --kc: #86abff; }
-.no-power { --kfill: var(--off); --kc: var(--fg); }
-.kc { color: var(--kc); }
-
-.action-panel button, .action-panel select, .action-panel input { font-family: var(--body); }
-.action-panel button { font-family: var(--head); font-weight: 600; font-size: 14px; color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 8px; letter-spacing: 0.02em; }
-.action-panel button.on { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
-.action-panel select { font-size: 13px; font-weight: 500; color: var(--fg); background: var(--ctl); border: 1px solid var(--ctl-line); border-radius: 6px; padding: 2px 3px; max-width: 100%; }
-.action-panel button.x, .action-panel button.close { background: none; border: 0; color: var(--dim); padding: 0 2px; font-family: var(--body); font-size: 14px; }
-.action-panel button.x:hover, .action-panel button.close:hover { color: var(--fg); }
-
-.head { display: flex; align-items: stretch; gap: 10px; margin: 0 -10px; min-height: 46px; }
-/* the corner: what the Action needs, the number then the Class symbol, as a card's Level on its Class colour */
-.corner { display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 56px; padding: 0 10px; border-radius: 13px 0 16px 0; background: var(--kfill); color: #111; font-family: var(--head); font-weight: 800; }
-.ccost { font-size: 32px; line-height: 1; }
-.cwhat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-.no-power .corner { color: var(--fg); }
-.kind { align-self: center; flex: 1; min-width: 0; color: var(--kc); font-family: var(--head); font-weight: 800; font-size: 25px; line-height: 1; cursor: help; }
-.kind small { display: block; margin-top: 2px; color: var(--dim); font-family: var(--body); font-weight: 500; font-size: 12px; }
-.route { align-self: center; display: flex; align-items: center; gap: 4px; color: var(--dim); }
-.route button { font-size: 15px; font-weight: 700; padding: 0 6px; }
-.close { align-self: center; padding-right: 10px !important; font-size: 16px !important; }
-.choice { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; color: var(--dim); }
-
-/* a row a card: header, place, direct or the ability, what it provides; alternate shades, the starter first and the most shaded */
-.rows { display: flex; flex-direction: column; gap: 2px; }
 .rows.pick { box-shadow: -3px 0 0 var(--ok); }
-.prow, .srow { display: grid; align-items: center; gap: 5px; padding: 3px 5px; border-radius: 6px; background: var(--row-a); }
-.prow { grid-template-columns: 119px 30px minmax(0, 1fr) 46px 12px; }
-.prow:nth-child(even), .srow:nth-of-type(odd) { background: var(--row-b); }
-.prow.starter { background: var(--row-st); }
-.pcard { display: flex; justify-content: flex-end; }
-.from { font-family: var(--head); font-weight: 600; font-size: 14px; color: var(--dim); white-space: nowrap; }
-.use { min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--dim); font-size: 13px; }
-.use select { width: 100%; text-overflow: ellipsis; }
-.gives { display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.05; white-space: nowrap; }
-.amount { font-family: var(--head); font-weight: 800; font-size: 21px; }
-.word { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; font-weight: 600; color: var(--dim); }
-.word b { font-family: var(--head); font-size: 19px; font-weight: 800; color: var(--fg); line-height: 1; }
-.hint { padding: 1px 5px 0; font-size: 12.5px; color: var(--dim); }
-
-/* the total line: what is provided over what is needed */
-.total { display: flex; flex-direction: column; gap: 3px; margin: 0 5px; padding-top: 4px; border-top: 2px solid var(--fg); }
-.tline { display: flex; align-items: baseline; gap: 8px; }
-.tline .label { flex: 1; font-size: 13px; color: var(--dim); }
-.big { font-family: var(--head); font-weight: 800; font-size: 30px; line-height: 1; }
-.need { font-family: var(--head); font-weight: 700; font-size: 20px; color: var(--dim); }
-.mark { width: 14px; text-align: center; font-weight: 800; font-size: 19px; }
-.mark.ok, .footer .ok { color: #5fe08a; } .mark.bad, .bad { color: #ff6a4d; } .mark.unknown { color: var(--dim); }
-
-.section { display: flex; flex-direction: column; gap: 3px; padding-top: 7px; border-top: 1px solid var(--rule); }
-.stitle { padding: 0 5px 2px; font-family: var(--head); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
-.srow { grid-template-columns: 30px 119px 1fr 12px; }
-.srow > :deep(.ch) { justify-self: end; }
-.lab { font-family: var(--head); font-weight: 700; font-size: 15px; color: var(--dim); }
-.cost { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 3px; font-family: var(--head); font-weight: 800; font-size: 20px; }
-.cost small { font-family: var(--body); font-weight: 500; font-size: 12.5px; color: var(--dim); margin-right: 2px; }
-.field-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 0 5px; }
 .tops { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 5px; }
 .action-panel button.top { display: flex; flex-direction: column; gap: 2px; padding: 3px 4px 4px; background: transparent; border: 1px solid transparent; border-radius: 6px; }
 .action-panel button.top.on { border-color: #fff; background: rgba(255, 255, 255, 0.12); }
@@ -792,14 +724,4 @@ function setTeleported(e: Event) {
 .tsvg :deep(svg) { display: block; width: 150px; height: 47px; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.5)); }
 .top.drawn code { font-size: 11px; color: var(--dim); }
 .tcap { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-weight: 800; font-size: 17px; }
-
-.footer { display: flex; align-items: center; gap: 10px; padding-top: 9px; border-top: 1px solid var(--rule); }
-.status { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--dim); }
-.spend { display: inline-flex; align-items: center; gap: 4px; }
-.spend :deep(.cube-pile) { font-size: 18px; }
-.why { color: var(--fg); }
-/* Perform: green when the Action is ready, grey else */
-.action-panel button.perform { font-family: var(--head); font-weight: 800; font-size: 17px; padding: 7px 16px; border: 0; border-radius: 8px; background: #1fae50; color: #fff; box-shadow: 0 2px 0 #137535; }
-.action-panel button.perform:hover:not(:disabled) { background: #25c25c; }
-.action-panel button.perform:disabled { opacity: 1; background: var(--off); color: var(--off-fg); box-shadow: none; cursor: not-allowed; }
 </style>

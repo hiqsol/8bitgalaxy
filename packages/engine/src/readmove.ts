@@ -356,6 +356,9 @@ function tileOf(state: State, tile: string): string {
   return real;
 }
 
+/** The Star a Space is named from, `S21` of `S21o1`: a play names it from its Source, see [[Notation]] */
+const namedFrom = (tile: string): string[] => /^S((?:[+-]?\d){2})o\d+$/.exec(tile)?.slice(1, 2) ?? [];
+
 /** Sources to try: the Star of a Field starter, the Stars of the Field participants, then any controlled */
 function sources(state: State, player: PlayerId, parts: ReturnType<typeof participantsOf>, prefer: string[] = []): string[] {
   const field = parts.filter((p) => !p.hand).map((p) => p.from);
@@ -545,7 +548,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       const laid = main.lists[1]?.[0];
       const lay = laid?.t === 'spec' ? laid.text : laid?.t === 'word' && laid.text === 'none' ? 'none' : undefined;
       decl.target = { kind: 'tile', id: real, ...(lay ? { lay } : {}) };
-      return withStars(sources(state, player, parts), [real]);
+      return withStars(sources(state, player, parts, namedFrom(t.t === 'place' ? t.place : t.tile)), [real]);
     }
     const f = findCard(state, player, t, new Set());
     decl.target = { kind: 'card', card: f.uid, reveal: main.arrows[0] === '=>' };
@@ -561,7 +564,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
       const gain = main.lists.flat().find((t) => t.t === 'amount' && /^\+?\d+g@/.test(t.text));
       const after = main.lists[1]?.[0];
       const end = gain?.t === 'amount' ? /@S((?:[+-]?\d){2})$/.exec(gain.text)?.[1] : after?.t === 'place' ? /^S((?:[+-]?\d){2})$/.exec(after.place)?.[1] : undefined;
-      return withStars(sources(state, player, parts), [space], (d) => {
+      return withStars(sources(state, player, parts, namedFrom(tile.place)), [space], (d) => {
         if (end && end !== d.source) d.to = end;
       });
     }
@@ -603,13 +606,13 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     // `Manage: S21o1 Space1r(+2g) => Belt2r+2g`: a Space on its Weak face restored, see [[Space]]
     const id = tileOf(state, main.lists[0][0].place);
     decl.manage = [{ op: 'restore', space: id }];
-    return withStars(sources(state, player, parts), [id]);
+    return withStars(sources(state, player, parts, namedFrom(main.lists[0][0].place)), [id]);
   }
   if (kind === 'barrier') {
     // `Barrier: S21o1 Space1r => Hidden`
     const t = main.lists[0][0];
     if (t?.t !== 'place') throw new NotationError('Barrier: the Space Hidden again, `Barrier: S21o1 Space1r => Hidden`');
-    return withStars(sources(state, player, parts), [tileOf(state, t.place)]);
+    return withStars(sources(state, player, parts, namedFrom(t.place)), [tileOf(state, t.place)]);
   }
   const outcome = cardsOf(state, player, main.lists[0], new Set());
   const target = outcome[0]?.found.uid;

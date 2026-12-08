@@ -42,7 +42,10 @@ scope: playtest
 	3. `S-1-1s2` - [[Structure]] [[Slot]] 2 at [[Star]] at `[-1,-1]`
 	4. `S00w` - [[World slot]] at S00
 	5. `S00o3` - [[Space]] [[Tile]] at 3 o'clock of S00
-		1. A shared [[Tile]] has two names: `S00o3` is `S01o10`
+		1. A shared [[Tile]] has two names: `S00o3` is `S01o10`; a
+		   play names it from its [[Source]], `Explore: S21o1` from
+		   S21, not `S12o8`, a [[Tile]] beside no [[Source]] by either
+		   name
 		2. A revealed [[Tile]] with its [[Type]], the [[Range]] its
 		   [[Length]] takes and its [[Deposit]]: `S11o1=Void1r`,
 		   `S00o3=Belt2r+2g`
@@ -575,7 +578,8 @@ Player B: Bob, Alien, home S21
 	   `Total`
 	5. Where a play leaves a [[Star]] open, the source of an
 	   [[Explore]] or the [[Hub]] of a [[Research]], the first
-	   [[Star]] that works is taken
+	   [[Star]] that works is taken, the one a [[Space]] is named
+	   from first: `S21` of `Explore: S21o1`
 	6. A [[Card]] of the first line of a [[Move]] that gives nothing
 	   is [[Cargo]]
 	7. `Explore: B.Hidden Unit@S12u1 => ?` reveals the [[Card]],

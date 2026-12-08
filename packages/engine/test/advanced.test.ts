@@ -1,7 +1,7 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the PlusHero and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, spaceSpec, tileNote, viewFor, type ActionDecl, type State } from '../src';
+import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, spaceSpec, tileFrom, viewFor, type ActionDecl, type State } from '../src';
 import { hyperstructures } from '../src/goal';
 import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
@@ -244,7 +244,7 @@ describe('routes: Jamming and Jump, see [[Jamming]], [[Jump]]', () => {
     s = ok(s, 'p1', move);
     expect(locate(s, ship)).toMatchObject({ zone: 'slot', star: '12' });
     expect(s.spaces[space].revealed).toBe(true);
-    expect(s.log.at(-1)!.text).toBe(`Move with Jump: S5s@S21u1 -> S5s@S12u1, ${tileNote(space)} => Space1r << 2r`);
+    expect(s.log.at(-1)!.text).toBe(`Move with Jump: S5s@S21u1 -> S5s@S12u1, ${tileFrom(s, space, '21')} => Space1r << 2r`);
   });
 });
 
@@ -260,7 +260,7 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     expect(offeredActions(s, 'p1', [{ card: ship }])).toContain('barrier');
     s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: space, participants: [{ card: ship }] }));
     expect(s.spaces[space].revealed).toBe(false);
-    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Space1r => Hidden << 1s`);
+    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileFrom(s, space, '21')} Space1r => Hidden << 1s`);
   });
 
   it('Barrier: the Tile goes back into the bag Strong face up, an Explore draws 2 again', () => {
@@ -275,7 +275,7 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     const ship = toSlot(s, 'p1', 'Ship 8M', '21');
     s.cards[ship].end = 'weak';
     s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: space, participants: [{ card: ship }] }));
-    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Space1r(+1g) => Hidden << 3s`);
+    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileFrom(s, space, '21')} Space1r(+1g) => Hidden << 3s`);
     const after = [...before];
     after.splice(after.indexOf(own), 1, 'Belt1r+1g');
     expect(bag(s)).toEqual(after.sort());
@@ -288,7 +288,7 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     const ship = toSlot(s, 'p1', 'Ship 8M', '11');
     s.cards[ship].end = 'weak';
     s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '11', destination: space, participants: [{ card: ship }] }));
-    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Void1r(+1e) => Hidden << 3s`);
+    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileFrom(s, space, '11')} Void1r(+1e) => Hidden << 3s`);
     expect(Object.values(s.spaces).filter((sp) => !sp.revealed).map((sp) => spaceSpec(sp))).toContain('Nebula1r+1e');
   });
 

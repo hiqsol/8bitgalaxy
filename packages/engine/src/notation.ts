@@ -138,6 +138,15 @@ export function tileNote(id: string): string {
   return bearing === undefined ? `S${star}` : `S${star}o${bearing}`;
 }
 
+/**
+ * A tile named from the Star a play starts at: a Space bordering it by its bearing there, `S21o1` from S21 for the
+ * Tile that is `S12o8` from S12; any other tile as {@link tileNote}, see [[Notation]]
+ */
+export function tileFrom(state: Pick<State, 'spaces'>, id: string, star: string): string {
+  const side = state.spaces[id]?.sides.find((s) => s.star === star);
+  return side ? `S${star}o${side.bearing}` : tileNote(id);
+}
+
 /** Space types in [[Notation]]: the plain one is just Space */
 export const SPACE_NAMES: Record<SpaceType, string> = {
   normal: 'Space',

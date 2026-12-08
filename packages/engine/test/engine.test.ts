@@ -33,7 +33,7 @@ import {
   readsBack,
   restorable,
   spaceSpec,
-  tileNote,
+  tileFrom,
   viewFor,
   type ActionDecl,
   type Boost,
@@ -470,7 +470,7 @@ describe('Explore', () => {
     s = ok(s, 'p1', { type: 'pickTile', lay: 'Space3r' });
     expect(s.pending).toBeNull();
     expect(s.spaces[space]).toMatchObject({ revealed: true, length: 3, cost: 1 });
-    expect(s.log.at(-1)!.text).toBe(`Explore: ${tileNote(space)} => Space3r << 1m`);
+    expect(s.log.at(-1)!.text).toBe(`Explore: ${tileFrom(s, space, '21')} => Space3r << 1m`);
     // the other went back into the bag
     expect(Object.values(s.spaces).filter((sp) => !sp.revealed && sp.cost === 3)).toHaveLength(1);
     expect(s.homes.p1.discard).toEqual(expect.arrayContaining([hero, ship]));
@@ -1618,11 +1618,11 @@ describe('Space bag, see [[SpaceBag]]', () => {
         participants: [{ card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' }, ...(range ? [{ card: toHand(s, 'p1', 'Ship 2M'), use: 'range' as const, end: 'strong' as const }] : [])],
         ...more,
       });
-    expect(err(s, 'p1', extract({}, false))).toMatch(`can't go to ${tileNote(belt)} and on to 21: distance 2, Range 0`);
+    expect(err(s, 'p1', extract({}, false))).toMatch(`can't go to ${tileFrom(s, belt, '21')} and on to 21: distance 2, Range 0`);
     const back = ok(s, 'p1', extract());
     expect(back.stars['21'].goods).toBe(1);
     // the Belt taken from flips to its Weak face, a plain Space with its Goods spent, see [[Space]]
-    expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileNote(belt)}, ${tileNote(belt)} Belt1r+1g => Space1r(+1g) << 2r1p`);
+    expect(back.log.at(-1)!.text).toBe(`Extract: +1g@S21 from ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
     expect(spaceSpec(back.spaces[belt])).toBe('Space1r(+1g)');
     expect(back.spaces[belt].deposit).toBeUndefined();
     // a Star of no room takes no Goods, whoever controls it, see [[Goods]] 6
@@ -1630,7 +1630,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     toSlot(s, 'p1', 'Base 2P', '12');
     const on = ok(s, 'p1', extract({ to: '12' }));
     expect([on.stars['21'].goods, on.stars['12'].goods]).toEqual([undefined, 1]);
-    expect(on.log.at(-1)!.text).toBe(`Extract: +1g@S12 from ${tileNote(belt)}, ${tileNote(belt)} Belt1r+1g => Space1r(+1g) << 2r1p`);
+    expect(on.log.at(-1)!.text).toBe(`Extract: +1g@S12 from ${tileFrom(s, belt, '21')}, ${tileFrom(s, belt, '21')} Belt1r+1g => Space1r(+1g) << 2r1p`);
   });
 
   it('an Extract from a Nebula needs Navigation, its route ends at any Star, the Energy comes to Hand', () => {
@@ -1654,10 +1654,10 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(err(s, 'p1', extract(false))).toMatch(/distance no route/);
     const after = ok(s, 'p1', extract(true));
     expect(after.homes.p1.energy).toBe(1);
-    expect(after.log.at(-1)!.text).toBe(`Extract: +1e from ${tileNote(nebula)}, ${tileNote(nebula)} Nebula2r+1e => Void2r(+1e) << 3r1p`);
+    expect(after.log.at(-1)!.text).toBe(`Extract: +1e from ${tileFrom(s, nebula, '21')}, ${tileFrom(s, nebula, '21')} Nebula2r+1e => Void2r(+1e) << 3r1p`);
     const on = ok(s, 'p1', extract(true, { to: '12' }));
     expect(on.homes.p1.energy).toBe(1);
-    expect(on.log.at(-1)!.text).toMatch(new RegExp(`^Extract: \\+1e from ${tileNote(nebula)} -> S12, ${tileNote(nebula)} Nebula2r\\+1e => Void2r\\(\\+1e\\) << \\dr1p$`));
+    expect(on.log.at(-1)!.text).toMatch(new RegExp(`^Extract: \\+1e from ${tileFrom(s, nebula, '21')} -> S12, ${tileFrom(s, nebula, '21')} Nebula2r\\+1e => Void2r\\(\\+1e\\) << \\dr1p$`));
   });
 
   it('Energy over the Hand size is lost when the Action ends, see [[Energy]] 7', () => {
@@ -1700,7 +1700,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     // a Science Action from 21 gets 1s: a Research of a pile move for 1 with nothing else, see [[Pulsar]] 3
     s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
     s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
-    expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileNote(pulsar)} = 1r1s; S1s->Discard`);
+    expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileFrom(s, pulsar, '21')} = 1r1s; S1s->Discard`);
   });
 
   it('a Move passing a Quasar turns the Goods it carries into Energy', () => {
@@ -1715,7 +1715,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.stars['12'].goods).toBeUndefined();
     expect(s.homes.p1.energy).toBe(2);
     // the fed Quasar goes dark: a Black hole, a wall for the fleets, see [[Space]]
-    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> ${tileNote(quasar)} => 2e, ${tileNote(quasar)} Quasar1r+g->e => BlackHole(g->e) << 2r2l`);
+    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> ${tileFrom(s, quasar, '21')} => 2e, ${tileFrom(s, quasar, '21')} Quasar1r+g->e => BlackHole(g->e) << 2r2l`);
     expect(s.spaces[quasar]).toMatchObject({ type: 'blackhole', length: 0, strong: { type: 'quasar', length: 1 } });
     // `Quasar1r+g->e` is one Tile, its arrow no separator: the line reads back as written
     expect(readsBack(`1.1 A ${s.log.at(-1)!.text}`)).toBeNull();
@@ -1727,7 +1727,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const ship = toSlot(s, 'p1', 'Ship 2M', '21');
     const hero = toSlot(s, 'p1', 'Hero 2C', '21');
     const moved = ok(s, 'p1', action({ kind: 'move', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: ship }, { card: hero }] }));
-    expect(moved.log.at(-1)!.text).toMatch(`, ${tileNote(pulsar)} Pulsar1r => Space1r <<`);
+    expect(moved.log.at(-1)!.text).toMatch(`, ${tileFrom(s, pulsar, '21')} Pulsar1r => Space1r <<`);
     expect(spaceSpec(moved.spaces[pulsar])).toBe('Space1r');
     s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
     s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
@@ -1739,8 +1739,8 @@ describe('Space bag, see [[SpaceBag]]', () => {
     const plus = lay(s, '21', 1, { type: 'normal', length: 1, cost: 4, power: { klass: 'S', n: 1 } });
     s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
     s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
-    expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileNote(plus)} = 1r1s; S1s->Discard`);
-    expect(s.log.at(-1)!.text).toMatch(`, ${tileNote(plus)} Space1r+1s => Space1r(+1s)`);
+    expect(s.log.at(-1)!.lines![0]).toBe(`S1s@Hand:1r + 1s@${tileFrom(s, plus, '21')} = 1r1s; S1s->Discard`);
+    expect(s.log.at(-1)!.text).toMatch(`, ${tileFrom(s, plus, '21')} Space1r+1s => Space1r(+1s)`);
     expect(s.spaces[plus]).toMatchObject({ type: 'normal', strong: { power: { klass: 'S', n: 1 } } });
     expect(s.spaces[plus].power).toBeUndefined();
   });
@@ -1774,7 +1774,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(err(s, 'p1', restore(toHand(s, 'p1', 'Ship 1M')))).toMatch(/Military power never restores/);
     expect(err(s, 'p1', restore(toHand(s, 'p1', 'Ship 1P'), far))).toMatch(/doesn't border the Source/);
     s = ok(s, 'p1', restore(toHand(s, 'p1', 'Ship 1P')));
-    expect(s.log.at(-1)!.text).toBe(`Manage: ${tileNote(belt)} Space1r(+1g) => Belt1r+1g << 1p`);
+    expect(s.log.at(-1)!.text).toBe(`Manage: ${tileFrom(s, belt, '21')} Space1r(+1g) => Belt1r+1g << 1p`);
     expect(s.spaces[belt]).toMatchObject({ type: 'belt', deposit: { resource: 'goods', n: 1 } });
     expect(s.spaces[belt].strong).toBeUndefined();
   });

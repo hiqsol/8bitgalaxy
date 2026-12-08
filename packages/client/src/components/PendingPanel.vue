@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { counters, tileNote } from '@8bitgalaxy/engine';
+import { counters, tileFrom } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
-import { cardName, cardTitle } from '../format';
 import { game } from '../session';
 import { act, confirmDiscard, mustDiscard, ui } from '../ui';
+import CardHeader from './CardHeader.vue';
 
 // A choice the game waits for: the rival of a Disrupt discards a card of own choice from Hand; the
 // rival's Explore of a Hidden Space waits for its Tile, the explorer picks it in the action panel, see [[SpaceBag]] 3;
-// the controller of a Star intercepts the rival cards that came into it or lets them stay, see [[Intercept]]
+// the controller of a Star intercepts the rival cards that came into it or lets them stay, see [[Intercept]].
+// Laid out as the action panel, glass.css: the corner warns, a row a card, the footer the green button.
 const view = computed(() => game.view!);
 const pending = computed(() => view.value.pending!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
@@ -16,59 +17,103 @@ const picked = ref<string[]>([]);
 async function intercept(cards: string[]) {
   if (await act({ type: 'intercept', cards })) picked.value = [];
 }
+function togglePicked(uid: string) {
+  picked.value = picked.value.includes(uid) ? picked.value.filter((x) => x !== uid) : [...picked.value, uid];
+}
 /** the seat's cards that cancel the rival's Immediate, see [[Counterintelligence]] */
 const answers = computed(() => (pending.value.kind === 'counter' && pending.value.player === game.seat ? counters(view.value, game.seat!) : []));
-const where = computed(() => (pending.value.kind === 'tile' && pending.value.decl.target?.kind === 'tile' ? tileNote(pending.value.decl.target.id) : ''));
+const mine = computed(() => pending.value.player === game.seat);
+
+/** the head: what waits, who it waits for, the Space or Star in [[Notation]] */
+const head = computed(() => {
+  const p = pending.value;
+  switch (p.kind) {
+    case 'tile':
+      return { kind: 'Explore', of: p.decl.target?.kind === 'tile' ? tileFrom(view.value, p.decl.target.id, p.decl.source) : '', wait: 'to pick a Tile' };
+    case 'world':
+      return { kind: 'Contact', of: `S${p.decl.destination}`, wait: `to pay for ${p.world} or stop` };
+    case 'counter':
+      return { kind: p.tech, of: `by ${name(p.by)}`, wait: `to answer the ${p.tech}` };
+    case 'intercept':
+      return { kind: 'Intercept', of: `S${p.star}`, wait: 'to intercept or let the cards stay' };
+    default:
+      return { kind: 'Disrupt', of: `by ${name(p.by)}`, wait: 'to discard a card' };
+  }
+});
 </script>
 
 <template>
-  <div class="panel pending">
-    <template v-if="pending.kind === 'tile'">
-      <h2>Explore of {{ where }}</h2>
-      <p class="muted">waiting for {{ name(pending.player) }} to pick a Tile</p>
-    </template>
-    <template v-else-if="pending.kind === 'world'">
-      <h2>Contact of S{{ pending.decl.destination }}</h2>
-      <p class="muted">{{ pending.world }} drawn, waiting for {{ name(pending.player) }} to pay or stop</p>
-    </template>
-    <template v-else-if="pending.kind === 'counter'">
-      <h2>{{ pending.tech }} by {{ name(pending.by) }}</h2>
-      <template v-if="pending.player === game.seat">
-        <p>Cancel it with Counterintelligence? The card shown Depletes.</p>
-        <div class="row">
-          <button v-for="a in answers" :key="a.card + (a.end ?? '')" :title="cardTitle(view.cards[a.card])" @click="act({ type: 'counter', card: a.card, end: a.end })">{{ cardName(view.cards[a.card]) }}{{ a.end ? ` (${a.end})` : '' }}</button>
-          <button class="primary" @click="act({ type: 'counter' })">Let it be</button>
+  <div class="panel glass pending on-M">
+    <div class="head">
+      <span class="corner" title="the game waits for a choice"><span class="ccost">!</span></span>
+      <span class="kind">
+        {{ head.kind }}
+        <small>{{ mine ? 'your choice' : `waiting for ${name(pending.player)}` }}</small>
+      </span>
+      <span class="route"><span class="place">{{ head.of }}</span></span>
+    </div>
+
+    <template v-if="pending.kind === 'counter' && mine">
+      <div class="hint">Cancel it with Counterintelligence? The card shown Depletes.</div>
+      <div class="rows">
+        <div v-for="a in answers" :key="a.card + (a.end ?? '')" class="prow">
+          <span class="pcard"><CardHeader :uid="a.card" :end="a.end" bare /></span>
+          <span class="from">{{ a.end ?? '' }}</span>
+          <span class="use" />
+          <span class="gives"><button title="show it: the rival's play is cancelled" @click="act({ type: 'counter', card: a.card, end: a.end })">Cancel</button></span>
+          <span />
         </div>
-      </template>
-      <p v-else class="muted">waiting for {{ name(pending.player) }} to answer the {{ pending.tech }}</p>
+      </div>
     </template>
-    <template v-else-if="pending.kind === 'intercept'">
-      <h2>Intercept at S{{ pending.star }}</h2>
-      <template v-if="pending.player === game.seat">
-        <p>{{ name(pending.by) }}'s cards came into your Star: pick those you fight, you attack, they defend.</p>
-        <label v-for="uid in pending.cards" :key="uid" class="row" :title="cardTitle(view.cards[uid])"><input v-model="picked" type="checkbox" :value="uid" /> {{ cardName(view.cards[uid]) }}</label>
-        <div class="row">
-          <button class="primary" :disabled="!picked.length" @click="intercept(picked)">Intercept</button>
+
+    <template v-else-if="pending.kind === 'intercept' && mine">
+      <div class="hint">{{ name(pending.by) }}'s cards came into your Star: pick those you fight, you attack, they defend.</div>
+      <div class="rows">
+        <div v-for="uid in pending.cards" :key="uid" class="prow pickable" :class="{ starter: picked.includes(uid) }" @click="togglePicked(uid)">
+          <span class="pcard"><CardHeader :uid="uid" bare /></span>
+          <span class="from">S{{ pending.star }}</span>
+          <span class="use">{{ picked.includes(uid) ? 'fight' : 'stays' }}</span>
+          <span class="gives"><input type="checkbox" :checked="picked.includes(uid)" @click.stop="togglePicked(uid)" /></span>
+          <span />
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="pending.kind === 'discard' && mustDiscard()">
+      <div class="rows">
+        <div v-if="ui.discard" class="prow starter">
+          <span class="pcard"><CardHeader :uid="ui.discard" bare /></span>
+          <span class="from">hand</span>
+          <span class="use">→ Discard</span>
+          <span class="gives" />
+          <button class="x" aria-label="keep it" @click="ui.discard = ''">✕</button>
+        </div>
+        <div class="hint">click a card in your Hand to discard</div>
+      </div>
+    </template>
+
+    <div class="footer">
+      <span class="status">
+        <span v-if="!mine" class="why">waiting for {{ name(pending.player) }} {{ head.wait }}</span>
+        <span v-else-if="pending.kind === 'tile' || pending.kind === 'world'" class="why">pick it in the action panel</span>
+      </span>
+      <template v-if="mine">
+        <button v-if="pending.kind === 'counter'" class="perform" @click="act({ type: 'counter' })">Let it be</button>
+        <template v-else-if="pending.kind === 'intercept'">
           <button @click="intercept([])">Let them stay</button>
-        </div>
+          <button class="perform" :disabled="!picked.length" @click="intercept(picked)">Intercept</button>
+        </template>
+        <button v-else-if="pending.kind === 'discard' && mustDiscard()" class="perform" :disabled="!ui.discard" title="Enter" @click="confirmDiscard">Discard ⏎</button>
       </template>
-      <p v-else class="muted">waiting for {{ name(pending.player) }} to intercept or let the cards stay</p>
-    </template>
-    <template v-else>
-      <h2>Disrupt by {{ name(pending.by) }}</h2>
-      <template v-if="mustDiscard()">
-        <p>Click a card in your Hand to discard.</p>
-        <div class="row">
-          <b v-if="ui.discard" :title="cardTitle(view.cards[ui.discard])">{{ cardName(view.cards[ui.discard]) }}</b>
-          <button class="primary" :disabled="!ui.discard" title="Enter" @click="confirmDiscard">Discard</button>
-        </div>
-      </template>
-      <p v-else class="muted">waiting for {{ name(pending.player) }} to discard a card</p>
-    </template>
+    </div>
   </div>
 </template>
 
+<style scoped src="./glass.css"></style>
+
 <style scoped>
-.pending { border-color: var(--M); }
-p { margin: 6px 0; }
+.panel.glass.pending { border-color: var(--M, #ff7f79); }
+.head .route:last-child { padding-right: 12px; }
+.route .place { font-family: var(--head); font-weight: 700; font-size: 15px; color: var(--fg); }
+.prow.pickable { cursor: pointer; }
 </style>
