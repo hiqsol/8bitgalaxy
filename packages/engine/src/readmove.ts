@@ -599,6 +599,12 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     if (!star) throw new NotationError('Contact: the Wild Star, `Contact: S12 => W4c@S12w`');
     return withStars(sources(state, player, parts), [star]);
   }
+  if (kind === 'manage' && main.lists[0][0]?.t === 'place' && /o\d+$/.test(main.lists[0][0].place)) {
+    // `Manage: S21o1 Space1r(+2g) => Belt2r+2g`: a Space on its Weak face restored, see [[Space]]
+    const id = tileOf(state, main.lists[0][0].place);
+    decl.manage = [{ op: 'restore', space: id }];
+    return withStars(sources(state, player, parts), [id]);
+  }
   if (kind === 'barrier') {
     // `Barrier: S21o1 Space1r => Hidden`
     const t = main.lists[0][0];

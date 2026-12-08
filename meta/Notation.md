@@ -49,6 +49,18 @@ scope: playtest
 		3. A plain [[Space]] is just `Space2r`, the others by name:
 		   `Nebula3r+1e`, `Quasar1r`; a [[BlackHole|Black hole]] has
 		   no [[Length]]: `BlackHole`; the older `Space+2r` reads too
+		4. A [[Space]] with a [[Plus]] of [[Power]]: `Space1r+1p`,
+		   `Void2r+1m`
+		5. A **Weak** face, see [[Space#9]], by what it shows, the
+		   **Strong** face's [[Plus]] spent in brackets:
+		   `Space1r(+2g)`, `Void2r(+1e)`, `Space1r(+1p)`; a dark
+		   [[Quasar]] what it did, `BlackHole(g->e)`, a collapsed
+		   [[HyperPass|Hyper pass]] `Pulsar1r`
+		6. A [[Tile]] in the list of the [[SpaceBag]]: its copies, its
+		   **Strong** face, `/`, its **Weak** face, then `<<` and its
+		   [[Price]] as the [[Cost]] of the [[Explore]]:
+		   `3× Belt2r+2g / Space1r(+2g) << 4×Explore`; a [[Quasar]]
+		   writes what it does there, `Quasar1r+g->e`
 	6. `@s1` - at [[Structure]] [[Slot]]-1
 	7. `@u1` - at [[Unit]] [[Slot]]-1
 	8. `@w` - at the [[World slot]]
@@ -256,11 +268,6 @@ to the [[Destination]], see [[Goods#3]]:
     S2s,S3m->Discard, C2s=>C1s
 ```
 
-[[Explore]] of a [[Cache]], its [[Goods]] go to the [[Source]]:
-```text
-3.2 A Explore: S21o1 => Cache1r, +2g@S21 << 4m
-```
-
 [[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
 [[Hand]], a participant is shown too:
 ```text
@@ -295,6 +302,19 @@ another [[Star]], the [[World]] goes to the [[World]] discard, see
 ```text
 7.1 A Manage: S2m@S00u1 => S1s/2m << 1m
     S1m@Hand:1m = 1m; S1m->Discard
+```
+
+[[Manage]] restores a [[Space]] on its **Weak** face, a [[Belt]]
+taken from, see [[Space#12]]:
+```text
+7.2 A Manage: S21o1 Space1r(+2g) => Belt2r+2g << 1p
+    S1p@Hand:1p = 1p; S1p->Discard
+```
+
+An [[Action]] that used a [[Space]] flips it after its outcome, the
+**Strong** face, `=>`, the **Weak** one, see [[Space#10]]:
+```text
+7.3 A Extract: +2g@S21 from S21o1, S21o1 Belt2r+2g => Space1r(+2g) << 2r2p
 ```
 
 [[Manage]], a swap of two [[Structure]]s, the [[Starter]] is a

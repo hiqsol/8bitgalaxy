@@ -26,12 +26,28 @@ describe('the other decks of the rules', () => {
   it('reads the Ancient deck of Duel 8: four of each Level 1, 2 and 3', () => {
     expect(parseAncients(rules('Duel.md'))).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
   });
-  it('reads the Space bag table: 52 Tiles, a Deposit by the example, a Black hole of no Length', () => {
+  it('reads the Space bag list: 60 Tiles, 8 of them laid at the start, each with a Weak face of its own, a Black hole of no Length', () => {
     const bag = parseSpaceBag(rules('Field/SpaceBag.md'));
-    expect(bag.reduce((n, r) => n + r.n, 0)).toBe(52);
-    expect(bag).toContainEqual({ type: 'belt', length: 2, price: 4, n: 3, deposit: { resource: 'goods', n: 2 } });
-    expect(bag).toContainEqual({ type: 'nebula', length: 4, price: 4, n: 1, deposit: { resource: 'energy', n: 2 } });
-    expect(bag.at(-1)).toEqual({ type: 'blackhole', length: 0, price: 2, n: 3 });
+    expect(bag.reduce((n, r) => n + r.n, 0)).toBe(60);
+    expect(bag).toContainEqual({ type: 'nebula', length: 1, price: 3, n: 8, deposit: { resource: 'energy', n: 1 }, weak: { type: 'void', length: 1 } });
+    expect(bag).toContainEqual({ type: 'belt', length: 2, price: 4, n: 3, deposit: { resource: 'goods', n: 2 }, weak: { type: 'normal', length: 1 } });
+    expect(bag).toContainEqual({ type: 'nebula', length: 4, price: 3, n: 1, deposit: { resource: 'energy', n: 2 }, weak: { type: 'void', length: 3 } });
+    expect(bag).toContainEqual({ type: 'normal', length: 1, price: 3, n: 2, power: { klass: 'P', n: 1 }, weak: { type: 'normal', length: 1 } });
+    expect(bag).toContainEqual({ type: 'quasar', length: 1, price: 4, n: 2, weak: { type: 'blackhole', length: 0 } });
+    expect(bag).toContainEqual({ type: 'quasar', length: 4, price: 2, n: 1, weak: { type: 'blackhole', length: 0 } });
+    // no Tile prints the same on both faces
+    for (const r of bag) expect(r.weak!.type !== r.type || r.weak!.length !== r.length || r.deposit || r.power, JSON.stringify(r)).toBeTruthy();
+  });
+  it('refuses a Tile line that is no Tile: the same faces, a Plus on the Weak face, a Plus not spent', () => {
+    const list = (line: string) => '```text\n' + line + '\n```\n';
+    expect(() => parseSpaceBag(list('2× Space1r / Space1r << 3xExplore'))).toThrow(/the same/);
+    expect(() => parseSpaceBag(list('2× Space1r+1p / Space1r+1p << 3xExplore'))).toThrow(/gives nothing/);
+    expect(() => parseSpaceBag(list('2× Belt2r+2g / Space1r << 4xExplore'))).toThrow(/spends/);
+    expect(() => parseSpaceBag(list('2× Space1r+g->e / BlackHole(g->e) << 4×Explore'))).toThrow(/Quasar/);
+    // a Quasar gone dark spends what it did
+    expect(() => parseSpaceBag(list('2× Quasar1r+g->e / BlackHole << 4×Explore'))).toThrow(/spends/);
+    expect(parseSpaceBag(list('2× Quasar1r+g->e / BlackHole(g->e) << 4xExplore'))).toHaveLength(1);
+    expect(() => parseSpaceBag(list('2× Space1r+1p / Space1r(+1p) << 3'))).toThrow(/not a Tile/);
   });
   it('reads the Galaxy cards given by example, each with a Class and a Level', () => {
     expect(parseEvents(rules('Galaxy/Event.md'))[0]).toMatchObject({ name: 'Supernova', type: 'Event', klass: 'S', level: 6 });

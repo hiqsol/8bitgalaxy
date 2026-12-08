@@ -28,12 +28,13 @@ import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
+import { canWeaken, restoreFace, setFace, spaceBonus, strongTile, weaken } from './face';
 import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
 import { randomInt, shuffle } from './rng';
 import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool } from './pool';
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
-import { CACHE_GOODS, GALAXY, PLUS_PILE_COST, START } from './scenario';
+import { GALAXY, PLUS_PILE_COST, START } from './scenario';
 import { show, showFor, type Shown } from './tech';
 import type { ActionDecl, ActionKind, CardType, EndName, ExploreTarget, Klass, ManageOp, PlayerId, Resource, Space, State, SupportUse, Tile } from './types';
 
@@ -165,6 +166,8 @@ export interface Resolved {
   energy?: number;
   /** the Worlds a [[Contact]] drew: `World: W2m->WorldDiscard, W4c` */
   worldLine?: string;
+  /** the Spaces whose Strong face the Action used: they flip to the Weak one, see [[Space]] */
+  used?: string[];
 }
 
 export function performAction(state: State, player: PlayerId, decl: ActionDecl): void {
@@ -190,12 +193,29 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
   const lost = gainEnergy(state, player, res.energy ?? 0);
-  const outcome = lost ? cat(res.outcome, `, ${lost}e lost`) : res.outcome;
+  const flipped = weakenUsed(state, [...(res.used ?? []), ...(pool.bonus ? [pool.bonus] : [])]);
+  const outcome = cat(res.outcome, lost ? `, ${lost}e lost` : '', flipped);
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
   const world = res.worldLine ? [lit(`World: ${res.worldLine}`)] : [];
   record(state, player, first, playLines(parts, deplete, ...world, ...(res.shown ? [lit(`Shown: ${res.shown}`)] : [])), { klass: pool.klass });
   // the rival that controlled a Star the cards came into may intercept them, see [[Intercept]]
   offerIntercept(state, player, was, hasTech(pool, 'Envoy'));
+}
+
+/**
+ * The Spaces an Action used flip to their Weak face as its Participants Deplete, once each, a Weak face stays:
+ * `, S21o1 Belt2r+2g => Space1r(+2g)`, see [[Space]]
+ */
+function weakenUsed(state: State, ids: string[]): string {
+  let out = '';
+  for (const id of new Set(ids)) {
+    const sp = state.spaces[id];
+    if (!sp || !canWeaken(sp)) continue;
+    const was = spaceSpec(sp);
+    weaken(sp);
+    out += `, ${tileNote(id)} ${was} => ${spaceSpec(sp)}`;
+  }
+  return out;
 }
 
 /** The Energy an Action brings comes to Hand when it ends, Tokens over the Hand size are lost: how many, see [[Energy]] 7 */
@@ -325,10 +345,12 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
       if (cs.length === 1 && cs[0].from !== 'hand') return note(cs[0], placeNote(state, locate(state, cs[0].card), player));
       return `S${key}[${cs.map((c) => note(c, c.from === 'hand' ? 'Hand' : slotNote(locate(state, c.card)))).join(' + ')}]`;
     });
-    // a Pulsar beside the Source gives a Science Action 1s, see [[Pulsar]] 3: `1s@S21o3`
-    if (pool.pulsar) {
-      addends.push(`1s@${tileNote(pool.pulsar)}`);
-      total.s = (total.s ?? 0) + 1;
+    // a Space beside the Source gives the Action Power of its Class, see [[Space]]: `1s@S21o3`
+    if (pool.bonus) {
+      const k = pool.klass!.toLowerCase();
+      const n = spaceBonus(state.spaces[pool.bonus], pool.klass!);
+      addends.push(`${n}${k}@${tileNote(pool.bonus)}`);
+      total[k] = (total[k] ?? 0) + n;
     }
     return `${addends.join(' + ')} = ${amounts(total) || '0'}`;
   });
@@ -425,7 +447,8 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
   const cargo = decl.cargo ?? [];
   check(moving.length > 0, cargo.length ? 'select a Ship in the source to carry the Cargo' : 'select the cards that move: Actors in the source');
   // a Pulsar the route must pass Depletes one moving card: it stays behind, see [[Pulsar]] 2
-  const beamed = pulsarBeam(state, decl, pool, routeRules(state, player, pool, true), moving);
+  const beam = pulsarBeam(state, decl, pool, routeRules(state, player, pool, true), moving);
+  const beamed = beam?.card;
   const movers = moving.filter((m) => m.card !== beamed);
   check(movers.length > 0, `a Pulsar on the route Depletes ${beamed && publicName(state, beamed)}: no card left to move`);
   // a Hidden card carries as a Hero: only a face-up Ship carries, see [[Hidden]] 3.2
@@ -492,6 +515,8 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     check(via <= (g?.range ?? 0), `the group at ${decl.source} can't pass ${tileNote(q.id)} on its way to ${decl.destination}: distance ${fmt(via)}, Range ${g?.range ?? 0}`);
   }
   const viaReq = via > rangeNeeded(state, pool, decl.destination, rules) ? `${via}r${size}l` : undefined;
+  // the Spaces the Move used flip to their Weak face: the beam that fired, the wormhole jumped, the Quasar fed
+  const used = [...(beam?.pulsar ? [beam.pulsar] : []), ...wormhole(state, decl, pool, rules), ...(decl.quasar ? [decl.quasar] : [])];
   const req = worldMove && decl.source === decl.destination ? `1r${size ? `${size}l` : ''}` : (viaReq ?? withRange(state, pool, decl, rules, size ? `${size}l` : ''));
 
   const travellers = [...movers.map((m) => m.card), ...cargo];
@@ -520,7 +545,7 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     state.stars[decl.source].goods = goodsAt(state, decl.source) - goods;
     if (!state.stars[decl.source].goods) delete state.stars[decl.source].goods;
     const sold = lit(`, ${goods}g@S${decl.source} -> ${tileNote(decl.quasar)} => ${goods}e`);
-    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, sold), req, energy: goods, label: jumped ? ' with Jump' : '' };
+    return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, sold), req, energy: goods, label: jumped ? ' with Jump' : '', used };
   }
   // the Goods arrive once the Cargo is in, its Structures add to the Star Capacity: `, 2g@S00 -> S01`
   if (goods) {
@@ -531,7 +556,7 @@ function resolveMove(state: State, player: PlayerId, decl: ActionDecl, pool: Poo
     dest.goods = goodsAt(state, dest.id) + goods;
   }
   const carried = goods ? lit(`, ${goods}g@S${decl.source} -> S${dest.id}`) : '';
-  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, carried), req, label: jumped ? ' with Jump' : '' };
+  return { keep: new Set(travellers), outcome: cat(from, ' -> ', to, jump, carried), req, label: jumped ? ' with Jump' : '', used };
 }
 
 /** The Hidden Space a [[Jump]] passed is revealed with its own Tile, the bag reshuffled: its spec */
@@ -546,7 +571,7 @@ function revealJumped(state: State, id: string): string {
  * one: the player's choice, the lowest Level by default. ASSUMPTION: only a Move's moving Group passes, the
  * other Groups reach without moving and Deplete after the Action anyway
  */
-function pulsarBeam(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules, movers: Contribution[]): string | undefined {
+function pulsarBeam(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules, movers: Contribution[]): { card: string; pulsar?: string } | undefined {
   const g = pool.groups.find((x) => x.star === decl.source);
   // no route in Range is checked later, a route off the Pulsars costs nothing
   const reach = (r: RouteRules) => distance(state, decl.source, decl.destination, r) <= g!.range;
@@ -556,7 +581,17 @@ function pulsarBeam(state: State, decl: ActionDecl, pool: Pool, rules: RouteRule
   }
   const pick = decl.beam ?? [...movers].sort((a, b) => a.level - b.level)[0].card;
   check(movers.some((m) => m.card === pick), 'a Pulsar Depletes one of the moving cards');
-  return pick;
+  // the beam that fired is used: a Strong Pulsar the route passes alone flips quiet, see [[Pulsar]]
+  const pulsar = Object.values(state.spaces).find((sp) => sp.type === 'pulsar' && canWeaken(sp) && reach({ ...rules, pulsar: true, pulsarBut: sp.id }))?.id;
+  return { card: pick, ...(pulsar ? { pulsar } : {}) };
+}
+
+/** The Hyper passes a moving Group goes through: all laid ones when it reaches only through the wormhole, see [[HyperPass]] */
+function wormhole(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules): string[] {
+  const g = pool.groups.find((x) => x.star === decl.source);
+  if (!g || decl.source === decl.destination) return [];
+  if (distance(state, decl.source, decl.destination, { ...rules, noLinks: true }) <= g.range) return [];
+  return Object.values(state.spaces).filter((sp) => sp.type === 'hyperpass' && sp.revealed).map((sp) => sp.id);
 }
 
 // --- Explore
@@ -599,13 +634,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     const space = state.spaces[t.id];
     space.revealed = true;
     backToBag(state, t.id, []);
-    const laid = lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`);
-    if (space.type !== 'cache') return { keep: new Set(), outcome: laid, req };
-    // a Cache gives its explorer Goods at the Source, then it is a plain Space, see [[Cache]]
-    space.type = 'normal';
-    const gain = Math.min(CACHE_GOODS, goodsRoom(state, decl.source));
-    if (gain) state.stars[decl.source].goods = goodsAt(state, decl.source) + gain;
-    return { keep: new Set(), outcome: cat(laid, `, +${gain}g@S${decl.source}`), req };
+    return { keep: new Set(), outcome: lit(`${tileNote(t.id)} => ${tileSpec(state, t.id)}`), req };
   }
   const c = card(state, t.card);
   if (c.face !== 'hidden') {
@@ -651,7 +680,8 @@ function exploreRange(state: State, player: PlayerId, decl: ActionDecl, pool: Po
   return range;
 }
 
-const tileOf = (space: Space): Tile => ({ type: space.type, length: space.length, cost: space.cost, ...(space.deposit ? { deposit: { ...space.deposit } } : {}) });
+/** A Tile of the bag lies Strong face up, see [[Space]] */
+const tileOf = (space: Space): Tile => strongTile(space);
 const hiddenSpaces = (state: State, but: string) => Object.values(state.spaces).filter((s) => !s.revealed && s.id !== but);
 
 /** The 2 Tiles drawn for a Hidden Space: its own, then another of the bag, the last one alone, see [[SpaceBag]] 3 */
@@ -671,12 +701,10 @@ function layTile(state: State, id: string, spec: string): void {
   const rest = hiddenSpaces(state, id);
   const from = rest.find((s) => spaceSpec(s) === spec && s.cost === offer[pick].cost);
   const own = tileOf(state.spaces[id]);
-  Object.assign(state.spaces[id], offer[pick]);
-  if (!offer[pick].deposit) delete state.spaces[id].deposit;
+  setFace(state.spaces[id], offer[pick]);
   // a player's view doesn't know the bag: the Tile is laid, the bag stays as it is seen
   if (!from) return;
-  Object.assign(from, own);
-  if (!own.deposit) delete from.deposit;
+  setFace(from, own);
 }
 
 /** The bag is shuffled after a draw: the Tiles not laid lie on the Hidden Spaces anew, but those kept apart */
@@ -684,10 +712,7 @@ function backToBag(state: State, id: string, apart: string[]): void {
   const spaces = hiddenSpaces(state, id).filter((s) => !apart.includes(s.id));
   if (!state.spaces[id].revealed) spaces.push(state.spaces[id]);
   const tiles = shuffle(state, spaces.map(tileOf));
-  spaces.forEach((s, i) => {
-    Object.assign(s, tiles[i]);
-    if (!tiles[i].deposit) delete s.deposit;
-  });
+  spaces.forEach((s, i) => setFace(s, tiles[i]));
 }
 
 /**
@@ -1134,9 +1159,11 @@ function resolveSpaceExtract(state: State, player: PlayerId, decl: ActionDecl, p
   const req = `${range ? `${range}r` : ''}${x.gain}${klass.toLowerCase()}`;
   const from = tileNote(space.id);
   // the Energy comes to Hand, the route's end tells where the Groups went: `+1e from S21o1 -> S12`
-  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}${end === decl.source ? '' : ` -> S${end}`}`), req, energy: x.gain };
+  // the Deposit taken from is used: the Tile flips to its Weak face, see [[Space]]
+  const used = x.gain ? [space.id] : [];
+  if (x.resource === 'energy') return { keep: new Set(), outcome: lit(`+${x.gain}e from ${from}${end === decl.source ? '' : ` -> S${end}`}`), req, energy: x.gain, used };
   state.stars[end].goods = goodsAt(state, end) + x.gain;
-  return { keep: new Set(), outcome: lit(`+${x.gain}g@S${end} from ${from}`), req };
+  return { keep: new Set(), outcome: lit(`+${x.gain}g@S${end} from ${from}`), req, used };
 }
 
 // --- Recycle
@@ -1219,6 +1246,20 @@ function resolveManage(state: State, player: PlayerId, decl: ActionDecl, pool: P
   // only the power of the starter's Class, see [[Manage]] 4
   check(pool.power[klass] >= cost, `Manage costs ${cost} ${klass} power, the participants give ${pool.power[klass]}`);
   const rules = routeRules(state, player, pool, false);
+  // a Space bordering the Source is restored, Groups from other Stars reach it within their Range, see [[Manage]] 2.3
+  const restore = ops.find((op) => op.op === 'restore');
+  if (restore) {
+    check(ops.length === 1, 'a Manage restores one Space, nothing else');
+    check(klass !== 'M', 'Military power never restores a Space: Production, Culture or Science does');
+    const space = state.spaces[restore.space];
+    check(space?.revealed && space.strong, `${tileNote(restore.space)} is no Space on its Weak face`);
+    check(decl.destination === space.id, 'direct Manage to the Space it restores');
+    check(space.sides.some((s) => s.star === decl.source), `${tileNote(space.id)} doesn't border the Source S${decl.source}`);
+    checkGroups(state, { ...pool, groups: pool.groups.filter((g) => g.star !== decl.source) }, space.id, rules);
+    const before = spaceSpec(space);
+    restoreFace(space);
+    return { keep: new Set(), outcome: lit(`${tileNote(space.id)} ${before} => ${spaceSpec(space)}`), req: `${cost}${klass.toLowerCase()}` };
+  }
   checkGroups(state, pool, decl.destination, rules);
   const req = withRange(state, pool, decl, rules, `${cost}${klass.toLowerCase()}`);
   const home = state.homes[player];
@@ -1257,6 +1298,7 @@ function manageOne(
     moveCard(state, op.card, { zone: 'slot', star: star.id, row, index: op.slot });
     return `${before} -> ${placeNote(state, locate(state, op.card), player)}`;
   }
+  check(op.op !== 'restore', 'a Manage restores one Space, nothing else');
   const zone = op.op === 'labShift' ? 'laboratory' : 'factory';
   const from = home[zone][op.from];
   check(from?.cards.length && home[zone][op.to] && op.from !== op.to, 'select two piles');
@@ -1346,13 +1388,13 @@ function resolveLanding(state: State, player: PlayerId, decl: ActionDecl, pool: 
 // --- Barrier
 
 /**
- * [[Barrier]]: a revealed Space bordering the Source turns face down, Hidden again with its Tile, for its Price;
- * an [[Explore]] opens it again, see [[Barrier]] 2-5
+ * [[Barrier]]: a revealed Space bordering the Source is Hidden again for its Price, its Tile back into the bag
+ * Strong face up; an [[Explore]] of it draws 2 as of any Hidden Space, see [[Barrier]] 2-5
  */
 function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   check(hasTech(pool, 'Barrier'), 'Barrier needs a participant with Barrier');
   const space = state.spaces[decl.destination];
-  check(space, 'Barrier turns a Space face down');
+  check(space, 'Barrier takes a Space Tile off the Field');
   check(space.revealed, `${tileNote(space.id)} is Hidden already`);
   check(space.sides.some((s) => s.star === decl.source), `${tileNote(space.id)} doesn't border the Source S${decl.source}`);
   check(space.type !== 'void', 'a Void is no Tile of the bag: it stays');
@@ -1364,6 +1406,7 @@ function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = `${space.cost}${k.toLowerCase()}`;
   const before = tileSpec(state, space.id);
   space.revealed = false;
+  backToBag(state, space.id, []);
   return { keep: new Set(), outcome: lit(`${tileNote(space.id)} ${before} => Hidden`), req };
 }
 

@@ -2,7 +2,8 @@
 // deck.json: the cards, the Worlds, the Ancient deck, the Space bag and the Voids a new Duel lays, the Event and
 // Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
 // Technology catalog, the rules of a Space Type and the Anatomy.
-import { type Ability, allCardDefs, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, printedOf, scenario, type SpaceType, spaceSpec, worldDefs } from '@8bitgalaxy/engine';
+import { type Ability, allCardDefs, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, printedOf, scenario, type SpaceType, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
+import { plusOf } from '../spaceLook';
 import { printedTech } from '../format';
 import { SPACE_LOOK } from '../spaceLook';
 
@@ -240,8 +241,20 @@ export interface Tile {
   copies: number;
   /** in Notation: `Belt2r+2g` */
   spec: string;
-  /** laid face up at the start, not drawn from the bag */
-  placed?: boolean;
+  /** its Plus in Notation: a Deposit `+2g`, a Plus of Power `+1p` */
+  plus?: string;
+  /** the Weak face it flips to once used, its Strong face's Plus spent, see [[Space]] */
+  weak?: { type: SpaceType; length: number; spent?: string; was: SpaceType; spec: string };
+  /** how many of the copies are laid face up at the start, not drawn from the bag */
+  placed?: number;
+}
+/** A Tile's two faces: the Strong one's Plus, the Weak one if it flips */
+function faces(t: SpaceTile): Pick<Tile, 'plus' | 'weak'> {
+  const w = weakFace(t);
+  return {
+    ...(plusOf(t) ? { plus: plusOf(t) } : {}),
+    ...(w ? { weak: { type: w.type, length: w.length, ...(plusOf(t) ? { spent: plusOf(t) } : {}), was: t.type, spec: spaceSpec({ ...w, strong: t }) } } : {}),
+  };
 }
 /** The rules of a Space Type: the items of its page after the one that names it a Space type */
 function typeRules(type: SpaceType): string[] {
@@ -249,23 +262,23 @@ function typeRules(type: SpaceType): string[] {
   return type === 'normal' || !md ? [] : items(md, /^---$/, /^#/).slice(1).map((i) => plain(i.replace(/^\d+\. /, '')));
 }
 /**
- * The Space tiles of the Duel as the engine lays them: the Voids a new game places face up, see Duel#6.1,
- * and the bag of SpaceBag, one Tile on each Hidden Space
+ * The Space tiles of the Duel as the engine lays them: the list of SpaceBag, the Nebulae a new game lays face up
+ * on their Weak face among them, see Duel#6.1, the rest one Tile on each Hidden Space
  */
 function space(): { tiles: Tile[]; rules: Record<string, string[]> } {
   const game = createGame({ seed: 1, players: [{ name: 'A' }, { name: 'B' }] });
-  const placed = new Map<string, Omit<Tile, 'key'>>();
+  const all: Omit<Tile, 'key'>[] = scenario.SPACE_BAG.map((r) => ({ type: r.type, length: r.length, price: r.price, copies: r.n, spec: spaceSpec(r), ...faces({ ...r, cost: r.price }) }));
+  // a Tile placed at the start, on its Weak face, is the Tile of its Strong face, one of the list's copies
   for (const sp of Object.values(game.spaces).filter((x) => x.revealed)) {
-    const spec = spaceSpec(sp);
-    const t = placed.get(spec) ?? { type: sp.type, length: sp.length, price: sp.cost, copies: 0, spec, placed: true };
-    t.copies++;
-    placed.set(spec, t);
+    const s = strongTile(sp);
+    const t = all.find((x) => x.spec === spaceSpec(s) && x.price === s.cost);
+    if (!t) throw new Error(`the engine lays ${spaceSpec(s)} at the start, the list has none`);
+    t.placed = (t.placed ?? 0) + 1;
   }
-  const bag = scenario.SPACE_BAG.map((r) => ({ type: r.type, length: r.length, price: r.price, copies: r.n, spec: spaceSpec(r) }));
-  const laid = Object.values(game.spaces).filter((x) => !x.revealed).length;
-  const drawn = bag.reduce((n, t) => n + t.copies, 0);
-  if (laid !== drawn) throw new Error(`the engine lays ${laid} Tiles, the bag holds ${drawn}`);
-  const tiles = [...placed.values(), ...bag].map((t, i) => ({ ...t, key: `s${i}` }));
+  const laid = Object.values(game.spaces).length;
+  const listed = all.reduce((n, t) => n + t.copies, 0);
+  if (laid !== listed) throw new Error(`the engine lays ${laid} Tiles, the list holds ${listed}`);
+  const tiles = all.map((t, i) => ({ ...t, key: `s${i}` }));
   const rules = Object.fromEntries([...new Set(tiles.map((t) => t.type))].map((type) => [type, typeRules(type)]));
   return { tiles, rules };
 }

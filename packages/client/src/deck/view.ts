@@ -435,26 +435,28 @@ function renderGalaxy() {
 /* Space tiles: rows Types, columns Lengths, a Black hole has none; a tile lies across its cell as printed, see spaceLook.ts */
 const tiles = (n: number) => `${n} tile${n === 1 ? '' : 's'}`;
 const lengthName = (l: number) => (l ? `Length ${l}` : 'no Length');
-/** a Deposit's amount: `+2g` */
-const deposit = (t: Tile) => /\+\d+[eg]$/.exec(t.spec)?.[0] ?? '';
+/** a Tile, and under it, framed together, the Weak face it flips to once used, its Length hollow, see [[Space]] */
 function tileHtml(t: Tile) {
   const look = SPACE_LOOK[t.type];
-  return `<div class="tile" data-skey="${t.key}" title="${esc(`${t.spec}: ${look.name}, ${lengthName(t.length)}, Price ${t.price}`)}">
-    ${tileSvg({ type: t.type, length: t.length, deposit: deposit(t), price: t.price })}
-    <div class="tcap"><code class="spec">${esc(t.spec)}</code><span class="copies">${t.copies}×</span></div></div>`;
+  const weak = t.weak ? tileSvg({ type: t.weak.type, length: t.weak.length, spent: t.weak.spent, weak: true, was: t.weak.was }) : '';
+  return `<div class="tile${t.weak ? ' pair' : ''}" data-skey="${t.key}" title="${esc(`${t.spec}: ${look.name}, ${lengthName(t.length)}, Price ${t.price}${t.weak ? `; used, it flips to ${t.weak.spec}` : ''}`)}">
+    ${tileSvg({ type: t.type, length: t.length, plus: t.plus, price: t.price })}${weak}
+    <div class="tcap"><code class="spec">${esc(t.spec)}${t.weak ? ` → ${esc(t.weak.spec)}` : ''}</code><span class="copies">${t.copies}×</span></div></div>`;
 }
 function renderSpace() {
   // a Black hole, of no Length, last
   const lengths = [...new Set(spaceTiles.map((t) => t.length))].sort((a, b) => (a || 99) - (b || 99));
-  const types = Object.keys(SPACE_LOOK) as SpaceType[];
-  const rows: [string, Tile[], string][] = [
-    ...types.map((k): [string, Tile[], string] => [SPACE_LOOK[k].name, spaceTiles.filter((t) => t.type === k && !t.placed), 'Space bag']),
-    ...types.map((k): [string, Tile[], string] => [SPACE_LOOK[k].name, spaceTiles.filter((t) => t.type === k && t.placed), 'placed at the start']),
-  ];
-  let h = '<thead><tr><th></th>' + lengths.map((l) => `<th>${lengthName(l)}<small>${tiles(copies(spaceTiles.filter((t) => t.length === l && !t.placed)))} in the bag</small></th>`).join('') + '</tr></thead><tbody>';
-  for (const [name, list, where] of rows) {
+  // a plain Space with a Plus of Power has its own row, after the plain ones
+  const kinds = (Object.keys(SPACE_LOOK) as SpaceType[]).flatMap((k): [string, (t: Tile) => boolean][] =>
+    k === 'normal'
+      ? [[SPACE_LOOK[k].name, (t) => t.type === k && !t.plus], [`${SPACE_LOOK[k].name} +1 Power`, (t) => t.type === k && !!t.plus]]
+      : [[SPACE_LOOK[k].name, (t) => t.type === k]],
+  );
+  const rows = kinds.map(([name, is]): [string, Tile[]] => [name, spaceTiles.filter(is)]);
+  let h = '<thead><tr><th></th>' + lengths.map((l) => `<th>${lengthName(l)}<small>${tiles(copies(spaceTiles.filter((t) => t.length === l)))}</small></th>`).join('') + '</tr></thead><tbody>';
+  for (const [name, list] of rows) {
     if (!list.length) continue;
-    h += `<tr><th>${esc(rowName(name))}<small>${tiles(copies(list))}, ${where}</small></th>`;
+    h += `<tr><th>${esc(rowName(name))}<small>${tiles(copies(list))}</small></th>`;
     for (const l of lengths) {
       const ts = list.filter((t) => t.length === l);
       h += ts.length ? `<td><div class="tiles">${ts.map(tileHtml).join('')}</div></td>` : '<td class="empty"></td>';
@@ -475,7 +477,7 @@ function showSpaceDetail(t: Tile) {
   const rules = D.space.rules[t.type] || [];
   dialog().innerHTML = `<button class="close" aria-label="close">×</button>
     <h3>${esc(SPACE_LOOK[t.type].name)} · ${lengthName(t.length)} <span class="tag">${t.copies}×</span></h3>
-    <div class="sub"><code>${esc(t.spec)}</code> · Price ${t.price} · ${t.placed ? 'placed face up at the start, Duel 6.1' : 'in the Space bag, SpaceBag'}</div>
+    <div class="sub"><code>${esc(t.spec)}</code> · Price ${t.price} · ${t.placed ? `${t.placed} laid on the Weak face at the start, Duel 6.1, SpaceBag 7${t.copies > t.placed ? `, ${t.copies - t.placed} in the Space bag, SpaceBag` : ''}` : 'in the Space bag, SpaceBag'}${t.weak ? ` · used, it flips to its Weak face <code>${esc(t.weak.spec)}</code>, a Manage restores it, Space 9-12, SpaceBag 4` : ''}</div>
     ${rules.length ? '<ol>' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ol>' : '<p class="sub">A plain Space: no rules of its own.</p>'}`;
   dialog().showModal();
 }

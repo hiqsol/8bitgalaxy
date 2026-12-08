@@ -5,10 +5,11 @@ import { playerMarks } from './notation';
 import { lit, record } from './record';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
-import { FIELD_ROWS, HOME_STARS, OPENINGS, SPACE, SPACE_BAG, STAR_SLOTS, START, VOIDS } from './scenario';
+import { FIELD_ROWS, HOME_STARS, OPENINGS, SPACE_BAG, SPACE_START, STAR_SLOTS, START, VOIDS } from './scenario';
 import { cardName } from './notation';
 import { drawCards } from './turn';
-import { type Card, type Home, type Opening, type OpeningDef, type PlayerId, type State } from './types';
+import { bagTile, setFace, weakFace } from './face';
+import { type BagRow, type Card, type Home, type Opening, type OpeningDef, type PlayerId, type Space, type State } from './types';
 
 export interface GameOptions {
   seed?: number;
@@ -75,21 +76,22 @@ function setupField(state: State): void {
     }),
   );
   // the Space bag is shuffled on a stream of its own: the Decks deal as before, see [[SpaceBag]]
-  const bag = shuffle(
-    { rng: (state.rng ^ 0x2545f491) | 0 } as State,
-    SPACE_BAG.flatMap(({ n, ...tile }) => Array.from({ length: n }, () => tile)),
-  );
+  const tiles = (rows: BagRow[]) => rows.flatMap((r) => Array.from({ length: r.n }, () => bagTile(r)));
+  const bag = shuffle({ rng: (state.rng ^ 0x2545f491) | 0 } as State, tiles(SPACE_BAG));
+  // the Tiles laid at the start lie on their Weak face: the Voids around 11, taken out of the bag, see [[Duel]] 6.1
+  const start: typeof bag = [];
+  for (let i = bag.length - 1; i >= 0; i--) if (bag[i].type === SPACE_START.type && bag[i].length === SPACE_START.length) start.push(...bag.splice(i, 1));
   for (const seed of buildSpaces(FIELD_ROWS)) {
-    const isVoid = seed.sides.some((s) => VOIDS[s.star]?.includes(s.bearing));
-    if (isVoid) {
-      state.spaces[seed.id] = { ...seed, revealed: true, type: 'void', length: SPACE.length, cost: SPACE.cost };
-      continue;
-    }
+    const placed = seed.sides.some((s) => VOIDS[s.star]?.includes(s.bearing));
+    const tile = placed ? start.pop() : bag.pop();
+    check(tile, placed ? 'the Duel lays a Tile on every Space it places' : 'the Space bag holds a Tile for every Hidden Space');
+    const space: Space = { ...seed, revealed: placed, ...tile! };
     // the bag lies on the Hidden Spaces: an Explore draws a Space's own Tile and another, see [[SpaceBag]] 3
-    const tile = bag.pop();
-    check(tile, 'the Space bag holds a Tile for every Hidden Space');
-    state.spaces[seed.id] = { ...seed, revealed: false, type: tile!.type, length: tile!.length, cost: tile!.price, ...(tile!.deposit ? { deposit: { ...tile!.deposit } } : {}) };
+    state.spaces[seed.id] = space;
+    if (placed) setFace(space, weakFace(tile!)!, tile!);
   }
+  check(!start.length, 'the Duel places every Tile it lays at the start');
+  check(!bag.length, 'the Space bag holds a Tile for every Hidden Space, no more');
 }
 
 function setupHome(state: State, player: PlayerId, homeStar: string, opening: Opening): void {

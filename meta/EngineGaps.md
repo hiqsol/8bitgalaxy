@@ -72,8 +72,9 @@ ruling replaces it.
 6. **[[Hyperstructure]]**: one [[Create]] builds one half of one
    **Hyperstructure**, no other [[Card]] with it; a [[Social]] half
    not completed in the [[Turn]] is lost
-7. **[[Barrier]]**: the [[Space]] keeps its [[Tile]] face down; a
-   [[Void]] of the setup is no [[Tile]] and stays
+7. **[[Barrier]]**: the [[Tile]] goes back into the bag, the bag is
+   shuffled over the [[Hidden]] [[Space]]s; a [[Void]] of the setup is
+   no [[Tile]] and stays
 8. **[[Intercept]]**: the [[Attacker]] starts with no [[Card]]s, it
    adds them in the rounds; a [[Structure]] of its own in that
    [[Star]] serves the new controller, see [[ControlledBy]] 4

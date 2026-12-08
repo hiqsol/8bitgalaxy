@@ -7,7 +7,8 @@ scope: idea
 
 What the [[Back]] of a [[Space]] [[Tile]] could hold, besides the
 obvious [[Deposit]] that gives and then is used up, and short
-variants of a **Gravity well**. Nothing here is a rule.
+variants of a **Gravity well**; H went into the rules, see
+[[Space#9]]. Nothing else here is a rule.
 
 ## The free face
 
@@ -21,10 +22,10 @@ variants of a **Gravity well**. Nothing here is a rule.
 
 ## A. The back is what the tile turns into
 
-1. **After face**: a [[Cache]] or a [[Relic]] is "then a plain
-   [[Space]]", see [[Cache#3]], [[Relic#3]]: the [[Back]] prints that
-   plain [[Space]] of the same [[Length]], the [[Tile]] flips, nobody
-   remembers
+1. **After face**: a [[Relic]] is "then a plain [[Space]]", see
+   [[Relic#3]], as a [[Cache]] was before it went to the ideas: the
+   [[Back]] prints that plain [[Space]] of the same [[Length]], the
+   [[Tile]] flips, nobody remembers
 2. **Mined out opens a route**: the used face is worse for income
    and better for travel:
 	1. A [[Belt]] flips to a plain [[Space]] 1 shorter, the rocks are
@@ -145,6 +146,182 @@ reverses the arrow. Each variant adds one rule:
    faces, with slingshots between [[Space]]s: too many cases for a
    [[Tile]]
 
+## H. Strong and Weak faces
+
+In the rules now, see [[Space#9]] and [[SpaceBag]], with pairs 1-5
+below, 5 turned round, and a [[Space]] with a [[Plus]] of [[Power]]
+that flips to none; [[Restore]]'s [[Cost]] is [[Manage]]'s 1
+[[Power]], the [[Space]] bordering the [[Source]]; every [[Tile]] two
+faces that differ, see I.
+
+The [[Card]]'s two [[End]]s made a [[Tile]]'s two [[Side]]s: using a
+[[Space]] flips it to its **Weak** face, [[Manage]] restores the
+**Strong** one, as a [[Structure]] [[Deplete]]s and is [[Restore]]d.
+
+1. **Strong** face - the [[Front]], laid by the [[Explore]], its
+   [[Price]] the [[Explore]]'s [[Cost]]
+2. **Weak** face - the [[Back]]: what is left once the **Strong**
+   face's [[Ability]] is used, a spent [[Ability]] printed grey,
+   as on a [[Card]]'s **Weak** [[End]]
+3. **Flip to Weak**: after the [[Action]] that used the
+   **Strong** face's [[Ability]], once whatever the number of
+   [[Group]]s, at the time [[Participants]] [[Deplete]]
+4. **Restore**: [[Manage]] of [[Production]], [[Culture]] or
+   [[Science]], never [[Military]]: soldiers spend the
+   [[Field]], the others mend it
+5. A [[Tile]] of one [[Type]] printed it on both faces and never
+   flipped: plain [[Space]], [[Void]], [[BlackHole|Black hole]]; none
+   is left, see I
+
+### Pairs
+
+Strong → Weak, the [[Length]] the same unless said:
+
+1. **[[Belt]] → [[Space]]** `Belt2r+2g` → `Space1r(+2g)`: an
+   [[Extract]] takes the [[Goods]], the rocks are mined out
+2. **[[Nebula]] → [[Void]]** `Nebula3r+1e` → `Void2r(+1e)`: a
+   [[Nebula]] is a [[Void]] with an [[Energy]] [[Deposit]]; both pass
+   with [[Navigation]] and count the [[Length]], so the flip takes
+   only the [[Deposit]]
+3. **[[Quasar]] → [[BlackHole|Black hole]]** `Quasar2r` →
+   `BlackHole`: a [[Move]] turns its [[Goods]] into [[Energy]] and
+   the fed hole goes dark; the [[Length]] is gone, a wall for the
+   fleets and 0 for a route moving nothing, so the converting
+   [[Group]] closes the lane behind itself; restoring it is A.4,
+   lighting a Quasar
+4. **[[Pulsar]] → [[Space]]** `Pulsar1r` → `Space1r`: the beam
+   [[Deplete]]s a passing [[Card]], then the star is quiet, B.1 made
+   one way; the +1 [[Science power]] beside it is used too and flips
+   it, so a scientist restores it for the bonus and a rival sends a
+   cheap [[Card]] to pop it
+5. **[[HyperPass|Hyper pass]] → [[Pulsar]]** `HyperPass1r` →
+   `Pulsar1r`: a route of moving [[Card]]s through the wormhole
+   collapses both ends it used into neutron stars, the jumper leaves
+   a beam behind for the one who follows; the [[Science]] player
+   gets its +1 there until someone reopens the pass
+
+### Pairs weighed
+
+1. **[[Pulsar]] → [[HyperPass|Hyper pass]]**: crossing a beam opens a
+   wormhole; the **Weak** face costs 5 to the [[Pulsar]]'s 3, worth
+   more than the **Strong** one, and a jump would not flip it again;
+   turned round as 5 it reads right
+2. **[[HyperPass|Hyper pass]] → [[Space]]**: plainer than 5, the
+   collapsed wormhole leaves nothing; keep if the beam of 5 is too
+   harsh
+3. **[[Supernova]] → [[BlackHole|Black hole]]**: a star ageing, A.3;
+   the +1 [[Power]] beside it used, the remnant left; no [[Restore]],
+   a [[Supernova]] comes only from its [[Event]], so it belongs to
+   the [[Galaxy]], not to [[Manage]]
+4. **[[Relic]] → [[Space]]**: a [[Relic]] is used up as the
+   [[Cache]] was and can't be restored to a second [[Event]]; with
+   the [[Galaxy]] only, it stays one-shot or follows the [[Cache]]
+5. **[[Belt]] → smaller [[Belt]]**, `Belt2r+1g`: never dry, keeps
+   [[Deposit#5]] but makes [[Manage]] a small gain; the grey
+   [[Space]] is plainer
+6. **[[Belt]] → shorter [[Space]]**, A.2: mined out opens a route,
+   the **Weak** face better for travel and nobody sure to restore it;
+   a later layer
+
+### Open
+
+1. [[Restore]]'s [[Cost]]: [[Manage]]'s 1 [[Power]] with the
+   [[Direction]] [[Star]] to the [[Space]] and [[Range]] by
+   [[Distance]], as [[Extract]], or the [[Price]] printed on the
+   **Weak** face
+2. A free [[Restore]] at the own **Restore** phase for [[Space]]s
+   bordering own [[Star]]s: a mined border grows back for its owner
+3. [[Manage]] the other way, **Strong** to **Weak** on purpose: a
+   [[Science]] darkening a [[Quasar]] into a wall
+4. The [[Explore]] lays either face, D.1: a cheap **Weak** face now,
+   restored later by anyone
+
+## I. Every Tile two-sided
+
+No [[Tile]] prints the same on both faces: each is used once and
+flips, and the [[Length]] may change with the face. In the rules now,
+see [[SpaceBag]]; the rest of this section is what was weighed and
+what may come.
+
+### The one-faced Tiles
+
+How a plain [[Space]], a [[Void]] and a [[BlackHole|Black hole]] got
+a second face:
+
+1. **Taken: a [[Plus]] of [[Power]] on the Strong face**: plain,
+   `Space1r+1m`, a wall too, `Void2r+1c`, `BlackHole+1s`; one rule
+   for all three, the same [[Tile]]s for each [[Class]], the
+   [[Field]] coloured by [[Class]]
+2. **Taken: the 8 [[Void]]s of the [[Duel]] are [[Nebula]]e laid
+   Weak face up**: the start is as it was, a [[Manage]] lights an
+   [[Energy]] [[Deposit]] in the middle for a [[Navigation]]
+3. **Passing wears a plain Space**: the first [[Group]] passing
+   flips `Space1r` to `Space2r`, a lane churned by traffic; left out:
+   every [[Move]] flips a [[Tile]] or two, the table is busy
+4. **Charting a Void**: a route passing a [[Void]] with
+   [[Navigation]] flips it to a plain [[Space]], the scientist opens
+   the lane for the fleet behind; a [[Manage]] closes it again, a
+   [[Manage]] for defence; left out for now, it opens the [[Void]]s
+   that keep the home [[Star]]s apart, a later layer
+5. **[[BlackHole|Black hole]]s only as dark [[Quasar]]s**: 3 more
+   [[Quasar]]s and no wall at the start; left out, the [[Field]] wants
+   its walls from the first [[Explore]]
+
+### A Length for each face
+
+The physics: what lies in the way makes a route long, taken away it
+makes it short. Taken for the [[Belt]] and the [[Nebula]], 1 shorter;
+more pairs to try:
+
+1. **Debris**: a [[Plus]] of [[Military]] taken leaves wreckage,
+   `Space1r+1m` → `Space2r(+1m)`: a battle lengthens the lane, the
+   soldiers' [[Tile]]s get worse as they are used
+2. **Lane**: a [[Plus]] of [[Production]] taken builds beacons,
+   `Space2r+1p` → `Space1r(+1p)`: industry shortens the lane it used,
+   E.1 made a face
+3. **Comet**, a new [[Type]]: `Comet3r+2g` → `Space1r(+2g)`, a long
+   tail of ice now, a clear lane once mined; a [[Belt]] that changes
+   more
+4. **Collapse**: a [[HyperPass|Hyper pass]] collapses longer,
+   `HyperPass1r` → `Pulsar2r`, the jumper's way back is slow
+5. **Lit**: a dark [[Quasar]] keeps its [[Length]] for the routes
+   that move nothing, `Quasar2r` → `BlackHole`, as now; the
+   [[Length]] of a [[BlackHole|Black hole]] face stays none
+
+### More Strong faces
+
+One rule each, all flip to a plain [[Space]] of their [[Length]], for
+later lists:
+
+1. **Slipstream**: the first [[Move]] passing counts it 0; the
+   [[Space]] a fleet rides once, `Stream2r`
+2. **Beacon**: a [[Plus]] of [[Range]], a [[Move]] started beside it
+   gets +1 [[Range]], `Space2r+1range`
+3. **Derelict**: a [[Plus]] of [[Draw]], an [[Action]] started beside
+   it draws a [[Card]], `Space2r+1Draw`: salvage
+4. **Any Power**: a [[Plus]] of any [[Class]], `Space2r+1power`, as
+   [[World]] 4C gives, rarer than one [[Class]]
+5. **[[Relic]]** two-sided at last: `Relic1r` → `Space1r`, its
+   [[Event]] the use; [[Manage]] can't restore it, the [[Event]] is
+   the [[Galaxy]]'s
+
+### Prices to discuss
+
+The principles are in [[SpaceBag]] Balancing, the questions open:
+
+1. A [[Plus]] of [[Power]] priced 0 or 1: 0 keeps the mean [[Price]]
+   2.5 and makes it a colour; 1 makes `Space1r+1p` 4, every short
+   route dear
+2. The route by the better face or by the **Strong** one:
+   `Belt2r+2g` costs 4 or 3; the better face pays the miner's lane
+3. The **Weak** face prints the [[Cost]] of its [[Restore]], the
+   use's value: a [[HyperPass|Hyper pass]] 2, a [[Plus]] of
+   [[Power]] 1, so the strong faces are not restored for a song
+4. A cheap face up: the [[Explore]] lays a [[Tile]] **Weak** face up
+   for 1 less, D.1, a lane now, the use later for whoever restores it
+5. A wall with a [[Plus]] at 1: the cheapest [[Tile]] gives
+   something, a quick look costs little, see [[Explore#Notes#3]]
+
 ## Clashes with the rules
 
 1. A.2 changes [[Deposit#5]]: a [[Deposit]] isn't used up
@@ -154,12 +331,25 @@ reverses the arrow. Each variant adds one rule:
    [[Space#Notes#6]] deny
 4. G.2 changes [[Distance#1]]: a [[Space]] counts its [[Length]]
    whichever way
+5. H takes the [[Back]] that [[Barrier#2]] turns face down: a
+   [[Barrier]] returns the [[Tile]] to the [[SpaceBag|Space bag]]
+   instead, a [[Hidden]] [[Space]] is again one with no [[Tile]]
+   laid, which settles I:127
+6. H changes [[Deposit#5]]: a [[Space]] [[Deposit]] is used up until
+   restored, a [[World]]'s isn't
+7. H [[Manage]]s a [[Tile]] of no [[Class]] and no [[Faction]]:
+   [[Manage#5]], [[Manage#6]] and [[Space#Notes#6]] take a line for it
 
 ## Recommendation
 
-1. A.1 now: free, it makes rules the game already has physical
-2. C.1 next: it gives **Recon** and **Survey** each its own job
-3. G.2 or G.3, the Gravity well, as the new mechanic of position
-4. A.4 as the standout new mechanic of the economy
-5. D.1 if two [[Tile]]s drawn per [[Explore]] are slow at the table
-6. A.2, A.3 and B.1 make one layer together, a living space
+1. H and I, taken: watch in play whether a [[Space]] is restored at
+   all, and settle the Prices to discuss
+2. I's Debris and Lane next: printed data only, no rule, the
+   [[Class]]es' [[Tile]]s each their own way
+3. A.1 now: free, it makes rules the game already has physical
+4. C.1 next: it gives **Recon** and **Survey** each its own job
+5. G.2 or G.3, the Gravity well, as the new mechanic of position
+6. A.4 as the standout new mechanic of the economy
+7. D.1 if two [[Tile]]s drawn per [[Explore]] are slow at the table
+8. A.2, A.3 and B.1 make one layer together, a living space; A.2.1,
+   the [[Belt]] 1 shorter, is in I

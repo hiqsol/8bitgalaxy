@@ -144,6 +144,8 @@ table { border-collapse: collapse; }
 .tile .tcap { display: flex; gap: 6px; align-items: baseline; padding-left: 18px; }
 .tile .copies { position: static; transform: none; font-size: 11px; padding: 1px 6px; }
 .tile .spec { font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* a Strong face and its Weak one framed together, a pair apart from the next */
+.tile.pair { gap: 3px; padding: 5px 6px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--chip); }
 .cell .Card:hover { box-shadow: 0 0 20px var(--accent); }
 .cell .Card.dim { opacity: .18; }
 .cell .Card.hl { box-shadow: 0 0 0 6px var(--accent); }

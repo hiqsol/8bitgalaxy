@@ -29,23 +29,59 @@ tags: [topic/movement]
 5. [[Card]]s can't stop in a **Space**, and a route can't pass a
    [[Hidden]] one, see [[Distance]]
 6. **Space** [[Tile]]s have multiple [[Property|Properties]]:
-	1. [[Price]] - printed on the [[Front]], at least 1
+	1. [[Price]] - printed on the **Strong** face, at least 1
 	2. **Type**
 	3. **Length** - 1 to 8, the **Space**'s [[Level]], independent of
 	   [[Type]]
 	4. [[Ability]] - given by its [[Type]], e.g. a [[Deposit]]
 7. [[Type]]s of **Space**:
-	1. Plain, with no [[Ability]]
+	1. Plain, a **Strong** face with a [[Plus]] of [[Power]], a
+	   **Weak** one with none
 	2. [[Belt]]
 	3. [[Nebula]]
 	4. [[Quasar]]
 	5. [[Pulsar]]
 	6. [[HyperPass|Hyper pass]]
-	7. [[Cache]]
-	8. [[Void]]
-	9. [[BlackHole|Black hole]]
-	10. [[Supernova]]
-	11. [[Relic]]
+	7. [[Void]]
+	8. [[BlackHole|Black hole]]
+	9. [[Supernova]]
+	10. [[Relic]]
+8. A **Space** with a [[Plus]] of [[Power]], plain or a [[Void]],
+   `Space1r+1p`, `Void1r+1m`: an [[Action]] of that [[Class]] started
+   in a [[Star]] bordering it gets that [[Power]], from one **Space**
+   only, see [[Plus]]
+9. A **Space** [[Tile]] has two faces, see [[Side]]:
+	1. **Strong** - the [[Front]], laid by the [[Explore]], its
+	   [[Price]] printed
+	2. **Weak** - the [[Back]], what is left once the **Strong** face
+	   is used: its [[Length]] hollow, as a [[Card]]'s **Weak**
+	   [[End]] its [[Level]], its spent [[Plus]] grey, giving
+	   nothing; `Space1r(+2g)` in the [[Notation]]
+	3. The two faces of every [[Tile]] differ, the [[SpaceBag]] lists
+	   them: a [[Type]], a [[Plus]] or a [[Length]], see
+	   [[SpaceBag#4]]
+10. A revealed **Space** flips to its **Weak** face after the
+    [[Action]] that used its **Strong** face, as the [[Participants]]
+    [[Deplete]]; a **Weak** face stays as it is
+11. The faces, **Strong** to **Weak**, the [[Length]] the same unless
+    said:
+	1. [[Belt]] to plain 1 shorter, `Belt2r+2g` to `Space1r(+2g)`: an
+	   [[Extract]] took its [[Goods]], the rocks are cleared
+	2. [[Nebula]] to [[Void]] 1 shorter, `Nebula3r+1e` to
+	   `Void2r(+1e)`: an [[Extract]] took its [[Energy]], the gas
+	   thinned
+	3. [[Quasar]] to [[BlackHole|Black hole]], `Quasar2r` to
+	   `BlackHole(g->e)`, no [[Length]]: a [[Move]] turned [[Goods]]
+	   into [[Energy]] there
+	4. [[Pulsar]] to plain, `Pulsar1r` to `Space1r`: its beam
+	   [[Deplete]]d a [[Card]], or it gave its [[Science power]]
+	5. [[HyperPass|Hyper pass]] to [[Pulsar]], `HyperPass1r` to
+	   `Pulsar1r`: a [[Move]] went through the wormhole
+	6. A [[Plus]] of [[Power]] to none, `Space1r+1p` to
+	   `Space1r(+1p)`, `Void2r+1m` to `Void2r(+1m)`: an [[Action]]
+	   took the [[Power]]
+12. [[Manage]] restores the **Strong** face, of [[Production]],
+    [[Culture]] or [[Science]], never [[Military]]
 
 #### Notes
 
@@ -60,4 +96,12 @@ tags: [topic/movement]
 5. A more useful **Space** costs more to [[Explore]]: a shorter one, a
    [[Deposit]], see [[SpaceBag]]
 6. No [[Class]]: a **Space** is valued by its **Length** and its
-   [[Type]] alone
+   [[Type]] alone; any [[Class]] but [[Military]] restores it:
+   soldiers spend the [[Field]], the others mend it
+7. The two faces as a [[Card]]'s two [[End]]s: a used **Space** is
+   spent as a [[Depleted]] [[Structure]], [[Manage]] restores it as
+   a [[Restore]]; a **Space** [[Deposit]] gives in bursts, a
+   [[World]]'s steadily, see [[Deposit#5]]
+8. A **Weak** face is not always worse for everyone: a quiet
+   [[Pulsar]] lets fleets pass, a dark [[Quasar]] stops them, a
+   collapsed [[HyperPass|Hyper pass]] beams at the one who follows

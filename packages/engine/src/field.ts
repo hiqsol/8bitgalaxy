@@ -64,7 +64,7 @@ export function buildSpaces(rows: string[][]): SpaceSeed[] {
 export { starId };
 
 /** Tile adjacency: a Space connects to the Stars it borders and the next tiles along the edges */
-export function neighbours(state: State, id: string): string[] {
+export function neighbours(state: State, id: string, links = true): string[] {
   const star = state.stars[id];
   if (star) {
     return Object.values(state.spaces)
@@ -74,7 +74,7 @@ export function neighbours(state: State, id: string): string[] {
   const space = state.spaces[id];
   const res = new Set<string>();
   // all laid Hyper passes connect to each other, wherever they lie, see [[HyperPass]]
-  if (space.type === 'hyperpass' && space.revealed) for (const sp of Object.values(state.spaces)) if (sp.type === 'hyperpass' && sp.revealed && sp.id !== id) res.add(sp.id);
+  if (links && space.type === 'hyperpass' && space.revealed) for (const sp of Object.values(state.spaces)) if (sp.type === 'hyperpass' && sp.revealed && sp.id !== id) res.add(sp.id);
   for (const side of space.sides) {
     res.add(side.star);
     for (const b of [side.bearing - 1, side.bearing + 1]) {
@@ -112,6 +112,10 @@ export interface RouteRules {
   pins?: Set<string>;
   /** a route that keeps off the revealed [[Pulsar]]s */
   pulsar?: boolean;
+  /** with `pulsar`: the one Pulsar the route may pass */
+  pulsarBut?: string;
+  /** a route that doesn't go through the wormhole: no [[HyperPass|Hyper pass]] links to another */
+  noLinks?: boolean;
   /** [[Jamming]]: Stars the route can't pass, a Space bordering one it passes only into or out of that Star */
   jammed?: Set<string>;
   /** [[Jump]]: the route may pass one [[Hidden]] Space */
@@ -121,7 +125,7 @@ export interface RouteRules {
 /** A route can't pass or enter the Space: a [[Void]] or a [[Nebula]] without Navigation, a [[Black hole]] when it moves Cards */
 export function blocks(space: Space, rules: RouteRules): boolean {
   if ((space.type === 'void' || space.type === 'nebula') && !rules.navigation) return true;
-  if (space.type === 'pulsar' && rules.pulsar) return true;
+  if (space.type === 'pulsar' && rules.pulsar && space.id !== rules.pulsarBut) return true;
   return space.type === 'blackhole' && !!rules.moving;
 }
 
@@ -149,7 +153,7 @@ function routes(state: State, from: string, rules: RouteRules): Map<string, Reac
     if (isRevealed(state, n.id) && (!was || n.d < was.d)) out.set(n.id, { d: n.d, hop: n.hop });
     if (n.id !== from && (rules.pins?.has(n.id) || rules.jammed?.has(n.id))) continue; // can finish there, not pass
     const jams = n.id !== from ? jammedBy(n.id) : [];
-    for (const next of neighbours(state, n.id)) {
+    for (const next of neighbours(state, n.id, !rules.noLinks)) {
       if (jams.length && !(n.prev && jams.includes(n.prev)) && !jams.includes(next)) continue;
       const hidden = !isRevealed(state, next);
       if (hidden && (!rules.jump || n.hop)) continue;

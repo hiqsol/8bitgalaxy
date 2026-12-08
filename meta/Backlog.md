@@ -88,7 +88,8 @@ Reopen one only with evidence from a played game, not from a review.
     [[Relic]] draws an [[Event]], a [[Supernova]] +1 [[Power]] beside
     it (P:24 HyperPass a, c, [[Relic]] a, b); a [[Belt]] and a
     [[Nebula]] are far [[Deposit]]s, a [[Quasar]] turns [[Goods]] into
-    [[Energy]], a [[Cache]] gives 2 [[Goods]] once
+    [[Energy]]; a [[Cache]] that gave 2 [[Goods]] once went to the
+    ideas
 33. **Duel Space bag**: 52 [[Tile]]s, their number and [[Price]] by
     [[Type]] and [[Length]], the [[Length]]s roughly halving (P:35b,
     P:35c), see [[SpaceBag]]
@@ -174,6 +175,20 @@ Reopen one only with evidence from a played game, not from a review.
     [[MegaYard]] and [[Navigation]], two 6/5 and one 8/7; [[Jamming]],
     [[PlusPile]] and [[Heritage]] are [[Base]]s 6/5 and 8/7 (I:119),
     see [[Deck#Notes#4]]
+54. **Two-sided Space**: a [[Space]] [[Tile]] is laid on its
+    **Strong** face and flips to its **Weak** one once used, a
+    [[Manage]] of any [[Class]] but [[Military]] restores it, see
+    [[Space#9]]: [[Belt]] to plain 1 shorter, [[Nebula]] to [[Void]] 1
+    shorter, [[Quasar]] to [[BlackHole|Black hole]], [[Pulsar]] to
+    plain, [[HyperPass|Hyper pass]] to [[Pulsar]], a [[Plus]] of
+    [[Power]] to none; every [[Tile]] two faces that differ, plain,
+    [[Void]] and [[BlackHole|Black hole]] by a [[Plus]] of [[Power]],
+    the 8 [[Void]]s of the [[Duel]] [[Nebula]]e Weak face up; the
+    [[SpaceBag]] a list as the other decks, the [[Price]] the route of
+    the better face and one use, principles to discuss in its
+    Balancing; [[Barrier]] puts the [[Tile]] back into the
+    [[Space bag]] (I:127); the [[Cache]] went to the ideas, see
+    [[TwoSidedSpace]]
 
 ## Next step
 
@@ -230,9 +245,11 @@ hold.
   [[Deplete]]s goes to [[Discard]], see [[Deplete#1.1]]: the [[Hero]]
   2S or 4M hides into its [[Discard]]. The engine doesn't [[Deplete]]
   it. To fix: [[Stealth#4]] spares the [[Card]] taking off.
-- [ ] **I:127. A Space hidden again**: by [[Space#4]] a [[Hidden]]
-  [[Space]] has no [[Tile]] laid, revealing it draws 2 from the
-  [[Space bag]], see [[SpaceBag#3]]; [[Barrier#2]] turns a laid
+- [x] **I:127. A Space hidden again**: settled, [[Barrier]] puts the
+  [[Tile]] back into the [[Space bag]], an [[Explore]] draws 2 as for
+  any [[Hidden]] [[Space]], see Settled 54. Was: by [[Space#4]] a
+  [[Hidden]] [[Space]] has no [[Tile]] laid, revealing it draws 2 from
+  the [[Space bag]], see [[SpaceBag#3]]; [[Barrier#2]] turns a laid
   [[Tile]] face down, [[Barrier#Notes#2]] reopens it for the same
   [[Price]], the **Collapse** and **Darkness** [[Event]]s hide too.
   Open: does an [[Explore]] of it flip the [[Tile]] or draw 2, and

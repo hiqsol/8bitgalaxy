@@ -1,7 +1,7 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the PlusHero and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, tileNote, viewFor, type ActionDecl, type State } from '../src';
+import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, spaceSpec, tileNote, viewFor, type ActionDecl, type State } from '../src';
 import { hyperstructures } from '../src/goal';
 import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
@@ -261,6 +261,25 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
     s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: space, participants: [{ card: ship }] }));
     expect(s.spaces[space].revealed).toBe(false);
     expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Space1r => Hidden << 1s`);
+  });
+
+  it('Barrier: the Tile goes back into the bag Strong face up, an Explore draws 2 again', () => {
+    let s = duel();
+    const space = between(s, '21', '12');
+    const bag = (st: State) => Object.values(st.spaces).filter((sp) => !sp.revealed).map((sp) => spaceSpec(sp)).sort();
+    const before = bag(s);
+    const own = spaceSpec(s.spaces[space]);
+    // its Tile, a Belt on its Weak face, comes off the Field in place of the one the bag held there
+    delete s.spaces[space].power;
+    Object.assign(s.spaces[space], { revealed: true, type: 'normal', length: 1, cost: 3, strong: { type: 'belt', length: 1, cost: 3, deposit: { resource: 'goods', n: 1 } } });
+    const ship = toSlot(s, 'p1', 'Ship 8M', '21');
+    s.cards[ship].end = 'weak';
+    s = ok(s, 'p1', action({ kind: 'barrier', starter: toHand(s, 'p1', 'Ship 1S'), source: '21', destination: space, participants: [{ card: ship }] }));
+    expect(s.log.at(-1)!.text).toBe(`Barrier: ${tileNote(space)} Space1r(+1g) => Hidden << 3s`);
+    const after = [...before];
+    after.splice(after.indexOf(own), 1, 'Belt1r+1g');
+    expect(bag(s)).toEqual(after.sort());
+    expect(Object.values(s.spaces).some((sp) => sp.strong && !sp.revealed)).toBe(false);
   });
 
   it('Defection: a rival Damaged Hero in a controlled Star goes home, the own copy joins the Discard', () => {

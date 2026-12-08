@@ -9,6 +9,8 @@ tags: [topic/economy]
    it carries into [[Energy]], one to one: the moving [[Group]]'s
    route from the [[Source]] passes it, the [[Energy]] comes to
    [[Hand]], no [[Goods]] arrive
+3. Then it flips to its **Weak** face, a [[BlackHole|Black hole]],
+   `BlackHole(g->e)`, see [[Space#11]]
 
 #### Notes
 
@@ -16,3 +18,5 @@ tags: [topic/economy]
    [[Goods]] go in, [[Energy]] comes out
 2. It closes the loop of [[Takeoff]], which carries [[Energy]] into
    [[Goods]], see [[Goods#7]]
+3. A fed hole goes dark: the [[Group]] that turned its [[Goods]]
+   closes the lane behind itself until a [[Manage]] lights it again

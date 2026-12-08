@@ -13,6 +13,8 @@ tags: [topic/movement]
 3. A route that moves no [[Card]] passes it, e.g. of an [[Explore]]
    or a [[Support]] [[Group]]
 4. A **Black hole** prints no [[Length]]: a route passing it counts 0
+5. A **Black hole** is the **Weak** face of a [[Quasar]],
+   `BlackHole(g->e)`, see [[SpaceBag]]
 
 #### Notes
 

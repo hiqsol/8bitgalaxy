@@ -117,15 +117,30 @@ export interface Star {
 }
 
 /** [[Space]] types, see [[SpaceBag]]: `normal` is the plain Space */
-export type SpaceType = 'normal' | 'belt' | 'nebula' | 'quasar' | 'pulsar' | 'hyperpass' | 'cache' | 'void' | 'blackhole';
+export type SpaceType = 'normal' | 'belt' | 'nebula' | 'quasar' | 'pulsar' | 'hyperpass' | 'void' | 'blackhole';
 
-/** A row of the [[SpaceBag]] table: how many Tiles of a Type and Length, their Price, the Deposit */
+/** A line of the [[SpaceBag]] list: how many Tiles of a Strong face, their Price, the Weak face they flip to */
 export interface BagRow {
   type: SpaceType;
   length: number;
   price: number;
   n: number;
   deposit?: { resource: Resource; n: number };
+  /** a Space's [[Plus]] of Power, `Space1r+1p`: an Action of its Class started beside it gets it, see [[Space]] */
+  power?: SpacePower;
+  weak?: SpaceFace;
+}
+
+/** The Weak face a Strong one flips to, as its back prints it: its Type and Length, the Plus spent, see [[SpaceBag]] 4 */
+export interface SpaceFace {
+  type: SpaceType;
+  length: number;
+}
+
+/** A Space's Plus of Power: `+1p` */
+export interface SpacePower {
+  klass: Klass;
+  n: number;
 }
 
 /**
@@ -169,6 +184,15 @@ export interface Space {
   cost: number;
   /** a Deposit of no Faction: `Belt2r+2g`, `Nebula3r+1e`, see [[Belt]], [[Nebula]] */
   deposit?: { resource: Resource; n: number };
+  /** a Space's Plus of Power, `Space1r+1p`, `Void1r+1m`, see [[Space]] */
+  power?: SpacePower;
+  /** on the Strong face, the Weak face it flips to, see [[SpaceBag]] 4; none in older games: by its Type */
+  weak?: SpaceFace;
+  /**
+   * the Weak face is up, the fields above are its own: this is the Strong face the Tile was laid with and a
+   * [[Manage]] restores, see [[Space]]
+   */
+  strong?: Tile;
 }
 
 /** The two basic [[Faction]]s of a [[Duel]]: the first player is the Human, the other the Alien */
@@ -234,7 +258,9 @@ export type ManageOp =
   | { op: 'rotate'; card: string }
   | { op: 'shift'; card: string; slot: number }
   | { op: 'labShift'; from: number; to: number }
-  | { op: 'factoryShift'; from: number; to: number };
+  | { op: 'factoryShift'; from: number; to: number }
+  /** a revealed Space on its Weak face flips back to its Strong one, see [[Space]] */
+  | { op: 'restore'; space: string };
 
 /** Where [[Teleport]] sends a landed Unit: Hand, the top of the Reserve, Discard or a free Unit Slot of a Star active for the player */
 export type TeleportTo = { zone: 'hand' | 'reserve' | 'discard' } | { zone: 'slot'; star: string; index?: number };
@@ -246,7 +272,7 @@ export type ExploreTarget = { kind: 'tile'; id: string; lay?: string } | { kind:
 export type AttackVariant = 'Siege' | 'Raid' | 'Decapitation';
 
 /** A [[Tile]] of the [[Space bag]] */
-export type Tile = Pick<Space, 'type' | 'length' | 'cost' | 'deposit'>;
+export type Tile = Pick<Space, 'type' | 'length' | 'cost' | 'deposit' | 'power' | 'weak'>;
 
 /** Declaration of an [[Action]], see [[PerformAction]] */
 /** One card a [[Research]] moves: the top of a Laboratory pile to a Factory pile or another Laboratory pile */

@@ -210,8 +210,8 @@ scope: core
 66. [[SensorArray]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Hidden]]: rival [[Card]]s in its [[Star]] can't stay [[Hidden]]
 67. [[Barrier]]: 8s - [[Action]] - [[Ship]] - Player - advanced
-    +[[Hidden]]: turns a revealed [[Space]] next to the [[Source]]
-    face down again
+    +[[Hidden]]: takes a revealed [[Space]]'s [[Tile]] next to the
+    [[Source]] back into the [[Space bag]]
 68. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
     +[[Class]]: its [[Card]] provides its [[Level]] in one more
     [[Class]] too, for [[Prerequisites]] only

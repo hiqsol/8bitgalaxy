@@ -16,6 +16,7 @@ export function plainSpaces(s: State): void {
     if (sp.revealed) continue;
     Object.assign(sp, { type: 'normal', length: 1, cost: 1 });
     delete sp.deposit;
+    delete sp.power;
   }
 }
 

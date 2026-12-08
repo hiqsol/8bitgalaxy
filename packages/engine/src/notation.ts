@@ -146,16 +146,24 @@ export const SPACE_NAMES: Record<SpaceType, string> = {
   quasar: 'Quasar',
   pulsar: 'Pulsar',
   hyperpass: 'HyperPass',
-  cache: 'Cache',
   void: 'Void',
   blackhole: 'BlackHole',
 };
 
-/** A Space Tile: its Type and the Range its Length takes, then its Deposit: `Space2r`, `Belt2r+2g`, a Black hole has no Length */
-export function spaceSpec(space: Pick<Space, 'type' | 'length' | 'deposit'>): string {
-  if (space.type === 'blackhole') return SPACE_NAMES.blackhole;
-  const deposit = space.deposit ? `+${space.deposit.n}${space.deposit.resource === 'energy' ? 'e' : 'g'}` : '';
-  return `${SPACE_NAMES[space.type]}${space.length}r${deposit}`;
+/** A Space's Plus: its Deposit `+2g` or its Power `+1p` */
+const spacePlus = (sp: Pick<Space, 'deposit' | 'power'>): string =>
+  sp.deposit ? `+${sp.deposit.n}${sp.deposit.resource === 'energy' ? 'e' : 'g'}` : sp.power ? `+${sp.power.n}${sp.power.klass.toLowerCase()}` : '';
+
+/**
+ * A Space Tile: its Type and the Range its Length takes, then its Plus: `Space2r`, `Belt2r+2g`, `Space1r+1p`, a
+ * Black hole has no Length; on its Weak face the Strong face's Plus spent, in brackets: `Space1r(+2g)`, a dark
+ * Quasar's `BlackHole(g->e)`, see [[Space]]
+ */
+export function spaceSpec(space: Pick<Space, 'type' | 'length' | 'deposit' | 'power' | 'strong'>): string {
+  // a dark Quasar's spent `g->e`, what it did, see [[SpaceBag]] 4
+  const spent = space.strong ? spacePlus(space.strong) || (space.strong.type === 'quasar' ? 'g->e' : '') : '';
+  const face = space.type === 'blackhole' ? SPACE_NAMES.blackhole : `${SPACE_NAMES[space.type]}${space.length}r`;
+  return `${face}${spacePlus(space)}${spent ? `(${spent})` : ''}`;
 }
 
 /** What a tile is: a Star by its World, `Wild` without one; a revealed Space `Space2r`, `Void1r`, `Belt2r+2g` */

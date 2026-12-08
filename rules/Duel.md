@@ -16,9 +16,11 @@ scope: duel
 	3. `01` and `20`: 3 [[Unit]] and 5 [[Structure]] [[Slot]]s
 5. [[Home]] [[Star]]s in opposite corners: `00` and `21`
 6. [[Space]]s:
-	1. The 8 [[Void]]s of [[Length]] 1 around `11`, at 1, 4, 5, 6, 7,
-	   10, 11 and 12 o'clock, are placed as in `game.png`, the other
-	   52 [[Space]]s are [[Hidden]]
+	1. The 8 `Nebula1r+1e` [[Tile]]s are laid around `11`, at 1, 4,
+	   5, 6, 7, 10, 11 and 12 o'clock, as in `game.png`, on their
+	   **Weak** face, [[Void]]s `Void1r(+1e)`, taken out of the
+	   [[Space bag]], see [[SpaceBag#7]];
+	   the other 52 [[Space]]s are [[Hidden]]
 	2. The [[Space bag]] holds their 52 [[Tile]]s, see [[SpaceBag]];
 	   their [[Type]] pages are played, `advanced` ones too
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
@@ -59,7 +61,8 @@ scope: duel
    [[Technology]]
 4. No [[Energy]] [[Deposit]] at the start: a [[Faction]] starts with 5
    [[Energy]], see [[Setup]], an [[Extract]] takes more from a
-   [[World]] or a [[Hyperstructure]], see [[Deposit]]
+   [[World]] or a [[Hyperstructure]], see [[Deposit]], or from a
+   [[Void]] around `11` restored to its [[Nebula]]
 5. Human and Alien are like white and black in chess: two young
    civilizations with the same [[Card]]s, only the color and design of
    the [[Faction]] tell the decks apart. The [[Ancient]]s guard the

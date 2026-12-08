@@ -13,7 +13,9 @@ tags: [topic/economy]
    [[World#6]]
 4. A **Deposit** gives nothing by itself: only an [[Action]] that
    takes from it, e.g. [[Extract]]
-5. A **Deposit** isn't used up: each [[Action]] takes from it again
+5. A **Deposit** isn't used up: each [[Action]] takes from it again;
+   a [[Space]]'s flips to its **Weak** face once taken from, until
+   restored, see [[Space#10]]
 
 #### Notes
 

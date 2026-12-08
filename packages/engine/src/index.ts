@@ -8,6 +8,7 @@ export { actingPlayer, counters, discardable, IMMEDIATE, immediateTechs } from '
 export * from './board';
 export * from './cards';
 export * from './notation';
+export { canWeaken, strongTile, weakFace } from './face';
 export * from './pieces';
 export * from './read';
 export { givesFor, readMove, readMoves, startsMove } from './readmove';

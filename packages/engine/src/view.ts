@@ -48,6 +48,9 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     if (space.revealed) continue;
     Object.assign(space, { type: 'normal', length: 1, cost: 1 });
     delete space.deposit;
+    delete space.power;
+    delete space.weak;
+    delete space.strong;
   }
   // only the explorer sees the Tiles drawn, see [[SpaceBag]] 3
   if (v.pending?.kind === 'tile' && v.pending.player !== viewer) v.pending.offer = [];

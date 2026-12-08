@@ -214,51 +214,69 @@ export function parseAncients(md: string): number[] {
   return deck;
 }
 
-/** A Space Type by the page its cell links: `[[HyperPass\|Hyper pass]]` is hyperpass, Plain the plain Space */
+/** A Space Type by its name in the Notation: the plain one is just Space, see [[Notation]] */
 const SPACE_TYPES: Record<string, SpaceType> = {
-  Plain: 'normal',
+  Space: 'normal',
   Belt: 'belt',
   Nebula: 'nebula',
   Quasar: 'quasar',
   Pulsar: 'pulsar',
   HyperPass: 'hyperpass',
-  Cache: 'cache',
   Void: 'void',
   BlackHole: 'blackhole',
 };
 
 /**
- * The Space bag of rules/Field/SpaceBag.md: its table, a row per Type and Deposit, a cell `n/price` per Length,
- * the Deposit of its example: `Belt2r+2g`; a Black hole has no Length; the last column counts the row's Tiles
+ * A face of a Tile: `Belt2r+2g`, `Space1r+1p`, `Quasar1r+g->e`, `Void2r+1m`; a Weak one with its Plus spent,
+ * `Space1r(+2g)`, a Quasar's gone dark `BlackHole(g->e)`
+ */
+const FACE = /^(?<name>[A-Za-z]+?)(?:(?<length>\d)r)?(?<plus>\+\d[gepcms]|\+g->e)?(?:\((?<spent>\+\d[gepcms]|\+?g->e)\))?$/;
+// a line of the list: `2× Space1r+1p / Space1r(+1p) << 3×Explore`
+const BAG_LINE = /^(?<n>\d+)[×x] +(?<strong>\S+) +\/ +(?<weak>\S+) +<< +(?<price>\d+)[×x]Explore$/;
+
+function readFace(spec: string, line: string) {
+  const m = FACE.exec(spec)?.groups;
+  const type = m && SPACE_TYPES[m.name];
+  if (!m || !type) throw new Error(`rules/Field/SpaceBag.md: no Tile face ${spec}: ${line}`);
+  // a Black hole has no Length: 0, see [[BlackHole]]
+  if ((type === 'blackhole') !== !m.length) throw new Error(`rules/Field/SpaceBag.md: ${spec} ${type === 'blackhole' ? 'has no' : 'needs a'} Length: ${line}`);
+  if ((m.plus === '+g->e') !== (type === 'quasar')) throw new Error(`rules/Field/SpaceBag.md: only a Quasar turns Goods into Energy, \`+g->e\`: ${line}`);
+  // the Quasar's `+g->e` is no Plus of the Space: no Deposit, no Power, but spent all the same
+  return { type, length: Number(m.length ?? 0), plus: m.plus, spent: m.spent?.replace(/^g/, '+g') };
+}
+
+/**
+ * The Space bag of rules/Field/SpaceBag.md: a list of the Tiles, a line their copies, the Strong face, `/`, the Weak
+ * face, `<<` the Price: `2× Belt2r+2g / Space1r(+2g) << 4×Explore`, the Tiles the Duel lays at the start among
+ * them, see [[SpaceBag]] 2, 7
  */
 export function parseSpaceBag(md: string): BagRow[] {
-  const rows = md
+  const block = /^```text\n([\s\S]*?)^```/m.exec(md)?.[1];
+  if (!block) throw new Error('rules/Field/SpaceBag.md: no list of the Space bag');
+  return block
     .split('\n')
-    .filter((l) => l.startsWith('|'))
-    .map((l) => l.trim().split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim()));
-  const bag: BagRow[] = [];
-  for (const cells of rows.slice(2)) {
-    const [head, example, ...rest] = cells;
-    if (head === 'All') continue;
-    const page = /^\[\[([A-Za-z]+)/.exec(head)?.[1] ?? head;
-    const type = SPACE_TYPES[page];
-    if (!type) throw new Error(`rules/Field/SpaceBag.md: unknown Space Type ${head}`);
-    const dep = /\+(\d+)([ge])`?$/.exec(example);
-    const deposit = dep ? { resource: dep[2] === 'g' ? ('goods' as const) : ('energy' as const), n: Number(dep[1]) } : undefined;
-    const total = Number(rest.at(-1));
-    let count = 0;
-    rest.slice(0, -1).forEach((cell, i) => {
-      const m = /(\d+)\/(\d+)$/.exec(cell);
-      if (!m) return;
-      // a Black hole has no Length: 0, see [[BlackHole]]
-      const length = /no \[\[Length\]\]/.test(cell) ? 0 : i + 1;
-      bag.push({ type, length, price: Number(m[2]), n: Number(m[1]), ...(deposit ? { deposit } : {}) });
-      count += Number(m[1]);
+    .filter((l) => l.trim())
+    .map((line) => {
+      const m = BAG_LINE.exec(line.trim())?.groups;
+      if (!m) throw new Error(`rules/Field/SpaceBag.md: not a Tile as \`2× Space1r+1p / Space1r(+1p) << 3×Explore\`: ${line}`);
+      const strong = readFace(m.strong, line);
+      const weak = readFace(m.weak, line);
+      if (weak.plus) throw new Error(`rules/Field/SpaceBag.md: a Weak face gives nothing, its Plus is spent in brackets: ${line}`);
+      if (weak.spent !== strong.plus) throw new Error(`rules/Field/SpaceBag.md: the Weak face spends the Strong face's Plus, ${strong.plus ?? 'none'}: ${line}`);
+      if (weak.type === strong.type && weak.length === strong.length && !strong.plus) throw new Error(`rules/Field/SpaceBag.md: the two faces are the same: ${line}`);
+      const plus = strong.plus && strong.plus !== '+g->e' ? /\+(\d)([gepcms])/.exec(strong.plus)! : undefined;
+      const res = plus && (plus[2] === 'g' || plus[2] === 'e') ? { resource: plus[2] === 'g' ? ('goods' as const) : ('energy' as const), n: Number(plus[1]) } : undefined;
+      const power = plus && !res ? { klass: plus[2].toUpperCase() as Klass, n: Number(plus[1]) } : undefined;
+      return {
+        type: strong.type,
+        length: strong.length,
+        price: Number(m.price),
+        n: Number(m.n),
+        ...(res ? { deposit: res } : {}),
+        ...(power ? { power } : {}),
+        weak: { type: weak.type, length: weak.length },
+      };
     });
-    if (count !== total) throw new Error(`rules/Field/SpaceBag.md: ${head} counts ${total} Tiles, its cells ${count}`);
-  }
-  if (!bag.length) throw new Error('rules/Field/SpaceBag.md: no table of the Space bag');
-  return bag;
 }
 
 const CLASS_NAMES: Record<string, Klass> = { Military: 'M', Culture: 'C', Production: 'P', Science: 'S' };

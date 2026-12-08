@@ -690,10 +690,11 @@ function setTeleported(e: Event) {
         <div v-for="(op, i) in d.manage" :key="i" class="field-row">
           <template v-if="op.op === 'rotate'">rotate <CardHeader :uid="op.card" bare /></template>
           <template v-else-if="op.op === 'shift'">shift <CardHeader :uid="op.card" bare /> to slot {{ op.slot + 1 }}</template>
+          <template v-else-if="op.op === 'restore'">restore {{ tileNote(op.space) }} <code>{{ spaceSpec(view.spaces[op.space]) }}</code> → <code>{{ view.spaces[op.space]?.strong ? spaceSpec(view.spaces[op.space].strong!) : '?' }}</code></template>
           <span v-else>{{ op.op === 'labShift' ? 'Laboratory' : 'Factory' }} pile {{ op.from + 1 }} → {{ op.to < 0 ? '(click a pile)' : op.to + 1 }}</span>
           <button class="x" aria-label="drop it" @click="d.manage!.splice(i, 1)">✕</button>
         </div>
-        <div class="hint">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles</div>
+        <div class="hint">rotate: click a card; shift: click a Structure, then a free Slot; piles: click two piles; restore: click a Space on its Weak face beside the Source, not with Military</div>
       </template>
     </div>
 

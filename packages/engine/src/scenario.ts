@@ -15,22 +15,20 @@ export const FIELD_ROWS = [
 /** Home Stars in seat order, see [[Scenario]] 3.3 */
 export const HOME_STARS = ['21', '00'];
 
-/** [[Void]]s keep the home Stars apart: Star and bearings, as in game.png */
+/** [[Void]]s keep the home Stars apart: Star and bearings, as in game.png, the Weak faces of [[SpaceBag]] 7 */
 export const VOIDS: Record<string, number[]> = {
   '11': [1, 4, 5, 6, 7, 10, 11, 12],
 };
 
-/** First duel Spaces had length 1 and Explore Cost 1, as the old games and the tests lay them */
-export const SPACE = { length: 1, cost: 1 };
-
-/** The [[Duel]]'s 52 Tiles, one for each Hidden Space: the table of [[SpaceBag]], as deck.json has it */
+/** The [[Duel]]'s Tiles, one for each Hidden Space and the start's: the list of [[SpaceBag]], as deck.json has it */
 export const SPACE_BAG = deck.spaceBag as BagRow[];
+
+/** The Tile the [[Duel]] lays at the start on the Spaces of VOIDS, on its Weak face, a Void: `Nebula1r+1e`, see
+ * [[Duel]] 6.1, [[SpaceBag]] 7 */
+export const SPACE_START = { type: 'nebula', length: 1 } as const;
 
 /** ASSUMPTION: the Cost of a [[PlusPile|Plus Pile]], the rules don't set it yet, Backlog I:94c: the card itself pays */
 export const PLUS_PILE_COST = 0;
-
-/** The Goods a [[Cache]] gives its explorer */
-export const CACHE_GOODS = 2;
 
 /** Slots of each Star, Unit+Structure, see [[Duel]] 4: Stars are open tiles, see [[Wild]] */
 export const STAR_SLOTS: Record<string, StarDef> = {

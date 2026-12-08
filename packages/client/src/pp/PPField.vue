@@ -40,7 +40,7 @@ const tileStyle = (bearing: number) => {
   return { ...px(p), transform: p.rotate ? `rotate(${p.rotate}deg)` : undefined };
 };
 /** The legacy pictures of a Space: plain, two more skies, asteroids, nebula, black */
-const LEGACY_TYPE: Record<SpaceType, string> = { normal: 'Type1', quasar: 'Type2', cache: 'Type2', pulsar: 'Type3', hyperpass: 'Type3', belt: 'Type4', nebula: 'Type5', void: 'Type6', blackhole: 'Type6' };
+const LEGACY_TYPE: Record<SpaceType, string> = { normal: 'Type1', quasar: 'Type2', pulsar: 'Type3', hyperpass: 'Type3', belt: 'Type4', nebula: 'Type5', void: 'Type6', blackhole: 'Type6' };
 const tileClass = (sp: Space, bearing: number) => [
   `oclock${bearing}`,
   sp.revealed ? LEGACY_TYPE[sp.type] : 'Type1',
@@ -56,7 +56,7 @@ const upturned = (bearing: number) => [-60, -120].includes(spaceAt(bearing).rota
 const drawn = new Map<string, string>();
 function badgeTile(sp: Space, bearing: number): string {
   const turn = upturned(bearing);
-  const key = sp.revealed ? `${sp.id} ${sp.type} ${sp.length} ${sp.deposit?.n}${sp.deposit?.resource} ${sp.cost} ${turn}` : 'back';
+  const key = sp.revealed ? `${sp.id} ${spaceSpec(sp)} ${sp.strong ? 'weak' : sp.cost} ${turn}` : 'back';
   let svg = drawn.get(key);
   if (!svg) drawn.set(key, (svg = sp.revealed ? spaceTile(sp, { span: SPAN, turn }) : tileBackSvg(SPAN)));
   return svg;
@@ -83,7 +83,7 @@ const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
 ];
 
 const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.value, s.id) ? 'Wild' : s.world ? 'World' : 'no World'}, ${s.def.units}+${s.def.structures}`;
-const tileTitle = (sp: Space) => `Space ${sp.id}: ${sp.revealed ? `${spaceSpec(sp)}, Price ${sp.cost}` : 'hidden'}`;
+const tileTitle = (sp: Space) => `Space ${sp.id}: ${!sp.revealed ? 'hidden' : sp.strong ? `${spaceSpec(sp)}, the Weak face of ${spaceSpec(sp.strong)}` : `${spaceSpec(sp)}, Price ${sp.cost}`}`;
 </script>
 
 <template>

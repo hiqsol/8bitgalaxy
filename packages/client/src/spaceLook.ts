@@ -1,6 +1,6 @@
 // How a Space Type looks: the fill and the edge of its tile on the board's FieldView, and the printed tile,
 // tileSvg, of the Deck gallery and the action panel; see meta/VisualDesign.md, Space tiles
-import type { Space, SpaceType } from '@8bitgalaxy/engine';
+import type { Klass, Space, SpaceType } from '@8bitgalaxy/engine';
 import { CLASS_SYMBOLS, iconId, iconMarkup } from './skin/symbols';
 
 export interface SpaceLook {
@@ -21,7 +21,6 @@ export const SPACE_LOOK: Record<SpaceType, SpaceLook> = {
   quasar: { fill: '#5e5420', stroke: 'rgba(255, 240, 140, 0.8)', hue: '#ffd84a', name: 'Quasar', page: 'Quasar' },
   pulsar: { fill: '#1d4a5e', stroke: 'rgba(140, 220, 255, 0.8)', hue: '#4fd8ff', name: 'Pulsar', page: 'Pulsar' },
   hyperpass: { fill: '#5e1d4a', stroke: 'rgba(255, 140, 220, 0.8)', hue: '#ff5fc8', name: 'Hyper pass', page: 'HyperPass' },
-  cache: { fill: '#26502a', stroke: 'rgba(160, 255, 170, 0.8)', hue: '#5fe08a', name: 'Cache', page: 'Cache' },
   void: { fill: '#000', stroke: '#333', hue: '#6a6a6a', name: 'Void', page: 'Void' },
   blackhole: { fill: '#17234a', stroke: '#b07cff', hue: '#ff9a3c', name: 'Black hole', page: 'BlackHole' },
 };
@@ -48,6 +47,14 @@ const SHADE = '#0b0f22';
 const INK = '#fff';
 /** the Science of a Pulsar in the Science text tone for a dark card */
 const SCIENCE = '#9fc0ff';
+/** a Plus of Power in its Class's text tone for a dark card */
+const KLASS_TONE: Record<Klass, string> = { M: '#ff6f69', C: '#5be08e', P: '#ffc62e', S: SCIENCE };
+/** the spent Plus of a Weak face, grey as a spent Ability on a card, see [[PlusHero]] 4 */
+const SPENT = '#999';
+/** the silhouette of a Weak face's Strong picture, a shade lighter than the night or the black */
+const GHOST = 'rgba(255, 255, 255, 0.14)';
+/** the outline of a Weak face's Length, as of the Weak End's L + X on a card: `--hollow` of skin/badge.css */
+const HOLLOW = 3;
 /** the tile `span` long: 200 as printed, longer on the PP board, as the legacy pentagons; the flat end at 0 */
 const shape = (span: number, from = 0) => `M${from} 0H${span - 17}L${span} 30L${span - 17} 60H${from}Z`;
 /** the Length's middle, the arrow right of it, the Price and the marks right of the arrow */
@@ -56,7 +63,7 @@ const ARROW_X = 50;
 const MARKS_X = 59;
 const ART_SCALE = 0.72;
 /** the Types whose picture is drawn smaller, a single body that would crowd the tile */
-const ART_SMALL: Partial<Record<SpaceType, number>> = { blackhole: 0.85, pulsar: 0.85, nebula: 0.85, hyperpass: 0.8 };
+const ART_SMALL: Partial<Record<SpaceType, number>> = { blackhole: 26 / 30, pulsar: 0.85, nebula: 0.85, hyperpass: 0.8 };
 
 const box = (x: number, y: number, w: number, h: number, r: number) =>
   `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
@@ -83,9 +90,6 @@ const sparkle = (x: number, y: number, k: number, c: string) => {
   const q = k * 0.12;
   return `<path d="M${x} ${y - k}Q${x + q} ${y - q} ${x + k} ${y}Q${x + q} ${y + q} ${x} ${y + k}Q${x - q} ${y + q} ${x - k} ${y}Q${x - q} ${y - q} ${x} ${y - k}Z" fill="${c}"/>`;
 };
-
-/** a chest, its lid up, in a 60 box */
-const CHEST = (h: string, bg: string) => `<path d="M6 24H54V54H6Z" fill="${h}"/><path d="M4 12L52 6L56 20L8 26Z" fill="${h}"/><path d="M24 30H36V40H24Z" fill="${bg}"/>`;
 
 /**
  * The pictures of the Types, flat shapes centred at x, y in the light L, the hue h and the dark D of the Type's hue;
@@ -120,22 +124,12 @@ const PICTURE: Record<SpaceType, Art> = {
   /** a bright core in its disc, a jet out of it */
   quasar: (x, y, L, h, D) =>
     `<circle cx="${x}" cy="${y}" r="26" fill="${D}"/><path d="M${x - 90} ${y}L${x} ${y - 4}L${x + 44} ${y}L${x} ${y + 4}Z" fill="${h}"/><circle cx="${x}" cy="${y}" r="15" fill="${h}"/><ellipse cx="${x}" cy="${y}" rx="5" ry="24" fill="${L}"/><circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`,
-  /** a spinning star in its pulses, two beams */
+  /** a spinning star in its pulses, two beams; the one toward the flat end out past the edge, drawn mirrored */
   pulsar: (x, y, L, h, D) =>
-    `<circle cx="${x}" cy="${y}" r="40" fill="${D}" opacity=".55"/><circle cx="${x}" cy="${y}" r="28" fill="${D}"/><circle cx="${x}" cy="${y}" r="17" fill="${dark(h, 0.15)}"/><path d="M${x} ${y}L${x + 90} ${y - 60}L${x + 104} ${y - 42}ZM${x} ${y}L${x - 90} ${y + 60}L${x - 104} ${y + 42}Z" fill="${L}"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`,
+    `<circle cx="${x}" cy="${y}" r="40" fill="${D}" opacity=".55"/><circle cx="${x}" cy="${y}" r="28" fill="${D}"/><circle cx="${x}" cy="${y}" r="17" fill="${dark(h, 0.15)}"/><path d="M${x} ${y}L${x + 112} ${y - 75}L${x + 130} ${y - 52}ZM${x} ${y}L${x - 90} ${y + 60}L${x - 104} ${y + 42}Z" fill="${L}"/><circle cx="${x}" cy="${y}" r="6" fill="#fff"/>`,
   /** a tunnel: rings narrowing to its far end */
   hyperpass: (x, y, L, h, D) =>
     ([[70, 34, D], [54, 26, h], [38, 18, D], [24, 11, L], [11, 5, '#fff']] as const).map(([rx, ry, c], k) => `<ellipse cx="${x + k * 4}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`).join(''),
-  /** a chest in a burst of rays */
-  cache: (x, y, L, h, D) => {
-    let s = '';
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      const b = a + 0.17;
-      s += `<path d="M${x} ${y}L${r1(x + 80 * Math.cos(a))} ${r1(y + 80 * Math.sin(a))}L${r1(x + 80 * Math.cos(b))} ${r1(y + 80 * Math.sin(b))}Z" fill="${D}"/>`;
-    }
-    return s + at(x - 16, y - 16, 32, CHEST(h, SKY));
-  },
   /** the hole in its lensed ring, the halves mirrored across the accretion disc: the upper one runs into the disc, the
    * lower one stands off it by a gap of the black; a thin ring of light inside, cut the same way */
   blackhole: (x, y, L, h) => {
@@ -163,10 +157,26 @@ const MARK = {
   link: (c: string) => `<g fill="none" stroke="${c}" stroke-width="6"><ellipse cx="21" cy="30" rx="16" ry="11"/><ellipse cx="39" cy="30" rx="16" ry="11"/></g>`,
 };
 const amountIcon = (name: 'goods' | 'energy', c: string) => `<g color="${c}">${iconMarkup(name, iconId())}</g>`;
-const science = (c: string) => {
-  const s = CLASS_SYMBOLS.S;
+const klassIcon = (k: Klass) => (c: string) => {
+  const s = CLASS_SYMBOLS[k];
   return `<path d="${s.fill}" fill="${c}"/><path d="${s.stroke}" fill="none" stroke="${c}" stroke-width="${s.width}" stroke-linecap="round"/>`;
 };
+const science = klassIcon('S');
+
+/** A Plus as the Notation writes it, `+2g`, `+1e`, `+1p`: the amount and what it is */
+type Plus = { n: number; what: 'goods' | 'energy' } | { n: number; klass: Klass };
+function readPlus(s?: string): Plus | null {
+  const m = /^\+(\d+)([egpcms])$/.exec(s ?? '');
+  if (!m) return null;
+  if (m[2] === 'e' || m[2] === 'g') return { n: +m[1], what: m[2] === 'e' ? 'energy' : 'goods' };
+  return { n: +m[1], klass: m[2].toUpperCase() as Klass };
+}
+/** A Plus as marks: `+2` and a crate, `+1` and the Class symbol in its tone, all grey when spent, as on a card */
+function plusMarks(p: Plus, spent = false): Part[] {
+  const tone = spent ? SPENT : 'klass' in p ? KLASS_TONE[p.klass] : INK;
+  const icon = 'klass' in p ? klassIcon(p.klass) : (c: string) => amountIcon(p.what, c);
+  return [{ n: `+${p.n}`, c: tone }, { icon, c: tone }];
+}
 
 /** one row of marks: a number is text, the rest are icons as high as its digits; width, then markup at x, baseline y */
 type Part = { n: string; c: string } | { icon: (c: string) => string; c: string; w?: number };
@@ -194,14 +204,12 @@ function row(parts: Part[], size: number): { w: number; at: (x: number, y: numbe
  * What the Type does, as icons: a Deposit `+2` and a crate, goods into energy, the Pulsar's gift; the Pulsar's toll
  * is the card on its arrow, a Black hole's the cross in place of its Length
  */
-function marks(type: SpaceType, deposit: { n: number; what: 'goods' | 'energy' } | null): Part[] {
+function marks(type: SpaceType, plus: Plus | null): Part[] {
   switch (type) {
+    case 'normal':
     case 'belt':
     case 'nebula':
-      return deposit ? [{ n: `+${deposit.n}`, c: INK }, { icon: (c) => amountIcon(deposit.what, c), c: INK }] : [];
-    case 'cache':
-      // its explorer takes 2 Goods, see [[Cache]] 2
-      return [{ n: '+2', c: INK }, { icon: (c) => amountIcon('goods', c), c: INK }];
+      return plus ? plusMarks(plus) : [];
     case 'quasar':
       return [
         { icon: (c) => amountIcon('goods', c), c: INK },
@@ -216,7 +224,8 @@ function marks(type: SpaceType, deposit: { n: number; what: 'goods' | 'energy' }
     case 'hyperpass':
       return [{ icon: MARK.link, c: INK, w: 1.4 }];
     default:
-      return [];
+      // a Void with a Plus of Power, see [[SpaceBag]]
+      return plus ? plusMarks(plus) : [];
   }
 }
 
@@ -259,56 +268,77 @@ export interface TileFit {
 
 /**
  * A Space tile as printed, an SVG 200 x 60, read from the flat end on the left: the Length and its arrow, a Black
- * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `deposit` as
- * in the Notation, `+2g`; the Deck gallery, the action panel and the PP board in the badge skin alike. A longer tile
- * gives the picture the room
+ * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `plus` as
+ * in the Notation, a Deposit `+2g` or a Plus of Power `+1p`; a `weak` face prints its Length hollow, as a card its
+ * Weak End's L + X, no Price, the Strong face's Plus `spent` in grey, see [[Space]]; the Deck gallery, the action panel and the PP board in the badge skin
+ * alike. A longer tile gives the picture the room
  */
-export function tileSvg(t: { type: SpaceType; length: number; deposit?: string; price: number }, fit: TileFit = {}): string {
+export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spent?: string; price?: number; weak?: boolean; was?: SpaceType }, fit: TileFit = {}): string {
   const span = fit.span ?? 200;
   const turn = (cx: number, cy: number, s: string) => (fit.turn ? `<g transform="rotate(180 ${r1(cx)} ${cy})">${s}</g>` : s);
   const look = SPACE_LOOK[t.type];
   const navi = NAVI_SPACES.includes(t.type);
   const hole = t.type === 'blackhole';
   const bg = navi || hole ? '#000' : SKY;
-  const h = look.hue;
-  const m = /^\+(\d+)([eg])$/.exec(t.deposit ?? '');
-  const deposit = m ? { n: +m[1], what: m[2] === 'e' ? ('energy' as const) : ('goods' as const) } : null;
+  const plus = readPlus(t.plus);
+  const spent = readPlus(t.spent);
+  // a Weak face of another Type prints what its Strong face did, grey: a dark Quasar's `g->e`, a quiet Pulsar's
+  // Science
+  const was = t.weak && t.was !== t.type ? t.was : undefined;
+  const unlit = was === 'quasar' || was === 'pulsar' ? marks(was, null).map((p) => ({ ...p, c: SPENT })) : [];
   const id = `space-tile-${++tiles}`;
 
-  const ps = marks(t.type, deposit);
+  const ps = [...marks(t.type, plus), ...(spent ? plusMarks(spent, true) : []), ...unlit];
   // the picture toward the point, a plain Space's stars over the room right of the arrow; drawn for a point on
   // the left, so mirrored
-  const ax = t.type === 'normal' ? (ARROW_X + span) / 2 + 8 : span - (hole ? 46 : 44);
-  const art = PICTURE[t.type](ax, 30, light(h, 0.45), h, dark(h, 0.45), random(t.type === 'belt' ? 5 : t.price * 11 + t.length * 3 + (deposit?.n ?? 0)));
-  const k = ART_SCALE * (ART_SMALL[t.type] ?? 1);
-  const picture = `<g clip-path="url(#${id}-art)">${turn(ax, 30, `<g transform="translate(${r1(ax)} 30) scale(${-k} ${k}) translate(${r1(-ax)} -30)">${art}</g>`)}</g>`;
+  const ax = (type: SpaceType) => (type === 'normal' ? (ARROW_X + span) / 2 + 8 : span - 44);
+  const draw = (type: SpaceType, seed: number) => {
+    const c = SPACE_LOOK[type].hue;
+    const x = ax(type);
+    const k = ART_SCALE * (ART_SMALL[type] ?? 1);
+    const art = PICTURE[type](x, 30, light(c, 0.45), c, dark(c, 0.45), random(type === 'belt' ? 5 : seed));
+    return turn(x, 30, `<g transform="translate(${r1(x)} 30) scale(${-k} ${k}) translate(${r1(-x)} -30)">${art}</g>`);
+  };
+  // a Belt mined, a Nebula drained to a plain Space, a Void, a Pulsar gone quiet: the Strong face's picture as a
+  // silhouette under the Weak one's
+  const ghost = was && (t.type === 'normal' || t.type === 'void') ? `<g filter="url(#${id}-ghost)">${draw(was, 0)}</g>` : '';
+  const picture = `<g clip-path="url(#${id}-art)">${ghost}${draw(t.type, (t.price ?? 0) * 11 + t.length * 3 + (plus?.n ?? 0))}</g>`;
 
   // the Price and the marks right by the arrow, past the card on a Pulsar's
   const x0 = MARKS_X + (t.type === 'pulsar' ? 6 : 0);
   let r = row(ps, 25);
   if (r.w > 80) r = row(ps, (25 * 80) / r.w);
-  const pw = priceWidth(t.price);
-  // the Price a little further off the arrow than the marks, to stand apart from it
+  // the Price a little further off the arrow than the marks, to stand apart from it; a Weak face has none
   const px = x0 + 5;
   const middle =
-    turn(px + pw / 2, 30, `<g filter="url(#${id}-halo)">${price(px, 19, t.price)}</g>`) +
-    (ps.length ? turn(x0 + r.w / 2, 30, `<g filter="url(#${id}-halo)">${r.at(x0, 46)}</g>`) : '');
+    (t.price !== undefined ? turn(px + priceWidth(t.price) / 2, 30, `<g filter="url(#${id}-halo)">${price(px, 19, t.price)}</g>`) : '') +
+    (ps.length ? turn(x0 + r.w / 2, 30, `<g filter="url(#${id}-halo)">${r.at(x0, t.price !== undefined ? 46 : 39)}</g>`) : '');
 
-  // a Black hole's cross as far from the flat end as from the long sides, the same either way up
+  // a Black hole's cross as far from the flat end as from the long sides, the same either way up; a Weak face's
+  // hollow, its outline in the white, the stock showing inside
+  const cross = (c: string, w: number, cap = 'butt') => `<path d="M14 14L46 46M46 14L14 46" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"/>`;
   const length = t.length
-    ? turn(LENGTH_X, 30, text(LENGTH_X, 50, 54, INK, t.length))
-    : `<path d="M14 14L46 46M46 14L14 46" stroke="${INK}" stroke-width="8.5"/>`;
+    ? turn(LENGTH_X, 30, t.weak ? text(LENGTH_X, 50, 54, INK, t.length).replace(`fill="${INK}"`, `fill="none" stroke="${INK}" stroke-width="${HOLLOW}" stroke-linejoin="round"`) : text(LENGTH_X, 50, 54, INK, t.length))
+    : t.weak
+      ? cross(INK, 8.5, 'square') + cross(bg, 8.5 - 2 * HOLLOW, 'square')
+      : cross(INK, 8.5);
   const rim = navi ? 'stroke="#777" stroke-width="2.2" stroke-dasharray="7 5"' : hole ? 'stroke="#666" stroke-width="2"' : `stroke="${bg}" stroke-width="1"`;
   const defs =
     `<clipPath id="${id}-art"><path d="${shape(span, ARROW_X + 6)}"/></clipPath>` +
+    (ghost ? `<filter id="${id}-ghost"><feFlood flood-color="${GHOST}"/><feComposite in2="SourceAlpha" operator="in"/></filter>` : '') +
     `<filter id="${id}-halo" x="-20%" y="-50%" width="140%" height="200%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="${SHADE}"/><feComposite in2="d" operator="in" result="c"/><feGaussianBlur in="c" stdDeviation="1.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
   const edge = shape(span);
   return `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${edge}" fill="${bg}"/>${picture}${middle}${turn(ARROW_X, 30, arrow(t.type, navi, bg, ARROW_X))}${length}<path d="${edge}" fill="none" ${rim}/></svg>`;
 }
 
-/** The tile of a Space of the game, or of a drawn one */
-export const spaceTile = (sp: Pick<Space, 'type' | 'length' | 'deposit' | 'cost'>, fit?: TileFit) =>
-  tileSvg({ type: sp.type, length: sp.length, deposit: sp.deposit && `+${sp.deposit.n}${sp.deposit.resource === 'energy' ? 'e' : 'g'}`, price: sp.cost }, fit);
+/** A Space's Plus in the Notation: a Deposit `+2g`, a Plus of Power `+1p` */
+export const plusOf = (sp: Pick<Space, 'deposit' | 'power'>): string | undefined =>
+  sp.deposit ? `+${sp.deposit.n}${sp.deposit.resource === 'energy' ? 'e' : 'g'}` : sp.power ? `+${sp.power.n}${sp.power.klass.toLowerCase()}` : undefined;
+
+/** The tile of a Space of the game, or of a drawn one, on the face that is up: a Weak one its Length hollow, no
+ * Price, its Plus spent */
+export const spaceTile = (sp: Pick<Space, 'type' | 'length' | 'deposit' | 'power' | 'cost' | 'strong'>, fit?: TileFit) =>
+  tileSvg({ type: sp.type, length: sp.length, plus: plusOf(sp), ...(sp.strong ? { spent: plusOf(sp.strong), weak: true, was: sp.strong.type } : { price: sp.cost }) }, fit);
 
 /** A tile not yet explored: its back, a plain grey stock in the same shape, none of the blue of a plain Space;
  * its colors the CSS variables --tile-back and --tile-back-rim, to tune them live */
