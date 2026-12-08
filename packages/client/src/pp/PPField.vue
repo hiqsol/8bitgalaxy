@@ -5,7 +5,7 @@ import { game } from '../session';
 import { act, clickSlot, clickTile, clickWorldSlot, slotPicked, ui, worldPicked } from '../ui';
 import { BADGE_FIELD } from './badge';
 import { skin } from '../skin/skin';
-import { spaceTile, tileBackSvg } from '../spaceLook';
+import { spaceTile, spaceTitle, tileBackSvg } from '../spaceLook';
 import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import PPCard from './PPCard.vue';
@@ -56,7 +56,7 @@ const upturned = (bearing: number) => [-60, -120].includes(spaceAt(bearing).rota
 const drawn = new Map<string, string>();
 function badgeTile(sp: Space, bearing: number): string {
   const turn = upturned(bearing);
-  const key = sp.revealed ? `${sp.id} ${spaceSpec(sp)} ${sp.strong ? 'weak' : sp.cost} ${turn}` : 'back';
+  const key = sp.revealed ? `${sp.id} ${spaceSpec(sp)} ${sp.cost}${sp.strong ? ' weak' : ''} ${turn}` : 'back';
   let svg = drawn.get(key);
   if (!svg) drawn.set(key, (svg = sp.revealed ? spaceTile(sp, { span: SPAN, turn }) : tileBackSvg(SPAN)));
   return svg;
@@ -83,7 +83,6 @@ const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
 ];
 
 const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.value, s.id) ? 'Wild' : s.world ? 'World' : 'no World'}, ${s.def.units}+${s.def.structures}`;
-const tileTitle = (sp: Space) => `Space ${sp.id}: ${!sp.revealed ? 'hidden' : sp.strong ? `${spaceSpec(sp)}, the Weak face of ${spaceSpec(sp.strong)}` : `${spaceSpec(sp)}, Price ${sp.cost}`}`;
 </script>
 
 <template>
@@ -107,7 +106,7 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${!sp.revealed ? 'hidden' : sp
         class="Space"
         :class="tileClass(t.sp, t.bearing)"
         :style="tileStyle(t.bearing)"
-        :title="tileTitle(t.sp)"
+        :title="spaceTitle(t.sp)"
         :data-tile="t.sp.id"
         @click.stop="clickTile(t.sp.id)"
         @mouseenter="enterTile(t.sp)"

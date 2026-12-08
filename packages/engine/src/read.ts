@@ -54,7 +54,7 @@ const ITEM = String.raw`(?:[A-Z][A-Za-z]*|\d+power|\*?\d+[a-z*](?:\d+[a-z*])*|${
 const GIVES = String.raw`\+?${ITEM}(?:\+${ITEM})*`;
 // a Space Tile: `Space2r`, `Belt2r+2g`, `Space1r+1p`, `BlackHole`, `BlackHole+1s`, on its Weak face its spent Plus
 // `Space1r(+2g)`; the older `Space+2r` reads too
-const SPEC = String.raw`(?:(?:[A-Z][A-Za-z]*\+?\d+r|BlackHole)(?:\+\d+[egpcms]|\(\+\d+[egpcms]\)|\(g->e\))?)`;
+const SPEC = String.raw`(?:(?:[A-Z][A-Za-z]*\+?\d+r|BlackHole)(?:\+\d+[egpcms]|\+g->e|\(\+\d+[egpcms]\)|\(g->e\))?)`;
 
 const CARD_RE = new RegExp(`^(?:(${MARK})\\.)?(${NAME})(?:@(${PLACE}))?(?::(${GIVES}))?$`);
 const PLACE_RE = new RegExp(`^${PLACE}$`);
@@ -69,7 +69,8 @@ const LABEL_RE = /^([A-Za-z][A-Za-z ]*?): (.*)$/;
 const HEADERS = /^(Game|Player [A-Z][a-z]{0,2})$/;
 const STATES = new Set(['Damaged', 'Hidden']);
 
-/** Split at a separator outside brackets, round ones too: a dark Quasar's `BlackHole(g->e)` is one */
+/** Split at a separator outside brackets, round ones too: a dark Quasar's `BlackHole(g->e)` is one; a Quasar's
+ * `Quasar1r+g->e` is one too, its arrow no separator */
 function split(text: string, sep: string): string[] {
   const parts: string[] = [];
   let depth = 0;
@@ -78,7 +79,7 @@ function split(text: string, sep: string): string[] {
     const ch = text[i];
     if (ch === '[' || ch === '(') depth++;
     else if (ch === ']' || ch === ')') depth--;
-    else if (depth === 0 && text.startsWith(sep, i)) {
+    else if (depth === 0 && text.startsWith(sep, i) && !text.startsWith('g->e', i - 1)) {
       parts.push(text.slice(start, i));
       start = i + sep.length;
       i += sep.length - 1;

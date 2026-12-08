@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { controller, isDisputed, isOverlapped, isWild, type Row, type Space, spaceSpec, starCenter, type Star } from '@8bitgalaxy/engine';
-import { spaceVars } from '../spaceLook';
+import { spaceTitle, spaceVars } from '../spaceLook';
 import { computed } from 'vue';
 import { game } from '../session';
 import { clickSlot, clickTile, slotPicked, ui } from '../ui';
@@ -100,8 +100,6 @@ const slotPos = (id: string, row: Row, i: number) => ({
 const tileClass = (id: string) => ({ destination: ui.draft?.destination === id });
 /** A revealed Space shows its Tile, `Belt2r+2g`, a plain one only a Length other than 1, see [[SpaceBag]] */
 const tileText = (sp: Space) => (!sp.revealed ? '' : (sp.type === 'normal' || sp.type === 'void') && !sp.power && !sp.strong ? (sp.length !== 1 ? `${sp.length}` : '') : spaceSpec(sp));
-/** a Weak face names its Strong one, a Manage restores it, see [[Space]] */
-const tileTitle = (sp: Space) => `Space ${sp.id}: ${!sp.revealed ? 'hidden' : sp.strong ? `${spaceSpec(sp)}, the Weak face of ${spaceSpec(sp.strong)}: a Manage restores it` : `${spaceSpec(sp)}, Price ${sp.cost}`}`;
 </script>
 
 <template>
@@ -131,7 +129,7 @@ const tileTitle = (sp: Space) => `Space ${sp.id}: ${!sp.revealed ? 'hidden' : sp
         :transform="`translate(${t.x} ${t.y}) rotate(${t.angle})`"
         @click.stop="clickTile(t.sp.id)"
       >
-        <title>{{ tileTitle(t.sp) }}</title>
+        <title>{{ spaceTitle(t.sp) }}</title>
         <polygon :points="TILE_SHAPE" />
         <text v-if="tileText(t.sp)" y="11" class="tile-text">{{ tileText(t.sp) }}</text>
       </g>

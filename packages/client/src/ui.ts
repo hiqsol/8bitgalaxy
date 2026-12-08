@@ -778,10 +778,10 @@ export function clickTile(id: string): void {
   }
   // a hidden Space clicked at rest starts an Explore of it with the selected cards, a Star is an open tile
   const hidden = v.spaces[id] ? !v.spaces[id].revealed : false;
-  if (ui.mode === 'idle' && hidden && v.turn.player === seat() && !v.combat && !v.pending && !v.winner) startAction('explore');
+  if (ui.mode === 'idle' && hidden && myTurn()) startAction('explore');
   // a Space on its Weak face clicked at rest starts a Manage that restores it, see [[Space]]
   const weak = !!v.spaces[id]?.revealed && !!v.spaces[id].strong;
-  if (ui.mode === 'idle' && weak && v.turn.player === seat() && !v.combat && !v.pending && !v.winner) startAction('manage');
+  if (ui.mode === 'idle' && weak && myTurn()) startAction('manage');
   if (ui.mode === 'action' && ui.draft?.kind === 'manage' && weak) {
     ui.draft.manage = [{ op: 'restore', space: id }];
     ui.draft.destination = id;

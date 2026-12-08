@@ -2,7 +2,7 @@
 import { card, isActiveFor, isOverlapped, locate, onField, starOf } from './board';
 import { actionClass, addTokens, boostLimit, checkBoost, type Gives, noSpend, type Spend, tokensOf } from './boost';
 import { capacityOf, endOf, isActor, isPlayable, isStructure, rangeOf, techsOf } from './cards';
-import { canWeaken, spaceBonus } from './face';
+import { spaceBonus } from './face';
 import { neighbours } from './field';
 import { RuleError } from './errors';
 import type { Ability, ActionDecl, Boost, BoostTo, EndName, Klass, PlayerId, State, SupportUse } from './types';
@@ -49,8 +49,9 @@ export interface Pool {
   klass: Klass | null;
   /** the tokens the boosts spend */
   spend: Spend;
-  /** a revealed Space beside the Source that gives the Action Power of its Class: a [[Pulsar]] +1s, `Space1r+1p` */
-  bonus?: string;
+  /** the revealed Spaces beside the Source that give the Action Power of its Class, each its own: a [[Pulsar]] +1s,
+   * `Space1r+1p` */
+  bonus?: { space: string; n: number }[];
 }
 
 const zero = (): Record<Klass, number> => ({ M: 0, C: 0, P: 0, S: 0 });
@@ -196,11 +197,10 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   const klass = actionClass(state, player, decl, { starter: contributions[0].klass, settler, techs, power: { ...power } });
   // `+1power` adds to the Action's Class whatever it is, see [[WorldDeck]]
   if (klass) for (const c of contributions) power[klass] += plusOf(c.abilities, 'anypower');
-  // an Action started beside a revealed Space with a Plus of its Power gets it, a Pulsar +1 Science, see [[Space]]
-  // and [[Pulsar]] 3: one Space, the Weak face first, which gives without flipping
-  const near = klass && decl.kind !== 'attack' && state.stars[decl.source] ? neighbours(state, decl.source).filter((id) => spaceBonus(state.spaces[id], klass) > 0) : [];
-  const bonus = near.find((id) => !canWeaken(state.spaces[id])) ?? near[0];
-  if (bonus) power[klass!] += spaceBonus(state.spaces[bonus], klass!);
+  // an Action started beside revealed Spaces with a Plus of its Power gets them all, a Pulsar +1 Science, see
+  // [[Space]] 8 and [[Pulsar]] 3
+  const bonus = klass && state.stars[decl.source] ? neighbours(state, decl.source).map((space) => ({ space, n: spaceBonus(state.spaces[space], klass) })).filter((b) => b.n > 0) : [];
+  for (const b of bonus) power[klass!] += b.n;
   const spend = noSpend();
   for (const c of contributions) {
     if (!c.boost) continue;
@@ -229,7 +229,7 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
     capacity: contributions.reduce((n, c) => n + c.capacity + boosted(c, 'capacity'), 0),
     klass,
     spend,
-    ...(bonus ? { bonus } : {}),
+    ...(bonus.length ? { bonus } : {}),
   };
 }
 

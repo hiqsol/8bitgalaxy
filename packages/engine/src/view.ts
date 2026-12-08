@@ -1,6 +1,7 @@
 // What a player may see: rival Hand, Reserve order, hidden tiles and cards, the World and Ancient decks are redacted.
 import { isUnit } from './cards';
 import { UNKNOWN_STRUCTURE, UNKNOWN_UNIT } from './cards';
+import { setFace } from './face';
 import type { Card, PlayerId, State } from './types';
 
 /** A State as one player sees it; engine helpers work on it with placeholder cards */
@@ -46,11 +47,7 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
   // a Hidden Space is unknown, its Length, Type and Price come together when its Tile is laid, see [[Space]]
   for (const space of Object.values(v.spaces)) {
     if (space.revealed) continue;
-    Object.assign(space, { type: 'normal', length: 1, cost: 1 });
-    delete space.deposit;
-    delete space.power;
-    delete space.weak;
-    delete space.strong;
+    setFace(space, { type: 'normal', length: 1, cost: 1 });
   }
   // only the explorer sees the Tiles drawn, see [[SpaceBag]] 3
   if (v.pending?.kind === 'tile' && v.pending.player !== viewer) v.pending.offer = [];

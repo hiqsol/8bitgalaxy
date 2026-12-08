@@ -49,7 +49,7 @@ export function setFace(sp: Space, face: Tile, strong?: Tile): void {
 }
 
 /** Is a revealed Space on its Strong face with a Weak one to flip to */
-export const canWeaken = (sp: Space): boolean => sp.revealed && !sp.strong && !!weakFace(sp);
+export const canWeaken = (sp: Space): boolean => sp.revealed && !sp.strong && !!(sp.weak || sp.power || WEAK[sp.type]);
 
 /** Flip a used Space to its Weak face, see [[Space]] */
 export function weaken(sp: Space): void {

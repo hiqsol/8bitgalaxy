@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
 import { apply, createGame, entryLines, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type State } from '../src';
+import { setFace } from '../src/face';
 import { spaceAt } from '../src/field';
 import { GALAXY } from '../src/scenario';
 
@@ -14,9 +15,7 @@ export function game(seed = 1): State {
 export function plainSpaces(s: State): void {
   for (const sp of Object.values(s.spaces)) {
     if (sp.revealed) continue;
-    Object.assign(sp, { type: 'normal', length: 1, cost: 1 });
-    delete sp.deposit;
-    delete sp.power;
+    setFace(sp, { type: 'normal', length: 1, cost: 1 });
   }
 }
 

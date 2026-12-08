@@ -28,7 +28,7 @@ import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
-import { canWeaken, restoreFace, setFace, spaceBonus, strongTile, weaken } from './face';
+import { canWeaken, restoreFace, setFace, strongTile, weaken } from './face';
 import { distance, distances, isRevealed, jumpedSpace, neighbours, type RouteRules } from './field';
 import { amounts, bareNote, cardName, cardNote, groupNote, noteAt, placeNote, slotNote, spaceSpec, tileNote, tileSpec } from './notation';
 import { randomInt, shuffle } from './rng';
@@ -193,7 +193,7 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const res = RESOLVERS[decl.kind](state, player, decl, pool);
   const deplete = finishAction(state, player, decl, pool, res.keep);
   const lost = gainEnergy(state, player, res.energy ?? 0);
-  const flipped = weakenUsed(state, [...(res.used ?? []), ...(pool.bonus ? [pool.bonus] : [])]);
+  const flipped = weakenUsed(state, [...(res.used ?? []), ...(pool.bonus ?? []).map((b) => b.space)]);
   const outcome = cat(res.outcome, lost ? `, ${lost}e lost` : '', flipped);
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
   const world = res.worldLine ? [lit(`World: ${res.worldLine}`)] : [];
@@ -345,11 +345,10 @@ export function participantsNote(state: State, player: PlayerId, decl: ActionDec
       if (cs.length === 1 && cs[0].from !== 'hand') return note(cs[0], placeNote(state, locate(state, cs[0].card), player));
       return `S${key}[${cs.map((c) => note(c, c.from === 'hand' ? 'Hand' : slotNote(locate(state, c.card)))).join(' + ')}]`;
     });
-    // a Space beside the Source gives the Action Power of its Class, see [[Space]]: `1s@S21o3`
-    if (pool.bonus) {
+    // the Spaces beside the Source give the Action Power of its Class, see [[Space]] 8: `1s@S21o3`
+    for (const { space, n } of pool.bonus ?? []) {
       const k = pool.klass!.toLowerCase();
-      const n = spaceBonus(state.spaces[pool.bonus], pool.klass!);
-      addends.push(`${n}${k}@${tileNote(pool.bonus)}`);
+      addends.push(`${n}${k}@${tileNote(space)}`);
       total[k] = (total[k] ?? 0) + n;
     }
     return `${addends.join(' + ')} = ${amounts(total) || '0'}`;
@@ -589,9 +588,11 @@ function pulsarBeam(state: State, decl: ActionDecl, pool: Pool, rules: RouteRule
 /** The Hyper passes a moving Group goes through: all laid ones when it reaches only through the wormhole, see [[HyperPass]] */
 function wormhole(state: State, decl: ActionDecl, pool: Pool, rules: RouteRules): string[] {
   const g = pool.groups.find((x) => x.star === decl.source);
-  if (!g || decl.source === decl.destination) return [];
+  // no Hyper pass revealed, no wormhole: the route search is spared
+  const passes = Object.values(state.spaces).filter((sp) => sp.type === 'hyperpass' && sp.revealed).map((sp) => sp.id);
+  if (!passes.length || !g || decl.source === decl.destination) return [];
   if (distance(state, decl.source, decl.destination, { ...rules, noLinks: true }) <= g.range) return [];
-  return Object.values(state.spaces).filter((sp) => sp.type === 'hyperpass' && sp.revealed).map((sp) => sp.id);
+  return passes;
 }
 
 // --- Explore
@@ -680,15 +681,13 @@ function exploreRange(state: State, player: PlayerId, decl: ActionDecl, pool: Po
   return range;
 }
 
-/** A Tile of the bag lies Strong face up, see [[Space]] */
-const tileOf = (space: Space): Tile => strongTile(space);
 const hiddenSpaces = (state: State, but: string) => Object.values(state.spaces).filter((s) => !s.revealed && s.id !== but);
 
 /** The 2 Tiles drawn for a Hidden Space: its own, then another of the bag, the last one alone, see [[SpaceBag]] 3 */
 export function drawTiles(state: State, id: string): Tile[] {
   const rest = hiddenSpaces(state, id);
-  const own = tileOf(state.spaces[id]);
-  return rest.length ? [own, tileOf(rest[randomInt(state, rest.length)])] : [own];
+  const own = strongTile(state.spaces[id]);
+  return rest.length ? [own, strongTile(rest[randomInt(state, rest.length)])] : [own];
 }
 
 /** Lay the picked Tile of the 2 drawn, by its spec: the other goes back into the bag */
@@ -700,7 +699,7 @@ function layTile(state: State, id: string, spec: string): void {
   // the Space takes the picked Tile, the bag gives it up and takes the Space's own back
   const rest = hiddenSpaces(state, id);
   const from = rest.find((s) => spaceSpec(s) === spec && s.cost === offer[pick].cost);
-  const own = tileOf(state.spaces[id]);
+  const own = strongTile(state.spaces[id]);
   setFace(state.spaces[id], offer[pick]);
   // a player's view doesn't know the bag: the Tile is laid, the bag stays as it is seen
   if (!from) return;
@@ -711,7 +710,7 @@ function layTile(state: State, id: string, spec: string): void {
 function backToBag(state: State, id: string, apart: string[]): void {
   const spaces = hiddenSpaces(state, id).filter((s) => !apart.includes(s.id));
   if (!state.spaces[id].revealed) spaces.push(state.spaces[id]);
-  const tiles = shuffle(state, spaces.map(tileOf));
+  const tiles = shuffle(state, spaces.map(strongTile));
   spaces.forEach((s, i) => setFace(s, tiles[i]));
 }
 
@@ -1388,8 +1387,8 @@ function resolveLanding(state: State, player: PlayerId, decl: ActionDecl, pool: 
 // --- Barrier
 
 /**
- * [[Barrier]]: a revealed Space bordering the Source is Hidden again for its Price, its Tile back into the bag
- * Strong face up; an [[Explore]] of it draws 2 as of any Hidden Space, see [[Barrier]] 2-5
+ * [[Barrier]]: a revealed Space bordering the Source is Hidden again for its Price, its Tile back into the bag; an
+ * [[Explore]] of it draws 2 as of any Hidden Space, see [[Barrier]] 2-5
  */
 function resolveBarrier(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   check(hasTech(pool, 'Barrier'), 'Barrier needs a participant with Barrier');

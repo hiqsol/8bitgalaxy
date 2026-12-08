@@ -183,9 +183,9 @@ Strong → Weak, the [[Length]] the same unless said:
    [[Nebula]] is a [[Void]] with an [[Energy]] [[Deposit]]; both pass
    with [[Navigation]] and count the [[Length]], so the flip takes
    only the [[Deposit]]
-3. **[[Quasar]] → [[BlackHole|Black hole]]** `Quasar2r` →
-   `BlackHole`: a [[Move]] turns its [[Goods]] into [[Energy]] and
-   the fed hole goes dark; the [[Length]] is gone, a wall for the
+3. **[[Quasar]] → [[BlackHole|Black hole]]** `Quasar2r+g->e` →
+   `BlackHole(g->e)`: a [[Move]] turns its [[Goods]] into [[Energy]]
+   and the fed hole goes dark; the [[Length]] is gone, a wall for the
    fleets and 0 for a route moving nothing, so the converting
    [[Group]] closes the lane behind itself; restoring it is A.4,
    lighting a Quasar
@@ -285,7 +285,7 @@ more pairs to try:
 4. **Collapse**: a [[HyperPass|Hyper pass]] collapses longer,
    `HyperPass1r` → `Pulsar2r`, the jumper's way back is slow
 5. **Lit**: a dark [[Quasar]] keeps its [[Length]] for the routes
-   that move nothing, `Quasar2r` → `BlackHole`, as now; the
+   that move nothing, `Quasar2r+g->e` → `BlackHole(g->e)`, as now; the
    [[Length]] of a [[BlackHole|Black hole]] face stays none
 
 ### More Strong faces

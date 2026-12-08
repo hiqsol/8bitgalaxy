@@ -2,8 +2,7 @@
 // deck.json: the cards, the Worlds, the Ancient deck, the Space bag and the Voids a new Duel lays, the Event and
 // Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
 // Technology catalog, the rules of a Space Type and the Anatomy.
-import { type Ability, allCardDefs, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, printedOf, scenario, type SpaceType, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
-import { plusOf } from '../spaceLook';
+import { type Ability, allCardDefs, bagTile, type CardDef, createGame, deckLine, galaxyDefs, type Klass, LETTER, printedOf, scenario, type SpaceType, spacePlus, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
 import { printedTech } from '../format';
 import { SPACE_LOOK } from '../spaceLook';
 
@@ -251,9 +250,10 @@ export interface Tile {
 /** A Tile's two faces: the Strong one's Plus, the Weak one if it flips */
 function faces(t: SpaceTile): Pick<Tile, 'plus' | 'weak'> {
   const w = weakFace(t);
+  const plus = spacePlus(t);
   return {
-    ...(plusOf(t) ? { plus: plusOf(t) } : {}),
-    ...(w ? { weak: { type: w.type, length: w.length, ...(plusOf(t) ? { spent: plusOf(t) } : {}), was: t.type, spec: spaceSpec({ ...w, strong: t }) } } : {}),
+    ...(plus ? { plus } : {}),
+    ...(w ? { weak: { type: w.type, length: w.length, ...(plus ? { spent: plus } : {}), was: t.type, spec: spaceSpec({ ...w, strong: t }) } } : {}),
   };
 }
 /** The rules of a Space Type: the items of its page after the one that names it a Space type */
@@ -267,7 +267,7 @@ function typeRules(type: SpaceType): string[] {
  */
 function space(): { tiles: Tile[]; rules: Record<string, string[]> } {
   const game = createGame({ seed: 1, players: [{ name: 'A' }, { name: 'B' }] });
-  const all: Omit<Tile, 'key'>[] = scenario.SPACE_BAG.map((r) => ({ type: r.type, length: r.length, price: r.price, copies: r.n, spec: spaceSpec(r), ...faces({ ...r, cost: r.price }) }));
+  const all: Omit<Tile, 'key'>[] = scenario.SPACE_BAG.map((r) => ({ type: r.type, length: r.length, price: r.price, copies: r.n, spec: spaceSpec(r), ...faces(bagTile(r)) }));
   // a Tile placed at the start, on its Weak face, is the Tile of its Strong face, one of the list's copies
   for (const sp of Object.values(game.spaces).filter((x) => x.revealed)) {
     const s = strongTile(sp);

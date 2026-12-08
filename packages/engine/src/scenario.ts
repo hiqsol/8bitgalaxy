@@ -16,16 +16,16 @@ export const FIELD_ROWS = [
 export const HOME_STARS = ['21', '00'];
 
 /** [[Void]]s keep the home Stars apart: Star and bearings, as in game.png, the Weak faces of [[SpaceBag]] 7 */
-export const VOIDS: Record<string, number[]> = {
+export const START_SPACES: Record<string, number[]> = {
   '11': [1, 4, 5, 6, 7, 10, 11, 12],
 };
 
 /** The [[Duel]]'s Tiles, one for each Hidden Space and the start's: the list of [[SpaceBag]], as deck.json has it */
 export const SPACE_BAG = deck.spaceBag as BagRow[];
 
-/** The Tile the [[Duel]] lays at the start on the Spaces of VOIDS, on its Weak face, a Void: `Nebula1r+1e`, see
+/** The Tile the [[Duel]] lays at the start on the Spaces of START_SPACES, on its Weak face, a Void: `Nebula1r+1e`, see
  * [[Duel]] 6.1, [[SpaceBag]] 7 */
-export const SPACE_START = { type: 'nebula', length: 1 } as const;
+export const SPACE_START = 'Nebula1r+1e';
 
 /** ASSUMPTION: the Cost of a [[PlusPile|Plus Pile]], the rules don't set it yet, Backlog I:94c: the card itself pays */
 export const PLUS_PILE_COST = 0;

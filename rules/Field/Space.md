@@ -29,7 +29,7 @@ tags: [topic/movement]
 5. [[Card]]s can't stop in a **Space**, and a route can't pass a
    [[Hidden]] one, see [[Distance]]
 6. **Space** [[Tile]]s have multiple [[Property|Properties]]:
-	1. [[Price]] - printed on the **Strong** face, at least 1
+	1. [[Price]] - printed on both faces, the same, at least 1
 	2. **Type**
 	3. **Length** - 1 to 8, the **Space**'s [[Level]], independent of
 	   [[Type]]
@@ -48,11 +48,11 @@ tags: [topic/movement]
 	10. [[Relic]]
 8. A **Space** with a [[Plus]] of [[Power]], plain or a [[Void]],
    `Space1r+1p`, `Void1r+1m`: an [[Action]] of that [[Class]] started
-   in a [[Star]] bordering it gets that [[Power]], from one **Space**
-   only, see [[Plus]]
+   in a [[Star]] bordering it gets that [[Power]], see [[Plus]]; an
+   [[Action]] uses the [[Ability|Abilities]] of any number of
+   **Spaces**, every **Space** bordering its [[Star]] gives its own
 9. A **Space** [[Tile]] has two faces, see [[Side]]:
-	1. **Strong** - the [[Front]], laid by the [[Explore]], its
-	   [[Price]] printed
+	1. **Strong** - the [[Front]], laid by the [[Explore]]
 	2. **Weak** - the [[Back]], what is left once the **Strong** face
 	   is used: its [[Length]] hollow, as a [[Card]]'s **Weak**
 	   [[End]] its [[Level]], its spent [[Plus]] grey, giving
@@ -70,7 +70,7 @@ tags: [topic/movement]
 	2. [[Nebula]] to [[Void]] 1 shorter, `Nebula3r+1e` to
 	   `Void2r(+1e)`: an [[Extract]] took its [[Energy]], the gas
 	   thinned
-	3. [[Quasar]] to [[BlackHole|Black hole]], `Quasar2r` to
+	3. [[Quasar]] to [[BlackHole|Black hole]], `Quasar2r+g->e` to
 	   `BlackHole(g->e)`, no [[Length]]: a [[Move]] turned [[Goods]]
 	   into [[Energy]] there
 	4. [[Pulsar]] to plain, `Pulsar1r` to `Space1r`: its beam

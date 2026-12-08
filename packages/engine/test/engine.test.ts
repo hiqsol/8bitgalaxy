@@ -30,6 +30,7 @@ import {
   parseLine,
   printLine,
   readMove,
+  readsBack,
   restorable,
   spaceSpec,
   tileNote,
@@ -1714,8 +1715,10 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.stars['12'].goods).toBeUndefined();
     expect(s.homes.p1.energy).toBe(2);
     // the fed Quasar goes dark: a Black hole, a wall for the fleets, see [[Space]]
-    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> ${tileNote(quasar)} => 2e, ${tileNote(quasar)} Quasar1r => BlackHole(g->e) << 2r2l`);
+    expect(s.log.at(-1)!.text).toBe(`Move: S2m@S21u1 -> S2m@S12u1, 2g@S21 -> ${tileNote(quasar)} => 2e, ${tileNote(quasar)} Quasar1r+g->e => BlackHole(g->e) << 2r2l`);
     expect(s.spaces[quasar]).toMatchObject({ type: 'blackhole', length: 0, strong: { type: 'quasar', length: 1 } });
+    // `Quasar1r+g->e` is one Tile, its arrow no separator: the line reads back as written
+    expect(readsBack(`1.1 A ${s.log.at(-1)!.text}`)).toBeNull();
   });
 
   it('a Pulsar that fired its beam or gave its 1s is quiet: a plain Space', () => {
@@ -1740,6 +1743,16 @@ describe('Space bag, see [[SpaceBag]]', () => {
     expect(s.log.at(-1)!.text).toMatch(`, ${tileNote(plus)} Space1r+1s => Space1r(+1s)`);
     expect(s.spaces[plus]).toMatchObject({ type: 'normal', strong: { power: { klass: 'S', n: 1 } } });
     expect(s.spaces[plus].power).toBeUndefined();
+  });
+
+  it('every Space beside the Source gives its Power, each flips: a Pulsar and a Space1r+1s give 2s', () => {
+    let s = duel();
+    const pulsar = lay(s, '21', 1, { type: 'pulsar', length: 1, cost: 3 });
+    const plus = lay(s, '21', 2, { type: 'normal', length: 1, cost: 4, power: { klass: 'S', n: 1 } });
+    s.homes.p1.laboratory[0].cards.push(s.homes.p1.laboratory[1].cards.pop()!);
+    s = ok(s, 'p1', action({ kind: 'research', starter: toHand(s, 'p1', 'Ship 1S'), starterUse: 'range', source: '21', destination: '21', research: { pile: 0, toLab: 2 } }));
+    expect(s.log.at(-1)!.lines![0]).toMatch(/^S1s@Hand:1r \+ 1s@\S+ \+ 1s@\S+ = 1r2s;/);
+    expect([spaceSpec(s.spaces[pulsar]), spaceSpec(s.spaces[plus])]).toEqual(['Space1r', 'Space1r(+1s)']);
   });
 
   it('a jump through the Hyper passes collapses them into Pulsars', () => {

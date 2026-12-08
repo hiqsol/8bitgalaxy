@@ -47,8 +47,9 @@ scope: playtest
 		   [[Length]] takes and its [[Deposit]]: `S11o1=Void1r`,
 		   `S00o3=Belt2r+2g`
 		3. A plain [[Space]] is just `Space2r`, the others by name:
-		   `Nebula3r+1e`, `Quasar1r`; a [[BlackHole|Black hole]] has
-		   no [[Length]]: `BlackHole`; the older `Space+2r` reads too
+		   `Nebula3r+1e`, a [[Quasar]] with what it does,
+		   `Quasar1r+g->e`; a [[BlackHole|Black hole]] has no
+		   [[Length]]: `BlackHole`; the older `Space+2r` reads too
 		4. A [[Space]] with a [[Plus]] of [[Power]]: `Space1r+1p`,
 		   `Void2r+1m`
 		5. A **Weak** face, see [[Space#9]], by what it shows, the
@@ -59,8 +60,7 @@ scope: playtest
 		6. A [[Tile]] in the list of the [[SpaceBag]]: its copies, its
 		   **Strong** face, `/`, its **Weak** face, then `<<` and its
 		   [[Price]] as the [[Cost]] of the [[Explore]]:
-		   `3× Belt2r+2g / Space1r(+2g) << 4×Explore`; a [[Quasar]]
-		   writes what it does there, `Quasar1r+g->e`
+		   `3× Belt2r+2g / Space1r(+2g) << 4×Explore`
 	6. `@s1` - at [[Structure]] [[Slot]]-1
 	7. `@u1` - at [[Unit]] [[Slot]]-1
 	8. `@w` - at the [[World slot]]

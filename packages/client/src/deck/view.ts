@@ -438,7 +438,7 @@ const lengthName = (l: number) => (l ? `Length ${l}` : 'no Length');
 /** a Tile, and under it, framed together, the Weak face it flips to once used, its Length hollow, see [[Space]] */
 function tileHtml(t: Tile) {
   const look = SPACE_LOOK[t.type];
-  const weak = t.weak ? tileSvg({ type: t.weak.type, length: t.weak.length, spent: t.weak.spent, weak: true, was: t.weak.was }) : '';
+  const weak = t.weak ? tileSvg({ type: t.weak.type, length: t.weak.length, spent: t.weak.spent, weak: true, was: t.weak.was, price: t.price }) : '';
   return `<div class="tile${t.weak ? ' pair' : ''}" data-skey="${t.key}" title="${esc(`${t.spec}: ${look.name}, ${lengthName(t.length)}, Price ${t.price}${t.weak ? `; used, it flips to ${t.weak.spec}` : ''}`)}">
     ${tileSvg({ type: t.type, length: t.length, plus: t.plus, price: t.price })}${weak}
     <div class="tcap"><code class="spec">${esc(t.spec)}${t.weak ? ` → ${esc(t.weak.spec)}` : ''}</code><span class="copies">${t.copies}×</span></div></div>`;

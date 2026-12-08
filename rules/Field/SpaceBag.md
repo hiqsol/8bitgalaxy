@@ -28,7 +28,7 @@ tags: [topic/movement]
 	2. The [[Length]] the same, but where the **Strong** face holds
 	   matter in the way: a [[Belt]]'s rocks, a [[Nebula]]'s gas;
 	   taken, the **Weak** face is 1 shorter, 1 at least
-5. The [[Price]] is printed on the **Strong** face: the route the
+5. The [[Price]] is printed on both faces, the same: the route the
    [[Tile]] gives and one use of its **Strong** face, see Balancing:
 	1. Route: by the shorter face a [[Card]] passes without
 	   [[Navigation]], [[Length]] 1 is 3, 2 is 2, longer 1; a
@@ -39,8 +39,9 @@ tags: [topic/movement]
 	   pass]] 2; a [[Plus]] of [[Power]] nothing, a [[Pulsar]] nothing
 	3. A [[Price]] is at least 1: an [[Explore]] takes 1 [[Power]]
 	   anyway
-6. The **Weak** face prints no [[Price]]: a [[Manage]] restores it for
-   1 [[Power]], see [[Manage#4]]
+6. The **Weak** face prints the same [[Price]]: a [[Barrier]] costs
+   it whichever face is up; a [[Manage]] restores the **Strong** face
+   for 1 [[Power]], see [[Manage#4]]
 7. The [[Duel]] lays the 8 `Nebula1r+1e` [[Tile]]s at the start, on
    their **Weak** face, [[Void]]s, see [[Duel]] 6.1: the bag holds
    the rest; a [[Barrier]] may put one into the bag later

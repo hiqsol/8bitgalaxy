@@ -179,8 +179,8 @@ color, the marks large in white.
 	   [[Void]] - `+1` and its [[Class]] symbol,
 	   both in the [[Class]]'s text tone for a dark card
 6. **Price**: a coin and its number, `o4`, above the marks, a little
-   further off the arrow than they are, read only when the [[Tile]]
-   is drawn
+   further off the arrow than they are, read when the [[Tile]] is
+   drawn and when a [[Barrier]] takes it; the same on both faces
 7. **Weak face**, the [[Back]], see [[Space#9]]: drawn as the
    [[Type]] it shows, on its own stock, told the way a [[Card]]
    tells its **Weak** [[End]]
@@ -188,7 +188,8 @@ color, the marks large in white.
 	   showing inside, as the **Weak** [[End]]'s L + X; a
 	   [[BlackHole|Black hole]]'s cross too; its own [[Length]], a
 	   mined [[Belt]]'s 1 shorter
-	2. No **Price**
+	2. The **Price** as on the **Strong** face, solid: it is the
+	   [[Tile]]'s, not the face's
 	3. The **Strong** face's [[Plus]] grey where the marks stand,
 	   as a spent [[Ability]], no brackets: the brackets are the
 	   [[Notation]]'s; what a [[Type]] did grey too: a dark

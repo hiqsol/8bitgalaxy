@@ -1,6 +1,6 @@
 // How a Space Type looks: the fill and the edge of its tile on the board's FieldView, and the printed tile,
 // tileSvg, of the Deck gallery and the action panel; see meta/VisualDesign.md, Space tiles
-import type { Klass, Space, SpaceType } from '@8bitgalaxy/engine';
+import { type Klass, type Space, type SpaceType, spacePlus, spaceSpec } from '@8bitgalaxy/engine';
 import { CLASS_SYMBOLS, iconId, iconMarkup } from './skin/symbols';
 
 export interface SpaceLook {
@@ -159,7 +159,8 @@ const MARK = {
 const amountIcon = (name: 'goods' | 'energy', c: string) => `<g color="${c}">${iconMarkup(name, iconId())}</g>`;
 const klassIcon = (k: Klass) => (c: string) => {
   const s = CLASS_SYMBOLS[k];
-  return `<path d="${s.fill}" fill="${c}"/><path d="${s.stroke}" fill="none" stroke="${c}" stroke-width="${s.width}" stroke-linecap="round"/>`;
+  // a symbol drawn in fill alone, the laurel, the cog, has no outline
+  return `<path d="${s.fill}" fill="${c}"/>${s.stroke ? `<path d="${s.stroke}" fill="none" stroke="${c}" stroke-width="${s.width}" stroke-linecap="round"/>` : ''}`;
 };
 const science = klassIcon('S');
 
@@ -206,10 +207,6 @@ function row(parts: Part[], size: number): { w: number; at: (x: number, y: numbe
  */
 function marks(type: SpaceType, plus: Plus | null): Part[] {
   switch (type) {
-    case 'normal':
-    case 'belt':
-    case 'nebula':
-      return plus ? plusMarks(plus) : [];
     case 'quasar':
       return [
         { icon: (c) => amountIcon('goods', c), c: INK },
@@ -224,7 +221,7 @@ function marks(type: SpaceType, plus: Plus | null): Part[] {
     case 'hyperpass':
       return [{ icon: MARK.link, c: INK, w: 1.4 }];
     default:
-      // a Void with a Plus of Power, see [[SpaceBag]]
+      // a Deposit, a Plus of Power, see [[SpaceBag]]
       return plus ? plusMarks(plus) : [];
   }
 }
@@ -270,7 +267,7 @@ export interface TileFit {
  * A Space tile as printed, an SVG 200 x 60, read from the flat end on the left: the Length and its arrow, a Black
  * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `plus` as
  * in the Notation, a Deposit `+2g` or a Plus of Power `+1p`; a `weak` face prints its Length hollow, as a card its
- * Weak End's L + X, no Price, the Strong face's Plus `spent` in grey, see [[Space]]; the Deck gallery, the action panel and the PP board in the badge skin
+ * Weak End's L + X, the same Price, the Strong face's Plus `spent` in grey, see [[Space]]; the Deck gallery, the action panel and the PP board in the badge skin
  * alike. A longer tile gives the picture the room
  */
 export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spent?: string; price?: number; weak?: boolean; was?: SpaceType }, fit: TileFit = {}): string {
@@ -308,7 +305,7 @@ export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spe
   const x0 = MARKS_X + (t.type === 'pulsar' ? 6 : 0);
   let r = row(ps, 25);
   if (r.w > 80) r = row(ps, (25 * 80) / r.w);
-  // the Price a little further off the arrow than the marks, to stand apart from it; a Weak face has none
+  // the Price a little further off the arrow than the marks, to stand apart from it, on both faces
   const px = x0 + 5;
   const middle =
     (t.price !== undefined ? turn(px + priceWidth(t.price) / 2, 30, `<g filter="url(#${id}-halo)">${price(px, 19, t.price)}</g>`) : '') +
@@ -331,14 +328,14 @@ export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spe
   return `<svg viewBox="-2 -2 ${span + 4} 64" role="img" aria-label="${look.name}"><defs>${defs}</defs><path d="${edge}" fill="${bg}"/>${picture}${middle}${turn(ARROW_X, 30, arrow(t.type, navi, bg, ARROW_X))}${length}<path d="${edge}" fill="none" ${rim}/></svg>`;
 }
 
-/** A Space's Plus in the Notation: a Deposit `+2g`, a Plus of Power `+1p` */
-export const plusOf = (sp: Pick<Space, 'deposit' | 'power'>): string | undefined =>
-  sp.deposit ? `+${sp.deposit.n}${sp.deposit.resource === 'energy' ? 'e' : 'g'}` : sp.power ? `+${sp.power.n}${sp.power.klass.toLowerCase()}` : undefined;
-
-/** The tile of a Space of the game, or of a drawn one, on the face that is up: a Weak one its Length hollow, no
- * Price, its Plus spent */
+/** The tile of a Space of the game, or of a drawn one, on the face that is up: a Weak one its Length hollow, its
+ * Plus spent, the same Price */
 export const spaceTile = (sp: Pick<Space, 'type' | 'length' | 'deposit' | 'power' | 'cost' | 'strong'>, fit?: TileFit) =>
-  tileSvg({ type: sp.type, length: sp.length, plus: plusOf(sp), ...(sp.strong ? { spent: plusOf(sp.strong), weak: true, was: sp.strong.type } : { price: sp.cost }) }, fit);
+  tileSvg({ type: sp.type, length: sp.length, plus: spacePlus(sp), price: sp.cost, ...(sp.strong ? { spent: spacePlus(sp.strong), weak: true, was: sp.strong.type } : {}) }, fit);
+
+/** A Space's title on the board: hidden, or its face and Price, a Weak face what restores it */
+export const spaceTitle = (sp: Space) =>
+  `Space ${sp.id}: ${!sp.revealed ? 'hidden' : `${spaceSpec(sp)}${sp.strong ? `, the Weak face of ${spaceSpec(sp.strong)}` : ''}, Price ${sp.cost}${sp.strong ? ': a Manage restores it' : ''}`}`;
 
 /** A tile not yet explored: its back, a plain grey stock in the same shape, none of the blue of a plain Space;
  * its colors the CSS variables --tile-back and --tile-back-rim, to tune them live */

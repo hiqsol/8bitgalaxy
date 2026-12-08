@@ -608,7 +608,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (kind === 'barrier') {
     // `Barrier: S21o1 Space1r => Hidden`
     const t = main.lists[0][0];
-    if (t?.t !== 'place') throw new NotationError('Barrier: the Space turned face down, `Barrier: S21o1 Space1r => Hidden`');
+    if (t?.t !== 'place') throw new NotationError('Barrier: the Space Hidden again, `Barrier: S21o1 Space1r => Hidden`');
     return withStars(sources(state, player, parts), [tileOf(state, t.place)]);
   }
   const outcome = cardsOf(state, player, main.lists[0], new Set());
