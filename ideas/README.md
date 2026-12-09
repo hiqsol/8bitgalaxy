@@ -22,9 +22,12 @@ scope: idea
    [[Galaxy]], variants to tick
 6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,
    compared
-7. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
-8. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
+7. [[Naming]] - candidates for the game's name now that Warp Wake
+   is taken, with the free .com marked
+8. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
+9. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
    other games
-9. [[TechnologyIdeas]] - proposals for new [[Technology|Technologies]]
-10. [[TwoSidedSpace]] - what the [[Back]] of a [[Sector]] [[Tile]]
+10. [[TechnologyIdeas]] - proposals for new
+    [[Technology|Technologies]]
+11. [[TwoSidedSpace]] - what the [[Back]] of a [[Sector]] [[Tile]]
     could be, and short variants of a Gravity well with an arrow
