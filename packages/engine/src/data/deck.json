@@ -1,5 +1,5 @@
 {
- "source": "rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md, rules/Galaxy/GalaxyDeck.md, rules/Field/SpaceBag.md, rules/Galaxy/Event.md, rules/Concepts/Technology.md, rules/Opening.md, aliases of Technology pages",
+ "source": "rules/Cards/Deck.md, rules/Galaxy/GalaxyDeck.md, rules/Field/SpaceBag.md, rules/Galaxy/Event.md, rules/Concepts/Technology.md, rules/Opening.md, aliases of Technology pages",
  "cards": [
   {"id":"Ship 1M","type":"Ship","strong":{"level":1,"extraCost":0,"klass":"M","primary":[{"kind":"power","base":1,"field":0}],"secondary":[]},"weak":{"level":0,"extraCost":1,"klass":"C","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},
   {"id":"Ship 1C","type":"Ship","strong":{"level":1,"extraCost":0,"klass":"C","primary":[{"kind":"power","base":1,"field":0}],"secondary":[]},"weak":{"level":0,"extraCost":1,"klass":"M","primary":[{"kind":"power","base":0,"field":0}],"secondary":[]},"prerequisites":[],"culturePoints":0},

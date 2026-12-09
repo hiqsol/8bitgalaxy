@@ -12,7 +12,7 @@ import { lit, record, type Two } from './record';
 import { drawCards } from './turn';
 import type { Ability, EndName, Klass, PlayerId, State } from './types';
 
-/** Immediate actions the engine plays: `+1Draw` is the Draw Plus, see [[WorldDeck]] Note 4 */
+/** Immediate actions the engine plays: `+1Draw` is the Draw Plus, see [[GalaxyDeck]] Note 10 */
 export const IMMEDIATE = ['Disrupt', 'Draw'];
 
 /** The Immediate actions an End gives: its technologies, `Draw` for a Draw Plus */

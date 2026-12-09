@@ -1,5 +1,5 @@
-// The Deck viewer's tabs: the Human and the Alien Deck (one list, two looks), the Galaxy deck of GalaxyDeck with the
-// Worlds of WorldDeck, the Galaxy's cards given by example, the Sector tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
+// The Deck viewer's tabs: the Human and the Alien Deck (one list, two looks), the Galaxy deck of GalaxyDeck, its
+// Worlds too, the Galaxy's cards given by example, the Sector tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
 import { type Ability, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
@@ -41,7 +41,7 @@ const DECKS: Record<DeckName, Deck> = {
 const HINTS: Partial<Record<DeckName, string>> = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as the pp look of the game draws them, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
   Alien: 'The Alien Deck: the same cards as the Human one, drawn on black, see Duel 3. Rows are Types, columns the Level of the Strong End. Click a card for details; hover a Technology to highlight every card that carries it.',
-  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, a Monolith a Hyperstructure, see Galaxy 2. An Event, an Objective and a Monolith print a name, `-` gives nothing. Click a card for details.',
+  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck, the Worlds too, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, a Monolith a Hyperstructure, see Galaxy 2. An Event, an Objective and a Monolith print a name, `-` gives nothing. Click a card for details.',
 };
 let cards: DeckCard[] = [];
 let byKey: Record<string, DeckCard> = {};
@@ -908,7 +908,7 @@ function renderAnatomy() {
   F.ana = c.akey;
   const select = $('a-card') as HTMLSelectElement;
   if (!select.options.length) {
-    const groups: [string, AnaCard[]][] = [['Deck', ANA_CARDS.filter((x) => x.type !== 'W')], ['World deck', ANA_CARDS.filter((x) => x.type === 'W')]];
+    const groups: [string, AnaCard[]][] = [['Deck', ANA_CARDS.filter((x) => x.type !== 'W')], ['Galaxy deck: Worlds', ANA_CARDS.filter((x) => x.type === 'W')]];
     select.innerHTML = groups
       .map(([g, list]) => `<optgroup label="${g}">${list.map((x) => `<option value="${x.akey}">${esc(x.name)} · ${esc(x.line.split(':')[0])}</option>`).join('')}</optgroup>`)
       .join('');

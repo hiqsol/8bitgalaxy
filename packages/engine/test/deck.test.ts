@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseDeck, parseEvents, parseSpaceBag } from '../src/deck/parse.ts';
+import { galaxyLetter, parseDeck, parseEvents, parseSpaceBag } from '../src/deck/parse.ts';
 
 const rules = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 
-describe('parseDeck of the World deck', () => {
-  const worlds = parseDeck(rules('Galaxy/WorldDeck.md'));
-  it('reads the Worlds as Colonies, WorldDeck 1', () => {
+describe('parseDeck of the Worlds of the Galaxy deck', () => {
+  const worlds = parseDeck(rules('Galaxy/GalaxyDeck.md')).filter((c) => galaxyLetter(c.id) === 'W');
+  it('reads the Worlds as Colonies, GalaxyDeck 1', () => {
     expect(worlds.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(24);
     expect(worlds.every((c) => c.type === 'Colony' && c.id.startsWith('World '))).toBe(true);
   });

@@ -301,7 +301,7 @@ to the [[Destination]], see [[Goods#3]]:
 
 [[Upgrade]] of a [[World]] into an own [[Colony]] one [[Level]] up, in
 another [[Star]], the [[World]] goes to the [[World]] discard, see
-[[WorldDeck]]:
+[[EngineGaps#10]]:
 ```text
 5.2 A Upgrade with Grow at Academy: W2c@S12w => C3c, W2c->WorldDiscard << 2r2c
     Hand[H1c:Grow + S2m:2r] + C2c@S21w:Academy+2c = 2r2c; H1c,S2m->Discard, C2c=>C1c

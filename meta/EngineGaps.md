@@ -50,15 +50,15 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
    [[Size]] 9, so the engine makes no [[Hidden]] [[Tool]]
 10. **The [[Galaxy]]**: the engine plays the old conquest, not the
     [[Galaxy]] of the rules:
-	1. A conquest draws from a [[WorldDeck|World deck]] of the 24
-	   [[World]]s of [[WorldDeck]] until one the [[Attacker]]'s
+	1. A conquest draws from a deck of the 24 [[World]]s of
+	   [[GalaxyDeck]] alone until one the [[Attacker]]'s
 	   [[Faction]] meets, the others to a [[World]] discard, shuffled
 	   in once; as many [[Ancient]]s as the [[World]]'s [[Price]]
 	   defend it, from an [[Ancient]] deck of 12, [[Level]] 1, 2 and
 	   3, four of each, defending with their [[Level]], taking no
 	   [[Slot]], then to their discard: the `ANCIENTS` `ASSUMPTION` in
 	   `scenario.ts`. [[Contact]] and [[Xenoarchaeology]] draw from
-	   that [[WorldDeck|World deck]]
+	   that deck of [[World]]s
 	2. A [[Star]] is [[Wild]] with no [[Structure]] at all, not only
 	   none in its [[World slot]]
 	3. No wake at a revealed [[Sector]] or an [[Attack]] on a

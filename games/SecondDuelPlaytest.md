@@ -126,7 +126,7 @@ rulings, 22 distinct gaps once the repeats are merged (section 4).
   rival [[Combat]] came at T39. A [[Unit]] that explores [[Deplete]]s
   to [[Discard]], so the explorer leaves the [[Star]] it opened from
   (game 5 T34, round 1 4.1 again). No [[Ancient]] fought, the
-  [[WorldDeck]] and the [[Ancient]] deck never drawn: I:114.
+  [[World]] deck and the [[Ancient]] deck never drawn: I:114.
 - **F:7. Actions per Turn 0.65-2.16**, the 5 of [[GameBalance]] far
   off. Opus players made 2, Sonnet and Haiku 1 or none: 13 of game 6's
   40 [[Turn]]s held no [[Action]]. One [[Action]] takes most

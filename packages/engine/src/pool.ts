@@ -195,7 +195,7 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   // the Action's one Class, then each boost by what its card gives, see [[Boost]] 2
   const settler = decl.create?.settler ? contributions.find((c) => c.card === decl.create!.settler)?.klass : undefined;
   const klass = actionClass(state, player, decl, { starter: contributions[0].klass, settler, techs, power: { ...power } });
-  // `+1power` adds to the Action's Class whatever it is, see [[WorldDeck]]
+  // `+1power` adds to the Action's Class whatever it is, see [[GalaxyDeck]] Worlds 3
   if (klass) for (const c of contributions) power[klass] += plusOf(c.abilities, 'anypower');
   // the player picks the revealed Spaces beside the Source whose Plus of the Action's Power it takes, a Pulsar +1
   // Science, see [[Sector]] 8 and [[Pulsar]] 3

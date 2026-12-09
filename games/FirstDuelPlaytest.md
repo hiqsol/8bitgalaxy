@@ -216,7 +216,7 @@ of B's home. B can not make a move.
   S:60; [[Star]] [[Price]]s dropped, [[Ancient]]s come by the
   [[World]]'s [[Price]] (old [[Ancient]] 3).
 - **Energy is marginal**, the cap 5 never reached: S:64, [[Energy]]
-  [[World]]s in WorldDeck.
+  [[World]]s in GalaxyDeck.
 
 ### 4.4 Rule gaps the referees decided
 
@@ -232,7 +232,7 @@ All are stated in the rules now or open in the [[Backlog]].
 | RG1-6, RG2-4, RG3-2 | the old [[Card]] of an [[Upgrade]] goes on top of a [[Factory]] pile | [[Upgrade#7.2]] |
 | RG1-7, RG2-2 | a [[Card]] that fought, a [[Structure]] just created, acts again | nothing tracks [[Card]]s per [[Turn]]: [[Deplete#Notes#1]], [[Takeoff#4]] |
 | RG1-8 | reaching uses no one [[Ability]] | [[Support#1.2]], S:65 |
-| RG1-9 | a [[Star]]'s [[Power]] bonus counts for any own [[Action]] | a [[World]]'s +1 is a [[Plus]] of a participant, WorldDeck |
+| RG1-9 | a [[Star]]'s [[Power]] bonus counts for any own [[Action]] | a [[World]]'s +1 is a [[Plus]] of a participant, GalaxyDeck |
 | RG1-10 | the [[Source]] must be own | [[PerformAction#1.3.1]] |
 | RG2-1 | the [[Hub]] of [[Research]] is the [[Destination]], not a participant | [[Research#3]], [[Hub#3]] |
 | RG2-3 | an Explored [[Sector]] reveals nothing | [[Duel#6]], [[Relic]] |

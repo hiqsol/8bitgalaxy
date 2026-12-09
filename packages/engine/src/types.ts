@@ -559,7 +559,7 @@ export interface State {
     halves?: { card: string; star: string }[];
   };
   combat: Combat | null;
-  /** the [[WorldDeck|World deck]], face down, top last, card definitions: a World is a card only in its Star; absent in older saves and until the first conquest draws */
+  /** the World deck of [[EngineGaps]] 10, the Worlds of [[GalaxyDeck]], face down, top last, card definitions: a World is a card only in its Star; absent in older saves and until the first conquest draws */
   worldDeck?: string[];
   /** the World discard, face up, top last: every World that goes away, shuffled into a new World deck when a draw runs it out, see [[EngineGaps]] 10 */
   worldDiscard?: string[];

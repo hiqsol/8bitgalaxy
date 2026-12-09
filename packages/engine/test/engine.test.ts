@@ -48,7 +48,7 @@ import {
   landingRefusal,
 } from '../src';
 import deck from '../src/data/deck.json';
-import { deckLine, parseAliases, parseDeck as parseDeckMd, parseEvents, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
+import { deckLine, galaxyLetter, parseAliases, parseDeck as parseDeckMd, parseEvents, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { restoreFace, setFace, weaken } from '../src/face';
 import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
@@ -72,11 +72,12 @@ const parseDeck = (md: string) => parseDeckMd(md, aliases);
 describe('cards', () => {
   it('deck.json is in sync with docs, run `npm run cards` after editing them', () => {
     expect(deck.cards).toEqual(parseDeck(docs('Cards/Deck.md')));
-    expect(deck.worlds).toEqual(parseDeck(docs('Galaxy/WorldDeck.md')));
+    const galaxy = parseDeck(docs('Galaxy/GalaxyDeck.md'));
+    expect(deck.worlds).toEqual(galaxy.filter((d) => galaxyLetter(d.id) === 'W'));
     // a card prints back its listing line, as the Deck viewer shows it
     for (const def of [...deck.cards, ...deck.worlds] as CardDef[]) expect(parseDeck(`\`\`\`text\n${deckLine(def)}\n\`\`\``), deckLine(def)).toEqual([def]);
     expect(deck.techScopes).toEqual(parseTechScopes(docs('Concepts/Technology.md')));
-    expect(deck.galaxyDeck).toEqual(parseDeck(docs('Galaxy/GalaxyDeck.md')));
+    expect(deck.galaxyDeck).toEqual(galaxy.filter((d) => galaxyLetter(d.id) !== 'W'));
     expect(deck.spaceBag).toEqual(parseSpaceBag(docs('Field/SpaceBag.md')));
     expect(deck.events).toEqual(parseEvents(docs('Galaxy/Event.md')));
   });
@@ -2025,7 +2026,7 @@ describe('World Abilities, see [[World]] 6', () => {
     expect(damage(s, w)).toBe('WorldDiscard');
     expect(s.cards[w]).toBeUndefined();
     expect(s.worldDiscard).toEqual(['World 2P']);
-    // the World deck run out, the discard is shuffled into a new one, see [[WorldDeck]]
+    // the World deck run out, the discard is shuffled into a new one, see [[EngineGaps]] 10
     s.worldDeck = [];
     expect(drawWorld(s, 'p1').world).toBe('World 2P');
     expect(s.worldDiscard).toEqual([]);
@@ -2069,7 +2070,7 @@ describe('World Abilities, see [[World]] 6', () => {
     expect(s.log.at(-1)!.lines![0]).toMatch(/^Drawn: \w+$/);
     const seen = viewFor(s, 'p2');
     expect(entryLines(seen, seen.log.at(-1)!).join('\n')).toContain('Drawn: 1 Unit');
-    // the Weak End gives nothing, see [[WorldDeck]] 5
+    // the Weak End gives nothing, see [[GalaxyDeck]] Worlds 2
     expect(immediateTechs(s, 'p1', c)).toEqual([]);
   });
 

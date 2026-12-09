@@ -27,8 +27,7 @@ scope: duel
 	   their [[Type]] pages are played, `advanced` ones too
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
    [[Homeworld]], see [[Setup]]. Other [[Star]]s are [[Wild]]
-8. [[Galaxy Reserve]]: the [[Card]]s of [[GalaxyDeck]] and the
-   [[World]]s of [[WorldDeck]], 75, shuffled together
+8. [[Galaxy Reserve]]: the 79 [[Card]]s of [[GalaxyDeck]], shuffled
 9. [[Galaxy Discard]] and [[GalaxyScrap|Galaxy Scrap]]: empty, beside
    the [[Galaxy Reserve]]
 10. A [[Technology]] printed on a [[Deck]] [[Card]] is played by its

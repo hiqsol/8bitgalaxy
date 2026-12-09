@@ -4,17 +4,15 @@ scope: duel
 aliases: [Galaxy card]
 ---
 
-1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]
-   beside the [[World]]s of [[WorldDeck]]: 55 [[Card]]s, 16
-   [[Ancient]]s, 22 [[Event]]s, 8 [[Objective]]s, 5 [[Derelict]]s
-   and 4 [[Monolith]]s
+1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]: 79
+   [[Card]]s, 24 [[World]]s, 16 [[Ancient]]s, 22 [[Event]]s, 8
+   [[Objective]]s, 5 [[Derelict]]s and 4 [[Monolith]]s
 2. A **Galaxy card** is made as a [[Deck]] [[Card]] of its [[Type]],
    see [[Galaxy#2]]: two [[End]]s with [[Level]], [[ExtraPrice]] and
    [[Class]], its [[Ability|Abilities]] and [[Prerequisites]], written
    in the same [[Notation]] and drawn by the same skin; its [[Type]]
    is a letter: `A` [[Ancient]], `E` [[Event]], `O` [[Objective]],
-   `D` [[Derelict]], `M` [[Monolith]], `W` [[World]], listed in
-   [[WorldDeck]]
+   `D` [[Derelict]], `M` [[Monolith]], `W` [[World]]
 3. One shuffle: a [[Card]] of any [[Level]] may come first, its
    [[Prerequisites]] pace it, see [[Galaxy#7.2]]; they are a [[Deck]]
    [[Card]]'s: none at [[Level]] 2, from [[Level]] 4 each [[End]]'s
@@ -26,9 +24,14 @@ aliases: [Galaxy card]
    [[Strong]] [[Level]] to own [[VictoryPoints]]; one claim a [[Turn]]
 5. A line is the [[Card]] as in the [[Deck]]: an [[Event]] prints its
    effect, an [[Objective]] its task, a [[Monolith]] its [[Ability]],
-   by name, see below; a `-` [[Weak]] [[End]] prints nothing
+   by name, see below; a `-` [[Weak]] [[End]] prints nothing; `3×`
+   counts the copies
 
 ```text
+3× W2+1m/1+1m: +1m                   / +1m
+3× W2+1c/1+1c: +1c                   / +1c
+3× W2+1p/1+1p: +1p                   / +1p
+3× W2+1s/1+1s: +1s                   / +1s
 A2+1m/1+1s:    2m Ambush             / 2s Explore
 A2+1m/1+1c:    2m SensorArray        / 2c Settle
 A2+1m/1+1p:    2m Siege              / 2p Salvage
@@ -50,6 +53,10 @@ D2+0c/1+1c:    2c Recall             / Recall
 D2+0p/1+1p:    2p +1l                / +1l
 D2+0s/1+1s:    2s Forecast           / Forecast
 
+2× W4+1m/3+1m: +3defence             / +1defence          << *2m
+2× W4+1c/3+1c: +1goods               / +1power            << *2c
+2× W4+1p/3+1p: +3capacity            / +1capacity         << *2p
+2× W4+1s/3+1s: +3range               / +1range            << *2s
 A4+1m/3+1s:    3m Jamming            / 3s Navigation      << *2m *1s
 A4+1m/3+1c:    3m Occupation         / 3c Recover         << *2m *1c
 A4+1m/3+1p:    3m Raid               / 3p Logistics       << *2m *1p
@@ -66,6 +73,10 @@ O4+1s/3+1s:    Enlightenment         / Enlightenment      << *2s
 D4+0p/3+1p:    4p Salvage            / Salvage            << *2p
 D4+0s/3+1s:    4s Espionage          / Espionage          << *2s
 
+1× W6+1m/5+1m: Disrupt               / (Disrupt)          << *4m
+1× W6+1c/5+1c: +1Draw                / (+1Draw)           << *4c
+1× W6+1p/5+1p: Teleport              / (Teleport)         << *4p
+1× W6+1s/5+1s: +1energy              / (+1energy)         << *4s
 A6+1m/5+1p:    4m Ambush+Jamming     / 4p Teleport        << *4m *3p
 A6+1m/5+1s:    4m Siege+Tactics      / 4s Jump            << *4m *3s
 A6+1m/5+1c:    4m Decapitation       / 4c Heritage        << *4m *3c
@@ -89,6 +100,19 @@ E8+1c/7+2m:    Council               / -                  << *6c *5m
 E8+1p/7+2m:    Monuments             / -                  << *6p *5m
 E8+1s/7+2m:    Darkness              / -                  << *6s *5m
 ```
+
+### Worlds
+
+Each [[World]] is a [[Colony]] made as the [[Deck]]'s
+[[Structure]]s, 3, 2 and 1 of each [[Class]] at [[Level]] 2, 4 and 6:
+
+1. Both [[End]]s of one [[Class]], [[ExtraPrice]] 1 on both, so the
+   [[Price]] is the [[Strong]] [[Level]] + 1
+2. One [[Ability]], the Primary of its [[Strong]] [[End]], printed on
+   the [[Weak]] [[End]] too, spent in brackets where it gives nothing
+3. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +1 by its
+   [[End]], and `+1power` is a [[Power]] [[Plus]] of any [[Class]]: it
+   adds to an [[Action]] of any [[Class]] and to a [[Combat]]
 
 ### Events
 
@@ -207,7 +231,15 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
    for the [[TechLevel|Tech level]]
 6. [[Ancient]] names by [[Level]]: Sentinel 2, Warden 4, Archon 6,
    Primarch 8
-7. The [[Monolith]]s are of [[Level]] 6, below the [[Level]] 8 of
-   the [[Crown]]s: a captured one gives no [[Singularity]], as no
-   [[World]] does, see [[WorldDeck#Notes#5]]
-8. Open: [[Backlog]] P:69
+7. No [[World]] and no [[Monolith]] reaches [[Level]] 8, the
+   [[Level]] of the [[Crown]]s: a captured one never gives a
+   [[Faction]] [[Singularity]]
+8. A better [[World]] is rarer, costs more and draws more guards, the
+   [[Level]] of its [[End]] chosen, see [[Galaxy#6.3]]; a conquest
+   draws until a [[World]] that is met, see [[Galaxy#6.1]]: early
+   conquests find the weak [[World]]s, the strong ones wait for the
+   galaxy to grow
+9. [[Energy]] is above [[Power]]: an [[Energy]] [[Token]] [[Boost]]s
+   an [[Action]] of any [[Class]] anywhere and stays between [[Turn]]s
+10. `+1Draw` is the [[Draw]] [[Plus]], see [[DeckBuilding]]
+11. Open: [[Backlog]] P:69

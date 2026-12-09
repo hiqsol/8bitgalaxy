@@ -31,7 +31,7 @@ marker: a token, a rotated or flipped [[Card]], or its own [[Card]].
    the paid [[Power]] stays on it as [[Goods]] tokens, it flips face
    up when fully paid
 8. **Terraforming**: replaces the [[World]] of an own [[Star]] with a
-   higher one from the [[WorldDeck|World deck]]
+   higher one from the [[Galaxy Reserve]]
 9. **Planet Cracker**: [[Destroy]]s a [[World]], its controller gets
    [[Goods]] equal to its [[Level]] twice
 10. **Refinery**: 2 [[Goods]] of its [[Star]] become 1 [[Energy]] in

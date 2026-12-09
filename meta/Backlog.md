@@ -35,7 +35,7 @@ Reopen one only with evidence from a played game, not from a review.
 8. **Failed action** costs all its [[Participants]]; a take-back
    (P:34) and a visible [[Explore]] [[Price]] (S:20) rejected
 9. **Worlds**: every [[World]] [[Card]] (P:36i), in the
-   [[Galaxy Reserve]], see [[WorldDeck]]
+   [[Galaxy Reserve]], see [[GalaxyDeck]]
 10. **Combat order**: the [[Attacker]] selects the first
     [[Defender]]s, then rounds of any number of [[Card]]s; P:28 and
     S:70 rejected, see [[Combat]]
@@ -127,7 +127,7 @@ Reopen one only with evidence from a played game, not from a review.
     [[Star]] is [[Wild]] only with no [[Card]] in its [[World slot]];
     every [[World]] that goes away, unmet, [[Destroy]]ed or
     [[Upgrade]]d, goes to the [[Galaxy Discard]]; a [[Recover]]ed
-    [[World]] stays the [[Galaxy]]'s, see [[Star#4]], [[WorldDeck]]
+    [[World]] stays the [[Galaxy]]'s, see [[Star#4]], [[GalaxyDeck]]
 41. **Homeworld is the Academy**: the home [[Star]] starts with the
     [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
     [[Energy]] in [[Hand]]; [[Research]] goes to the [[Hub]] of the

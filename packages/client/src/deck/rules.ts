@@ -26,7 +26,7 @@ const folder = (dir: string): Record<string, string> =>
 
 export const SOURCES = {
   Deck: 'engine deck.json, of rules/Cards/Deck.md',
-  Galaxy: 'engine deck.json, of rules/Galaxy/GalaxyDeck.md and rules/Galaxy/WorldDeck.md',
+  Galaxy: 'engine deck.json, of rules/Galaxy/GalaxyDeck.md',
   Examples: 'engine deck.json, of rules/Duel.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
   Space: 'engine deck.json, of rules/Field/SpaceBag.md, and setup',
   Anatomy: 'rules/Cards/Card.md, rules/Properties, rules/States',
@@ -105,7 +105,7 @@ function deck(defs: CardDef[]): DeckCard[] {
   const seen: Record<string, number> = {};
   return defs.map((def) => {
     const line = deckLine(def);
-    // a Galaxy card has its own letter, a World is a Colony of no Faction, see WorldDeck and GalaxyDeck 2
+    // a Galaxy card has its own letter, a World is a Colony of no Faction, see GalaxyDeck 2
     const type = galaxyLetter(def.id) ?? LETTER[def.type];
     const strong = end(def.strong);
     const weak = end(def.weak);

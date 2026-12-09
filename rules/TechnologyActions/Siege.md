@@ -12,6 +12,6 @@ tags: [tech/action, class/military, on/ship, topic/combat]
 #### Notes
 
 1. Breaks a fortress: a [[World]] 4M gives +3 [[Defense]], see
-   [[WorldDeck]]
+   [[GalaxyDeck]]
 2. [[Military]] [[Card]]s still defend with their [[Level]], see
    [[Defense]]

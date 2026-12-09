@@ -25,13 +25,13 @@ export function cardDef(id: string): CardDef {
   return def;
 }
 
-/** A [[World]]: of the [[WorldDeck|World deck]] or the home one, a Colony of no Faction */
+/** A [[World]]: of the [[GalaxyDeck]] or the home one, a Colony of no Faction */
 export const isWorld = (def: CardDef) => def.id.startsWith('World') || def.id === HOME_WORLD.id;
 
 /** the [[Deck]] cards */
 export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id) && !isWorld(d));
 
-/** the [[WorldDeck|World deck]] cards, one per copy */
+/** the World deck cards of [[EngineGaps]] 10, the Worlds of [[GalaxyDeck]], one per copy */
 /** The World definitions, one each */
 export const worldDefs = (): CardDef[] => deck.worlds as CardDef[];
 

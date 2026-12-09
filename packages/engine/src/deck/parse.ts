@@ -1,4 +1,4 @@
-// Parses the decks of the rules into definitions: the Deck, the World deck, the Galaxy deck, the Space bag,
+// Parses the decks of the rules into definitions: the Deck, the Galaxy deck with its Worlds, the Space bag,
 // the Galaxy cards given by example, and the Technology catalog. Self-contained: run by plain node in scripts/cards.ts.
 import type { Ability, BagRow, CardDef, CardType, EndDef, GalaxyCardDef, Klass, OpeningDef, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
 
@@ -10,7 +10,7 @@ const TYPES: Record<string, CardType> = {
   C: 'Colony',
   HS: 'Hyperstructure',
   T: 'Tool',
-  // a World is a Colony of no Faction, see [[WorldDeck]]
+  // a World is a Colony of no Faction, see [[GalaxyDeck]]
   W: 'Colony',
   // the Galaxy's Types are the Deck's under Galaxy names, see [[Galaxy]] 2
   A: 'Hero',
@@ -25,7 +25,7 @@ export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', 
 export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) => id.startsWith(`${GALAXY_NAMES[l]} `));
 /** [[Plus]] letters besides a Class letter: power of that Class */
 const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw' };
-/** [[Plus]] words as a card prints them whole, see [[WorldDeck]]: `+3defence`, `+1power` is a Power of any Class */
+/** [[Plus]] words as a card prints them whole, see [[GalaxyDeck]] Worlds 3: `+3defence`, `+1power` is a Power of any Class */
 const PLUS_WORDS: Record<string, PlusKind> = {
   defence: 'defense',
   defense: 'defense',
@@ -54,7 +54,7 @@ export function deckLines(md: string): string[] {
 
 /** One printed item: `2m` Power, `+1m` Plus, `+1d` Defense, a Technology; `A+B` combines them */
 export function parseAbility(token: string, klass: Klass, aliases: Aliases = {}): Ability[] {
-  // `-` gives nothing, see [[WorldDeck]] 3
+  // `-` gives nothing, see [[GalaxyDeck]] 5
   if (token === TBD || token === '-') return [];
   // a spent Ability, in brackets, printed grey: `(PlusHero)`, `(+1Draw)`, see [[Deck]] 2.2
   const spent = token.match(/^\((.+)\)$/);
@@ -114,7 +114,7 @@ export function parseAliases(pages: Record<string, string>): Aliases {
   return aliases;
 }
 
-/** Card definitions from rules/Cards/Deck.md, rules/Galaxy/WorldDeck.md or rules/Galaxy/GalaxyDeck.md, a line per card in [[Notation]] */
+/** Card definitions from rules/Cards/Deck.md or rules/Galaxy/GalaxyDeck.md, a line per card in [[Notation]] */
 export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
   return deckLines(md).map((line) => {
     const m = line.match(/^(?:(\d+)× )?([A-Z]+)(\d+)([+-]\d+)([mcps])\/(\d+)([+-]\d+)([mcps]):\s+(.*?)\s*\/\s*(.*?)\s*(?:<<\s*(.*))?$/);
