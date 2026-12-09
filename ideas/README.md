@@ -16,9 +16,9 @@ scope: idea
 4. [[GalaxyMixes]] - the [[Galaxy]] as a full [[Faction]] that wakes
    at a conquest, a revealed [[Sector]] and an [[Attack]]: the rival
    places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, an
-   [[Event]] guards there until a player beats it, a wreck if it pays
-   a win, [[Recover]]ed an [[Immediate]] in a [[Hand]], a [[Level]] 8
-   one guarded by a [[Military]] [[End]] ends the game, nine rules;
+   [[Event]] guards there as any [[Ship]], beaten a wreck,
+   [[Recover]]ed an [[Immediate]] in a [[Hand]], a [[Level]] 8 one
+   shown ends the game, nine rules, ready for the rules but the gate;
    an [[Actor]] repaired into the [[Discard]]; a [[Unit]] from the
    [[Hand]] to its player's [[Discard]], from the [[Field]] to its own
    color's, a mercenary taken off let go; the leader check by
