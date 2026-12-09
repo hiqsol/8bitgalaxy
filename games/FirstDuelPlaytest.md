@@ -230,7 +230,7 @@ All are stated in the rules now or open in the [[Backlog]].
 | RG1-4 | [[Ancient]]s pin | obsolete: [[Ancient]]s come only in an [[Attack]], [[Ancient#3]] |
 | RG1-5 | a [[Move]] into the rival's only [[Star]]: it can not make a move | F:1 |
 | RG1-6, RG2-4, RG3-2 | the old [[Card]] of an [[Upgrade]] goes on top of a [[Factory]] pile | [[Upgrade#7.2]] |
-| RG1-7, RG2-2 | a [[Card]] that fought, a [[Structure]] just created, acts again | nothing tracks [[Card]]s per [[Turn]]: [[Deplete#Notes#1]], [[Takeoff#3]] |
+| RG1-7, RG2-2 | a [[Card]] that fought, a [[Structure]] just created, acts again | nothing tracks [[Card]]s per [[Turn]]: [[Deplete#Notes#1]], [[Takeoff#4]] |
 | RG1-8 | reaching uses no one [[Ability]] | [[Support#1.2]], S:65 |
 | RG1-9 | a [[Star]]'s [[Power]] bonus counts for any own [[Action]] | a [[World]]'s +1 is a [[Plus]] of a participant, WorldDeck |
 | RG1-10 | the [[Source]] must be own | [[PerformAction#1.3.1]] |

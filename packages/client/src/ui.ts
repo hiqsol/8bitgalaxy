@@ -403,7 +403,7 @@ export const slotPicked = (star: string, row: Row, index: number) =>
 /** The Tool goes first, into the picked Slot, the Ship into the next free one: a Tool after the Ship would overlap it, see [[Slot]] 5 */
 export const takeoffMove = (): Extract<Move, { type: 'takeoff' }> => {
   const t = ui.takeoff;
-  // Energy carried into Goods and the Capacity boost, see [[Takeoff]] 4
+  // Energy carried into Goods and the Capacity boost, see [[Takeoff]] 5
   const tokens = { ...(t.energy ? { energy: t.energy } : {}), ...(t.boost.length ? { boost: t.boost.map((x) => ({ ...x })) } : {}) };
   if (!t.cargo) return { type: 'takeoff', card: t.card, star: t.star, slot: t.slot, end: t.end, hidden: t.hidden, ...tokens };
   const units = view().stars[t.star]?.units ?? [];

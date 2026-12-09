@@ -206,7 +206,7 @@ function combatMove(o?: Origin) {
 
 /**
  * The Takeoff with one more cube: Energy is carried into Goods, and when the Cargo is over the
- * Capacity one more Energy boosts it, 2 for 1; Goods of the Star boost the Capacity, see [[Takeoff]] 4
+ * Capacity one more Energy boosts it, 2 for 1; Goods of the Star boost the Capacity, see [[Takeoff]] 5
  */
 function takeoffWith(o: Origin): { energy: number; boost: Tokens[] } | null {
   const t = ui.takeoff;

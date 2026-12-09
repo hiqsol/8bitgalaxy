@@ -9,7 +9,7 @@ import CardHeader from './CardHeader.vue';
 import CubePile from './CubePile.vue';
 
 // The Takeoff panel, laid out as the action panel, glass.css: a Takeoff has no Cost and is no Action, see
-// [[Takeoff]] 3; the corner says so. A row the card with its End and Stealth, a row its Cargo Tool, the
+// [[Takeoff]] 4; the corner says so. A row the card with its End and Stealth, a row its Cargo Tool, the
 // Energy carried into Goods, the Capacity line when it carries, then the status and the green Take off.
 const view = computed(() => game.view!);
 const t = computed(() => ui.takeoff);
@@ -20,7 +20,7 @@ const status = computed(() => cubes.error || error.value);
 const boost = computed(() => t.value.boost.reduce((n, x) => n + x.n, 0));
 /** the Unit Slot it goes to, in [[Notation]]: `S21u1` */
 const slot = computed(() => (t.value.star ? `S${t.value.star}u${t.value.slot + 1}` : 'Slot?'));
-/** the Capacity it carries the Tool and the Energy with, a boost adds to it, see [[Takeoff]] 4 */
+/** the Capacity it carries the Tool and the Energy with, a boost adds to it, see [[Takeoff]] 5 */
 const capacity = computed(() => {
   const cargo = t.value.cargo ? sizeOf(view.value.cards[t.value.cargo]) : 0;
   if (!cargo && !t.value.energy && !boost.value) return null;

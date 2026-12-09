@@ -434,7 +434,7 @@ export type Move =
       cargo?: TakeoffCargo;
       /** Energy from Hand carried into Goods of the Star, see [[Goods]] 7 */
       energy?: number;
-      /** a [[Boost]] of the Capacity, see [[Takeoff]] 4 */
+      /** a [[Boost]] of the Capacity, see [[Takeoff]] 5 */
       boost?: Tokens[];
     }
   | { type: 'action'; action: ActionDecl }

@@ -71,7 +71,7 @@ export function takeoff(
   const star = state.stars[move.star];
   // a Star active for the player: controlled or Disputed with it, see [[Takeoff]] 1, [[ActiveFor]]
   check(star && isStarActiveFor(state, move.star, player), 'Takeoff goes to a Star active for you: one you control or dispute');
-  // a Takeoff never takes a Star: it can't break the tie of a Disputed one, see [[Takeoff]] 1
+  // a Takeoff never takes a Star: it can't break the tie of a Disputed one, see [[Takeoff]] 2
   check(!wouldTake(state, move.star, { ...c, end: move.end, face: move.hidden ? 'hidden' : 'front' }), `a Takeoff never takes a Star: S${move.star} is Disputed, an Actor there would break the tie`);
   // with no Slots picked the Tool goes first: after the Ship it would overlap it, see [[Slot]] 5
   const toolFirst = move.cargo && move.slot === undefined && move.cargo.slot === undefined ? freeSlot(star, 'units') : -1;
@@ -82,7 +82,7 @@ export function takeoff(
     // the Hidden End needs Stealth from the card itself or an own Enabled card there
     check(printsTech(cardDef(c.def), 'Stealth') || starTechs(state, move.star, player).includes('Stealth'), 'the Hidden End needs Stealth');
   }
-  // the Capacity carries a Tool and Energy, a boost adds to it, see [[Takeoff]] 4
+  // the Capacity carries a Tool and Energy, a boost adds to it, see [[Takeoff]] 5
   const capacity = capacityOf({ ...c, face: move.hidden ? 'hidden' : 'front' }, move.end);
   const carried = move.energy ?? 0;
   check(Number.isInteger(carried) && carried >= 0, 'carry a whole number of Energy');

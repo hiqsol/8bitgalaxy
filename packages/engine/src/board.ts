@@ -114,7 +114,7 @@ export function controlLevel(state: State, star: string, player: PlayerId): numb
   return level;
 }
 
-/** A card coming into a [[Disputed]] Star would take it: its Control beats the tie, see [[Takeoff]] 1 */
+/** A card coming into a [[Disputed]] Star would take it: its Control beats the tie, see [[Takeoff]] 2 */
 export function wouldTake(state: State, star: string, c: Card): boolean {
   if (!isDisputed(state, star)) return false;
   const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));

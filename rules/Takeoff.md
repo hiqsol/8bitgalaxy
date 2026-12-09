@@ -6,12 +6,13 @@ tags: [topic/deck]
 
 1. A **Takeoff** plays one [[Unit]] [[Card]] from [[Hand]] into a
    [[Star]] [[ActiveFor]] own [[Faction]]; a player makes any number
-   of **Takeoffs** in a [[Turn]], see [[Turn]]; a **Takeoff** never
-   takes a [[Star]]: it can't break the tie of a [[Disputed]] one
-2. Player chooses the [[End]] the [[Card]] is placed with
-3. **Takeoff** has no [[Cost]] and is not an [[Action]]: the [[Card]]
+   of **Takeoffs** in a [[Turn]], see [[Turn]]
+2. A **Takeoff** never takes a [[Star]], for no [[Faction]]: it can't
+   break the tie of a [[Disputed]] one, see [[Takeoff#Notes#3]]
+3. Player chooses the [[End]] the [[Card]] is placed with
+4. **Takeoff** has no [[Cost]] and is not an [[Action]]: the [[Card]]
    can act in the same [[Turn]]
-4. **Takeoff** can be [[Boost]]ed, [[Capacity]] only: more [[Tool]]s,
+5. **Takeoff** can be [[Boost]]ed, [[Capacity]] only: more [[Tool]]s,
    see [[Tool#4]], or more [[Energy]] carried into [[Goods]], 2
    [[Energy]] for 1 [[Goods]], see [[Goods#7]]
 

@@ -270,7 +270,7 @@ describe('turn', () => {
     toSlot(disputed, 'p2', 'Ship 1C', '12');
     expect(isDisputed(disputed, '12')).toBe(true);
     expect(locate(ok(disputed, 'p1', { type: 'takeoff', card: ship, star: '12', end: 'strong' }), ship)).toMatchObject({ zone: 'slot', star: '12' });
-    // a Takeoff never takes a Star: into a tie of Structures a Unit would break it, see [[Takeoff]] 1
+    // a Takeoff never takes a Star: into a tie of Structures a Unit would break it, see [[Takeoff]] 2
     const structures = structuredClone(s);
     toSlot(structures, 'p1', 'Base 2M', '12');
     toSlot(structures, 'p2', 'Base 2M', '12');

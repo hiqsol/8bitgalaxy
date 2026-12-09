@@ -835,7 +835,7 @@ function renderFlow() {
   const NH = 58;
   const E: { d: string; cls?: string; lab?: [number, number, string, string, string] }[] = [
     { d: 'M160,69 H298', cls: 'build', lab: [229, 49, 'mid', 'Create', 'Ready 2'] },
-    { d: 'M160,215 C230,215 240,90 298,90', lab: [234, 122, 'end', 'Takeoff,', 'either End · Takeoff 2'] },
+    { d: 'M160,215 C230,215 240,90 298,90', lab: [234, 122, 'end', 'Takeoff,', 'either End · Takeoff 3'] },
     { d: 'M160,240 C230,240 240,290 298,290', lab: [182, 296, '', 'Takeoff with', 'Stealth · Stealth 4'] },
     { d: 'M500,58 H658', lab: [579, 38, 'mid', 'Deplete a Structure, Rotate', 'Deplete 1.2, Manage 2.1'] },
     { d: 'M660,84 H502', lab: [579, 112, 'mid', 'Restore, Rotate', 'Restore 1, Manage 2.1'] },
