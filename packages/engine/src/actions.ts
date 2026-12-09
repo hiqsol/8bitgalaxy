@@ -1056,7 +1056,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const before = noteAt(state, old.uid, player);
   remove(state, fresh.uid);
   if (world) {
-    // an upgraded World goes to the World discard, see [[WorldDeck]] 7
+    // an upgraded World goes to the World discard, see [[EngineGaps]] 10
     const bare = bareNote(state, old.uid, player);
     discardWorld(state, old.uid);
     place(state, fresh.uid, oldLoc);
@@ -1095,7 +1095,7 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = withRange(state, pool, decl, rules, buildReq(pool, endOf(target).level));
   const before = noteAt(state, uid, player);
   target.face = 'front';
-  // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[Recover]] 5;
+  // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[EngineGaps]] 10;
   // a World stays the Galaxy's, see [[World]] 1
   if (target.owner !== player && target.owner !== GALAXY) {
     target.owner = player;
@@ -1499,7 +1499,7 @@ function resolveDefection(state: State, player: PlayerId, decl: ActionDecl, pool
 // --- Contact
 
 /**
- * [[Contact]] declared: a Wild Star in Range, no Ancients come; the World is drawn as for a conquest, see [[Wild]] 3.
+ * [[Contact]] declared: a Wild Star in Range, no Ancients come; the World is drawn as for a conquest, see [[EngineGaps]] 10.
  * None met fails the Contact at once, else the game waits: the player learns the Cost, twice the World's Price
  */
 function declareContact(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {

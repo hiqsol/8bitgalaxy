@@ -41,7 +41,7 @@ const DECKS: Record<DeckName, Deck> = {
 const HINTS: Partial<Record<DeckName, string>> = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as the pp look of the game draws them, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
   Alien: 'The Alien Deck: the same cards as the Human one, drawn on black, see Duel 3. Rows are Types, columns the Level of the Strong End. Click a card for details; hover a Technology to highlight every card that carries it.',
-  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, see GalaxyDeck 6. An Event prints its name, `-` gives nothing. Click a card for details.',
+  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, see GalaxyDeck 3. An Event prints its name, `-` gives nothing. Click a card for details.',
 };
 let cards: DeckCard[] = [];
 let byKey: Record<string, DeckCard> = {};
@@ -392,7 +392,7 @@ function setDeck(deck: DeckName) {
     $('hint-cards').textContent = HINTS[deck] ?? '';
     $('hint-bal').textContent = d.expected
       ? 'Ends of each Class at each Level, Strong + Weak, against Deck rule 6. Click a cell to filter by that Level and Class.'
-      : 'Ends of each Class at each Level, Strong + Weak, of every Galaxy card, the Worlds too: an Ancient is Military on its Strong End, see GalaxyDeck 9.1. Click a cell to filter by that Level and Class.';
+      : 'Ends of each Class at each Level, Strong + Weak, of every Galaxy card, the Worlds too: an Ancient is Military on its Strong End, see Ancient 2. Click a cell to filter by that Level and Class.';
     $('hint-tech').textContent = d.expected
       ? 'The catalog in Technology, filtered with the cards. Grey rows are planned: no card carries them yet. Click a row to filter cards by it.'
       : 'The Technologies the Galaxy cards print, from the catalog in Technology; an Event prints its name instead. Click a row to filter cards by it.';
@@ -424,7 +424,7 @@ function galaxyCardHtml(c: GalaxyCard) {
     ${c.copies > 1 ? `<span class="copies">${c.copies}×</span>` : ''}</div>`;
 }
 function renderGalaxy() {
-  const rows = [['Ancient', 'Ancient deck', 'Duel 8'], ['Event', 'Event', 'Event examples'], ['Hyperstructure', 'Hyperstructure', 'Galaxy 6']];
+  const rows = [['Event', 'Event', 'Event examples'], ['Hyperstructure', 'Hyperstructure', 'Galaxy 10']];
   let h = '<tbody>';
   for (const [type, name, from] of rows) {
     const cs = galaxyCards.filter((c) => c.type === type).sort((a, b) => a.level - b.level || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));

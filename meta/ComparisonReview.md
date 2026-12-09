@@ -101,7 +101,7 @@ distinctive and what to take from others.
 | Game | What to take | Where |
 |------|--------------|-------|
 | 7 Wonders | Possessing seven wonders starts the endgame. Wonders are built through every age, cheap early, costly late (already: [[Hyperstructure]]s at [[Level]]s 4, 6 and 8, see [[Deck#Notes#4]]). | [[KardashevAscension]], [[Twilight]] |
-| Through the Ages | Discover with science then build, upgrade pays the difference (already: [[Research]], [[Create]], [[Upgrade]]). Wonders. Players seed future events (already: [[FutureEvents]]). Game ends when the Age III deck runs out. [[Tactics]] reward a mixed army. | [[Twilight]], [[Hyperstructure]], [[Tactics]] |
+| Through the Ages | Discover with science then build, upgrade pays the difference (already: [[Research]], [[Create]], [[Upgrade]]). Wonders. Players seed future events (not taken: the [[Galaxy]] wakes instead). Game ends when the Age III deck runs out. [[Tactics]] reward a mixed army. | [[Twilight]], [[Hyperstructure]], [[Tactics]] |
 | Civilization (2010) | Four victories: capture a capital, culture, economy, technology. Tech pyramid instead of printed prerequisites. | [[Goal]] |
 | Civilization: A New Dawn | Focus row 1-5: a used card drops to slot 1 and recharges over time. [[Trade]] tokens boost a card (already: [[Boost]]). Unique wonders. | [[Restore]], [[Hyperstructure]] |
 | Voidfall | 3 cycles, each ends with evaluation: scoring and upkeep; Focus cards come back at the cycle end. Diceless combat, defender wins ties, max 2 fleets per sector (already: [[Combat]], [[Slot]]). [[Trade]] tokens unlock an extra action. | [[ReviewIdeas]] |

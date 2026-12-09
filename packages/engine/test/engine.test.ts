@@ -48,7 +48,7 @@ import {
   landingRefusal,
 } from '../src';
 import deck from '../src/data/deck.json';
-import { deckLine, parseAliases, parseAncients, parseDeck as parseDeckMd, parseEvents, parseGalaxyHyperstructures, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
+import { deckLine, parseAliases, parseDeck as parseDeckMd, parseEvents, parseGalaxyHyperstructures, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { restoreFace, setFace, weaken } from '../src/face';
 import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
@@ -76,7 +76,7 @@ describe('cards', () => {
     // a card prints back its listing line, as the Deck viewer shows it
     for (const def of [...deck.cards, ...deck.worlds] as CardDef[]) expect(parseDeck(`\`\`\`text\n${deckLine(def)}\n\`\`\``), deckLine(def)).toEqual([def]);
     expect(deck.techScopes).toEqual(parseTechScopes(docs('Concepts/Technology.md')));
-    expect(deck.ancients).toEqual(parseAncients(docs('Duel.md')));
+    expect(deck.galaxyDeck).toEqual(parseDeck(docs('Galaxy/GalaxyDeck.md')));
     expect(deck.spaceBag).toEqual(parseSpaceBag(docs('Field/SpaceBag.md')));
     expect(deck.events).toEqual(parseEvents(docs('Galaxy/Event.md')));
     expect(deck.hyperstructures).toEqual(parseGalaxyHyperstructures(docs('Galaxy/Galaxy.md')));
@@ -966,7 +966,7 @@ describe('Conquest, see [[Wild]] 3', () => {
     const attack = s.log.at(-1)!;
     expect(attack.text).toMatch(/^Attack: .* -> S12\[A1,A1,A1\]/);
     expect(attack.lines).toContain('World: W6s->WorldDiscard, W2c');
-    // the decks lie face down, the World discard face up, see [[WorldDeck]] 5
+    // the decks lie face down, the World discard face up, see [[EngineGaps]] 10
     expect(viewFor(s, 'p2').worldDeck).toEqual([]);
     expect(viewFor(s, 'p2').worldDiscard).toEqual(['World 6S']);
     expect(viewFor(s, 'p2').ancients!.deck).toEqual([0]);

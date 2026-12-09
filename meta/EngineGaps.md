@@ -24,10 +24,8 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
    [[MinusRequirement]], [[SensorArray]], [[Legacy]] and
    [[NovaBomb]]
 2. **Out of the [[Duel]] scope**: the `events`, `objectives` and
-   `politics` pages, [[GalaxyDeck]], [[GalaxyMove]], [[Event]]s,
-   [[Relic]], [[Supernova]], [[Derelict]], [[Objective]]s,
-   [[Politics]]; their own rules are open, see [[Backlog]] I:43,
-   I:44, I:45, I:89
+   `politics` pages, [[Supernova]], [[Objective]]s, [[Politics]];
+   their own rules are open, see [[Backlog]] I:43, I:44
 3. **[[Explore#10]]**: no [[Explore]] in a [[Combat]] reveals a
    rival's [[Hidden]] [[Card]]s, a [[Combat]] takes only adds, passes
    and a [[Retreat]]
@@ -50,6 +48,26 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
    [[Field]], only a [[Takeoff]] with the [[Hidden]] [[End]] up; a
    [[Tool]] takes off face up as [[Cargo]], never [[Hidden]] of
    [[Size]] 9, so the engine makes no [[Hidden]] [[Tool]]
+10. **The [[Galaxy]]**: the engine plays the old conquest, not the
+    [[Galaxy]] of the rules:
+	1. A conquest draws from a [[WorldDeck|World deck]] of the 24
+	   [[World]]s of [[WorldDeck]] until one the [[Attacker]]'s
+	   [[Faction]] meets, the others to a [[World]] discard, shuffled
+	   in once; as many [[Ancient]]s as the [[World]]'s [[Price]]
+	   defend it, from an [[Ancient]] deck of 12, [[Level]] 1, 2 and
+	   3, four of each, defending with their [[Level]], taking no
+	   [[Slot]], then to their discard: the `ANCIENTS` `ASSUMPTION` in
+	   `scenario.ts`. [[Contact]] and [[Xenoarchaeology]] draw from
+	   that [[WorldDeck|World deck]]
+	2. A [[Star]] is [[Wild]] with no [[Structure]] at all, not only
+	   none in its [[World slot]]
+	3. No wake at a revealed [[Sector]] or an [[Attack]] on a
+	   [[Stronghold]], no [[Galaxy Reserve]], no rival placement, no
+	   gate of [[Galaxy#7.2]], no [[Event]]s, [[Relic]]s,
+	   [[Derelict]]s or [[Galaxy]] [[Objective]]s
+	4. [[Recover]] [[Flip]]s an [[Actor]] in place, a rival one goes
+	   to [[History]], not into the player's [[Discard]]: no stolen
+	   [[Hero]] leads its thief, [[PaxGalactica#Notes#10]]
 
 ## Readings chosen
 

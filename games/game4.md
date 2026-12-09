@@ -716,8 +716,8 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
   [[Wild#3]] says an [[Attack]] on a [[Wild]] [[Star]] conquers it,
   with a [[World]] drawn and [[Ancient]]s defending, and
   [[Wild#Notes#2]] lets a [[Wild]] [[Star]] be ControlledBy a
-  [[Faction]] (B's S2m alone in S12 after a [[Move]], T30);
-  [[Ancient#4]] has the [[Ancient]]s defend "together", not whether
+  [[Faction]] (B's S2m alone in S12 after a [[Move]], T30); old
+  [[Ancient]] 4 has the [[Ancient]]s defend "together", not whether
   beside a rival. Ruling: the [[Attack]] still conquers: the [[World]]
   is drawn, the [[Ancient]]s come face up before the first round and
   defend on the [[Defender]]'s side with the rival's cards. A withdrew

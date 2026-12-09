@@ -40,8 +40,8 @@ The game is in `packages/`, see `README.md` and
 
 - The engine holds the rules, never the client or the server
 - The engine reads every deck of the rules into `deck.json`: the
-  [[Deck]], the [[WorldDeck|World deck]], the [[Ancient deck]] of
-  `Duel`, the [[SpaceBag|Space bag]], the [[Event]] and
+  [[Deck]], the [[WorldDeck|World deck]], the [[GalaxyDeck]], the
+  [[SpaceBag|Space bag]], the [[Event]] and
   [[Hyperstructure]] examples, the technology table; after editing one
   run `npm run cards`, the engine test checks they are in sync. The
   [[Deck]] gallery shows them from the engine, never from the pages

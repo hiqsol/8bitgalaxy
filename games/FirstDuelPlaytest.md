@@ -225,7 +225,7 @@ All are stated in the rules now or open in the [[Backlog]].
 | Id | Ruling taken | Now |
 |---|---|---|
 | RG1-1 | an upgraded [[Depleted]] [[Structure]] comes [[Ready]] | [[Upgrade#Notes#2]] |
-| RG1-2, RG3-4 | [[Ancient]]s get no [[Star]] bonus; the winner picks whom to save | [[Ancient#4]], [[Combat#9.1]] |
+| RG1-2, RG3-4 | [[Ancient]]s get no [[Star]] bonus; the winner picks whom to save | old [[Ancient]] 4, [[Combat#9.1]] |
 | RG1-3, RG2-5, RG3-1 | [[Research]] onto any [[Factory]] pile | Settled 24, S:47e |
 | RG1-4 | [[Ancient]]s pin | obsolete: [[Ancient]]s come only in an [[Attack]], [[Ancient#3]] |
 | RG1-5 | a [[Move]] into the rival's only [[Star]]: it can not make a move | F:1 |
@@ -251,7 +251,7 @@ directed to a [[Research hub]] ([[Hub#3]]); a [[Depleted]] [[Level]] 4
 [[Structure]] at the [[Check]] ([[Singularity#Notes#4]]); a [[Colony]]
 into an [[Ancient]] [[Star]] is obsolete; [[Retreat]] works in any
 [[Combat]], the [[Ancient]]s come face up, so the [[Attacker]]
-[[Retreat]]s in time ([[Ancient#4.2]], [[Retreat#2]]).
+[[Retreat]]s in time (old [[Ancient]] 4.2, [[Retreat#2]]).
 
 ## 5. My playtest rulings
 

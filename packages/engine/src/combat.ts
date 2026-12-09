@@ -28,7 +28,7 @@ import { show } from './tech';
 import { checkGoals } from './turn';
 import type { ActionDecl, Combat, CombatEntry, Klass, PlayerId, State } from './types';
 
-/** A conquest that found no World: the first line and the World line, no Combat, see [[Wild]] 3.1 */
+/** A conquest that found no World: the first line and the World line, no Combat, see [[EngineGaps]] 10 */
 export interface NoConquest {
   first: Two;
   world: Two;
@@ -122,7 +122,7 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     target: decl.destination,
     starter: decl.starter,
     entries,
-    // the Ancients add nothing and always pass: the Attacker acts alone, see [[Ancient]] 5
+    // the Ancients add nothing and always pass: the Attacker acts alone, see [[EngineGaps]] 10
     toAct: won ? player : defender,
     passes: 0,
     phase: 'commit',
@@ -266,7 +266,7 @@ const other = (combat: Combat, player: PlayerId) => (combat.conquest || player !
 
 /**
  * The World and the Ancients after a conquest: a won one puts the World into the Star, a lost one
- * to the World discard, the Ancients go to their discard, see [[Wild]] 3.3-3.4, [[Ancient]] 6
+ * to the World discard, the Ancients go to their discard, see [[EngineGaps]] 10
  */
 function endConquest(state: State, combat: Combat, won: boolean): string {
   const { world, ancients } = combat.conquest!;
@@ -314,7 +314,7 @@ export function combatTotals(state: State, combat: Combat): { attack: number; de
     if (e.side === combat.attacker) attack += attackOf(state, e) + e.boost;
     else defense += defenseOf(state, e, combat) + e.boost;
   }
-  // an Ancient defends with its Level, see [[Ancient]] 2
+  // an Ancient defends with its Level, see [[EngineGaps]] 10
   for (const level of combat.conquest?.ancients ?? []) defense += level;
   return { attack, defense };
 }

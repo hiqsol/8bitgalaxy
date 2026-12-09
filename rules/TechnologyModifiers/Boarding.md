@@ -17,9 +17,9 @@ tags: [tech/modifier, class/production, on/ship, topic/combat, topic/capture]
 
 #### Notes
 
-1. Captured and studied: every [[Card]] stays in its own
-   [[Faction]]'s deck, like with [[Assimilate]], a [[Card]] of
-   another color never enters a player's deck or [[Field]] side
+1. Captured and studied: the rival [[Ship]] goes home to its own
+   [[Factory]], the winner builds its own copy, like with
+   [[Assimilate]]; to take the [[Ship]] itself, see [[Recover]]
 2. The rival builds the [[Ship]] again with [[Create]] at full
    [[Price]] instead of [[Recover]]ing it, the winner gains a
    [[Ship]] it has not built yet

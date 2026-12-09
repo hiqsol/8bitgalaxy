@@ -4,8 +4,9 @@ scope: core
 ---
 
 1. After [[PerformAction]] is done its [[Participants]] **Deplete**:
-	1. [[Unit]] [[Card]]s, from the [[Field]] or [[Hand]], go to
-	   [[Discard]] pile
+	1. A [[Unit]] [[Card]] goes to a [[Discard]] pile: from a
+	   [[Hand]] to that player's, from the [[Field]] to its own
+	   [[Faction]]'s
 	2. [[Structure]] [[Card]]s become (or stay) [[Depleted]]
 
 #### Notes

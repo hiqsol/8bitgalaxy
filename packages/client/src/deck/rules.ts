@@ -1,5 +1,5 @@
 // The Deck viewer's data. Every card and Tile comes from the engine, which reads the decks of the rules into
-// deck.json: the cards, the Worlds, the Ancient deck, the Space bag and the Voids a new Duel lays, the Event and
+// deck.json: the cards, the Worlds, the Galaxy deck, the Space bag and the Voids a new Duel lays, the Event and
 // Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
 // Technology catalog, the rules of a Space Type and the Anatomy.
 import { type Ability, allCardDefs, bagTile, type CardDef, createGame, deckLine, galaxyDeckDefs, galaxyDefs, galaxyLetter, type Klass, LETTER, printedOf, scenario, type SpaceType, spacePlus, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
@@ -64,7 +64,7 @@ export interface DeckCard {
   /** `S4M`, a duplicate `S4M.2` */
   key: string;
   id: string;
-  /** the Type letter of Notation, a Galaxy one by its own name: W a World, A an Ancient, see GalaxyDeck 6 */
+  /** the Type letter of Notation, a Galaxy one by its own name: W a World, A an Ancient, see GalaxyDeck 3 */
   type: string;
   /** the Type the rules give it: a World is a Colony */
   typeName: string;
@@ -105,7 +105,7 @@ function deck(defs: CardDef[]): DeckCard[] {
   const seen: Record<string, number> = {};
   return defs.map((def) => {
     const line = deckLine(def);
-    // a Galaxy card has its own letter, a World is a Colony of no Faction, see WorldDeck and GalaxyDeck 6
+    // a Galaxy card has its own letter, a World is a Colony of no Faction, see WorldDeck and GalaxyDeck 3
     const type = galaxyLetter(def.id) ?? LETTER[def.type];
     const strong = end(def.strong);
     const weak = end(def.weak);
@@ -218,17 +218,12 @@ export interface GalaxyCard {
   copies: number;
   source: string;
 }
-/** The Galaxy's cards from the engine: the Ancient deck of Duel#8, the Event examples, the Hyperstructures of Galaxy#6 */
+/** The Galaxy's cards the rules give by example, from the engine: the Event examples, the Hyperstructures of Galaxy#10 */
 function galaxy(): GalaxyCard[] {
-  // an Ancient is a Military Card, it defends with its Level, see Ancient#1, Ancient#2, Defense#3.1
-  const ancients = [...new Set(scenario.ANCIENTS)].map((level) => ({
-    name: 'Ancient', type: 'Ancient', cls: 'm' as Cls, level, defense: level, copies: scenario.ANCIENTS.filter((l) => l === level).length, source: 'Duel',
-    text: `Defends a Wild Star with Defense ${level}, its Level`,
-  }));
   const examples = galaxyDefs().map((g) => ({
     name: g.name, type: g.type, cls: g.klass.toLowerCase() as Cls, level: g.level, text: plain(g.text), copies: 1, source: g.source.split('/').pop()!.slice(0, -3),
   }));
-  return [...ancients, ...examples].map((c, i) => ({ ...c, key: `g${i}` }));
+  return examples.map((c, i) => ({ ...c, key: `g${i}` }));
 }
 
 /** The key of an Event's name, as printed or as written: `AncientProduction`, `Ancient production` */

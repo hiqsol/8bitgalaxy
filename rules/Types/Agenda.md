@@ -5,8 +5,8 @@ scope: events
 
 1. **Agenda** is a [[Card]] [[Role]]
 2. **Agenda** [[Card]]s are never on the [[Field]] or in [[Hand]]
-3. **Agenda** [[Card]]s can be in a [[Home]], e.g. [[FutureEvents]],
-   personal [[Objective]]s
+3. **Agenda** [[Card]]s can be in a [[Home]], e.g. personal
+   [[Objective]]s
 
 #### Notes
 

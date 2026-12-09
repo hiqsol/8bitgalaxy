@@ -13,7 +13,8 @@ tags: [tech/immediate, class/military, on/ship, topic/combat]
 	2. Own [[Participants]] are neither [[Damaged]] nor Destroyed,
 	   they only [[Deplete]]
 	3. A retreating [[Defender]]'s face-up [[Unit]]s in the
-	   target [[Star]] go to its [[Discard]]
+	   target [[Star]] go to a [[Discard]], each to its own
+	   [[Faction]]'s, see [[Deplete#1.1]]
 
 #### Notes
 

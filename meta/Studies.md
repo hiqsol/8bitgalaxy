@@ -96,6 +96,44 @@ see [[Deck]]; what to watch is I:19 in [[Backlog]].
    [[DysonCollector]]; the cost of [[Defection]] is not from the
    study
 
+## Galaxy
+
+The [[Galaxy]] as a [[Faction]], 2026-12-09, full text in 3d4a506e,
+GalaxyVariants, GalaxyMixes and GalaxyQuestions: six behaviours
+compared, then five rounds of variants, 56 answers of the designer
+ticked in a questionnaire, every part scrutinized against the rules as
+they stand, for fewer rules, less complexity and fewer exceptions.
+Applied: [[Galaxy]], [[GalaxyDeck]], [[Event]], [[Ancient]],
+[[World]], [[Wild]], [[Relic]], [[Duel]]; the engine lags, see
+[[EngineGaps]] 10.
+
+1. **A full [[Faction]]**: every rule of a [[Faction]], so the rest
+   comes for free: [[Control]], [[Combat]], wrecks, [[Recover]], the
+   [[TechLevel|Tech level]]; the one exception is [[World#5]], or
+   every conquered [[Star]] would be [[Disputed]] with its own planets
+2. **Wakes, not [[Turn]]s**: the rival plays it at a conquest, a
+   revealed [[Sector]] and an [[Attack]] on a [[Stronghold]]; a
+   **Bring** and a **Step** every [[Turn]], the fourth round, cost
+   eleven rules and a [[Turn]]'s time
+3. **One place**: a [[Galaxy]] [[Card]] goes into a [[Galaxy Star]],
+   [[Wild]] or a [[Stronghold]]; the cursed planets and the bordering
+   limit of a wake went
+4. **An [[Event]] a [[Ship]]**: it guards, beaten it is a wreck, it
+   happens only shown from a [[Hand]], an [[Immediate]]: one way to
+   happen, no exception of [[Combat#9]]; the clock is the first
+   [[Level]] 8 one shown, won and [[Recover]]ed first, each guarded by
+   a [[Military]] [[End]]
+5. **One gate**: a [[Galaxy]] [[Card]] is shown only when all
+   [[Faction]]s together meet its [[Prerequisites]], checked at every
+   showing; an [[Objective]]'s claim asks only its [[Star]], the
+   shorter rule
+6. **The piles by place**: a [[Recover]]ed [[Actor]] into the
+   [[Discard]], a [[Unit]] from a [[Hand]] to its player's piles,
+   from the [[Field]] to its color's, the leader check by control
+7. **Not proven**: no game has conquered a [[Star]] yet; the risks
+   are the rival's load, a clock that waits, [[Recover]] the
+   bottleneck, the [[Galaxy]]'s own face-up guards opening its gates
+
 ## Notation
 
 One canonical [[Notation]], 2026-11-26, full text in 5026981e: a

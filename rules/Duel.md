@@ -4,7 +4,8 @@ scope: duel
 ---
 
 1. **Duel** is the first [[Scenario]], the minimal playable game
-2. 2 players, competitive, no [[GalaxyDeck]]
+2. 2 players, competitive, each the rival that plays the [[Galaxy]]
+   for the other, see [[Galaxy#4]]
 3. One player is the Human [[Faction]], the other the Alien
    [[Faction]], each with its own copy of the [[Deck]], see
    [[Setup]]
@@ -21,14 +22,15 @@ scope: duel
 	   **Weak** face, [[Void]]s `Void1r(+1e)`, taken out of the
 	   [[Space bag]], see [[SpaceBag#7]];
 	   the other 52 [[Sector]]s are [[Hidden]]
-	2. The [[Space bag]] holds their 52 [[Tile]]s, see [[SpaceBag]];
+	2. The [[Space bag]] holds their 52 [[Tile]]s and 4 [[Relic]]s,
+	   see [[SpaceBag]];
 	   their [[Type]] pages are played, `advanced` ones too
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
    [[Homeworld]], see [[Setup]]. Other [[Star]]s are [[Wild]]
-8. [[Ancient]] deck: 12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of
-   each
-9. [[WorldDeck|World deck]]: the [[World]] [[Card]]s of [[WorldDeck]],
-   shuffled
+8. [[Galaxy Reserve]]: the [[Card]]s of [[GalaxyDeck]] and the
+   [[World]]s of [[WorldDeck]], 75, shuffled together
+9. [[Galaxy Discard]] and [[GalaxyScrap|Galaxy Scrap]]: empty, beside
+   the [[Galaxy Reserve]]
 10. A [[Technology]] printed on a [[Deck]] [[Card]] is played by its
     page, an `advanced` one too, with the `advanced` rules it needs
 11. [[Setup]]
@@ -58,12 +60,12 @@ scope: duel
    between them
 3. The `duel` scope is what this game adds to the `core` rules: this
    setup, the [[Deck]] and its [[Technology|Technologies]], see
-   [[Technology]]
+   [[Technology]], the [[GalaxyDeck]]
 4. No [[Energy]] [[Deposit]] at the start: a [[Faction]] starts with 5
    [[Energy]], see [[Setup]], an [[Extract]] takes more from a
    [[World]] or a [[Hyperstructure]], see [[Deposit]], or from a
    [[Void]] around `11` restored to its [[Nebula]]
 5. Human and Alien are like white and black in chess: two young
    civilizations with the same [[Card]]s, only the color and design of
-   the [[Faction]] tell the decks apart. The [[Ancient]]s guard the
+   the [[Faction]] tell the decks apart. The [[Galaxy]] guards the
    [[Wild]] [[Star]]s, see [[Lore]]

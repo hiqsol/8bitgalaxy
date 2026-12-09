@@ -11,8 +11,8 @@ scope: core
 3. These docs are the source of truth for the rules
 4. Game is played by 1+ players with different options, see
    [[Scenario]]
-5. First focus: the [[Duel]], minimal playable game without the
-   [[GalaxyDeck]], playable with AI
+5. First focus: the [[Duel]], minimal playable game with the
+   [[Galaxy]], playable with AI
 
 #### Inspiration
 
@@ -25,7 +25,7 @@ scope: core
    [[PaxGalactica|Pax Galactica]]
 4. **Through the Ages**: engine building of a civilization:
    [[Research]] then [[Create]], [[Upgrade]] pays the difference,
-   wonders as [[Hyperstructure]]s, players seed [[FutureEvents]]
+   wonders as [[Hyperstructure]]s, [[Event]]s that come and go
 
 #### Modules
 
@@ -38,11 +38,12 @@ see [[Docs]]:
 	   the [[Hand]] size, and a [[Faction]] or any [[Card]] can change
 	   any rule, the change lives on its own page
 2. `duel` - minimal playable game on top of core: the [[Duel]] setup,
-   the Human and Alien [[Deck]] and its [[Technology|Technologies]]
+   the Human and Alien [[Deck]] and its [[Technology|Technologies]],
+   the [[GalaxyDeck]]
 3. `advanced` - more [[Technology|Technologies]] and rules on top of
    duel
 4. Extensions:
-	1. `events` - the [[Galaxy]] plays its [[GalaxyDeck]]:
-	   [[Event]]s, [[Derelict]]s, [[WarpStorm|Warp storm]]s
+	1. `events` - more of the [[Galaxy]]: [[Agenda]] [[Card]]s,
+	   [[NovaBomb|Nova Bomb]]
 	2. `objectives` - [[Objective]]s and [[Legacy]]
 	3. `politics` - [[Politics]]

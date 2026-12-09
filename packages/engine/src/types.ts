@@ -561,9 +561,9 @@ export interface State {
   combat: Combat | null;
   /** the [[WorldDeck|World deck]], face down, top last, card definitions: a World is a card only in its Star; absent in older saves and until the first conquest draws */
   worldDeck?: string[];
-  /** the World discard, face up, top last: every World that goes away, shuffled into a new World deck when a draw runs it out, see [[WorldDeck]] 5 */
+  /** the World discard, face up, top last: every World that goes away, shuffled into a new World deck when a draw runs it out, see [[EngineGaps]] 10 */
   worldDiscard?: string[];
-  /** the [[Ancient deck]] and [[Ancient discard]]: the Levels, top last; absent as the World deck is */
+  /** the Ancient deck and discard of [[EngineGaps]] 10: the Levels, top last; absent as the World deck is */
   ancients?: { deck: number[]; discard: number[] };
   /** the game waits for this choice, absent in older saves */
   pending?: Pending | null;

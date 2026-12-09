@@ -12,8 +12,8 @@ tags: [topic/hero]
 	1. **Has no Star**: at the start of own [[Turn]] no [[Star]] is
 	   [[ActiveFor]] own [[Faction]]
 	2. **Has no leader**: at **Check** of own [[Turn]] every [[Hero]]
-	   of its [[Faction]] deck is [[Damaged]], in its [[Factory]] or
-	   in its [[Laboratory]]
+	   it controls is [[Damaged]], in its [[Factory]] or in its
+	   [[Laboratory]]
 4. A **Fallen** [[Faction]] stays in the game: its [[Card]]s stay
    where they are and it keeps its [[Turn]]s
 5. At the start of own [[Turn]] a **Fallen** [[Faction]] stands again
@@ -55,3 +55,7 @@ tags: [topic/hero]
 9. A [[Hero]] face up again returns to its [[Faction]]: a
    face-up [[Actor]] is controlled by its own [[Faction]], see
    [[ControlledBy]]
+10. A [[Hero]] in a player's [[Home]] is that player's, see
+    [[ControlledBy#4]]: a stolen [[Hero]], a mercenary [[Ancient]]
+    too, leads the thief and is lost to its own [[Faction]]. To take a
+    [[Faction]] down, take its [[Hero]]es, not only wreck them

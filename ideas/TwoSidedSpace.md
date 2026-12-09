@@ -47,9 +47,10 @@ every [[Tile]] two-sided, went into the rules, see [[Sector#9]] and
    [[Card]], as now, and flips it to the quiet face; the next
    [[Group]] passes free and flips it back: who goes first, take the
    hit or send a cheap [[Card]] to clear the way for the fleet
-2. **Tides**: at a mark of the [[GalaxyMove]], every [[Tile]] of one
-   kind flips: [[Nebula]]e spread or thin, [[HyperPass|Hyper pass]]es
-   open or close; the map breathes on a clock all can see
+2. **Tides**: at a mark of the [[Galaxy]]'s wakes, every [[Tile]] of
+   one kind flips: [[Nebula]]e spread or thin,
+   [[HyperPass|Hyper pass]]es open or close; the map breathes on a
+   clock all can see
 
 ## C. Exploring in two steps
 
@@ -95,7 +96,7 @@ every [[Tile]] two-sided, went into the rules, see [[Sector#9]] and
 ## F. The Galaxy holds the tile
 
 1. **Lair**: the [[Back]] is a [[Sector]] held by [[Ancient]]s, a
-   pirate nest; when the [[Galaxy]] wakes, see [[GalaxyMixes]], a
+   pirate nest; when the [[Galaxy]] wakes, see [[Galaxy#5]], a
    [[Sector]] flips to it, passing it means a [[Combat]], clearing it
    flips it back with a reward
 2. **Seeded space**: at setup each player drafts [[Sector]] [[Tile]]s

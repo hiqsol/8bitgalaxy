@@ -36,7 +36,7 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/build]
 	1. New [[Card]] substitutes the old [[Card]] in its [[Slot]], the
 	   [[World slot]] too, the **Paid End** up
 	2. Old [[Card]] goes to a selected [[Factory]] pile, a [[World]]
-	   to the [[World]] discard, see [[WorldDeck]]
+	   to the [[Galaxy Discard]]
 
 #### Notes
 

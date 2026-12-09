@@ -40,3 +40,6 @@ tags: [topic/build]
    [[Wild]]
 4. Like the technology prerequisites of Twilight Imperium: met by what
    a [[Faction]] has, nothing is spent
+5. A [[Galaxy]] [[Card]] is checked against all [[Faction]]s together,
+   see [[Galaxy#7.2]]: every face-up [[Card]] on the [[Field]] counts,
+   and what any player shows from [[Home]] by 2.2

@@ -57,8 +57,12 @@ export const HOME_WORLD: CardDef = {
   culturePoints: 0,
 };
 
-/** [[Ancient]] deck of [[Duel]] 8: the Levels, as deck.json has them */
-export const ANCIENTS: number[] = deck.ancients;
+/**
+ * ASSUMPTION: the old [[Duel]]'s Ancient deck, 12 Ancients of Level 1, 2 and 3, four of each, as many as the World's
+ * Price defend a conquest: the engine's stand-in for the guards the rival draws from the [[Galaxy Reserve]], see
+ * [[EngineGaps]] 10
+ */
+export const ANCIENTS: number[] = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 
 /** **Starting cards** of [[Deck]]: Ships 1/0, one per Class */
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];

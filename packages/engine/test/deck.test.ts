@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseAncients, parseDeck, parseEvents, parseGalaxyHyperstructures, parseSpaceBag } from '../src/deck/parse.ts';
+import { parseDeck, parseEvents, parseGalaxyHyperstructures, parseSpaceBag } from '../src/deck/parse.ts';
 
 const rules = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 
@@ -23,9 +23,6 @@ describe('parseDeck of the World deck', () => {
 });
 
 describe('the other decks of the rules', () => {
-  it('reads the Ancient deck of Duel 8: four of each Level 1, 2 and 3', () => {
-    expect(parseAncients(rules('Duel.md'))).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
-  });
   it('reads the Space bag list: 60 Tiles, 8 of them laid at the start, each with a Weak face of its own, a Black hole of no Length', () => {
     const bag = parseSpaceBag(rules('Field/SpaceBag.md'));
     expect(bag.reduce((n, r) => n + r.n, 0)).toBe(60);

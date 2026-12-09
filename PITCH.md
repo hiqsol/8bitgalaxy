@@ -28,8 +28,8 @@ tests you, it tries to kill you. Your job is to stay in control.
 1. **Play your hand** — every card either deploys a hero or ship to
    your stars, or starts an [[Action]]: explore, trade, research,
    attack, build…
-2. **Galaxy moves** — the [[GalaxyDeck|Galaxy deck]] plays: events,
-   ancients, derelicts
+2. **Galaxy wakes** — explore or conquer, and your rival plays the
+   [[Galaxy]] against you: ancients, events, derelicts
 3. **Draw a new hand** — and keep it ready to defend on rivals'
    [[Turn]]s
 4. **Repeat** — your deck evolves, your empire grows, threats escalate
@@ -47,7 +47,7 @@ tests you, it tries to kill you. Your job is to stay in control.
   better strategist wins, not the luckier roller.
 
 - *One rules set, many galaxies.* The [[Scenario]] picks the
-  [[GalaxyDeck|Galaxy deck]]: a dangerous one for co-op and solo, a
+  [[Galaxy Reserve]]: a dangerous one for co-op and solo, a
   resourceful one for quick duels, or a [[Campaign]] series of decks.
   The galaxy is a worthy opponent on its own.
 
@@ -62,9 +62,8 @@ tests you, it tries to kill you. Your job is to stay in control.
 ## The Universe Is Not Your Enemy (Or Your Friend)
 
 This is the key insight: the universe is *neutral but active*. Each
-[[Turn]]'s
-[[GalaxyMove|Galaxy move]] isn't just "enemies attack" — it's the
-cosmos generating content.
+[[Galaxy]] wake isn't just "enemies attack" — it's the cosmos
+generating content.
 Sometimes it's a threat (ancient warships), sometimes an opportunity
 (ancient tech you can research), sometimes a puzzle (objectives that
 reward the bold). You don't fight *against* the universe — you

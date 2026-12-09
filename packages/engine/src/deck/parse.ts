@@ -1,4 +1,4 @@
-// Parses the decks of the rules into definitions: the Deck, the World deck, the Ancient deck, the Space bag,
+// Parses the decks of the rules into definitions: the Deck, the World deck, the Galaxy deck, the Space bag,
 // the Galaxy cards given by example, and the Technology catalog. Self-contained: run by plain node in scripts/cards.ts.
 import type { Ability, BagRow, CardDef, CardType, EndDef, GalaxyCardDef, Klass, OpeningDef, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
 
@@ -12,13 +12,13 @@ const TYPES: Record<string, CardType> = {
   T: 'Tool',
   // a World is a Colony of no Faction, see [[WorldDeck]]
   W: 'Colony',
-  // the Galaxy's Types are the Deck's under Galaxy names, see [[GalaxyDeck]] 6
+  // the Galaxy's Types are the Deck's under Galaxy names, see [[GalaxyDeck]] 3
   A: 'Hero',
   E: 'Ship',
   O: 'Base',
   D: 'Tool',
 };
-/** The Galaxy's own names of its Types by letter, a card's id starts with one, see [[GalaxyDeck]] 6 */
+/** The Galaxy's own names of its Types by letter, a card's id starts with one, see [[GalaxyDeck]] 3 */
 export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict' };
 /** The letter of a Galaxy card by its id, none for a Deck card */
 export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) => id.startsWith(`${GALAXY_NAMES[l]} `));
@@ -208,19 +208,6 @@ function items(md: string, start: RegExp, stop = /^\S/): string[] {
     else if (stop.test(line)) break;
   }
   return out;
-}
-
-const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
-
-/** The [[Ancient]] deck of rules/Duel.md 8, its Levels: `12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of each` */
-export function parseAncients(md: string): number[] {
-  const m = md.match(/^\d+\. \[\[Ancient\]\] deck: (\d+) \[\[Ancient\]\]s, \[\[Level\]\] ([\d, and]+), (\w+) of\s+each/m);
-  if (!m) throw new Error('rules/Duel.md: no Ancient deck as `12 [[Ancient]]s, [[Level]] 1, 2 and 3, four of each`');
-  const levels = m[2].split(/,\s*|\s+and\s+/).map(Number);
-  const each = NUMBER_WORDS[m[3]] ?? Number(m[3]);
-  const deck = levels.flatMap((l) => Array<number>(each).fill(l));
-  if (deck.length !== Number(m[1])) throw new Error(`rules/Duel.md: ${m[1]} Ancients, the Levels give ${deck.length}`);
-  return deck;
 }
 
 /** A Space Type by its name in the Notation: the plain one is just Space, see [[Notation]] */

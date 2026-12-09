@@ -13,8 +13,7 @@ scope: core
 	   the start, e.g. [[Void]]s
 	4. The [[Space bag]] and how a [[Hidden]] [[Sector]] draws from
 	   it, see [[Sector]]
-	5. [[GalaxyDeck]] composition, see [[Galaxy]]
-	6. **Ancient deck** and **World deck**, see [[Ancient]], [[World]]
-	7. Starting [[Home]] piles
+	5. [[Galaxy Reserve]] composition, see [[Galaxy#9]]
+	6. Starting [[Home]] piles
 3. **Scenarios**:
 	1. [[Duel]]

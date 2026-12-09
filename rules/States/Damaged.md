@@ -32,9 +32,8 @@ tags: [topic/damage]
 2. Wrecks are cleared by force, in their own [[Combat]], not in a
    fight for the [[Star]]: three wrecks take 3 [[Military power]]
 3. A wreck is salvaged by a fitting [[Ship]], see [[Class#Notes#2]].
-   Its [[Weak]] [[End]] sets the [[Size]] because it lies face down
-   and [[Recover]] brings it back on that [[End]] by default: a big
-   wreck stays heavy, a rival one is worth stealing, see
+   Its [[Weak]] [[End]] sets the [[Size]] because it lies face down:
+   a big wreck stays heavy, a rival one is worth stealing, see
    [[Recover#5]]
 4. A rival wreck is taken only from a [[Star]] [[ActiveFor]] the
    mover, and the moving [[Actor]]s already make the [[Source]] so

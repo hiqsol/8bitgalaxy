@@ -117,9 +117,10 @@ their Laws tables by number.
     one, [[PaxGalactica#Notes#7]].
 11. **Guardians of the wild Stars**. [[Ancient]], [[Wild]].
     [[Ancient]]s guard the [[Wild]] [[Star]]s, more of them for a
-    better [[World]]. They are never [[Damaged]], and they come back.
-	1. Follows: a conquest finds the [[World]] its [[Attacker]]s are
-	   equipped for, [[Wild#3.1]]
+    better [[World]]. Beaten they are wrecks a player may take into
+    its deck, and they come back with a shuffle.
+	1. Follows: a conquest finds the [[World]] the galaxy is ready
+	   for, [[Galaxy#6.1]]
 12. **Four paths**. [[Goal]], [[Class]]. [[Military]], [[Culture]],
     [[Production]] and [[Science]] are four ways to greatness.
     [[Military]] ends the rivals; each of the other three starts the
@@ -177,5 +178,5 @@ and must not build on it:
 8. **The Homeworld** and its rebuilding in a [[Wild]] [[Star]], see
    [[Homeworld]]
 9. **Field layouts and Sector tiles** of a [[Scenario]], see [[Duel]]
-10. **Ancient counts**: as many as the [[World]]'s [[Price]] is a
-    first guess, see [[Ancient#Notes#4]]
+10. **Guard counts**: as many as the [[Level]] of the [[World]]'s
+    [[End]] is a first guess, see [[Galaxy#6.3]]

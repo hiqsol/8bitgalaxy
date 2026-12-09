@@ -72,8 +72,8 @@ marker: a token, a rotated or flipped [[Card]], or its own [[Card]].
 25. **Siege**: [[Defender]]s in the target [[Star]] lose their
     [[Plus]] [[Defense]]
 26. **Mercenaries**: [[Energy]] buys [[Ancient]]s from the
-    [[Ancient deck]] to fight on own side for one [[Combat]], then
-    they go under the [[Ancient deck]]
+    [[Galaxy Reserve]] to fight on own side for one [[Combat]], then
+    they go to the [[Galaxy Discard]]
 27. **Scorched Earth**: losing [[Defender]]s [[Destroy]] the [[Goods]]
     and [[Deplete]] the [[Structure]]s of their [[Star]]
 28. **Conscription**: a [[Tool]] fights as a [[Military]] [[Card]] of

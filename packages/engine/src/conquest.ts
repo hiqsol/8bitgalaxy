@@ -1,4 +1,4 @@
-// A [[Wild]] Star's conquest: the [[WorldDeck|World deck]] and the [[Ancient]] deck beside the Field.
+// A [[Wild]] Star's conquest as the engine plays it, the old one: a World deck and an Ancient deck beside the Field, see [[EngineGaps]] 10.
 import { remove } from './board';
 import { cardDef, costOf, worldDeckDefs } from './cards';
 import { shuffle } from './rng';
@@ -7,7 +7,7 @@ import { showFor, type Shown } from './tech';
 import type { State } from './types';
 
 /**
- * The World deck, top last, see [[Duel]] 9. It is shuffled when a conquest first draws, which plays
+ * The World deck, top last, see [[EngineGaps]] 10. It is shuffled when a conquest first draws, which plays
  * the same as a shuffle at setup and keeps older saves and seeded games as they were
  */
 export function worldDeck(state: State): string[] {
@@ -48,7 +48,7 @@ export interface WorldDraw {
 /**
  * Draw Worlds until the Attacker's Tech level meets the [[Prerequisites]] of one; the others lie aside
  * and go to the World discard when the draw ends. When the deck runs out the discard is shuffled into
- * a new one, once in a draw: none met when that one runs out too, see [[WorldDeck]] 5, [[Wild]] 3.1.
+ * a new one, once in a draw: none met when that one runs out too, see [[EngineGaps]] 10.
  * The engine shows what meets the first one it can, the rivals' known cards first
  */
 export function drawWorld(state: State, player: string): WorldDraw {
@@ -76,12 +76,12 @@ export function drawWorld(state: State, player: string): WorldDraw {
   return { world, unmet, shown };
 }
 
-/** Worlds that go away go to the World discard, face up, in the order drawn, see [[WorldDeck]] 5 */
+/** Worlds that go away go to the World discard, face up, in the order drawn, see [[EngineGaps]] 10 */
 export function toDiscard(state: State, worlds: string[]): void {
   (state.worldDiscard ??= []).push(...worlds);
 }
 
-/** As many [[Ancient]]s as the [[Price]] of the World, the discard shuffled in when the deck runs out, see [[Ancient]] 4, 7 */
+/** As many [[Ancient]]s as the [[Price]] of the World, the discard shuffled in when the deck runs out, see [[EngineGaps]] 10 */
 export function drawAncients(state: State, world: string): number[] {
   const a = ancients(state);
   const out: number[] = [];
@@ -95,7 +95,7 @@ export function drawAncients(state: State, world: string): number[] {
   return out;
 }
 
-/** After the Combat, won or lost, see [[Ancient]] 6 */
+/** After the Combat, won or lost, see [[EngineGaps]] 10 */
 export const discardAncients = (state: State, levels: number[]) => ancients(state).discard.push(...levels);
 
 /** `A1,A3` */

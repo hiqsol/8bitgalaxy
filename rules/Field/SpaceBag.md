@@ -9,10 +9,11 @@ tags: [topic/movement]
    [[Sector#4]]
 2. In the [[Duel]] it holds 52 [[Tile]]s, one for each [[Hidden]]
    [[Sector]]: the 60 of the list below but the 8 laid at the start,
-   see 7; a line is a [[Tile]] in the
-   [[Notation]]: its copies, its **Strong** face, `/`, its **Weak**
-   face, then `<<` and its [[Price]], the [[Cost]] of the [[Explore]]
-   that lays it: `2× Space1r+1p / Space1r(+1p) << 3×Explore`
+   see 7, and 4 [[Relic]] [[Tile]]s, never laid; a line is a [[Tile]]
+   in the [[Notation]]: its copies, its **Strong** face, `/`, its
+   **Weak** face, then `<<` and its [[Price]], the [[Cost]] of the
+   [[Explore]] that lays it:
+   `2× Space1r+1p / Space1r(+1p) << 3×Explore`
 3. Revealing a [[Hidden]] [[Sector]] draws 2 [[Tile]]s from the
    **Space bag**, the last one if only one is left: the player picks
    one to lay, its [[Price]] is the [[Cost]] of the [[Explore]], the

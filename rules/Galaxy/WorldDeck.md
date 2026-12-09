@@ -24,15 +24,9 @@ scope: duel
 4. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +1 by its
    [[End]], and `+1power` is a [[Power]] [[Plus]] of any [[Class]]: it
    adds to an [[Action]] of any [[Class]] and to a [[Combat]]
-5. The **World discard** lies face up beside the **World deck**: every
-   [[World]] that goes away goes there, never under the **World
-   deck**: a drawn one not met, the [[World]] of a lost conquest, a
-   [[Destroy]]ed or an [[Upgrade]]d one
-	1. A drawn [[World]] not met lies aside until the draw ends, then
-	   goes to the discard
-	2. When the **World deck** runs out in a draw, the discard is
-	   shuffled into a new one, once in a draw: if that one runs out
-	   too, none is met
+5. The **Worlds** are shuffled into the [[Galaxy Reserve]] with the
+   [[Card]]s of [[GalaxyDeck]]; one that goes away goes to the
+   [[Galaxy Discard]]
 6. A weak [[Ability]] comes in many copies, a strong one is rare:
 
 ```text
@@ -54,12 +48,12 @@ scope: duel
 
 #### Notes
 
-1. A better [[World]] is rarer, costs more and so more [[Ancient]]s
-   guard it: 3, 5 or 7
-2. A conquest draws until the [[Attacker]]'s [[Faction]] meets a
-   [[World]]'s [[Prerequisites]], see [[Wild]]: early conquests find
-   the weak [[World]]s, the strong ones wait for developed
-   [[Faction]]s
+1. A better [[World]] is rarer, costs more and draws more guards,
+   the [[Level]] of its [[End]] chosen: 2, 4 or 6, one fewer on the
+   [[Weak]] [[End]], see [[Galaxy#6.3]]
+2. A conquest draws until a [[World]] all [[Faction]]s together
+   meet, see [[Galaxy#7.2]]: early conquests find the weak
+   [[World]]s, the strong ones wait for the galaxy to grow
 3. [[Energy]] is above [[Power]]: an [[Energy]] [[Token]] [[Boost]]s
    an [[Action]] of any [[Class]] anywhere and stays between [[Turn]]s
 4. `+1Draw` is the [[Draw]] [[Plus]], see [[DeckBuilding]]

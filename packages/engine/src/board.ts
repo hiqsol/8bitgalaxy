@@ -211,7 +211,7 @@ export function jammedFor(state: State, player: PlayerId): Set<string> {
   return out;
 }
 
-/** [[Wild]]: no Structure in the Star, its World slot included, see [[Wild]] 2 */
+/** [[Wild]]: no Structure in the Star, its World slot included, see [[EngineGaps]] 10 */
 export const isWild = (state: State, star: string): boolean => !state.stars[star].world && state.stars[star].structures.every((u) => u === null);
 
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>

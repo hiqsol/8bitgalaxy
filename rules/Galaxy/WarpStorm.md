@@ -1,6 +1,6 @@
 ---
 status: draft
-scope: events
+scope: duel
 tags: [topic/movement]
 ---
 

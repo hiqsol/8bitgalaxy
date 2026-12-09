@@ -6,7 +6,7 @@ scope: meta
 # Backlog
 
 Open items of the rules, aimed at a **minimal playable duel**: 2
-players, no [[GalaxyDeck]], playable with an AI from the notes alone.
+players with the [[Galaxy]], playable with an AI from the notes alone.
 Items keep their review numbers: issues `I:<n>`, proposals `P:<n>`,
 simplifications `S:<n>`, see [[Docs]]. [[Diagnostic]] tests them,
 [[Guidance]] holds the designer's answers, [[Studies]] the evidence.
@@ -34,8 +34,8 @@ Reopen one only with evidence from a played game, not from a review.
    with [[Starter]], `duel`
 8. **Failed action** costs all its [[Participants]]; a take-back
    (P:34) and a visible [[Explore]] [[Price]] (S:20) rejected
-9. **World deck**: every [[World]] [[Card]] (P:36i), see
-   [[WorldDeck]]
+9. **Worlds**: every [[World]] [[Card]] (P:36i), in the
+   [[Galaxy Reserve]], see [[WorldDeck]]
 10. **Combat order**: the [[Attacker]] selects the first
     [[Defender]]s, then rounds of any number of [[Card]]s; P:28 and
     S:70 rejected, see [[Combat]]
@@ -93,11 +93,13 @@ Reopen one only with evidence from a played game, not from a review.
 33. **Duel Space bag**: 52 [[Tile]]s, their number and [[Price]] by
     [[Type]] and [[Length]], the [[Length]]s roughly halving (P:35b,
     P:35c), see [[SpaceBag]]
-34. **Conquest**: the [[Ancient deck]], as many [[Ancient]]s as the
-    [[World]]'s [[Price]] (S:60), see [[Ancient]]
+34. **Conquest**: the [[Galaxy]] wakes, the rival draws as many
+    guards as the [[Level]] of the [[World]]'s [[End]] (S:60, Settled
+    55), see [[Galaxy#6]]
 35. **Destroy**: a player [[Card]], a [[Tool]] too, to the top of a
-    [[Factory]] pile, any other back to its supply, a [[World]] to the
-    [[World]] discard (S:59b, Settled 40), see [[Destroy]]
+    [[Factory]] pile, any other back to its supply, a [[Galaxy]]
+    [[Card]] to the [[Galaxy Discard]] (S:59b, Settled 40), see
+    [[Destroy]]
 36. **Rejected simplifications**: S:61 [[Attack]] as a [[Move]] that
     must win, S:62 [[Move]] within a [[Star]] for every [[Card]], S:74
     the bigger cuts, S:47 one [[Home]] pile table, S:63 one way to
@@ -116,18 +118,16 @@ Reopen one only with evidence from a played game, not from a review.
     discards at will, see [[Discard]]
 39. **Conquest beside a rival**: in a [[Wild]] [[Star]] with rival
     [[Card]]s the [[Attacker]] chooses whom it attacks, the rival or
-    the [[Ancient]]s, they never defend together (I:113), see
+    the [[Galaxy]], they never defend together (I:113), see
     [[Wild#3]]
 40. **Worlds are Colonies**: a [[World]] is a [[Colony]] of the
     [[Galaxy]], [[Damaged]], moved and [[Upgrade]]d like any; the
     [[World slot]] holds one [[Colony]], entered or left only by a
     [[Move]] with [[Range]] 1, and keeps it from a [[Destroy]]; a
-    [[Star]] is [[Wild]] only with no [[Structure]]; every [[World]]
-    that goes away, unmet, lost, [[Destroy]]ed or [[Upgrade]]d, goes
-    to the [[World]] discard, never under the
-    [[WorldDeck|World deck]], shuffled into a new one once in a draw
-    that runs it out; a [[Recover]]ed [[World]] stays the
-    [[Galaxy]]'s, see [[Star#4]], [[WorldDeck]]
+    [[Star]] is [[Wild]] only with no [[Card]] in its [[World slot]];
+    every [[World]] that goes away, unmet, [[Destroy]]ed or
+    [[Upgrade]]d, goes to the [[Galaxy Discard]]; a [[Recover]]ed
+    [[World]] stays the [[Galaxy]]'s, see [[Star#4]], [[WorldDeck]]
 41. **Homeworld is the Academy**: the home [[Star]] starts with the
     [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
     [[Energy]] in [[Hand]]; [[Research]] goes to the [[Hub]] of the
@@ -189,6 +189,17 @@ Reopen one only with evidence from a played game, not from a review.
     Balancing; [[Barrier]] puts the [[Tile]] back into the
     [[Space bag]] (I:127); the [[Cache]] went to the ideas, see
     [[TwoSidedSpace]]
+55. **The Galaxy a Faction that wakes** (I:89, P:68, P:69a, c, d,
+    e): it follows every rule of a [[Faction]], played by the rival
+    at a conquest, a revealed [[Sector]] and an [[Attack]] on a
+    [[Stronghold]]; its [[Card]]s made as [[Deck]] [[Card]]s, one
+    [[Galaxy Reserve]] with the [[World]]s, shown only when all
+    [[Faction]]s together meet them; an [[Event]] a [[Ship]] that
+    happens only shown from a [[Hand]], a [[Level]] 8 one the clock;
+    a [[Recover]]ed [[Actor]] into the [[Discard]], a [[Unit]] from
+    the [[Hand]] to its player's piles, from the [[Field]] to its
+    color's; the leader check by control (I:125), see [[Galaxy]],
+    [[Studies]]
 
 ## Next step
 
@@ -231,14 +242,6 @@ hold.
   [[Academy]]; [[PlusHero#2]] says a [[Hero]]'s [[Create]] goes never
   to a [[Social hub]], the engine keeps it apart. To fix: a kind of
   its own, the **Hero hub** of [[PlusHero#1]].
-- [ ] **I:125. A stolen Hero and the leader check**:
-  [[PaxGalactica#3.2]] counts as no leader only a [[Damaged]]
-  [[Hero]], one in the [[Factory]] or the [[Laboratory]], and
-  [[PaxGalactica#Notes#3]] calls the others alive wherever they are:
-  a [[Hero]] stolen into a rival's [[History]] stays a leader.
-  [[History#5]], [[History#Notes#1]] and [[Recover#Notes#2]] say it
-  is lost, so does the engine. To fix: add a rival's [[History]] to
-  [[PaxGalactica#3.2]].
 - [ ] **I:126. Stealth on itself at Takeoff**: [[Stealth#3]] lets a
   [[Card]] take off [[Hidden]] by its own **Stealth**, [[Stealth#4]]
   [[Deplete]]s the [[Card]] providing it, and a [[Unit]] that
@@ -350,41 +353,13 @@ hold.
 - [ ] **I:43. Objectives details**: a) the list, c) points of a
   [[Public objective]].
 - [ ] **I:44. Politics details**, see [[Politics]]: a)
-  [[StrategyCard]] roles, b) [[PromissoryNote]] gains, c) whether it
-  returns.
+  [[StrategyCard]] roles, b) [[PromissoryNote]] gains.
 - [ ] **I:45. Derelict details**, see [[Derelict]]: a) the [[Star]] it
   enters, b) the recruit [[Cost]].
-- [ ] **I:89. Galaxy flow**, see [[Galaxy]], P68: a) when and by whom
-  the [[GalaxyMove]] is made, b) when [[FutureEvents]] are evaluated,
-  c) [[CurrentEvents]] and [[GalaxyScrap]] unused; six variants in
-  [[GalaxyVariants]], the [[Galaxy]] as a [[Faction]] at conquest in
-  [[GalaxyMixes]].
-- [ ] **P:68. Galaxy events like Through the Ages**: the
-  [[GalaxyMove]] opens each [[Turn]]; the player prepares one
-  [[Event]] face down on [[FutureEvents]] and resolves the top one of
-  [[CurrentEvents]]; an empty CurrentEvents takes the shuffled
-  FutureEvents; resolved ones go to [[GalaxyScrap]], a lasting effect
-  stays as a [[Tile]].
-- [ ] **P:69. Galaxy cards as Deck Types**, see [[GalaxyDeck]]: every
-  [[Galaxy]] [[Card]] has a [[Type]], two [[End]]s, a [[Class]] and a
-  [[Level]], made and drawn as a [[Deck]] [[Card]]; [[Ancient]] a
-  [[Galaxy]] [[Hero]], [[Event]] a [[Ship]], [[Objective]] a [[Base]],
-  [[Derelict]] a [[Tool]]; four **Ages** of 16, 12, 8 and 4. To
-  decide, then apply to the pages:
-	- a) [[Event]] as a [[Ship]]: it leaves the [[Agenda]] [[Role]]
-	  and may stay on the [[Field]] as the aftermath; or [[Event]]s
-	  stay [[Agenda]], only the [[Derelict]] is a [[Ship]], a wreck
-	- b) [[Objective]] as a [[Base]] on the [[Field]], claimed into
-	  [[History]]: [[Public objective]]s and secret ones go, or a
-	  secret one is a [[Hidden]] [[Objective]] in a [[Star]]
-	- c) A [[Galaxy]] [[Objective]] keeps a [[Star]] [[Wild]], an
-	  exception for [[Wild]]?
-	- d) [[Ancient]]s tamed on their [[Weak]] [[End]] when beaten;
-	  or tamed by [[Culture]], a [[Manage]] [[Rotate]] for their
-	  [[Level]]
-	- e) The [[Duel]] [[Ancient deck]] as [[Card]]s: 12 [[Ancient]]s
-	  1/0, 2/1 and 3/2, [[Strong]] [[End]] [[Military]], one of each
-	  [[Weak]] [[Class]] at each [[Level]]
+- [ ] **P:69. Galaxy cards as Deck Types**, the rest of it, see
+  [[GalaxyDeck]]; a), c), d), e) settled, see Settled 55:
+	- b) [[Public objective]]s and secret ones go, or a secret one is
+	  a [[Hidden]] [[Objective]] in a [[Star]]
 	- f) [[Derelict]] recruit by [[Cargo]] answers I:45;
 	  [[Derelict#3]], by [[Culture]] [[Power]] or [[Explore]], goes
 	- g) [[Technology]] catalog: [[Galaxy]] among the [[Faction]]s of
@@ -429,6 +404,7 @@ by their numbers so the refs to them resolve.
 - [x] **I:77. Hyperstructure count and build.**
 - [x] **I:78. Production path.**
 - [x] **I:81. Combat damage, to brainstorm.**
+- [x] **I:89. Galaxy flow**, Settled 55.
 - [x] **I:95. Culture finish.**
 - [x] **I:96. Archive is a working name.**
 - [x] **I:97. Overlap direction**, see [[Slot#5]].
@@ -449,6 +425,7 @@ by their numbers so the refs to them resolve.
 - [x] **I:113. Attack on a Wild Star a rival controls.**
 - [x] **I:115. A full home stalls**, Settled 48.
 - [x] **I:117. Free loops**, Settled 49.
+- [x] **I:125. A stolen Hero and the leader check**, Settled 55.
 - [x] **P:24. Space type behaviors.**
 - [x] **P:25. Core technologies on cards.**
 - [x] **P:27. First duel setup.**
@@ -459,6 +436,7 @@ by their numbers so the refs to them resolve.
 - [x] **P:62. Defense.**
 - [x] **P:66. Weak Structure ends**, Settled 50.
 - [x] **P:67. Longer Space for high Range.**
+- [x] **P:68. Galaxy events like Through the Ages**, Settled 55.
 - [x] **S:20. Visible Explore cost.**
 - [x] **S:25. Home cards have no Field state.**
 - [x] **S:26. All Combat cards from Hand are face down.**

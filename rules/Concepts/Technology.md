@@ -124,7 +124,7 @@ scope: core
     Replaces a rival [[Colony]] in a [[Star]] [[ControlledBy]] own
     [[Faction]] with an own one
 35. [[Contact]]: 4c - [[Action]] - [[Colony]] - Player - advanced
-    Conquers a [[Wild]] [[Star]] without [[Ancient]]s, for twice the
+    Conquers a [[Wild]] [[Star]] with no guards, for twice the
     [[World]]'s [[Price]]
 36. [[Emulate]]: 6c - Modifier - [[Hero]] - Player - advanced Uses a
     **Technology** printed on the top [[Card]] of a rival's
@@ -194,7 +194,7 @@ scope: core
     One unused [[Card]] stays in [[Hand]] at [[Draw]]
 60. [[Xenoarchaeology]]: 4s - Modifier - [[Colony]] - [[Galaxy]] -
     advanced A conquest picks its [[World]] among the top 3 of the
-    [[WorldDeck|World deck]]
+    [[Galaxy Reserve]]
 61. [[Espionage]]: 6s - Modifier - [[Tool]] - Player - advanced Use a
     rival's **Technology** in the same [[Star]], paying its [[Cost]]
     in [[Science power]]

@@ -12,5 +12,6 @@ scope: politics
 #### Notes
 
 1. Deals work through [[DeckBuilding|Deck building]] itself
-2. Details TBD: what the [[Card]] gives to each side, when it returns
-   to its [[Faction]]
+2. It returns to its [[Faction]] only when it leaves the [[Field]],
+   see [[Deplete#1.1]]: from the rival's [[Hand]] it stays in the
+   rival's deck. Details TBD: what the [[Card]] gives to each side
