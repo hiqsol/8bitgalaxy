@@ -17,12 +17,12 @@ scope: idea
    at a conquest, a revealed [[Sector]] and an [[Attack]]: the rival
    places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, an
    [[Event]] guards there until a player beats it, a wreck if it pays
-   a win, a [[Level]] 8 one guarded by a [[Military]] [[End]] ends the
-   game, nine rules; an [[Actor]] repaired into the
-   [[Discard]]; a [[Unit]] from the [[Hand]] to its player's
-   [[Discard]], from the [[Field]] to its own color's, a mercenary
-   taken off let go; the leader check by control; an [[Objective]]
-   only claimed
+   a win, [[Recover]]ed an [[Immediate]] in a [[Hand]], a [[Level]] 8
+   one guarded by a [[Military]] [[End]] ends the game, nine rules;
+   an [[Actor]] repaired into the [[Discard]]; a [[Unit]] from the
+   [[Hand]] to its player's [[Discard]], from the [[Field]] to its own
+   color's, a mercenary taken off let go; the leader check by
+   control; an [[Objective]] only claimed
 5. [[GalaxyQuestions]] - the questionnaire to finalize the
    [[Galaxy]], variants to tick
 6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,
