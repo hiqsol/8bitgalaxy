@@ -547,12 +547,15 @@ shown from a [[Hand]]. What the rules make of it:
     **Crusade**'s 6 on a route
 12. **What answer 53 gives**: no exception of [[Combat#9]]; the holder
     picks the moment of every [[Event]]; the one behind never ends the
-    game by mistake, **The clock** 9; a beaten clock is a [[Card]] in
+    game by mistake, **The clock** 6; a beaten clock is a [[Card]] in
     a deck, not the end
-13. **What it costs**: a [[Recover]] for every [[Event]]: a
-    [[Military]] [[Faction]] beats [[Event]]s and can't make them
-    happen, it clears them; the mine goes; an [[Event]] takes a
-    [[Turn]] or two more
+13. **What it costs**: a [[Recover]] for every [[Event]], the
+    [[Action]] of a [[Card]] that provides it, four [[Hero]]es of
+    every [[Deck]], two of [[Level]] 2, paid in [[Culture]] or
+    [[Production]] power, [[Recover#4]]: the player that wins an
+    [[Event]]'s [[Star]] needs one of them at hand and the power, or
+    the wreck waits, towed or cleared; the mine goes; an [[Event]]
+    takes a [[Turn]] or two more
 
 **Verdict**: rule 9.1 is the [[Immediate]] clause alone; [[Damaged]],
 [[Destroy#1.2]], [[Recover]], [[Immediate]] and answer 37 say the
@@ -1375,9 +1378,10 @@ Your question, after 53 answers: nine rules, one exception kept,
    [[Sector]]s and the conquests in a [[Duel]]
 2. **The clock waits**: four steps, **The clock** 1; [[Goal#5]] and
    [[PaxGalactica|Pax Galactica]] still end the game
-3. **[[Event]]s for [[Culture]] and [[Production]]**: a [[Recover]]
-   makes them happen, a [[Military]] [[Faction]] only clears them;
-   catch-up rarer
+3. **[[Recover]] the bottleneck**: four [[Hero]]es of the [[Deck]]
+   provide it, two of [[Level]] 2; the winner of an [[Event]]'s
+   [[Star]] needs one at hand and the [[Culture]] or [[Production]]
+   power to pay, or the wreck waits; catch-up rarer
 4. **Strong guards early**, if the gate moves to the showing:
    **Crusade** 6 and **Reckoning** 8 from the first conquest
 5. **Untried**: the playtests so far conquered no [[Star]], see
