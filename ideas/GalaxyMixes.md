@@ -102,6 +102,11 @@ decks, is in git.
     of another: a later end
 32. **Every [[Event]] gated** the same way, its [[Level]] − 2: easy
     [[Event]]s at the start, hard ones later
+33. **Your idea, [[Deplete]] by place**: from a player's [[Hand]] to
+    that player's [[Discard]], from the [[Field]], [[Deplete]]d or
+    [[Destroy]]ed, to its own [[Faction]]'s piles; the most logical,
+    and it matters for captured [[Card]]s. Scrutinized in **Hand to
+    the player, Field to the color**
 
 ## The core
 
@@ -184,7 +189,7 @@ The [[Faction]] rules already cover a [[Galaxy]] [[Card]]:
 | [[Combat]] | attacks with its [[Military power]], defends with its [[Defense]], [[Hidden]] ones revealed at the end; the rival adds [[Galaxy]] [[Card]]s in [[Range]] from other **strongholds**, none from a [[Hand]] |
 | [[Combat#9]] | the loser's [[Participants]] are [[Damaged]] and stay; a defender holds its [[Slot]], [[Combat#9.4]]: the garrison stays |
 | [[Damaged]] | a beaten [[Ancient]] is a wreck: towed as [[Cargo]], cleared by [[Attack]]; a beaten [[Event]] is none, rule 9.1 |
-| [[Recover#Notes#4]] | a [[Recover]]ed [[Ancient]] plays for its captor in every rule, from its [[Discard]] by your answer 25: a [[Hero]] no [[PlusHero]] made, [[Destroy]]ed into the captor's [[Factory]] |
+| [[ControlledBy#4]] | a [[Recover]]ed [[Ancient]] serves its captor from the [[Hand]], by your answer 25: a [[Hero]] no [[PlusHero]] made; on the [[Field]] it is the [[Galaxy]]'s, [[Destroy]]ed it goes home, idea 33 |
 | [[TechLevel#2.2]] | a mercenary shows its [[Level]] from the [[Discard]] and the [[Reserve]] as it did from [[History]] |
 | [[Destroy#1.2]] | to its supply, the **Galaxy Discard** |
 | [[DeckBuilding]] | the **Galaxy Discard** is shuffled into a new **Galaxy Reserve** when it runs out: a [[Destroy]]ed Warden comes back |
@@ -628,9 +633,9 @@ they never enter a deck, [[DeckBuilding#Notes#1]].
    [[Combat#Notes#7]]. An [[Upgrade]]d [[Unit]] waits a cycle instead
    of acting in the same [[Turn]], [[Upgrade#5.2]]
 2. **The winner grows**: a rival [[Hero]] taken plays for the thief,
-   not only counts in its [[History]]; it is a leader of the thief,
-   [[PaxGalactica#3.2]], and may be stolen back, wrecked and
-   [[Recover]]ed again. A snowball, paid by half the [[Price]]
+   not only counts in its [[History]], a [[Starter]] every cycle. A
+   snowball, paid by half the [[Price]]; the leader check needs a
+   clause, see **Hand to the player, Field to the color**
 3. **Foreign [[Back]]s**: a rival's or a **Galaxy** [[Card]] in the
    [[Reserve]] is known before it is drawn; [[Boarding#Notes#1]], a
    [[Card]] of another color never in a deck, goes for the
@@ -651,7 +656,116 @@ with [[Create]], a shorter [[Recover]], **Field Repair** worth a
 [[Research]]; a deckbuilder repairs into its deck. The cost is tempo
 at the front, and the snowball of rival [[Hero]]es, the middle way if
 playtests show it. A question in [[GalaxyQuestions]], with the ends of
-a mercenary and where it goes when [[Destroy]]ed.
+a mercenary; where it goes when [[Destroy]]ed is answered by **Hand to
+the player, Field to the color**.
+
+## Hand to the player, Field to the color
+
+Your idea 33: an [[Actor]] [[Deplete]]d from a player's [[Hand]] goes
+to that player's [[Discard]], one [[Deplete]]d or [[Destroy]]ed from
+the [[Field]] to its own [[Faction]]'s piles. Its own [[Faction]] is
+its color, [[Faction#Notes#2]], not the side it serves.
+
+### Today
+
+1. **[[Deplete#1.1]]** sends a [[Unit]] from the [[Field]] or the
+   [[Hand]] to "[[Discard]] pile", whose it doesn't say: the
+   controller's by habit, so a captured [[Tool]] a captor uses would
+   enter the captor's deck
+2. **[[Destroy#1]]** already goes by color: a player [[Faction]]'s
+   [[Card]] to a [[Factory]], any other to its supply; [[Boarding]]
+   2.1, [[Defection]] 6.1, [[Assimilate]] 6.2 and [[Scuttle#Notes#2]]
+   send a rival [[Card]] to its own [[Faction]]'s [[Factory]]
+3. **Two notes go the other way**: [[Recover#Notes#4]] and
+   [[Destroy#Notes#2]] send a stolen [[Card]] to the [[Factory]] of
+   the [[Faction]] it joined
+4. **[[ControlledBy#4]]** splits the same way as the idea: a [[Card]]
+   in a player's [[Home]] is that player's, a face-up [[Actor]] on the
+   [[Field]] is its color's
+
+### The rule
+
+**A [[Unit]] leaving a [[Hand]] goes to that player's [[Discard]]; a
+[[Unit]] leaving the [[Field]] goes to its own [[Faction]]'s piles:
+the [[Discard]] when it [[Deplete]]s, a [[Factory]] or its supply when
+[[Destroy]]ed.** I read your "[[Destroy]]ed into the [[Discard]]" as
+its [[Faction]]'s pile: a [[Destroy]]ed [[Card]] in the [[Discard]]
+would come back without a [[Create]], a free rebuild. [[Structure]]s
+never go to a [[Discard]], [[Deplete#1.2]]; for them only the
+[[Destroy]] part counts, and it is today's.
+
+### The cards of another color
+
+1. **In a [[Hand]]**, a [[Card]] of another color: a mercenary, a
+   [[Recover]]ed [[Ancient]] by your answer 25, or a rival [[Actor]]
+   if every [[Actor]] goes into the [[Discard]]; a [[Derelict]]
+   recruited, [[Derelict]] 3; a [[PromissoryNote|Promissory note]].
+   From the [[Hand]] it comes back to the holder's [[Discard]]: it
+   stays
+2. **On the [[Field]]**, a [[Card]] serving a captor: a captured
+   [[Tool]], [[Tool]] 3, and a [[Galaxy]] [[Derelict]] or [[Tool]] in
+   a player's [[Star]], [[ControlledBy#4]]: used once, it goes home
+3. **[[Destroy]]ed anywhere on the [[Field]]**: a mercenary, a wreck,
+   a captured [[Structure]], to its own [[Faction]]'s [[Factory]] or
+   supply
+
+### What the split gives
+
+1. **One split for [[Control]] and for the piles**: the [[Home]] is
+   the player's, the [[Field]] the colors', as [[ControlledBy#4]]
+   says already for an [[Actor]]. A captured [[Tool]] serves the
+   captor yet goes home: a [[Card]] lent, not given
+2. **Physical**: the pile tells it in the [[Hand]], the color on the
+   [[Field]], a [[Hidden]] [[Card]] too, [[Faction#2]]; nobody
+   remembers who stole what
+3. **[[Destroy]] by color everywhere**: [[Recover#Notes#4]] and
+   [[Destroy#Notes#2]] go, the other rules already say it
+4. **Open points answered**: a [[PromissoryNote|Promissory note]]
+   returns to its [[Faction]] when it leaves the [[Field]], its
+   [[PromissoryNote#Notes#2|Notes 2]]; a mercenary [[Destroy]]ed goes
+   to the **Galaxy Discard**, the old question 3; the A of **Where a
+   used card goes** becomes the rule for every [[Faction]], not only
+   for the [[Galaxy]]
+5. **Clean decks by accident**: a captured [[Tool]] used by the captor
+   goes back to its owner, the junk of [[Tool#Notes#1]] returned, not
+   kept
+6. **The [[Galaxy]] cycles**: every [[Galaxy]] [[Card]] that leaves
+   the [[Field]] goes to the **Galaxy Discard** and may wake again
+
+### What the split costs
+
+1. **A mercenary on the [[Field]] is not the player's**: taken off, a
+   [[Recover]]ed [[Ancient]] is a face-up [[Galaxy]] [[Actor]],
+   [[ControlledBy#4]]; it gives the [[Galaxy]] [[Control]] in the
+   player's own [[Star]] and makes it [[Disputed]]. A mercenary serves
+   from the [[Hand]] only: as the [[Starter]], as a [[Supporter]], by
+   its [[Level]], [[TechLevel#2.2]]. Two ways out:
+	1. [[Takeoff#1]] plays only own [[Unit]]s: one clause, physical
+	2. A [[Card]] a player took off serves that player until it leaves
+	   the [[Field]], then goes home: it fights at the front, but
+	   [[ControlledBy#4]] needs memory or a marker, against the
+	   physical first
+2. **A stolen [[Hero]] stays its [[Faction]]'s leader**:
+   [[PaxGalactica#3.2]] counts every [[Hero]] of a [[Faction]] deck
+   that is not [[Damaged]], in its [[Factory]] or [[Laboratory]] as
+   alive, one in a rival's [[Discard]] too. By the split it should
+   not be: "or in a rival's [[Home]]", one clause, as
+   [[History#Notes#1]] takes a leader now. The earlier cost "a leader
+   of the thief" under **Repaired and upgraded Units** was wrong: the
+   check counts [[Hero]]es by color
+3. **The [[Hand]] keeps for good**: a mercenary that never takes off
+   never goes home; a stolen [[Hero]] is a [[Starter]] every cycle.
+   The snowball of **Repaired and upgraded Units** stays; only the
+   middle way, a rival player's [[Actor]] into [[History]], answers it
+4. **Two words to fix**: [[Deplete#1.1]] names the pile, and
+   [[Retreat]] 3.3 sends a [[Defender]]'s [[Unit]]s to "its"
+   [[Discard]], each to its own color's then
+
+**Verdict**: adopt it. It is the most logical: one split for
+[[Control]] and for the piles, physical, and it closes three open
+points. Take the 1.1 way out: a mercenary serves from the [[Hand]] and
+never takes off, [[ControlledBy#4]] unchanged; add the leader clause
+to [[PaxGalactica#3.2]]. Questions in [[GalaxyQuestions]].
 
 ## What the Galaxy gives the game
 
@@ -708,7 +822,7 @@ a mercenary and where it goes when [[Destroy]]ed.
    one guard fewer, and [[Rotate]] it later
 5. **The race for the wreck**: you beat the Archon, the rival tows
    its wreck away and [[Recover]]s it, and the Archon fights you from
-   its deck
+   the rival's [[Hand]]
 6. **The return**: the Warden you [[Destroy]]ed comes back when the
    **Galaxy Reserve** is shuffled
 7. **The wall**: a lost conquest leaves a **stronghold** with its
@@ -814,6 +928,8 @@ Parts to add only if playtests ask:
 8. **The clock**: the first [[Level]] 8 [[Event]] beaten
 9. **An [[Actor]] into the [[Discard]]** when [[Create]]d,
    [[Recover]]ed or [[Upgrade]]d, the [[Ancient]]s too
+10. **Hand to the player, Field to the color**, your idea 33: a
+    mercenary serves from the [[Hand]] only
 
 The choices left, each with its variants to tick, are in
 [[GalaxyQuestions]].
@@ -842,4 +958,8 @@ The choices left, each with its variants to tick, are in
 9. [[Recover]], [[Upgrade]], [[History]], [[Damaged#Notes#3]],
    [[Boarding#Notes#1]]: an [[Actor]] into the [[Discard]], if
    adopted; else one clause in [[Recover#5.2]] for the [[Ancient]]s
-10. [[Backlog]]: I:89, P:68, P:69 get answers
+10. [[Deplete#1.1]] names the piles, [[Destroy#Notes#2]] and
+    [[Recover#Notes#4]] go, [[Takeoff#1]] own [[Unit]]s only,
+    [[PaxGalactica#3.2]] "or in a rival's [[Home]]", [[Retreat]] 3.3,
+    [[PromissoryNote#Notes#2]] answered
+11. [[Backlog]]: I:89, P:68, P:69 get answers

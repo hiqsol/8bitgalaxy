@@ -17,8 +17,9 @@ scope: idea
    at a conquest, a revealed [[Sector]] and an [[Attack]]: the rival
    places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, an
    [[Event]] guards there until a player beats it, a [[Level]] 8 one
-   ends the game, nine rules; and an [[Actor]] repaired or upgraded
-   into the [[Discard]]
+   ends the game, nine rules; an [[Actor]] repaired or upgraded into
+   the [[Discard]]; and a [[Unit]] from the [[Hand]] to its player's
+   [[Discard]], from the [[Field]] to its own color's
 5. [[GalaxyQuestions]] - the questionnaire to finalize the
    [[Galaxy]], variants to tick
 6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,
