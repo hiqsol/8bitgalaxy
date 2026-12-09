@@ -107,6 +107,23 @@ decks, is in git.
     [[Destroy]]ed, to its own [[Faction]]'s piles; the most logical,
     and it matters for captured [[Card]]s. Scrutinized in **Hand to
     the player, Field to the color**
+34. **An [[Objective]] is claimed**: into [[History]] for
+    [[VictoryPoints]], [[GalaxyDeck#9.3]], not a tool for its holder;
+    see **An Objective to claim**
+35. **A mercenary's [[End]]s**: both, as any [[Hero]], it supports
+    from the [[Hand]] with either
+36. **[[Destroy]]ed from the [[Field]]**: to its own [[Faction]]'s
+    [[Factory]] or supply; [[Deplete]] alone goes to the [[Discard]]
+37. **A mercenary on the [[Field]]**: a player may take it off and
+    loses it, it is its color's there; useful, e.g. an [[Ancient]]
+    taken off into a [[Disputed]] [[Star]] to complicate a rival's
+    life. Scrutinized in **A mercenary let go**
+38. **A stolen [[Hero]]** is lost to its [[Faction]]'s leader check,
+    in simpler words: see **The leader check**
+39. **Every [[Recover]]ed [[Actor]] into the player's [[Discard]]**,
+    own, rival and [[Galaxy]]
+40. **An [[Upgrade]]d [[Actor]] stays in place**, as now: it acts in
+    the same [[Turn]]
 
 ## The core
 
@@ -170,9 +187,9 @@ decks, is in git.
 [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]], the
 [[WorldDeck|World deck]] and the [[Ancient deck]] go;
 [[GalaxyScrap]] stays. Your answer 25 is no [[Galaxy]] rule: a
-[[Recover]]ed [[Ancient]] goes to the player's [[Discard]] by a
-clause in [[Recover#5.2]], or by every [[Actor]] going there, see
-**Repaired and upgraded Units**.
+[[Recover]]ed [[Ancient]] goes to the player's [[Discard]] as every
+[[Recover]]ed [[Actor]] does, your answer 39, see **Repaired and
+upgraded Units**.
 
 ### What comes for free
 
@@ -181,7 +198,7 @@ The [[Faction]] rules already cover a [[Galaxy]] [[Card]]:
 | Rule | A [[Galaxy]] [[Card]] |
 |---|---|
 | [[ControlledBy]] | an [[Ancient]] gives [[Actor]] [[Control]], a [[Hidden]] one by its [[Back]], [[Hidden#3.1]]: a **stronghold** holds against player [[Structure]]s |
-| [[ControlledBy#4]] | a [[Galaxy]] [[Objective]] or [[Derelict]] in a player's [[Star]] serves that player, as the [[World]] does now: the loot of a won conquest |
+| [[ControlledBy#4]] | a [[Galaxy]] [[Derelict]] in a player's [[Star]] serves that player, as the [[World]] does now: the loot of a won conquest; an [[Objective]] is only claimed, your answer 34 |
 | [[Hero]] | an [[Ancient]] carries no [[Cargo]], [[Move#5.2]], it adds its [[Capacity]] to a [[Group]] |
 | [[Ship]] | an [[Event]] in its [[Star]] is an [[Actor]]: it gives the [[Galaxy]] [[Control]] there and fights, the rival commanding it |
 | [[Defense]] | an [[Event]] defends as any [[Card]]: a [[Military]] one with its [[Level]], the others with 1 |
@@ -189,7 +206,7 @@ The [[Faction]] rules already cover a [[Galaxy]] [[Card]]:
 | [[Combat]] | attacks with its [[Military power]], defends with its [[Defense]], [[Hidden]] ones revealed at the end; the rival adds [[Galaxy]] [[Card]]s in [[Range]] from other **strongholds**, none from a [[Hand]] |
 | [[Combat#9]] | the loser's [[Participants]] are [[Damaged]] and stay; a defender holds its [[Slot]], [[Combat#9.4]]: the garrison stays |
 | [[Damaged]] | a beaten [[Ancient]] is a wreck: towed as [[Cargo]], cleared by [[Attack]]; a beaten [[Event]] is none, rule 9.1 |
-| [[ControlledBy#4]] | a [[Recover]]ed [[Ancient]] serves its captor from the [[Hand]], by your answer 25: a [[Hero]] no [[PlusHero]] made; on the [[Field]] it is the [[Galaxy]]'s, [[Destroy]]ed it goes home, idea 33 |
+| [[ControlledBy#4]] | a [[Recover]]ed [[Ancient]] serves its captor from the [[Hand]] with either [[End]], your answers 25 and 35: a [[Hero]] no [[PlusHero]] made; taken off it is the [[Galaxy]]'s again, answer 37, and goes home from the [[Field]], idea 33 |
 | [[TechLevel#2.2]] | a mercenary shows its [[Level]] from the [[Discard]] and the [[Reserve]] as it did from [[History]] |
 | [[Destroy#1.2]] | to its supply, the **Galaxy Discard** |
 | [[DeckBuilding]] | the **Galaxy Discard** is shuffled into a new **Galaxy Reserve** when it runs out: a [[Destroy]]ed Warden comes back |
@@ -281,12 +298,12 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
    [[Back]] there; [[Hidden]], it needs no [[Prerequisites]] met yet
 5. The [[World]] goes into the [[World slot]]; the [[Attacker]] sees
    a [[Unit]] [[Back]], then adds [[Card]]s or [[Retreat]]s, as now
-6. Won: the Warden is a wreck to [[Recover]] into the
-   [[Attacker]]'s deck, the [[World]] and the [[Objective]] serve the
-   [[Attacker]]; the raider still blocks its route, and who beats it
-   there finds **Collapse** beside it, defending with 1, and loses a
-   route of revealed [[Sector]]s, resolving it itself. Lost: see
-   **A lost conquest**
+6. Won: the Warden is a wreck to [[Recover]] into the [[Attacker]]'s
+   deck, the [[World]] serves the [[Attacker]], the [[Objective]] is
+   its to claim at **Check**; the raider still blocks its route, and
+   who beats it there finds **Collapse** beside it, defending with 1,
+   and loses a route of revealed [[Sector]]s, resolving it itself.
+   Lost: see **A lost conquest**
 
 ### A revealed Sector
 
@@ -547,8 +564,9 @@ or to the [[Discard]] of the [[Faction]] that controls its [[Star]]
    a new **Galaxy Reserve**, as a player's is: what was beaten comes
    back, a fixed **Galaxy** deck never runs out
 3. **Players gain** by holding, and by [[Recover]]: the captured
-   [[World]] and [[Objective]]s serve them and raise their
-   [[TechLevel|Tech level]], a [[Recover]]ed wreck joins their deck by
+   [[World]] serves them, the [[Objective]]s claimed raise their
+   [[VictoryPoints]] and [[TechLevel|Tech level]], a [[Recover]]ed
+   wreck joins their deck by
    your answer 25, a [[Derelict]] gives one use: "played once and
    lost, but their [[Level]] used"
 4. **Decks stay clean but for the mercenaries**: a used [[Card]]
@@ -578,7 +596,8 @@ not as B. The [[Ancient]]s join the decks by your answer 25, a
 Your answer 25: a [[Recover]]ed [[Ancient]] goes to the player's
 [[Discard]]. Should every [[Unit]] go there, own and rival, and an
 [[Upgrade]]d one too, against the repair and the [[Upgrade]] in place
-of today?
+of today? Your answers 39 and 40: every [[Recover]]ed [[Actor]] into
+the [[Discard]], an [[Upgrade]] in place.
 
 ### Today: in place
 
@@ -621,7 +640,8 @@ they never enter a deck, [[DeckBuilding#Notes#1]].
 7. **The [[Upgrade]] the same**: a [[Unit]] goes to the [[Discard]]
    after its next [[Action]] anyway, [[Deplete]]; the [[End]] it
    comes back on is chosen at [[Takeoff]], so the **Paid End** of an
-   [[Actor]] only sets the [[Cost]], as it does today in effect
+   [[Actor]] only sets the [[Cost]], as it does today in effect. Not
+   taken, your answer 40: the [[Upgrade]] keeps its tempo
 8. **Physical**: a [[Card]] moved to a pile, no [[Card]] turned in a
    [[Slot]]
 
@@ -630,12 +650,13 @@ they never enter a deck, [[DeckBuilding#Notes#1]].
 1. **Tempo at the front**: a repaired defender leaves its [[Slot]]
    and its [[Control]]; a [[Defender]] losing at home repairs its
    wrecks into the deck, not back into the fight,
-   [[Combat#Notes#7]]. An [[Upgrade]]d [[Unit]] waits a cycle instead
-   of acting in the same [[Turn]], [[Upgrade#5.2]]
+   [[Combat#Notes#7]]. An [[Upgrade]]d [[Unit]] would wait a cycle
+   instead of acting in the same [[Turn]], [[Upgrade#Notes#5]]: why
+   your answer 40 keeps it in place
 2. **The winner grows**: a rival [[Hero]] taken plays for the thief,
    not only counts in its [[History]], a [[Starter]] every cycle. A
-   snowball, paid by half the [[Price]]; the leader check needs a
-   clause, see **Hand to the player, Field to the color**
+   snowball, paid by half the [[Price]]; the leader check counts it
+   for the thief, see **The leader check**
 3. **Foreign [[Back]]s**: a rival's or a **Galaxy** [[Card]] in the
    [[Reserve]] is known before it is drawn; [[Boarding#Notes#1]], a
    [[Card]] of another color never in a deck, goes for the
@@ -651,12 +672,13 @@ Own and **Galaxy** [[Actor]]s into the [[Discard]], a rival player's
 into [[History]] as now: [[Boarding#Notes#1]] keeps its colors, the
 snowball stays small, one clause in [[Recover#5.2]].
 
-**Verdict**: the idea, for every [[Actor]], [[Upgrade]] too: one line
-with [[Create]], a shorter [[Recover]], **Field Repair** worth a
-[[Research]]; a deckbuilder repairs into its deck. The cost is tempo
-at the front, and the snowball of rival [[Hero]]es, the middle way if
-playtests show it. A question in [[GalaxyQuestions]], with the ends of
-a mercenary; where it goes when [[Destroy]]ed is answered by **Hand to
+**Verdict**: your answers, every [[Recover]]ed [[Actor]] into the
+[[Discard]], the [[Upgrade]] in place: [[Create]] and [[Recover]] one
+line, a shorter [[Recover]], **Field Repair** worth a [[Research]]; a
+deckbuilder repairs into its deck, and upgrades at the front, where a
+[[Unit]] already stands. The cost is the tempo of a repair and the
+snowball of rival [[Hero]]es, the middle way if playtests show it;
+where a mercenary goes when [[Destroy]]ed is answered by **Hand to
 the player, Field to the color**.
 
 ## Hand to the player, Field to the color
@@ -739,21 +761,20 @@ never go to a [[Discard]], [[Deplete#1.2]]; for them only the
    [[Recover]]ed [[Ancient]] is a face-up [[Galaxy]] [[Actor]],
    [[ControlledBy#4]]; it gives the [[Galaxy]] [[Control]] in the
    player's own [[Star]] and makes it [[Disputed]]. A mercenary serves
-   from the [[Hand]] only: as the [[Starter]], as a [[Supporter]], by
-   its [[Level]], [[TechLevel#2.2]]. Two ways out:
-	1. [[Takeoff#1]] plays only own [[Unit]]s: one clause, physical
-	2. A [[Card]] a player took off serves that player until it leaves
-	   the [[Field]], then goes home: it fights at the front, but
-	   [[ControlledBy#4]] needs memory or a marker, against the
-	   physical first
+   from the [[Hand]]: as the [[Starter]], as a [[Supporter]], by its
+   [[Level]], [[TechLevel#2.2]]. I offered two ways out, [[Takeoff#1]]
+   for own [[Unit]]s only, or a [[Card]] serving whoever took it off;
+   your answer 37 takes neither: a player may take it off and lets it
+   go, see **A mercenary let go**
 2. **A stolen [[Hero]] stays its [[Faction]]'s leader**:
    [[PaxGalactica#3.2]] counts every [[Hero]] of a [[Faction]] deck
    that is not [[Damaged]], in its [[Factory]] or [[Laboratory]] as
    alive, one in a rival's [[Discard]] too. By the split it should
-   not be: "or in a rival's [[Home]]", one clause, as
-   [[History#Notes#1]] takes a leader now. The earlier cost "a leader
-   of the thief" under **Repaired and upgraded Units** was wrong: the
-   check counts [[Hero]]es by color
+   not be, your answer 38, as [[History#Notes#1]] takes a leader now;
+   in simpler words, see **The leader check**. The earlier cost "a
+   leader of the thief" under **Repaired and upgraded Units** was
+   wrong by today's words, which count [[Hero]]es by color; by the
+   simpler ones it holds
 3. **The [[Hand]] keeps for good**: a mercenary that never takes off
    never goes home; a stolen [[Hero]] is a [[Starter]] every cycle.
    The snowball of **Repaired and upgraded Units** stays; only the
@@ -764,9 +785,129 @@ never go to a [[Discard]], [[Deplete#1.2]]; for them only the
 
 **Verdict**: adopt it. It is the most logical: one split for
 [[Control]] and for the piles, physical, and it closes three open
-points. Take the 1.1 way out: a mercenary serves from the [[Hand]] and
-never takes off, [[ControlledBy#4]] unchanged; add the leader clause
-to [[PaxGalactica#3.2]]. Questions in [[GalaxyQuestions]].
+points. With your answers 36 to 38: a [[Destroy]]ed [[Card]] to its
+own [[Faction]]'s [[Factory]] or supply, a mercenary let go when taken
+off, [[Takeoff#1]] and [[ControlledBy#4]] unchanged, the leader check
+by control.
+
+### A mercenary let go
+
+Your answer 37: [[Takeoff#1]] stays, a player takes off any [[Unit]]
+of its [[Hand]], a mercenary too, and on the [[Field]] it is its
+color's, [[ControlledBy#4]]. What the rules as they stand make of it:
+
+1. **Let go, not lent**: from the [[Takeoff]] on it is a [[Galaxy]]
+   [[Actor]], commanded by the [[Galaxy]]'s player, rule 3, and it
+   leaves the [[Field]] to the [[Galaxy]]'s piles, idea 33: the deck
+   is one [[Card]] smaller for good. A stolen rival [[Hero]] let go
+   returns to its [[Faction]], [[PaxGalactica#Notes#9]]: a hostage
+   released, a gift with more players
+2. **Where**: into a [[Star]] [[ActiveFor]] own [[Faction]], and "a
+   [[Takeoff]] never takes a [[Star]]", [[Takeoff#1]]: it may tie,
+   not win. It lands where a player [[Actor]] stands, not among
+   [[Structure]]s alone, where it would make the [[Star]] the
+   [[Galaxy]]'s and capture them, [[ControlledBy#Notes#3]]. My
+   reading of [[Takeoff#1]], a question
+3. **What it holds**: an [[Actor]], it gives the [[Galaxy]]
+   [[Control]]: the player's own [[Star]] turns [[Disputed]], a
+   [[Disputed]] one stays so with a third side; nobody takes the
+   [[Star]] until it is beaten too. Face up on its [[Military]]
+   [[End]] it pins, [[Pinning]]: a wall on a route
+4. **Whose side**: the [[Galaxy]] starts no [[Action]], answer 14,
+   but joins a [[Combat]] in its [[Star]] on any side,
+   [[Combat#4]], commanded by the rival of the player whose [[Turn]]
+   it is, rule 3. The [[Attacker]] is mostly that player, so the
+   [[Ancient]] guards whoever is attacked: in the rival's [[Turn]]
+   you command it, your "complicate a rival's life"; in yours the
+   rival commands it against you
+5. **Its [[End]]**: chosen at [[Takeoff#2]]: the [[Strong]] one,
+   [[Military]], to guard and pin; the [[Weak]] one only holds
+   [[Control]]
+6. **It stays**: it never [[Deplete]]s, the [[Galaxy]] takes no
+   [[Action]]; beaten it is a wreck to [[Recover]] again, a
+   [[Destroy]] sends it to the **Galaxy Discard**. A mercenary is the
+   frontier's, lent to a deck and let back
+7. **The risk**: if the player [[Actor]]s beside it are beaten, the
+   [[Galaxy]] holds the [[Star]] alone, a **stronghold**, and
+   captures the [[Structure]]s and wrecks there,
+   [[ControlledBy#Notes#3]]: a guard turned warden
+8. **More players**: rule 3 gives the draws to the rivals in turn;
+   who commands a [[Galaxy]] [[Card]] in a [[Combat]] is open, for
+   every **stronghold** too. My pick: the next player in [[Turn]]
+   order after the [[Attacker]], not in the [[Combat]] if one is
+   left, a question
+
+**Verdict**: your answer needs no rule: [[ControlledBy#4]],
+[[Takeoff#1]] and rule 3 say it all, the 1.1 way out goes. A cheap
+blocker that costs a [[Card]] of the deck for good.
+
+### The leader check
+
+Your answer 38: a stolen [[Hero]] is lost to its [[Faction]]'s leader
+check, in simpler words than "or in a rival's [[Home]]", a fourth
+place in [[PaxGalactica#3.2]]. Swap three words, "of its [[Faction]]
+deck" for "it controls":
+
+**Has no leader**: at **Check** of own [[Turn]] every [[Hero]] it
+controls is [[Damaged]], in its [[Factory]] or in its [[Laboratory]].
+
+1. **[[ControlledBy#4]] does the rest**: a [[Hero]] in a player's
+   [[Home]] is that player's, on the [[Field]] its color's. A stolen
+   [[Hero]] leaves its [[Faction]]'s count with the theft, one let go
+   comes back face up, as [[PaxGalactica#Notes#9]] says already
+2. **No new place**: the check still names the dead,
+   [[PaxGalactica#Notes#3]] stays
+3. **It counts for the thief**: a stolen [[Hero]], a mercenary
+   [[Ancient]] too, leads the player that holds it. A captured leader
+   swings two counts at once; a [[Faction]] down to mercenaries is not
+   **Fallen**. To take a [[Faction]] down, take its [[Hero]]es, not
+   only wreck them
+4. **[[History#5]] stays**: a [[Hero]] in [[History]] leads nobody;
+   by your answer 39 only [[Legacy]] brings one there.
+   [[History#Notes#1]] moves to the check
+5. **Lost only**, the other way: "every [[Hero]] of its [[Faction]]
+   deck is [[Damaged]], in its [[Factory]], its [[Laboratory]] or a
+   rival's [[Home]]": four places, the thief gains no leader. A
+   question
+
+**Verdict**: "it controls", one swap, the same split as idea 33.
+
+## An Objective to claim
+
+Your answer 34: a [[Galaxy]] [[Objective]] is claimed into
+[[History]] for [[VictoryPoints]], [[GalaxyDeck#9.3]], not used by its
+holder.
+
+1. **The claim as written**: the [[Faction]] that controls its
+   [[Star]] claims it at **Check** of own [[Turn]] when it meets its
+   [[Prerequisites]]: into own [[History]], its [[Strong]] [[Level]]
+   added to own [[VictoryPoints]], one claim a [[Turn]]
+2. **No points on the [[Field]]**: an [[Objective]] is a [[Galaxy]]
+   [[Base]], [[GalaxyDeck#6.3]], [[Industrial]], and
+   [[VictoryPoints#1]] counts [[Social]] [[Card]]s: a held
+   [[Objective]] scores only by its claim
+3. **What goes**: "works for the [[Faction]] that controls its
+   [[Star]], as a captured [[Structure]]" of [[GalaxyDeck#9.3]], and
+   the trade of [[GalaxyDeck#Notes#6]]: the claim gives points and
+   [[Level]] and takes nothing
+4. **The printed [[Ability|Abilities]] idle**: [[Academy]],
+   [[Shipyard]], [[Scan]], +1Draw, +2energy. Your answer 35 gives a
+   mercenary both [[End]]s, so [[GalaxyDeck#7]], the [[Strong]]
+   [[End]] the [[Galaxy]]'s, goes, and an [[Ability]] works for
+   whoever controls the [[Card]]: a captured [[Objective]] would serve
+   again. Either its [[Card]] prints no [[Ability]], its [[Class]],
+   [[Level]] and [[Prerequisites]] only, or a clause says it serves
+   nobody. My pick the first: a cleaner [[Card]], no clause; a
+   question
+5. **A bait**: in a **stronghold** it gives the [[Galaxy]]
+   [[Structure]] [[Control]], a prize to take and then to claim; the
+   rival puts it where the one who meets it can't reach. **Council**
+   claims one with no [[Control]], as printed
+6. **A [[Level]] kept**: claimed, it shows its [[Level]] from
+   [[History]], [[History#4]]
+
+**Verdict**: your answer, [[GalaxyDeck#9.3]] without "works for", an
+[[Objective]] a prize, not a tool.
 
 ## What the Galaxy gives the game
 
@@ -838,6 +979,10 @@ to [[PaxGalactica#3.2]]. Questions in [[GalaxyQuestions]].
 10. **The hidden clock**: behind, you take a **stronghold** of one
     [[Back]]; it is **Darkness**, the leader shows a 6 and a 4, and
     you have ended the game you were losing
+11. **The let-go Archon**: the rival is about to win a [[Disputed]]
+    [[Star]]; you take off the Archon you [[Recover]]ed there, and
+    in its [[Turn]] the rival attacks a third side, the Archon
+    commanded by you
 
 ## The combat gap
 
@@ -927,10 +1072,14 @@ Parts to add only if playtests ask:
 7. **Every [[Event]] gated** from [[Level]] 4, two pairs from
    [[Level]] 6, the second its [[Weak]] [[End]]'s [[Class]]
 8. **The clock**: the first [[Level]] 8 [[Event]] beaten
-9. **An [[Actor]] into the [[Discard]]** when [[Create]]d,
-   [[Recover]]ed or [[Upgrade]]d, the [[Ancient]]s too
+9. **An [[Actor]] into the [[Discard]]** when [[Create]]d or
+   [[Recover]]ed, the [[Ancient]]s too; an [[Upgrade]] in place
 10. **Hand to the player, Field to the color**, your idea 33: a
-    mercenary serves from the [[Hand]] only
+    mercenary serves from the [[Hand]] with either [[End]], taken off
+    it is let go
+11. **The leader check by control**: "every [[Hero]] it controls"
+12. **An [[Objective]] claimed**, not used: its [[Card]] prints no
+    [[Ability]]
 
 The choices left, each with its variants to tick, are in
 [[GalaxyQuestions]].
@@ -956,11 +1105,17 @@ The choices left, each with its variants to tick, are in
    [[Tile]]s, 2 of [[Price]] 2 and 2 of [[Price]] 4
 8. [[Twilight]]: rule 9.3 is one more end condition; [[GalaxyMove#3]]
    goes with its page
-9. [[Recover]], [[Upgrade]], [[History]], [[Damaged#Notes#3]],
-   [[Boarding#Notes#1]]: an [[Actor]] into the [[Discard]], if
-   adopted; else one clause in [[Recover#5.2]] for the [[Ancient]]s
+9. [[Recover]], [[History]], [[Damaged#Notes#3]],
+   [[Boarding#Notes#1]]: a [[Recover]]ed [[Actor]] into the
+   [[Discard]]; [[History]] keeps [[Legacy]] alone, its stolen
+   [[Card]]s go; [[Recover#Notes#2]] steals while in the thief's
+   [[Home]], not for good; [[Upgrade]] unchanged
 10. [[Deplete#1.1]] names the piles, [[Destroy#Notes#2]] and
-    [[Recover#Notes#4]] go, [[Takeoff#1]] own [[Unit]]s only,
-    [[PaxGalactica#3.2]] "or in a rival's [[Home]]", [[Retreat#3.3]],
-    [[PromissoryNote#Notes#2]] answered
-11. [[Backlog]]: I:89, P:68, P:69 get answers
+    [[Recover#Notes#4]] go, [[Retreat#3.3]],
+    [[PromissoryNote#Notes#2]] answered; [[Takeoff#1]] unchanged
+11. [[PaxGalactica#3.2]]: "every [[Hero]] it controls";
+    [[History#Notes#1]] moves there
+12. [[GalaxyDeck]]: 7 goes, a mercenary supports with either [[End]];
+    9.3 loses "works for", Notes 3 and 6 the trade; the
+    [[Objective]]s print no [[Ability]]
+13. [[Backlog]]: I:89, P:68, P:69 get answers
