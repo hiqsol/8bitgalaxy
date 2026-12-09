@@ -18,7 +18,8 @@ scope: idea
    places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, an
    [[Event]] guards there as any [[Ship]], beaten a wreck,
    [[Recover]]ed an [[Immediate]] in a [[Hand]], a [[Level]] 8 one
-   shown ends the game, nine rules, ready for the rules but the gate;
+   shown ends the game, every [[Card]] shown only when all
+   [[Faction]]s together meet it, nine rules, ready for the rules;
    an [[Actor]] repaired into the [[Discard]]; a [[Unit]] from the
    [[Hand]] to its player's [[Discard]], from the [[Field]] to its own
    color's, a mercenary taken off let go; the leader check by

@@ -13,28 +13,16 @@ the reasons are in [[GalaxyMixes]].
 I remind you: I want decrease number of rules, their complexity and
 number of exceptions!
 
-## Events
+## Objectives
 
-1. **The gate after answer 53**: an [[Event]] happens only shown
-   from a [[Hand]], see [[GalaxyMixes#The gate after answer 53]]:
-	- [ ] At the showing alone: shown only while its player's own
-	  [[Faction]] meets its [[Prerequisites]], as [[Research]] asks
-	  them; on the [[Field]] placed as any [[Card]]; rule 9.2, the
-	  [[Hidden]] one that waits and the **Galaxy Discard** at its
-	  reveal go *rec.*
-	- [ ] Both: rule 9.2 on the [[Field]] as it is, and the showing
-	  gated too
-	- [ ] No gate: the guard and the [[Recover]] are the gate, the
-	  [[Event]]s print no [[Prerequisites]]
-
-## Finalize
-
-2. **How to move it into the rules**, see
-   [[GalaxyMixes#Ready for the rules?]]:
-	- [ ] One pass, the [[Duel]] too: the **Galaxy Reserve** for
-	  [[Duel#8]] and [[Duel#9]], the engine's lag in [[EngineGaps]],
-	  then a [[Duel]] playtest *rec.*
-	- [ ] The rules first, the [[Duel]] keeps its [[Ancient]] and
-	  [[WorldDeck|World deck]] until the engine has the [[Galaxy]]:
-	  two conquests in the rules for a while
-	- [ ] A paper playtest from [[GalaxyMixes]] first, then the rules
+1. **An [[Objective]]'s claim** after your answer 54: its showing is
+   gated by all [[Faction]]s together, rule 6.2; its claim at
+   **Check**, [[GalaxyDeck#9.3]], checks, see
+   [[GalaxyMixes#One gate]] 11:
+	- [ ] The claimer's own [[TechLevel|Tech level]], as written: the
+	  claim is a [[Faction]]'s act, as [[Research]], the gate the
+	  [[Galaxy]]'s; no page changes *rec.*
+	- [ ] All together too: one check for every use of the
+	  [[Prerequisites]]; a face-up [[Objective]] was met when shown,
+	  so its claim is holding its [[Star]] at **Check**, the points by
+	  force alone, and **Council** reworded
