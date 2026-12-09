@@ -35,10 +35,10 @@ export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !i
 /** The World definitions, one each */
 export const worldDefs = (): CardDef[] => deck.worlds as CardDef[];
 
-/** The Galaxy cards the rules give by example: the [[Event]]s, then the Galaxy [[Hyperstructure]]s */
-export const galaxyDefs = (): GalaxyCardDef[] => [...(deck.events as GalaxyCardDef[]), ...(deck.hyperstructures as GalaxyCardDef[])];
+/** The Galaxy cards the rules give by example: the [[Event]]s */
+export const galaxyDefs = (): GalaxyCardDef[] => deck.events as GalaxyCardDef[];
 
-/** The [[GalaxyDeck|Galaxy deck]] but its [[World]]s, one each: Ancients, Events, Objectives, Derelicts; not played yet */
+/** The [[GalaxyDeck|Galaxy deck]] but its [[World]]s, one each: Ancients, Events, Objectives, Derelicts, Monoliths; not played yet */
 export const galaxyDeckDefs = (): CardDef[] => deck.galaxyDeck as CardDef[];
 
 export const worldDeckDefs = (): CardDef[] => (deck.worlds as CardDef[]).flatMap((d) => Array<CardDef>(d.copies ?? 1).fill(d));

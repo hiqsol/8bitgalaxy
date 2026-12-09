@@ -5,8 +5,8 @@ tags: [topic/combat]
 ---
 
 1. **Ancient** is a [[Galaxy]] [[Hero]], see [[Galaxy#2]]
-2. An **Ancient** prints no [[Prerequisites]]; its [[Strong]] [[End]]
-   is [[Military]], its [[Weak]] one of another [[Class]]
+2. An **Ancient**'s [[Strong]] [[End]] is [[Military]], its [[Weak]]
+   one of another [[Class]]
 
 #### Notes
 

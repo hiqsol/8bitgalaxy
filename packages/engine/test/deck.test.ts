@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parseDeck, parseEvents, parseGalaxyHyperstructures, parseSpaceBag } from '../src/deck/parse.ts';
+import { parseDeck, parseEvents, parseSpaceBag } from '../src/deck/parse.ts';
 
 const rules = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 
@@ -46,9 +46,10 @@ describe('the other decks of the rules', () => {
     expect(parseSpaceBag(list('2× Quasar1r+g->e / BlackHole(g->e) << 4xExplore'))).toHaveLength(1);
     expect(() => parseSpaceBag(list('2× Space1r+1p / Space1r(+1p) << 3'))).toThrow(/not a Tile/);
   });
-  it('reads the Galaxy cards given by example, each with a Class and a Level', () => {
+  it('reads the Event examples, each with a Class and a Level, and the Monoliths of the Galaxy deck', () => {
     expect(parseEvents(rules('Galaxy/Event.md'))[0]).toMatchObject({ name: 'Supernova', type: 'Event', klass: 'S', level: 6 });
-    const hs = parseGalaxyHyperstructures(rules('Galaxy/Galaxy.md'));
-    expect(hs.map((h) => `${h.name} ${h.klass}${h.level}`)).toEqual(['Citadel M7', 'Senate C7', 'Dyson Sphere P7', 'Warp Gate S7']);
+    // a Monolith is a Galaxy Hyperstructure, one per Class, see [[Galaxy]] 2
+    const monoliths = parseDeck(rules('Galaxy/GalaxyDeck.md')).filter((c) => c.id.startsWith('Monolith '));
+    expect(monoliths.map((c) => `${c.id} ${c.type}`)).toEqual(['Monolith 6M', 'Monolith 6C', 'Monolith 6P', 'Monolith 6S'].map((id) => `${id} Hyperstructure`));
   });
 });

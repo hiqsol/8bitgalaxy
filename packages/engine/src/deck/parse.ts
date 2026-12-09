@@ -12,14 +12,15 @@ const TYPES: Record<string, CardType> = {
   T: 'Tool',
   // a World is a Colony of no Faction, see [[WorldDeck]]
   W: 'Colony',
-  // the Galaxy's Types are the Deck's under Galaxy names, see [[GalaxyDeck]] 3
+  // the Galaxy's Types are the Deck's under Galaxy names, see [[Galaxy]] 2
   A: 'Hero',
   E: 'Ship',
   O: 'Base',
   D: 'Tool',
+  M: 'Hyperstructure',
 };
-/** The Galaxy's own names of its Types by letter, a card's id starts with one, see [[GalaxyDeck]] 3 */
-export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict' };
+/** The Galaxy's own names of its Types by letter, a card's id starts with one, see [[GalaxyDeck]] 2 */
+export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict', M: 'Monolith' };
 /** The letter of a Galaxy card by its id, none for a Deck card */
 export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) => id.startsWith(`${GALAXY_NAMES[l]} `));
 /** [[Plus]] letters besides a Class letter: power of that Class */
@@ -276,7 +277,7 @@ export function parseSpaceBag(md: string): BagRow[] {
 }
 
 const CLASS_NAMES: Record<string, Klass> = { Military: 'M', Culture: 'C', Production: 'P', Science: 'S' };
-// a Galaxy card item: `1. **Citadel** - [[Military]] 7: +3 [[Defense]] ...`, every Card has a Class and a Level, see [[Card]] 4
+// a Galaxy card item: `1. **Supernova** - [[Science]] 6: [[Destroy]] everything ...`, every Card has a Class and a Level, see [[Card]] 4
 const GALAXY_ITEM = /^\d+\. \*\*(?<name>[^*]+)\*\* - \[\[(?<cls>Military|Culture|Production|Science)\]\] (?<level>\d+): (?<text>.*)/;
 
 /** The Galaxy cards a rules page gives by example: the items after the line matching `start` */
@@ -292,9 +293,6 @@ export function parseGalaxyCards(md: string, source: string, type: GalaxyCardDef
 
 /** The Event examples of rules/Galaxy/Event.md */
 export const parseEvents = (md: string) => parseGalaxyCards(md, 'Galaxy/Event.md', 'Event', /^### Event Examples/, /^#/);
-
-/** The Hyperstructure examples of rules/Galaxy/Galaxy.md 6, one per Class */
-export const parseGalaxyHyperstructures = (md: string) => parseGalaxyCards(md, 'Galaxy/Galaxy.md', 'Hyperstructure', /\[\[Hyperstructure\]\] examples/);
 
 /** A card id by its Strong End in the notation: `HS4c` is `Hyperstructure 4C`, see [[Notation]] */
 function cardOfShort(short: string): string {

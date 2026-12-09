@@ -48,7 +48,7 @@ import {
   landingRefusal,
 } from '../src';
 import deck from '../src/data/deck.json';
-import { deckLine, parseAliases, parseDeck as parseDeckMd, parseEvents, parseGalaxyHyperstructures, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
+import { deckLine, parseAliases, parseDeck as parseDeckMd, parseEvents, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { restoreFace, setFace, weaken } from '../src/face';
 import { spaceAt } from '../src/field';
 import { isDisputed } from '../src/board';
@@ -79,7 +79,6 @@ describe('cards', () => {
     expect(deck.galaxyDeck).toEqual(parseDeck(docs('Galaxy/GalaxyDeck.md')));
     expect(deck.spaceBag).toEqual(parseSpaceBag(docs('Field/SpaceBag.md')));
     expect(deck.events).toEqual(parseEvents(docs('Galaxy/Event.md')));
-    expect(deck.hyperstructures).toEqual(parseGalaxyHyperstructures(docs('Galaxy/Galaxy.md')));
   });
 
   it('parses both ends of a card', () => {

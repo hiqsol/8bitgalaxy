@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: core
-aliases: [Galaxy Reserve, Galaxy Discard, Galaxy Star, Stronghold, Campaign, Dangerous, Resourceful, Citadel, Senate, Dyson Sphere, Warp Gate]
+aliases: [Galaxy Reserve, Galaxy Discard, Galaxy Star, Stronghold, Campaign, Dangerous, Resourceful]
 tags: [topic/capture]
 ---
 
@@ -10,16 +10,17 @@ tags: [topic/capture]
 2. **Galaxy** [[Card]]s are of the [[Deck]]'s [[Type]]s: an
    [[Ancient]] is a [[Hero]], an [[Event]] a [[Ship]], an
    [[Objective]] a [[Base]], a [[Derelict]] a [[Tool]], a [[World]] a
-   [[Colony]]
+   [[Colony]], a [[Monolith]] a [[Hyperstructure]]
 3. **Galaxy** [[Home]] has no [[Hand]] and no [[Turn]], only piles:
 	1. **Galaxy Reserve**: its [[Reserve]], every **Galaxy** [[Card]]
 	   at the start
-	2. **Galaxy Discard**: its [[Discard]], its [[Factory]] too
-	3. [[GalaxyScrap]]: the [[Event]]s that happened
-4. The rivals play the **Galaxy** in [[Turn]] order from the next
-   player, a drawn [[Card]] each; in a [[Combat]] the next player in
-   [[Turn]] order after the [[Attacker]] commands every **Galaxy**
-   [[Card]]
+	2. **Galaxy Discard**: its [[Discard]]
+	3. [[GalaxyScrap]]: its [[Factory]], the [[Event]]s that happened
+	   too
+4. The **rival** plays the **Galaxy**: the next player in [[Turn]]
+   order after the one whose [[Turn]] it is draws and places the
+   **Galaxy** [[Card]]s, commands them in a [[Combat]] and is their
+   player for [[Hidden#2]]
 5. The **Galaxy** moves only when a player draws from the **Galaxy
    Reserve** and plays what it draws, see 7; the rival draws when the
    **Galaxy** **wakes**:
@@ -29,9 +30,7 @@ tags: [topic/capture]
 	   [[Card]]
 6. A conquest is an [[Attack]] on a [[Wild]] [[Star]]:
 	1. The [[Attacker]] draws **Galaxy** [[Card]]s until a [[World]]
-	   that is met, see 7.2, the others go to the **Galaxy Discard**;
-	   if none is met, the **Galaxy Discard** shuffled in once, there
-	   is no conquest
+	   that is met, see 7.2, the others go to the **Galaxy Discard**
 	2. It chooses the [[World]]'s [[End]] and lays the [[World]]
 	   beside the [[Star]]
 	3. The rival draws as many [[Card]]s as that [[End]]'s [[Level]]
@@ -45,8 +44,8 @@ tags: [topic/capture]
 	   of its [[Role]] in a **Galaxy Star**, a [[World]] into an
 	   empty [[World slot]]; a [[Card]] with no place goes to the
 	   **Galaxy Discard**
-	2. A shown **Galaxy** [[Card]], face up on the [[Field]], revealed
-	   or from a [[Hand]], needs its [[Prerequisites]] met by all
+	2. A **Galaxy** [[Card]] first shown, face up on the [[Field]] or
+	   revealed, needs its [[Prerequisites]] met by all
 	   [[Faction]]s together: every face-up [[Card]] on the [[Field]]
 	   and those the players show, see [[TechLevel#2.2]]; unmet, it
 	   goes to the **Galaxy Discard**
@@ -58,16 +57,6 @@ tags: [topic/capture]
 	2. **Resourceful**: helpful [[Derelict]]s, [[Tool]]s and positive
 	   [[Event]]s, for quick duels
 	3. **Campaign**: a series of **Galaxy Reserves**, one per game
-10. [[Hyperstructure]] examples, one per [[Class]], with its
-    [[Level]]:
-	1. **Citadel** - [[Military]] 7: +3 [[Defense]] to the
-	   controller's [[Card]]s in its [[Star]]
-	2. **Senate** - [[Culture]] 7: [[Hand]] size +1
-	3. **Dyson Sphere** - [[Production]] 7: an [[Energy]]
-	   [[Deposit]] of 2
-	4. **Warp Gate** - [[Science]] 7: [[Distance]] between its
-	   [[Star]] and every [[Star]] with a [[Colony]] of the controller
-	   is 2, as between adjacent [[Star]]s
 
 #### Notes
 
@@ -89,12 +78,10 @@ tags: [topic/capture]
    [[Sector]]'s wake where the explorer is heading
 5. The [[World]] goes in last, 6.4: in first it would make the
    [[Star]] no **Galaxy Star**, its own guards shut out
-6. The gate of 7.2 counts the whole galaxy, the **Galaxy**'s
-   face-up [[Card]]s too: a high [[Card]] comes only when someone has
-   grown, and the leader's growth opens it for everyone. Checked once,
-   when shown: a [[Hidden]] [[Card]] unmet is a bluff that goes at
+6. The gate of 7.2 counts the whole galaxy, the **Galaxy**'s face-up
+   [[Card]]s too: a high [[Card]] comes only when someone has grown,
+   and the leader's growth opens it for everyone. Checked once, when
+   first shown: a [[Hidden]] [[Card]] unmet is a bluff that goes at
    its reveal, before the count of a [[Combat]], [[Combat#8]]
 7. A lost conquest leaves its [[World]]: the [[Star]] is a
    **Stronghold** to retake
-8. The [[Hyperstructure]] examples are of [[Level]] 7: above every
-   [[World]], below the [[Level]] 8 of the [[Crown]]s in the [[Deck]]

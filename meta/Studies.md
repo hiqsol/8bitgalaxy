@@ -134,6 +134,33 @@ Applied: [[Galaxy]], [[GalaxyDeck]], [[Event]], [[Ancient]],
    are the rival's load, a clock that waits, [[Recover]] the
    bottleneck, the [[Galaxy]]'s own face-up guards opening its gates
 
+## Simplify
+
+The rules review for fewer rules, less complexity and fewer
+exceptions, 2026-12-09: the changes that keep play applied in
+5f03e5d4, twelve small changes of play asked in SimplifyQuestions,
+full text there, answered and applied:
+
+1. **The gate checked once**, when a [[Galaxy]] [[Card]] is first
+   shown, [[Galaxy#7.2]]; the clock of [[Event#Notes#5]] three steps
+2. **[[Prerequisites]] as a [[Deck]] [[Card]]'s**, by [[Level]] and
+   [[Type]], [[GalaxyDeck#3]]; an [[Ancient]] gated too
+3. **What counts** as written, the answer 54
+4. **One rival** plays a wake and is the player of the [[Hidden]]
+   [[Card]]s it plays, [[Galaxy#4]]
+5. **No fallback** of the conquest, [[Galaxy#6.1]]
+6. **The [[GalaxyScrap|Galaxy Scrap]] the [[Galaxy]]'s [[Factory]]**:
+   a happened [[Event]] and a [[Destroy]]ed [[Galaxy]] [[Card]] there
+7. **An [[Objective]] a task to fulfill**, [[GalaxyDeck#4]]: the claim
+   by holding its [[Star]] went; eight tasks of [[Star]]s,
+   [[Structure]]s and the [[TechLevel|Tech level]], first guesses
+8. **Catch-up** by face-up [[Card]]s, ties each, [[Event#6]];
+   **Renaissance** draws now
+9. **A [[Deposit]]** works for the [[Faction]] it is
+   [[ActiveFor|Active]] for, the [[World]] no exception
+10. **[[Monolith]]s**: the [[Hyperstructure]] examples of the
+    [[Galaxy]] in the [[GalaxyDeck]], [[Level]] 6, no more examples
+
 ## Notation
 
 One canonical [[Notation]], 2026-11-26, full text in 5026981e: a

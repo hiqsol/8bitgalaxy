@@ -18,10 +18,8 @@ scope: idea
 5. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
 6. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
    other games
-7. [[SimplifyQuestions]] - the questionnaire of the rules review:
-   small changes of play for shorter rules
-8. [[TechnologyIdeas]] - proposals for new
-    [[Technology|Technologies]]
-9. [[TwoSidedSpace]] - what else the two faces of a [[Sector]]
-    [[Tile]] could do, and short variants of a Gravity well with an
+7. [[TechnologyIdeas]] - proposals for new
+   [[Technology|Technologies]]
+8. [[TwoSidedSpace]] - what else the two faces of a [[Sector]]
+   [[Tile]] could do, and short variants of a Gravity well with an
     arrow

@@ -162,7 +162,7 @@ export type OpeningDef = Required<Opening>;
 /** A card of the [[Galaxy]] the rules give by example, not played yet: an [[Event]], a Galaxy [[Hyperstructure]] */
 export interface GalaxyCardDef {
   name: string;
-  type: 'Event' | 'Hyperstructure';
+  type: 'Event';
   klass: Klass;
   level: number;
   /** what it does, in the Markdown of its rules page */

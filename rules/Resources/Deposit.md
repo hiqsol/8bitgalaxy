@@ -8,9 +8,8 @@ tags: [topic/economy]
 2. A [[Card]] on the [[Field]] with a [[Resource]] [[Plus]] on its
    current [[End]] is a **Deposit** of that much, e.g. `+1e` is an
    [[Energy]] **Deposit** of 1
-3. A [[Card]]'s **Deposit** works for its [[Faction]], a [[World]]'s
-   for the [[Faction]] its [[Star]] is [[ControlledBy]], see
-   [[World#6]]
+3. A [[Card]]'s **Deposit** works for the [[Faction]] it is
+   [[ActiveFor|Active]] for
 4. A **Deposit** gives nothing by itself: only an [[Action]] that
    takes from it, e.g. [[Extract]]
 5. A **Deposit** isn't used up: each [[Action]] takes from it again;

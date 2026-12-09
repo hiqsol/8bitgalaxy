@@ -37,7 +37,7 @@ export const CLASSES: Cls[] = ['m', 'c', 'p', 's'];
 export const CLASS_NAMES: Record<Cls, string> = { m: 'Military', c: 'Culture', p: 'Production', s: 'Science' };
 const CLASS_LETTERS: Record<string, Cls> = { Military: 'm', Culture: 'c', Production: 'p', Science: 's' };
 export const KLASS: Record<Cls, Klass> = { m: 'M', c: 'C', p: 'P', s: 'S' };
-export const TYPE_NAMES: Record<string, string> = { S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool', W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict' };
+export const TYPE_NAMES: Record<string, string> = { S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool', W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict', M: 'Monolith' };
 /** Ends per Level of every Class, see Deck#6 */
 export const EXPECTED_ENDS: Record<number, number> = { 0: 2, 1: 6, 2: 4, 3: 4, 4: 4, 5: 2, 6: 2, 7: 1, 8: 1 };
 
@@ -218,7 +218,7 @@ export interface GalaxyCard {
   copies: number;
   source: string;
 }
-/** The Galaxy's cards the rules give by example, from the engine: the Event examples, the Hyperstructures of Galaxy#10 */
+/** The Galaxy's cards the rules give by example, from the engine: the Event examples */
 function galaxy(): GalaxyCard[] {
   const examples = galaxyDefs().map((g) => ({
     name: g.name, type: g.type, cls: g.klass.toLowerCase() as Cls, level: g.level, text: plain(g.text), copies: 1, source: g.source.split('/').pop()!.slice(0, -3),
@@ -228,13 +228,17 @@ function galaxy(): GalaxyCard[] {
 
 /** The key of an Event's name, as printed or as written: `AncientProduction`, `Ancient production` */
 export const eventKey = (name: string) => name.replace(/[^A-Za-z]/g, '').toLowerCase();
-/** The Events of the Galaxy deck by the name a card prints, `AncientOutbreak`: their text, from GalaxyDeck and the Event examples */
+/**
+ * The Events, Objectives and Monoliths of the Galaxy deck by the name a card prints, `AncientOutbreak`: their Type
+ * and text, from GalaxyDeck and the Event examples
+ */
 function events(): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [path, start] of [['Galaxy/Event.md', /^### Event Examples/], ['Galaxy/GalaxyDeck.md', /^### Events/]] as const)
+  const lists = [['Event', 'Galaxy/Event.md', /^### Event Examples/], ['Event', 'Galaxy/GalaxyDeck.md', /^### Events/], ['Objective', 'Galaxy/GalaxyDeck.md', /^### Objectives/], ['Monolith', 'Galaxy/GalaxyDeck.md', /^### Monoliths/]] as const;
+  for (const [type, path, start] of lists)
     for (const item of items(page(path), start, /^#/)) {
       const m = plain(item).match(/^\d+\. (.+?) - (.+)$/);
-      if (m) out[eventKey(m[1])] = `${m[1]}, ${m[2]}`;
+      if (m) out[eventKey(m[1])] = `${type} ${m[1]}, ${m[2]}`;
     }
   return out;
 }

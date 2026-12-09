@@ -15,8 +15,9 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 	2. [[Culture]] - positive for players, related to growth
 	3. [[Production]] - positive for all, related to development
 	4. [[Science]] - negative for all, global disasters
-6. An **Event** that treats [[Faction]]s by strength names its own
-   measure, e.g. **Peace Treaty**
+6. An **Event** that treats [[Faction]]s by strength compares the
+   [[VictoryPoints]] of face-up [[Card]]s only, each tied [[Faction]]
+   counts, unless it names its own measure, e.g. **Peace Treaty**
 7. An **Event** prints its effect on its [[Strong]] [[End]], whose
    [[Level]] is the size of the effect
 8. An **Event** happens only when a player shows it from own
@@ -41,11 +42,10 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 	3. [[Field]]: hide or reveal [[Sector]], or move a
 	   [[WarpStorm|Warp storm]]
 4. An **Event** is loot: a won [[Combat]] and a [[Recover]] buy it,
-   and its holder picks the moment, **Renaissance** before its
-   [[Draw]], **Flare** in the [[Combat]] that needs it; a beaten
-   **Event** never goes off
-5. The clock of 9 takes four steps: beat its guard, [[Recover]] its
-   wreck, draw it, show it with its [[Prerequisites]] met, see
+   and its holder picks the moment, **Flare** in the [[Combat]] that
+   needs it; a beaten **Event** never goes off
+5. The clock of 9 takes three steps: beat its guard, [[Recover]] its
+   wreck, draw and show it, its gate passed at its reveal, see
    [[Galaxy#7.2]]; the end never comes by mistake, and the one behind
    may keep a clock in its deck
 

@@ -18,7 +18,7 @@ const UNITS: Record<string, string> = {
   m: 'Military', c: 'Culture', p: 'Production', s: 'Science', d: 'Defense', r: 'Range',
   l: 'Load (Capacity)', e: 'Energy', g: 'Goods', Draw: 'Draw',
 };
-const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'A', 'E', 'O', 'D', 'W'];
+const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'A', 'E', 'O', 'D', 'M', 'W'];
 const KINDS = ['Action', 'Modifier', 'Immediate', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map((t) => t.scope))];
 const ALL_LEVELS = Object.keys(EXPECTED_ENDS).map(Number);
@@ -41,7 +41,7 @@ const DECKS: Record<DeckName, Deck> = {
 const HINTS: Partial<Record<DeckName, string>> = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as the pp look of the game draws them, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
   Alien: 'The Alien Deck: the same cards as the Human one, drawn on black, see Duel 3. Rows are Types, columns the Level of the Strong End. Click a card for details; hover a Technology to highlight every card that carries it.',
-  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, see GalaxyDeck 2. An Event prints its name, `-` gives nothing. Click a card for details.',
+  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, a Monolith a Hyperstructure, see Galaxy 2. An Event, an Objective and a Monolith print a name, `-` gives nothing. Click a card for details.',
 };
 let cards: DeckCard[] = [];
 let byKey: Record<string, DeckCard> = {};
@@ -132,7 +132,7 @@ function tok(list: Ability[], cls: Cls) {
         const printed = printedTech(a.tech, KLASS[cls]);
         const label = spent ? `(${printed})` : printed;
         const event = info ? undefined : D.events[eventKey(a.tech)];
-        if (event) return `<span class="t event" title="${esc(`Event ${event}`)}">${esc(label)}</span>`;
+        if (event) return `<span class="t event" title="${esc(event)}">${esc(label)}</span>`;
         const tip = info ? `${label}${printed === a.tech ? '' : ` (${a.tech})`}: ${note}${info.hub || info.kind}, ${info.scope}. ${info.desc}` : `${a.tech}: not in the Technology catalog`;
         return `<span class="t${info ? '' : ' unknown'}" data-tech="${esc(a.tech)}" title="${esc(tip)}">${esc(label)}</span>`;
       }
@@ -407,15 +407,14 @@ function setDeck(deck: DeckName) {
 /* Galaxy cards: one Level and no Ends to draw, a name, the Type image and the rule text on the legacy card
    in the Galaxy tint; every Card has a Class and a Level, see Card#4 */
 function galaxyCardHtml(c: GalaxyCard) {
-  const structure = c.type === 'Hyperstructure';
   const image = D.images[c.type];
   const size = c.text.length > 95 ? 18 : 21;
-  /* the 8-bit font is 1em a letter: the longest word fits the card, a Structure's whole name fits one line above its text */
-  const longest = structure ? c.name.length : Math.max(...c.name.split(' ').map((w) => w.length));
-  const nameSize = Math.min(26, Math.floor(((structure ? 350 : 250) - (structure ? 84 : 74)) / longest));
+  /* the 8-bit font is 1em a letter: the longest word fits the card */
+  const longest = Math.max(...c.name.split(' ').map((w) => w.length));
+  const nameSize = Math.min(26, Math.floor((250 - 74) / longest));
   const text = c.text[0].toUpperCase() + c.text.slice(1);
   const k = KLASS_LEGACY[c.cls];
-  return `<div class="Card Galaxy gcard ${structure ? 'Structure' : 'Unit'}" data-gkey="${c.key}" title="${esc(`${c.name}, ${CLASS_NAMES[c.cls]} ${c.level}: ${text}`)}">
+  return `<div class="Card Galaxy gcard Unit" data-gkey="${c.key}" title="${esc(`${c.name}, ${CLASS_NAMES[c.cls]} ${c.level}: ${text}`)}">
     <div class="Specs Normal">${spec('Level', k, c.level)}</div>
     <div class="gname ${k}" style="font-size:${nameSize}px">${esc(c.name)}</div>
     ${image ? `<div class="gimg ${k}">${image.svg}</div>` : ''}
@@ -424,7 +423,7 @@ function galaxyCardHtml(c: GalaxyCard) {
     ${c.copies > 1 ? `<span class="copies">${c.copies}×</span>` : ''}</div>`;
 }
 function renderGalaxy() {
-  const rows = [['Event', 'Event', 'Event examples'], ['Hyperstructure', 'Hyperstructure', 'Galaxy 10']];
+  const rows = [['Event', 'Event', 'Event examples']];
   let h = '<tbody>';
   for (const [type, name, from] of rows) {
     const cs = galaxyCards.filter((c) => c.type === type).sort((a, b) => a.level - b.level || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
