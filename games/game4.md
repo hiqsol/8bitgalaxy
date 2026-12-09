@@ -604,36 +604,36 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
 
 ## Rulings
 
-- **RG4-1: Factory and Laboratory order at setup.** Gap: [[Setup]] 4
-  and 5 put the cards into the [[Factory]] (4 piles) and the
+- **RG4-1: Factory and Laboratory order at setup.** Gap: [[Setup#4]]
+  and [[Setup#5]] put the cards into the [[Factory]] (4 piles) and the
   [[Laboratory]] (5 piles) without an order or a visibility. Ruling:
   each player arranges its own piles at setup; the piles lie face up,
   both players see them ([[Hero]] Notes 3 and
-  [[PaxGalactica|Pax Galactica]] Notes 3 name only [[Hand]],
+  [[PaxGalactica#Notes#3]] name only [[Hand]],
   [[Reserve]] and [[Hidden]] cards as secret). Pages: [[Setup]],
   [[Factory]], [[Laboratory]], [[Home]].
-- **RG4-2: Overlap direction.** Gap: [[Slot]] 5 numbers the slots "1-5
+- **RG4-2: Overlap direction.** Gap: [[Slot#5]] numbers the slots "1-5
   by height" and overlaps a card "when the next lower slot of its row
   holds a card", without saying which end is lower. Ruling: slot 1 is
   the lowest; a card in slot k is overlapped when slot k-1 holds a
   card. Pages: [[Slot]].
-- **RG4-3: Asteroids Extra price split.** Gap: [[Duel]] 6 gives
+- **RG4-3: Asteroids Extra price split.** Gap: [[Duel#6]] gives
   [[Asteroids]] "1 on 7, 2 on 6" but not which [[Length]]s. Ruling:
   [[ExtraPrice|Extra price]] 1 on [[Length]] 1 x4, 2 x2, 3 x1;
   [[ExtraPrice|Extra price]] 2 on [[Length]] 1 x3, 2 x1, 3 x1, 4 x1.
   Pages: [[Duel]].
-- **RG4-4: Research target pile.** Gap: [[Research]] 2.1 moves a card
+- **RG4-4: Research target pile.** Gap: [[Research#2.1]] moves a card
   "from [[Laboratory]] to [[Factory]]" without naming the pile.
   Ruling: on top of a [[Factory]] pile of the researching player's
   choice (as [[Backlog]] Settled 24 and round 1 intended). Pages:
   [[Research]], [[Factory]].
 - **RG4-5: Recycle Cost.** Gap: [[Recycle]] names [[Direction]] and
-  Outcome but no [[Cost]]; TechnologyAction 2 says how a [[Cost]] is
-  paid, not that one exists. Ruling: [[Recycle]] costs no [[Power]],
-  it needs a [[Starter]] and a participant providing [[Recycle]].
-  Pages: [[Recycle]], TechnologyAction.
-- **RG4-6: Starter Class.** Gap: PerformAction 1.1 asks only for an
-  [[Actor]] from [[Hand]] as [[Starter]]; [[Deck]] Notes 13 says a
+  Outcome but no [[Cost]]; [[TechnologyAction#2]] says how a [[Cost]]
+  is paid, not that one exists. Ruling: [[Recycle]] costs no
+  [[Power]], it needs a [[Starter]] and a participant providing
+  [[Recycle]]. Pages: [[Recycle]], TechnologyAction.
+- **RG4-6: Starter Class.** Gap: [[PerformAction#1.1]] asks only for
+  an [[Actor]] from [[Hand]] as [[Starter]]; [[Deck]] Notes 13 says a
   Starting card's [[Weak]] [[End]] [[Class]] "lets it start an
   [[Action]] of another [[Class]]", which reads as if a [[Starter]]
   had to match the [[Action]]'s [[Class]]. Ruling: no match is
@@ -642,7 +642,7 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
   only the [[Action]]s "of any [[Class]]" ([[Manage]], Receive).
   Pages: PerformAction, [[Deck]], [[Manage]], Receive.
 - **RG4-7: Range of an Explore to a bordering Space.** Gap:
-  [[Explore]] 5.1 lets a [[Hidden]] [[Sector]] be explored when it
+  [[Explore#5.1]] lets a [[Hidden]] [[Sector]] be explored when it
   "borders the [[Source]] [[Star]] or a revealed [[Tile]] reachable
   within [[Range]]", while [[Range]] counts the [[Destination]]
   [[Tile]], whose [[Length]] is unknown until it is laid. Ruling: a
@@ -650,75 +650,76 @@ to RG4-14). B starts [[Turn]] 40 with no [[Hand]] and no Active
   one bordering a revealed [[Tile]] needs the [[Distance]] to that
   [[Tile]] (or to a bordering [[Star]]), the [[Hidden]] one not
   counted. Pages: [[Explore]], [[Distance]], [[Range]].
-- **RG4-8: Social Create of a Hyperstructure.** Gap: [[Create]] 3
+- **RG4-8: Social Create of a Hyperstructure.** Gap: [[Create#3]]
   allows a [[Social]] [[Card]] only when its [[Weak]] [[End]] has
-  [[Level]] 1, [[Hyperstructure]] 4.1 builds a 6/5 or 8/7 "first as a
+  [[Level]] 1, [[Hyperstructure#4.1]] builds a 6/5 or 8/7 "first as a
   [[Social]] [[Card]], for its [[Price]]". Ruling: the
-  [[Hyperstructure]] page overrides [[Create]] 3 (index: a [[Card]]'s
+  [[Hyperstructure]] page overrides [[Create#3]] (index: a [[Card]]'s
   own page changes a core rule). Pages: [[Create]],
   [[Hyperstructure]].
 - **RG4-9: Energy over the Hand limit inside an Action.** Gap:
-  [[Energy]] 7 loses [[Token]]s above the [[Hand]] size, [[Energy]] 3
+  [[Energy#7]] loses [[Token]]s above the [[Hand]] size, [[Energy#3]]
   lets a `+1e` gained when its [[Card]] joins an [[Action]] [[Boost]]
   that [[Action]] at once. B held 5 [[Energy]] and gained +1e from the
   [[Homeworld]] in a [[Research]] it Boosted by 1 (T20). Ruling: the
   limit applies to the [[Token]]s that stay in [[Hand]] after the
   [[Action]]; [[Energy]] gained and spent within the [[Action]] is not
   lost. Pages: [[Energy]], [[Boost]].
-- **RG4-10: Recycle of a Card in Hand.** Gap: [[Recycle]] 2 converts
-  "a selected [[Card]] ControlledBy the player", and ControlledBy 4
-  makes every own [[Card]] controlled by its [[Faction]], a [[Card]]
-  in [[Hand]] too. Ruling: the selected [[Card]] must be on the
-  [[Field]]: [[Recycle]] 3 directs the [[Action]] to the [[Star]] of
-  the selected [[Card]], and 4.2 puts the [[Goods]] there; a [[Card]]
-  in [[Hand]] has no [[Star]] (T25). Pages: [[Recycle]], ControlledBy.
+- **RG4-10: Recycle of a Card in Hand.** Gap: [[Recycle#2]] converts
+  "a selected [[Card]] ControlledBy the player", and
+  [[ControlledBy#4]] makes every own [[Card]] controlled by its
+  [[Faction]], a [[Card]] in [[Hand]] too. Ruling: the selected
+  [[Card]] must be on the [[Field]]: [[Recycle#3]] directs the
+  [[Action]] to the [[Star]] of the selected [[Card]], and 4.2 puts
+  the [[Goods]] there; a [[Card]] in [[Hand]] has no [[Star]] (T25).
+  Pages: [[Recycle]], ControlledBy.
 - **RG4-11: the Hub of Research.** Gap: [[Research]] is a
   [[BasicAction|Basic action]] "directed to a [[Research Hub]]"
-  ([[Research]] 3), and BasicAction 1 needs no [[Technology]], while
-  every [[TechnologyAction|Technology action]] needs a participant
-  that provides it. Whether the [[Hub]] card must join, and
-  [[Deplete]], is not said (B researched once without its
+  ([[Research#3]]), and [[BasicAction#1]] needs no [[Technology]],
+  while every [[TechnologyAction|Technology action]] needs a
+  participant that provides it. Whether the [[Hub]] card must join,
+  and [[Deplete]], is not said (B researched once without its
   [[Homeworld]], then with it, T30). Ruling: the [[Hub]] is the
   [[Destination]]: it must be on the [[Field]] and ActiveFor the
   player, it is a Participant only when selected. Pages: [[Research]],
   [[Hub]], PerformAction.
 - **RG4-12: Boosting a Defender the Attacker selects.** Gap:
-  [[Combat]] 6 lets "Parties [[Boost]] with [[Card]]s at the moment
+  [[Combat#6]] lets "Parties [[Boost]] with [[Card]]s at the moment
   when they add the [[Card]]", but the [[Defender]]'s
-  [[Direct participant]]s are selected by the [[Attacker]] ([[Combat]]
-  2.2), so read literally the [[Defender]] never adds them and could
-  never [[Boost]] them, while [[Combat]] 6.1 lets a [[Boost]] add to
-  either side. Ruling: a [[Card]] the [[Attacker]] selects joins the
-  [[Combat]] at the selection; its owner may [[Boost]] it then, before
-  the first [[Combat Round]], and not later (T39). Pages: [[Combat]],
-  [[Boost]].
-- **RG4-13: remote Support Units after a won Attack.** Gap: [[Combat]]
-  9.3 moves "surviving attacking [[Unit]]s into the [[Destination]],
-  the others stay in the [[Source]]", 9.4 lets only a [[Unit]]
-  [[Direct participant]] hold its [[Slot]]; nothing says what a remote
-  [[Group]]'s surviving [[Unit]]s do, while PerformAction Notes 1
-  spares "[[Unit]]s that moved or fought". Ruling, by the letter: only
-  the [[Source]]'s surviving [[Unit]]s may move in; a remote
-  [[Group]]'s surviving [[Unit]]s are [[Supporter]]s and [[Deplete]]
-  to [[Discard]] (T39, A's four [[Unit]]s from S12). Pages:
-  [[Combat]], [[Deplete]], PerformAction, [[Support]].
+  [[Direct participant]]s are selected by the [[Attacker]]
+  ([[Combat#2.2]]), so read literally the [[Defender]] never adds them
+  and could never [[Boost]] them, while [[Combat#6.1]] lets a
+  [[Boost]] add to either side. Ruling: a [[Card]] the [[Attacker]]
+  selects joins the [[Combat]] at the selection; its owner may
+  [[Boost]] it then, before the first [[Combat Round]], and not later
+  (T39). Pages: [[Combat]], [[Boost]].
+- **RG4-13: remote Support Units after a won Attack.** Gap:
+  [[Combat#9.3]] moves "surviving attacking [[Unit]]s into the
+  [[Destination]], the others stay in the [[Source]]", 9.4 lets only a
+  [[Unit]] [[Direct participant]] hold its [[Slot]]; nothing says what
+  a remote [[Group]]'s surviving [[Unit]]s do, while PerformAction
+  Notes 1 spares "[[Unit]]s that moved or fought". Ruling, by the
+  letter: only the [[Source]]'s surviving [[Unit]]s may move in; a
+  remote [[Group]]'s surviving [[Unit]]s are [[Supporter]]s and
+  [[Deplete]] to [[Discard]] (T39, A's four [[Unit]]s from S12).
+  Pages: [[Combat]], [[Deplete]], PerformAction, [[Support]].
 - **RG4-14: how many cards an Attack takes through the Academy.** Gap:
-  [[Academy]] 2 lets the [[Attacker]] "also select defending
+  [[Academy#2]] lets the [[Attacker]] "also select defending
   [[Participants]] from the [[Defender]]'s [[Discard]], [[Reserve]] or
   [[Hand]]", picking blindly "any [[Card]] of the pile", without a
   number; A asked at T29, B flagged it after the game. Ruling: any
   number, from each pile (T39: B's whole [[Hand]] of 4); a [[Damaged]]
-  one with no free [[Slot]] is Destroyed ([[Academy]] 2.4), which
+  one with no free [[Slot]] is Destroyed ([[Academy#2.4]]), which
   emptied B's [[Hand]] and ended the game. Pages: [[Academy]],
   [[Combat]].
-- **RG4-15: an Attack on a Wild Star a rival controls.** Gap: [[Wild]]
-  3 says an [[Attack]] on a [[Wild]] [[Star]] conquers it, with a
-  [[World]] drawn and [[Ancient]]s defending, and [[Wild]] Notes 2
-  lets a [[Wild]] [[Star]] be ControlledBy a [[Faction]] (B's S2m
-  alone in S12 after a [[Move]], T30); [[Ancient]] 4 has the
-  [[Ancient]]s defend "together", not whether beside a rival. Ruling:
-  the [[Attack]] still conquers: the [[World]] is drawn, the
-  [[Ancient]]s come face up before the first round and defend on the
-  [[Defender]]'s side with the rival's cards. A withdrew its
-  [[Attack]] on S12 when told so and Moved in instead (T31). Pages:
-  [[Wild]], [[Ancient]], [[Combat]], [[Move]].
+- **RG4-15: an Attack on a Wild Star a rival controls.** Gap:
+  [[Wild#3]] says an [[Attack]] on a [[Wild]] [[Star]] conquers it,
+  with a [[World]] drawn and [[Ancient]]s defending, and
+  [[Wild#Notes#2]] lets a [[Wild]] [[Star]] be ControlledBy a
+  [[Faction]] (B's S2m alone in S12 after a [[Move]], T30);
+  [[Ancient#4]] has the [[Ancient]]s defend "together", not whether
+  beside a rival. Ruling: the [[Attack]] still conquers: the [[World]]
+  is drawn, the [[Ancient]]s come face up before the first round and
+  defend on the [[Defender]]'s side with the rival's cards. A withdrew
+  its [[Attack]] on S12 when told so and Moved in instead (T31).
+  Pages: [[Wild]], [[Ancient]], [[Combat]], [[Move]].

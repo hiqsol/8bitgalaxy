@@ -43,7 +43,7 @@ tags: [topic/movement]
    it whichever face is up; a [[Manage]] restores the **Strong** face
    for 1 [[Power]], see [[Manage#4]]
 7. The [[Duel]] lays the 8 `Nebula1r+1e` [[Tile]]s at the start, on
-   their **Weak** face, [[Void]]s, see [[Duel]] 6.1: the bag holds
+   their **Weak** face, [[Void]]s, see [[Duel#6.1]]: the bag holds
    the rest; a [[Barrier]] may put one into the bag later
 
 ```text

@@ -15,7 +15,7 @@ tags: [topic/capture]
 	1. The [[Attacker]] draws [[Card]]s from the
 	   [[WorldDeck|World deck]] until the [[Attacker]]'s [[Faction]]
 	   meets the [[Prerequisites]] of one, the others go to the
-	   [[World]] discard, see [[WorldDeck]] 5. If none is met, the
+	   [[World]] discard, see [[WorldDeck#5]]. If none is met, the
 	   discard shuffled in once, there is no conquest
 	2. [[Ancient]]s defend the [[Star]], as many as the [[Price]] of
 	   the [[World]], see [[Ancient]]
@@ -27,7 +27,7 @@ tags: [topic/capture]
    conquered first
 5. A [[Star]] whose [[World]] moved out keeps its other
    [[Structure]]s and is not **wild**: a [[Colony]] carried into its
-   empty [[World slot]] fills it, see [[Star]] 4
+   empty [[World slot]] fills it, see [[Star#4]]
 
 #### Notes
 

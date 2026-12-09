@@ -20,12 +20,12 @@ tags: [topic/movement]
 	2. Every **Cargo** [[Card]] needs a [[Ship]] in the [[Group]]
 	   that carries it, see [[Card#3]]
 	3. A [[Hidden]] [[Card]] carries as a [[Hero]]: no **Cargo**, but
-	   it adds its [[Capacity]], see [[Hidden]] 3.2
+	   it adds its [[Capacity]], see [[Hidden#3.2]]
 	4. Anybody's [[Damaged]] [[Card]] is **Cargo** too, see
 	   [[Damaged#8]]
 	5. A [[Colony]] enters or leaves the [[World slot]] only as
 	   **Cargo**, with [[Range]] 1 in its own [[Star]] too, see
-	   [[Star]] 4
+	   [[Star#4]]
 6. Its [[Unit]] [[Direct participant]]s don't [[Deplete]]: they hold
    their [[Slot]]s, the moving ones in the [[Destination]]
 7. The player picks the route of the moving [[Group]], any one within

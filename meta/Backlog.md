@@ -127,7 +127,7 @@ Reopen one only with evidence from a played game, not from a review.
     to the [[World]] discard, never under the
     [[WorldDeck|World deck]], shuffled into a new one once in a draw
     that runs it out; a [[Recover]]ed [[World]] stays the
-    [[Galaxy]]'s, see [[Star]] 4, [[WorldDeck]]
+    [[Galaxy]]'s, see [[Star#4]], [[WorldDeck]]
 41. **Homeworld is the Academy**: the home [[Star]] starts with the
     [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
     [[Energy]] in [[Hand]]; [[Research]] goes to the [[Hub]] of the
@@ -385,8 +385,8 @@ hold.
 	- e) The [[Duel]] [[Ancient deck]] as [[Card]]s: 12 [[Ancient]]s
 	  1/0, 2/1 and 3/2, [[Strong]] [[End]] [[Military]], one of each
 	  [[Weak]] [[Class]] at each [[Level]]
-	- f) [[Derelict]] recruit by [[Cargo]] answers I:45; [[Derelict]]
-	  rule 3, by [[Culture]] [[Power]] or [[Explore]], goes
+	- f) [[Derelict]] recruit by [[Cargo]] answers I:45;
+	  [[Derelict#3]], by [[Culture]] [[Power]] or [[Explore]], goes
 	- g) [[Technology]] catalog: [[Galaxy]] among the [[Faction]]s of
 	  every [[Technology]] a [[Galaxy]] [[Card]] prints
 	- h) [[Card]] names: all [[Ancient]]s are [[Military]] [[Strong]],
@@ -412,9 +412,9 @@ clear; the full text is in git. RG, PR and F numbers are of
   [[Technology]]; names to pick from: **Initiative**, a [[Field]]
   [[Card]] with Initiative starts an [[Action]] (recommended),
   **Command**, **Field Start**.
-- [ ] **S:35. One build direction**, stated once in [[Hub]]: [[Hub]]
-  1-3 directs every [[Action]] on a [[Home]] [[Card]] to the [[Hub]]
-  of its [[Origin]]; left: [[Create]] 5 has two directions, an
+- [ ] **S:35. One build direction**, stated once in [[Hub]]:
+  [[Hub#1]]-3 directs every [[Action]] on a [[Home]] [[Card]] to the
+  [[Hub]] of its [[Origin]]; left: [[Create#5]] has two directions, an
   [[Actor]] any [[Star]] to the [[Hub]], a [[Structure]] the [[Hub]]
   to its [[Star]].
 - [ ] **S:52. Traits in core**: [[Trait]] and [[NoSupport]] to

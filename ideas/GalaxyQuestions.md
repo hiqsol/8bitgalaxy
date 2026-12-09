@@ -15,14 +15,14 @@ the reasons are in [[GalaxyMixes]].
 1. **An [[Objective]]**, left from the last round:
 	- [ ] Serves whoever holds its [[Star]], [[ControlledBy#4]] *rec.*
 	- [ ] Claimed into [[History]] for [[VictoryPoints]],
-	  [[GalaxyDeck]] 9.3
+	  [[GalaxyDeck#9.3]]
 	- [ ] Both
 2. **A mercenary's [[End]]s**, a [[Recover]]ed [[Ancient]] in a
    player's deck, serving from the [[Hand]]:
 	- [ ] Both, as any [[Hero]]: it supports with either, a beaten
 	  Primarch a Primarch *rec.*
 	- [ ] The [[Weak]] one only: the [[Strong]] [[End]] is the
-	  [[Galaxy]]'s, [[GalaxyDeck]] 7; one clause
+	  [[Galaxy]]'s, [[GalaxyDeck#7]]; one clause
 3. **[[Destroy]]ed from the [[Field]]**, your idea 33 says "to its
    [[Faction]]'s [[Discard]]", scrutinized in
    [[GalaxyMixes#Hand to the player, Field to the color]]:

@@ -12,7 +12,7 @@ scope: core
    Ability** and adds a new one as its [[SecondaryAbility]], see
    [[Deck]]
 4. An overlapped [[Card]] loses its **Tertiary Ability** with its
-   [[SecondaryAbility]], see [[Slot]] 5
+   [[SecondaryAbility]], see [[Slot#5]]
 
 #### Notes
 

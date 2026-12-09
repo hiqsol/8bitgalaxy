@@ -10,7 +10,7 @@ aliases: [Rotate, Shift]
 	2. **Shift**:
 		1. A [[Card]] to another [[Slot]] of its row in its [[Star]],
 		   a [[Unit]] too, never into or out of the [[World slot]],
-		   see [[Star]] 4
+		   see [[Star#4]]
 		2. A [[Card]] to another pile of its [[Laboratory]] or
 		   [[Factory]] row, directed to a [[Hub]] that takes it
 	3. **Restore** a [[Sector]]: one on its **Weak** face bordering
@@ -33,4 +33,4 @@ aliases: [Rotate, Shift]
    no [[Power]]; a **Shift** reaches one with [[Range]] 0 and a rival
    one with [[Hijack]]: put above another [[Card]], the rival one is
    overlapped and loses its [[SecondaryAbility]] and
-   [[TertiaryAbility]], see [[Slot]] 5
+   [[TertiaryAbility]], see [[Slot#5]]

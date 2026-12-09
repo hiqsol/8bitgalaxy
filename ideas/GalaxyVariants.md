@@ -291,7 +291,7 @@ woken [[World]] may be a free planet; an [[Event]] nobody beats
 never happens; a [[Hidden]] clock may end the game by mistake.
 **Changes**: [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]],
 the [[Ancient deck]], the [[WorldDeck|World deck]] go;
-[[Wild]] 2 and 3 rewritten, [[Relic]] and [[Event]] 3 too.
+[[Wild#2]] and [[Wild#3]] rewritten, [[Relic]] and [[Event#3]] too.
 
 ## Toolbox
 
@@ -315,7 +315,7 @@ Parts any variant can take.
 5. **What beating them gives**: nothing; a find, variant 3; a trophy
    in [[History]] that shows its [[Level]] for the
    [[TechLevel|Tech level]]; a tamed [[Ancient]] on its [[Weak]]
-   [[End]] working for its [[Star]], [[GalaxyDeck]] 9.1
+   [[End]] working for its [[Star]], [[GalaxyDeck#9.1]]
 6. **One number**: an [[Ancient]] attacks and defends with its
    [[Level]], the [[Defense]] of a [[Military]] [[Card]]
 
@@ -360,7 +360,7 @@ Best: the measure first, then the player behind.
 1. A move a round scales with the players; a move a [[Turn]] makes
    the deck size depend on their count
 2. **Ages**: the deck laid by [[Level]], windfalls first, see
-   [[GalaxyDeck]] 10
+   [[GalaxyDeck#10]]
 3. A [[Card]] revealed one move before it happens: fair threats
 
 ## Comparison

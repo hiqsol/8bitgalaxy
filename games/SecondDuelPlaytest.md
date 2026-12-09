@@ -247,7 +247,7 @@ by [[Slot]] k+1.
 - Q:19: game 4 b; game 5 b for A, a for B; game 6 a.
 - Q:20: not shown, no [[Combat]] with the [[Card]]. In `duel-v2`
   the [[Colony]] 4M prints [[Raid]] +4m, the question needs its
-  [[Card]] updated; [[Defense]] 3.1 and 4 read c) 7.
+  [[Card]] updated; [[Defense#3.1]] and [[Defense#4]] read c) 7.
 
 ## 6. Questions for you
 

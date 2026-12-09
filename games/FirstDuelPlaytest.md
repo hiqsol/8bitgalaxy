@@ -155,7 +155,7 @@ of B's home. B can not make a move.
 - **A Field Unit is a garrison or a battery, not both** (game 2): a
   [[Unit]] on the [[Field]] gives [[Control]], defends and pins, but
   when it joins any [[Action]] other than [[Move]] or [[Combat]] it
-  goes to [[Discard]] ([[Deplete]] 1.1). In [[Turn]] 7 the Brute paid
+  goes to [[Discard]] ([[Deplete#1.1]]). In [[Turn]] 7 the Brute paid
   the [[Explore]] of S01 with S2m and S1m, parked at S00 for the
   coming [[Attack]]: "one [[Explore]] cost me two [[Military]]
   [[Actor]]s". It took off new ones in [[Turn]] 9 and attacked in
@@ -189,7 +189,7 @@ of B's home. B can not make a move.
 - **F:2. Singularity wins uncontested and swallows the Culture path**
   (RG2-6/10, RG3-6/8/9): fixed, it triggers [[Twilight]], the rival
   gets one [[Turn]] ([[Goal#5]], [[Twilight#3]]), it takes the four
-  [[Level]] 8 [[Crown]]s ([[Deck]] 7), [[Culture]] is
+  [[Level]] 8 [[Crown]]s ([[Deck#6]]), [[Culture]] is
   [[GalacticDiaspora|Galactic Diaspora]]; the pile order stays a
   subgame (Settled 24), S:58c, S:63b.
 - **F:3. The Colony engine loop** (RG1-1/3/6, RG2-2/4/5, RG3-1/2):
@@ -234,24 +234,24 @@ All are stated in the rules now or open in the [[Backlog]].
 | RG1-8 | reaching uses no one [[Ability]] | [[Support#1.2]], S:65 |
 | RG1-9 | a [[Star]]'s [[Power]] bonus counts for any own [[Action]] | a [[World]]'s +1 is a [[Plus]] of a participant, WorldDeck |
 | RG1-10 | the [[Source]] must be own | [[PerformAction#1.3.1]] |
-| RG2-1 | the [[Hub]] of [[Research]] is the [[Destination]], not a participant | [[Research#3]], [[Hub]] 3 |
+| RG2-1 | the [[Hub]] of [[Research]] is the [[Destination]], not a participant | [[Research#3]], [[Hub#3]] |
 | RG2-3 | an Explored [[Sector]] reveals nothing | [[Duel#6]], [[Relic]] |
 | RG2-6, RG3-6 | a [[Hub]] can't be the [[Hub]] of its own [[Upgrade]] | [[Upgrade#5.2]] |
 | RG2-7, RG3-5 | a fighting [[Structure]] never [[Deplete]]s | S:53 |
 | RG2-8 | the [[Attacker]] picks the survivors that move in | [[Combat#9.3]], [[Slot#6]] |
 | RG3-3 | a [[Manage]] swap is 2 operations | S:62 |
-| RG3-7 | a [[Laboratory]] pile [[Shift]] needs no [[Hub]] [[Card]] | [[Hub]] 3, [[Laboratory]] 4, S:63 |
+| RG3-7 | a [[Laboratory]] pile [[Shift]] needs no [[Hub]] [[Card]] | [[Hub#3]], [[Laboratory#4]], S:63 |
 | RG3-8 | a [[Level]] 4 [[Ship]] in [[Hand]] counts for [[Singularity]] | [[Singularity#Notes#3]] |
 | RG3-9 | [[Check]] before [[Restore]] | [[Singularity#Notes#4]] |
 
 Unclear to players, settled since: [[Hand]] [[Supporter]]s join one
 [[Group]] ([[PerformAction#4.3]]); a [[Structure]] channels [[Energy]]
 up to its [[Capacity]] ([[Boost#3]]); a [[Laboratory]] pile move is
-directed to a [[Research hub]] ([[Hub]] 3); a [[Depleted]] [[Level]] 4
+directed to a [[Research hub]] ([[Hub#3]]); a [[Depleted]] [[Level]] 4
 [[Structure]] at the [[Check]] ([[Singularity#Notes#4]]); a [[Colony]]
 into an [[Ancient]] [[Star]] is obsolete; [[Retreat]] works in any
 [[Combat]], the [[Ancient]]s come face up, so the [[Attacker]]
-[[Retreat]]s in time ([[Ancient]] 3, [[Retreat#2]]).
+[[Retreat]]s in time ([[Ancient#4.2]], [[Retreat#2]]).
 
 ## 5. My playtest rulings
 

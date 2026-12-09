@@ -8,7 +8,7 @@ tags: [tech/action, class/military, on/ship, planned, galaxy, topic/damage]
 2. **Nova Bomb** [[Destroy]]s every [[Card]] in the target [[Star]]
    that can be **destroyed**: own, rival and [[Galaxy]] [[Card]]s; it
    [[Damaged|Damages]] the others, the [[Colony]] in the
-   [[World slot]] and a [[Hyperstructure]], see [[Destroy]] 2
+   [[World slot]] and a [[Hyperstructure]], see [[Destroy#2]]
 3. **Direction**: [[Source]] [[Star]] to another [[Star]]
 4. **Cost**: the total current [[Level]] of the [[Card]]s in the
    target [[Star]], [[Hidden]] ones included: the player learns it

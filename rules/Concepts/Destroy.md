@@ -10,7 +10,7 @@ tags: [topic/damage]
 	2. Any other [[Card]] goes back to its supply, e.g. a [[World]] to
 	   the [[World]] discard, see [[WorldDeck]]
 2. A [[Colony]] in the [[World slot]] and a [[Hyperstructure]] are
-   never **destroyed**, see [[Star]] 4, [[Hyperstructure]]
+   never **destroyed**, see [[Star#4]], [[Hyperstructure]]
 
 #### Notes
 

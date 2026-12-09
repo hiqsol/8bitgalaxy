@@ -114,7 +114,7 @@ decks, is in git.
 
 1. **[[Faction]]**: the [[Galaxy]] is a [[Faction]] under every rule
    of one; its [[Unit]]s are [[Ancient]]s, [[Hero]]es, its [[Card]]s
-   are made as [[Deck]] [[Card]]s, see [[GalaxyDeck]] 5
+   are made as [[Deck]] [[Card]]s, see [[GalaxyDeck#5]]
 2. **[[Home]]**: the **Galaxy Reserve**, every [[Galaxy]] [[Card]]
    shuffled, the **Galaxy Discard** and the
    [[GalaxyScrap|Galaxy Scrap]]. No [[Hand]] and no [[Turn]]: the
@@ -364,7 +364,7 @@ Your answers 18 to 20 and 27 to 29: an [[Event]] is placed as every
 it, and happens when a player beats it, the winner resolving it, then
 goes to the [[GalaxyScrap|Galaxy Scrap]]. It holds, rule 9.1 says it,
 and [[FutureEvents]], an [[Event]] at once and the aftermath of
-[[GalaxyDeck]] 9.2 go:
+[[GalaxyDeck#9.2]] go:
 
 1. **A guard first**: the rival commands an [[Event]] as any
    [[Galaxy]] [[Card]], rule 3: it defends its [[Star]] and joins
@@ -405,7 +405,7 @@ and [[FutureEvents]], an [[Event]] at once and the aftermath of
    [[Event]] the rival picks for it was not beaten and doesn't happen:
    my pick, it goes to the **Galaxy Discard**, a question
 9. **The [[GalaxyScrap|Galaxy Scrap]]**: an [[Event]] happens once a
-   game, open to everyone afterwards, [[GalaxyScrap]] 2; one with no
+   game, open to everyone afterwards, [[GalaxyScrap#2]]; one with no
    place goes to the **Galaxy Discard** and comes back with the
    shuffle. The later shuffles hold fewer [[Event]]s, the
    [[Ancient]]s and [[World]]s grow in share
@@ -462,7 +462,7 @@ each [[Class]] comes second once:
    the leader grows, when there is a gap to close; **Supernova** and
    **Blackout**, the disasters, wait for something to destroy
 6. **The deck prints them**: a `<<` column as an [[Objective]]'s,
-   [[GalaxyDeck]] 13; no rule beyond 9.2
+   [[GalaxyDeck#13]]; no rule beyond 9.2
 
 **Verdict**: your answers, the [[Weak]] [[End]]'s [[Class]] the second
 pair. Two questions: the second [[Class]], and the [[Hidden]] rule for
@@ -560,7 +560,7 @@ or to the [[Discard]] of the [[Faction]] that controls its [[Star]]
 1. **One rule** and an exception to rule 1, your answer 2
 2. **Reaches the [[Derelict]]s**: a [[Derelict]] used joins the
    player's deck, a mercenary; the [[Derelict]] page already lets a
-   player recruit one into its [[Discard]], [[Derelict]] 3
+   player recruit one into its [[Discard]], [[Derelict#3]]
 3. **Brings the foreign [[Back]]s**: a **Galaxy** [[Card]] in the
    [[Hand]], the way home when it is [[Destroy]]ed
 
@@ -568,7 +568,7 @@ or to the [[Discard]] of the [[Faction]] that controls its [[Star]]
 
 **A** for every [[Galaxy]] [[Card]], your answer 26: zero rules, a
 true [[Faction]]. If a [[Derelict]] should join a deck, the exception
-lives on its own page, [[Derelict]] 3, as a recruit paid by [[Power]],
+lives on its own page, [[Derelict#3]], as a recruit paid by [[Power]],
 not as B. The [[Ancient]]s join the decks by your answer 25, a
 [[Recover]]ed wreck into the player's [[Discard]], not by B: see
 **Repaired and upgraded Units**.
@@ -614,7 +614,7 @@ they never enter a deck, [[DeckBuilding#Notes#1]].
    [[Actor]] as any
 5. **The repair in place becomes a [[Technology]]'s**: **Field
    Repair** [[Flip]]s a [[Damaged]] [[Industrial]] [[Card]] face up
-   where it lies, [[FieldRepair]] 2, the only way to mend a front
+   where it lies, [[FieldRepair#2]], the only way to mend a front
    where it stands: a reason to research it
 6. **The paid landing**: a wreck can't land, [[Landing#Notes#3]], a
    free repair; [[Recover]] is the landing a wreck pays for
@@ -673,9 +673,10 @@ its color, [[Faction#Notes#2]], not the side it serves.
    controller's by habit, so a captured [[Tool]] a captor uses would
    enter the captor's deck
 2. **[[Destroy#1]]** already goes by color: a player [[Faction]]'s
-   [[Card]] to a [[Factory]], any other to its supply; [[Boarding]]
-   2.1, [[Defection]] 6.1, [[Assimilate]] 6.2 and [[Scuttle#Notes#2]]
-   send a rival [[Card]] to its own [[Faction]]'s [[Factory]]
+   [[Card]] to a [[Factory]], any other to its supply;
+   [[Boarding#2.1]], [[Defection#6.1]], [[Assimilate#6.2]] and
+   [[Scuttle#Notes#2]] send a rival [[Card]] to its own [[Faction]]'s
+   [[Factory]]
 3. **Two notes go the other way**: [[Recover#Notes#4]] and
    [[Destroy#Notes#2]] send a stolen [[Card]] to the [[Factory]] of
    the [[Faction]] it joined
@@ -699,11 +700,11 @@ never go to a [[Discard]], [[Deplete#1.2]]; for them only the
 1. **In a [[Hand]]**, a [[Card]] of another color: a mercenary, a
    [[Recover]]ed [[Ancient]] by your answer 25, or a rival [[Actor]]
    if every [[Actor]] goes into the [[Discard]]; a [[Derelict]]
-   recruited, [[Derelict]] 3; a [[PromissoryNote|Promissory note]].
+   recruited, [[Derelict#3]]; a [[PromissoryNote|Promissory note]].
    From the [[Hand]] it comes back to the holder's [[Discard]]: it
    stays
 2. **On the [[Field]]**, a [[Card]] serving a captor: a captured
-   [[Tool]], [[Tool]] 3, and a [[Galaxy]] [[Derelict]] or [[Tool]] in
+   [[Tool]], [[Tool#3]], and a [[Galaxy]] [[Derelict]] or [[Tool]] in
    a player's [[Star]], [[ControlledBy#4]]: used once, it goes home
 3. **[[Destroy]]ed anywhere on the [[Field]]**: a mercenary, a wreck,
    a captured [[Structure]], to its own [[Faction]]'s [[Factory]] or
@@ -758,7 +759,7 @@ never go to a [[Discard]], [[Deplete#1.2]]; for them only the
    The snowball of **Repaired and upgraded Units** stays; only the
    middle way, a rival player's [[Actor]] into [[History]], answers it
 4. **Two words to fix**: [[Deplete#1.1]] names the pile, and
-   [[Retreat]] 3.3 sends a [[Defender]]'s [[Unit]]s to "its"
+   [[Retreat#3.3]] sends a [[Defender]]'s [[Unit]]s to "its"
    [[Discard]], each to its own color's then
 
 **Verdict**: adopt it. It is the most logical: one split for
@@ -941,7 +942,7 @@ The choices left, each with its variants to tick, are in
    [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]] go,
    [[GalaxyScrap]] stays
 2. [[Wild]]: rule 7, and 3 the conquest of rule 5; 5 goes
-3. [[Explore]] or [[Sector]] 4: a revealed [[Sector]] wakes the
+3. [[Explore]] or [[Sector#4]]: a revealed [[Sector]] wakes the
    [[Galaxy]]
 4. [[Ancient]]: a [[Galaxy]] [[Hero]]; the [[Ancient deck]] and its
    rules go
@@ -960,6 +961,6 @@ The choices left, each with its variants to tick, are in
    adopted; else one clause in [[Recover#5.2]] for the [[Ancient]]s
 10. [[Deplete#1.1]] names the piles, [[Destroy#Notes#2]] and
     [[Recover#Notes#4]] go, [[Takeoff#1]] own [[Unit]]s only,
-    [[PaxGalactica#3.2]] "or in a rival's [[Home]]", [[Retreat]] 3.3,
+    [[PaxGalactica#3.2]] "or in a rival's [[Home]]", [[Retreat#3.3]],
     [[PromissoryNote#Notes#2]] answered
 11. [[Backlog]]: I:89, P:68, P:69 get answers

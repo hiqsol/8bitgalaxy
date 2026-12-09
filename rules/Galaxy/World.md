@@ -11,7 +11,7 @@ tags: [topic/capture]
 4. A conquest puts a **World** into the [[World slot]] of a [[Wild]]
    [[Star]], see [[Wild]]; then it is a [[Colony]] like any other: it
    is [[Damaged]], moved as [[Cargo]] and [[Upgrade]]d, and the
-   [[World slot]] keeps it from a [[Destroy]], see [[Star]] 4
+   [[World slot]] keeps it from a [[Destroy]], see [[Star#4]]
 5. **World** gives no [[Control]]: only a player [[Faction]]'s
    [[Card]]s do, see [[ControlledBy]]
 6. In a [[Star]] [[ControlledBy]] a [[Faction]] the **World**
@@ -22,7 +22,7 @@ tags: [topic/capture]
    [[Galaxy]]'s
 8. A **World** that goes away goes to the **World discard**, never
    under the **World deck**: unmet, lost, [[Destroy]]ed or
-   [[Upgrade]]d, see [[WorldDeck]] 5
+   [[Upgrade]]d, see [[WorldDeck#5]]
 9. **Worlds** form the **World deck**, face down beside the [[Field]];
    a conquest draws from it, see [[Wild]]
 

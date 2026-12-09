@@ -204,7 +204,7 @@ Full                 |short | normal  | alternative
 	   `S1s@[[Hand]]:1s + 1s@S21o3 = 2s`; a [[Sector]] not written
 	   gives nothing, see [[Sector#8]]; a moving [[Card]] it
 	   [[Deplete]]s is left out of the [[Move]]'s first line, the
-	   [[Deplete]] line takes it, see [[Pulsar]] 2
+	   [[Deplete]] line takes it, see [[Pulsar#2]]
 7. What a [[Card]] gives is a list joined by `+`, a [[Plus]] brings
    its own: `C2c@S21w:Academy+2c`, `B2m@s1:Hijack+1m`; what a play
    requires and its total are lists apart by spaces; amounts join
@@ -256,7 +256,7 @@ there [[Boost]] the [[Capacity]]:
 
 [[Move]] a [[World]] out of the [[World slot]] in its own [[Star]], as
 [[Cargo]] with [[Range]] 1; `@w` names the [[World slot]] as the
-place it goes to, see [[Star]] 4:
+place it goes to, see [[Star#4]]:
 ```text
 2.2 A Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1] << 1r3l
     S1c@Hand:1c + S4s@S12u1:4r4l2s = 4r4l1c2s; S1c->Discard
@@ -461,7 +461,7 @@ The [[Technology]] plays of the [[Deck]], each by its page:
    before it, `none` for no [[Card]]: `damages: S1m,H2m`, its own
    [[Card]]s of **Combat power** at least its loss, see
    [[Combat#9.2]]; `destroys: B.S2m`, the loser's [[Card]]s in a
-   **Rout** or to make room, see [[Combat]] 10, 12
+   **Rout** or to make room, see [[Combat#10]], [[Combat#12]]
 5. The result takes the next number, the player is the [[Attacker]]:
    `Reveal` the [[Hidden]] [[Card]]s, the `Total` of both sides, the
    winner, the **Advantage** and a `Rout`
@@ -597,7 +597,7 @@ Player B: Bob, Alien, home S21
 	7. `Explore: B.Hidden Unit@S12u1 => ?` reveals the [[Card]],
 	   without `=> ?` the explorer only looks at it
 	8. `Explore: S12o3 => Space2r` lays that [[Tile]] of the 2 drawn,
-	   see [[SpaceBag]] 3, `=> none` lays none and fails; without the
+	   see [[SpaceBag#3]], `=> none` lays none and fails; without the
 	   [[Tile]] the game waits for the explorer to pick one
 	9. [[Move]]s that are no play: `End`, `Restore: B1p@S21s5` ends
 	   the [[Turn]] restoring that [[Structure]], `Undo`, `Redo`,

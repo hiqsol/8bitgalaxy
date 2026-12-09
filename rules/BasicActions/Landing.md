@@ -21,6 +21,6 @@ tags: [topic/deck]
 2. A [[Unit]] that joins any [[Action]] as a [[Direct participant]]
    goes to [[Discard]] too, see [[Deplete]]: **Landing** needs no
    other [[Action]], and a [[Hidden]] [[Unit]] stays [[Hidden]]: a
-   [[Targets|Target]] takes no part, see [[Hidden]] 4
+   [[Targets|Target]] takes no part, see [[Hidden#4]]
 3. A wreck leaves the [[Field]] only by [[Destroy]] or face up again,
-   see [[Damaged]] 4: a landed one would be a free repair
+   see [[Damaged#4]]: a landed one would be a free repair

@@ -7,4 +7,4 @@ scope: core
 2. **Colony** represents a populated planet
 3. A **Colony** of the [[Galaxy]] is a [[World]]; one in the
    [[World slot]] of a [[Star]] gives it its [[Class]] and
-   [[Ability|Abilities]], see [[Star]] 4
+   [[Ability|Abilities]], see [[Star#4]]

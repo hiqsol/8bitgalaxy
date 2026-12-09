@@ -208,6 +208,6 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
    [[Ability]] on the [[Field]] for points and [[Level]]
 7. [[Ancient]] names by [[Level]]: Sentinel 2, Warden 4, Archon 6,
    Primarch 8
-8. The [[Hyperstructure]] examples of [[Galaxy]] 6 are not in the
+8. The [[Hyperstructure]] examples of [[Galaxy#6]] are not in the
    **Galaxy deck**: a [[Scenario]] may add them
 9. Open: [[Backlog]] P:69

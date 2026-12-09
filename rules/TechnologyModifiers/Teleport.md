@@ -27,4 +27,4 @@ tags: [tech/modifier, class/production, on/colony, planned, galaxy, topic/deck, 
    [[Turn]], so it waits in [[Hand]] through the rivals' [[Turn]]s and
    can defend
 4. Into a [[Star]]: a [[Tool]] too, though it takes off only as
-   [[Cargo]], see [[Tool]] 4
+   [[Cargo]], see [[Tool#4]]

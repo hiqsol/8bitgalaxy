@@ -9,4 +9,4 @@ scope: duel
    see [[Setup]]
 3. **Homeworld** is a [[Colony]] of its [[Faction]] like any other: it
    gives [[Control]], is [[Damaged]], moved and [[Upgrade]]d, and the
-   [[World slot]] keeps it from a [[Destroy]], see [[Star]] 4
+   [[World slot]] keeps it from a [[Destroy]], see [[Star#4]]

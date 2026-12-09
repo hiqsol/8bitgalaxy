@@ -435,7 +435,7 @@ close with empty Receives and a [[Takeoff]].
   applies to the [[Token]]s that stay in [[Hand]] after it. [[Turn]]
   35: A held 5, gained 1 and spent 4. Pages:
   rules/[[Resource]]s/[[Energy]].md.
-- **RG6-6: Explore Range.** Gap: [[Explore]] 5.1 lets a [[Hidden]]
+- **RG6-6: Explore Range.** Gap: [[Explore#5.1]] lets a [[Hidden]]
   [[Sector]] that borders the [[Source]] [[Star]] be explored, but its
   [[Distance]] is unknown until the tile is laid. Ruling: as in the
   [[Notation]] examples (`S00o3 => Space+2r << 2r2s`) the [[Range]]
