@@ -10,8 +10,8 @@ scope: idea
 
 #### Notes
 
-1. Out of the rules for now: a one-shot [[Tile]] has no place in
-   [[TwoSidedSpace]], where a used [[Sector]] flips to its weak face
-   and [[Manage]] restores it
+1. Out of the rules for now: a one-shot [[Tile]] has no place
+   where a used [[Sector]] flips to its weak face and [[Manage]]
+   restores it, see [[Sector#9]]
 2. A supply cache left by a lost ship: the [[Duel]]'s [[Relic]], which
    needs a [[GalaxyDeck]] the [[Duel]] doesn't have

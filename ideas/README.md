@@ -29,5 +29,6 @@ scope: idea
    other games
 10. [[TechnologyIdeas]] - proposals for new
     [[Technology|Technologies]]
-11. [[TwoSidedSpace]] - what the [[Back]] of a [[Sector]] [[Tile]]
-    could be, and short variants of a Gravity well with an arrow
+11. [[TwoSidedSpace]] - what else the two faces of a [[Sector]]
+    [[Tile]] could do, and short variants of a Gravity well with an
+    arrow
