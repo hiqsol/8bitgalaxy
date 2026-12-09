@@ -68,9 +68,40 @@ decks, is in git.
 18. **An [[Event]] is placed** by rule 6 as every other [[Card]], the
     rival chooses where
 19. **An [[Event]] happens when its [[Star]] is attacked**, the
-    [[Attacker]] resolves it
+    [[Attacker]] resolves it; answer 27 sets the moment
 20. **[[GalaxyScrap|Galaxy Scrap]]**: a pile of the [[Galaxy]]'s
     [[Home]], where an [[Event]] goes once it happened
+21. **The conquest's [[World]]**: the [[Attacker]] draws until a
+    [[World]] it meets, the others to the **Galaxy Discard**; it meets
+    the chosen [[End]]'s own [[Prerequisites]], the [[Weak]] [[End]]
+    asks less
+22. **The [[End]] stays as chosen**: [[Rotate]] and [[Upgrade]] turn
+    it later
+23. **A lost conquest**: the [[World]] stays, a **stronghold** to
+    retake
+24. **A [[Star]] whose [[World]] was carried out** is [[Wild]] again,
+    rule 7: [[Wild#5]] goes
+25. **A beaten [[Ancient]]**: a wreck, [[Damaged]]; [[Recover]]ed, it
+    goes to the player's [[Discard]]. Scrutinize every repaired and
+    upgraded [[Unit]] into the [[Discard]], against the repair in
+    place
+26. **A used [[Galaxy]] [[Card]]**: to the **Galaxy Discard**, A
+27. **An [[Event]] is the rival's until beaten**: the rival commands
+    it in a [[Combat]]; once the [[Attacker]] has won, the
+    [[Attacker]] commands it
+28. **An [[Event]] in another [[Star]]'s [[Combat]]**: the rival may
+    add it as any [[Ship]]
+29. **Comet** and **Bounty**: their [[Goods]] stay in their [[Star]],
+    loot for whoever holds it; the [[Card]] goes to the
+    [[GalaxyScrap|Galaxy Scrap]], nothing stays on the [[Field]]
+30. **A [[Level]] 8 [[Event]] unmet**: drawn before any player
+    [[Faction]] meets it, it has no place, to the **Galaxy Discard**;
+    the rival may place it [[Hidden]], and it waits until revealed,
+    unmet then it goes to the **Galaxy Discard**
+31. **Its [[Prerequisites]] are two pairs**, 6 of its [[Class]] and 4
+    of another: a later end
+32. **Every [[Event]] gated** the same way, its [[Level]] − 2: easy
+    [[Event]]s at the start, hard ones later
 
 ## The core
 
@@ -91,14 +122,16 @@ decks, is in git.
 	1. A conquest, rule 5
 	2. A revealed [[Sector]]: one [[Card]]
 	3. An [[Attack]] on a **stronghold**, not a conquest: one [[Card]]
-	4. An [[Event]] that draws, e.g. **Outbreak**: its [[Attacker]]
-	   plays what it draws, as it resolves the rest, [[Event#4]]
+	4. An [[Event]] that draws, e.g. **Outbreak**: the player that
+	   beat it plays what it draws, as it resolves the rest,
+	   [[Event#4]]
 5. **Conquest**, an [[Attack]] on a [[Wild]] [[Star]]:
 	1. The [[Attacker]] draws [[Galaxy]] [[Card]]s until a [[World]]
 	   it meets, as [[Wild#3.1]] does, the others to the **Galaxy
 	   Discard**
-	2. It chooses the [[World]]'s [[End]] and lays the [[World]]
-	   beside the [[Star]]
+	2. It chooses the [[World]]'s [[End]], one whose own
+	   [[Prerequisites]] it meets, and lays the [[World]] beside the
+	   [[Star]]
 	3. The rival draws as many [[Card]]s as that [[End]]'s
 	   [[Level]], 1 to 6, and plays them, rule 6: the [[Star]] is
 	   still [[Wild]]
@@ -117,18 +150,24 @@ decks, is in git.
    the rival; the [[Tile]] goes back into the [[SpaceBag|Space bag]],
    the [[Sector]] stays [[Hidden]]
 9. **[[Event]]**:
-	1. It happens at the start of a [[Combat]] in its [[Star]], an
-	   [[Attack]] on it: revealed, the [[Attacker]] resolves it, then
-	   it goes to the [[GalaxyScrap|Galaxy Scrap]]; it doesn't fight
-	2. **Clock**: a [[Level]] 8 [[Event]] plays only when a player
-	   [[Faction]] meets its [[Prerequisites]], else it has no place;
-	   the first that happens triggers [[Twilight]], its
-	   [[Attacker]] the trigger, the [[VictoryPoints]] decide, as
-	   [[GalaxyMove#3]] does now
+	1. **Beaten, it happens**: it fights as the [[Ship]] it is made
+	   as, the rival commanding it; on the loser's side of a
+	   [[Combat]] it is neither [[Damaged]] nor [[Destroy]]ed: the
+	   winner resolves it, then it goes to the
+	   [[GalaxyScrap|Galaxy Scrap]]
+	2. **Face up when met**: an [[Event]] is face up only while a
+	   player [[Faction]] meets its [[Prerequisites]]; placed face up
+	   or revealed unmet, it goes to the **Galaxy Discard**
+	3. **Clock**: the first [[Level]] 8 [[Event]] that happens
+	   triggers [[Twilight]], its winner the trigger, the
+	   [[VictoryPoints]] decide, as [[GalaxyMove#3]] does now
 
 [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]], the
 [[WorldDeck|World deck]] and the [[Ancient deck]] go;
-[[GalaxyScrap]] stays.
+[[GalaxyScrap]] stays. Your answer 25 is no [[Galaxy]] rule: a
+[[Recover]]ed [[Ancient]] goes to the player's [[Discard]] by a
+clause in [[Recover#5.2]], or by every [[Actor]] going there, see
+**Repaired and upgraded Units**.
 
 ### What comes for free
 
@@ -139,12 +178,14 @@ The [[Faction]] rules already cover a [[Galaxy]] [[Card]]:
 | [[ControlledBy]] | an [[Ancient]] gives [[Actor]] [[Control]], a [[Hidden]] one by its [[Back]], [[Hidden#3.1]]: a **stronghold** holds against player [[Structure]]s |
 | [[ControlledBy#4]] | a [[Galaxy]] [[Objective]] or [[Derelict]] in a player's [[Star]] serves that player, as the [[World]] does now: the loot of a won conquest |
 | [[Hero]] | an [[Ancient]] carries no [[Cargo]], [[Move#5.2]], it adds its [[Capacity]] to a [[Group]] |
-| [[Ship]] | an [[Event]] waiting in its [[Star]] is an [[Actor]]: it gives the [[Galaxy]] [[Control]] there |
-| [[Hidden#3.1]] | a [[Hidden]] [[Event]] shows a [[Unit]] [[Back]], as an [[Ancient]] does: the [[Attacker]] doesn't know if it fights or happens |
+| [[Ship]] | an [[Event]] in its [[Star]] is an [[Actor]]: it gives the [[Galaxy]] [[Control]] there and fights, the rival commanding it |
+| [[Defense]] | an [[Event]] defends as any [[Card]]: a [[Military]] one with its [[Level]], the others with 1 |
+| [[Hidden#3.1]] | a [[Hidden]] [[Event]] shows a [[Unit]] [[Back]], as an [[Ancient]] does: the [[Attacker]] learns only at the end of the [[Combat]] whether it beat a guard or set off an [[Event]] |
 | [[Combat]] | attacks with its [[Military power]], defends with its [[Defense]], [[Hidden]] ones revealed at the end; the rival adds [[Galaxy]] [[Card]]s in [[Range]] from other **strongholds**, none from a [[Hand]] |
 | [[Combat#9]] | the loser's [[Participants]] are [[Damaged]] and stay; a defender holds its [[Slot]], [[Combat#9.4]]: the garrison stays |
-| [[Damaged]] | a beaten [[Ancient]] is a wreck: towed as [[Cargo]], cleared by [[Attack]] |
-| [[Recover#5.2]] | a wreck taken goes to the player's [[History]]: out of play, its [[Level]] counts for the [[TechLevel\|Tech level]] |
+| [[Damaged]] | a beaten [[Ancient]] is a wreck: towed as [[Cargo]], cleared by [[Attack]]; a beaten [[Event]] is none, rule 9.1 |
+| [[Recover#Notes#4]] | a [[Recover]]ed [[Ancient]] plays for its captor in every rule, from its [[Discard]] by your answer 25: a [[Hero]] no [[PlusHero]] made, [[Destroy]]ed into the captor's [[Factory]] |
+| [[TechLevel#2.2]] | a mercenary shows its [[Level]] from the [[Discard]] and the [[Reserve]] as it did from [[History]] |
 | [[Destroy#1.2]] | to its supply, the **Galaxy Discard** |
 | [[DeckBuilding]] | the **Galaxy Discard** is shuffled into a new **Galaxy Reserve** when it runs out: a [[Destroy]]ed Warden comes back |
 | [[Pinning]] | a face-up [[Military]] [[Ancient]] or [[Event]] pins a passing [[Group]]: a **stronghold** blocks a route |
@@ -232,13 +273,15 @@ goes into any **Galaxy Star**, a [[Wild]] [[Star]] or a
    [[Hidden]] into a **stronghold** on the [[Attacker]]'s way home, an
    [[Objective]] face up as a bait in this [[Star]], **Collapse**
    [[Hidden]] into the same **stronghold**, a second [[Unit]]
-   [[Back]] there
+   [[Back]] there; [[Hidden]], it needs no [[Prerequisites]] met yet
 5. The [[World]] goes into the [[World slot]]; the [[Attacker]] sees
    a [[Unit]] [[Back]], then adds [[Card]]s or [[Retreat]]s, as now
-6. Won: the Warden is a wreck to [[Recover]], the [[World]] and the
-   [[Objective]] serve the [[Attacker]]; the raider still blocks its
-   route, and who attacks it sets off **Collapse** first and loses a
-   route of revealed [[Sector]]s. Lost: see **A lost conquest**
+6. Won: the Warden is a wreck to [[Recover]] into the
+   [[Attacker]]'s deck, the [[World]] and the [[Objective]] serve the
+   [[Attacker]]; the raider still blocks its route, and who beats it
+   there finds **Collapse** beside it, defending with 1, and loses a
+   route of revealed [[Sector]]s, resolving it itself. Lost: see
+   **A lost conquest**
 
 ### A revealed Sector
 
@@ -302,7 +345,8 @@ and stay, [[Combat#9.1]], the winning guards hold their [[Slot]]s:
 	   [[Combat#9.4]]
 	2. The cheapest to retry, the dullest
 
-**Verdict**: 1, the [[World]] stays. It costs no rule, keeps rule 7
+**Verdict**: 1, the [[World]] stays, your answer 23. It costs no
+rule, keeps rule 7
 clean, a [[World]] in the [[World slot]] means the conquest is over,
 and makes the lost [[Combat]] a story: a planet held against you. The
 walk-in is rare and costs a lost [[Combat]]; if playtests abuse it,
@@ -310,100 +354,164 @@ the cure is 2.
 
 ### Events in the Stars
 
-Your answers 18 to 20: an [[Event]] is placed as every [[Card]],
-happens when its [[Star]] is attacked, the [[Attacker]] resolving it,
-then goes to the [[GalaxyScrap|Galaxy Scrap]]. It holds, rule 9 says
-when, and [[FutureEvents]], an [[Event]] at once and the aftermath of
+Your answers 18 to 20 and 27 to 29: an [[Event]] is placed as every
+[[Card]], fights as the [[Ship]] it is made as, the rival commanding
+it, and happens when a player beats it, the winner resolving it, then
+goes to the [[GalaxyScrap|Galaxy Scrap]]. It holds, rule 9.1 says it,
+and [[FutureEvents]], an [[Event]] at once and the aftermath of
 [[GalaxyDeck]] 9.2 go:
 
-1. **When**: at the start of a [[Combat]] in its [[Star]]: an
-   [[Event]] the conquest or the reinforcement puts into the attacked
-   [[Star]] happens too, so the rival places it elsewhere when it
-   would help the [[Attacker]]
-2. **It holds its [[Star]] until then**: made as a [[Ship]],
-   [[GalaxyDeck]] 6.2, it is an [[Actor]]: an [[Event]] alone makes a
-   [[Wild]] [[Star]] a **stronghold**, [[ControlledBy#3]]; a face-up
+1. **A guard first**: the rival commands an [[Event]] as any
+   [[Galaxy]] [[Card]], rule 3: it defends its [[Star]] and joins
+   another [[Combat]] in [[Range]], answer 28, with its [[Defense]], a
+   [[Military]] one its [[Level]], the others 1. The [[Galaxy]] still
+   starts no [[Action]], answer 14
+2. **Beaten, it happens**: once the [[Attacker]] has won, answer 27,
+   the [[Event]]s on the losing side are the winner's to resolve, in
+   their own [[Star]] or from another; neither [[Damaged]] nor
+   [[Destroy]]ed, a **Rout**, [[Combat#10]], changes nothing for them.
+   A lost [[Attack]] leaves an [[Event]] waiting, face up if the
+   [[Combat]] revealed it
+3. **It holds its [[Star]]**: an [[Actor]], an [[Event]] alone makes
+   a [[Wild]] [[Star]] a **stronghold**, [[ControlledBy#3]]; a face-up
    [[Military]] one pins, [[Pinning]]; it takes a [[Unit]] [[Slot]],
    so [[Event]]s and [[Ancient]]s share a [[Star]]'s room
-3. **A mine and a bluff**: [[Hidden]], it shows the [[Back]] of an
-   [[Ancient]]; the [[Attacker]] learns at the [[Combat]] whether it
-   meets a guard or an [[Event]]; **Flare** reveals them all
-4. **The [[Attacker]] picks the moment**: every [[Event]] waits for an
-   [[Attack]], and the player it serves sets it off: a windfall that
-   gives the fewest [[VictoryPoints]] two, **Settlers**, **Boom**,
-   **Renaissance**, by the one behind; a threat aimed at the leader,
-   **Crusade**, by the one behind too. Catch-up keeps its measures,
-   [[Event#6]], and gets aimed; the cost: an [[Event]] nobody attacks
-   never happens, catch-up is rarer, and the one behind needs a
-   [[Military]] [[Actor]], [[Attack#4]]
-5. **The rival places, the [[Attacker]] resolves**: the rival puts a
-   windfall where the one it helps can't reach, a threat beside the
-   one it hits; what the text leaves open is the [[Attacker]]'s,
+4. **A mine and a bluff**: [[Hidden]], it shows the [[Back]] of an
+   [[Ancient]]; the [[Combat]] reveals it at its end, [[Combat#8]],
+   and the [[Attacker]] learns then whether it beat a guard or set off
+   an [[Event]]; **Flare** reveals them all
+5. **The threats guard themselves**: a [[Military]] [[Event]] defends
+   with its [[Level]], **Crusade** with 6, **Reckoning** with 8; a
+   windfall of another [[Class]] with 1. The rival guards a windfall
+   with [[Ancient]]s, a threat guards itself
+6. **The winner sets it off**: only a player strong enough to win
+   reaches an [[Event]]. A windfall keeps its measure, [[Event#6]]:
+   the fewest [[VictoryPoints]] get more, whoever wins; a threat aimed
+   at the leader, **Crusade**, is set off by whoever beats it, and the
+   leader keeps away from a face-up one. Catch-up is rarer: an
+   [[Event]] nobody beats never happens, and the one behind needs a
+   [[Military]] [[Actor]] and a win, [[Attack#4]]
+7. **The rival places, the winner resolves**: the rival puts a
+   windfall where the one it helps can't win it, a threat beside the
+   one it hits; what the text leaves open is the winner's,
    [[Event#4]], the [[Card]]s an **Outbreak** draws too
-6. **It doesn't fight in its own [[Star]]**: it happens and leaves
-   its [[Slot]] before the [[Combat]]; in another [[Star]]'s
-   [[Combat]] the rival may add it in [[Range]] as any [[Ship]], rule
-   1, an [[Event]] of [[Level]] 8 a strong one: a question
-7. **The [[GalaxyScrap|Galaxy Scrap]]**: an [[Event]] happens once a
-   game, open to everyone afterwards, [[GalaxyScrap]] 2; an [[Event]]
-   with no place goes to the **Galaxy Discard** and comes back with
-   the shuffle. The later shuffles hold fewer [[Event]]s, the
+8. **[[Damaged]] on the winning side**: a [[Galaxy]] that wins
+   Damages own [[Participants]] to pay for it, [[Combat#9.2]]; an
+   [[Event]] the rival picks for it was not beaten and doesn't happen:
+   my pick, it goes to the **Galaxy Discard**, a question
+9. **The [[GalaxyScrap|Galaxy Scrap]]**: an [[Event]] happens once a
+   game, open to everyone afterwards, [[GalaxyScrap]] 2; one with no
+   place goes to the **Galaxy Discard** and comes back with the
+   shuffle. The later shuffles hold fewer [[Event]]s, the
    [[Ancient]]s and [[World]]s grow in share
-8. **Texts that arrive**: **Comet** and **Bounty** arrive in a
-   [[Star]] and leave a [[Deposit]] on their [[Weak]] [[End]]; now
-   they are in their [[Star]] already and go to the Scrap: their
-   [[Goods]] stay there, loot for whoever holds it, the [[Deposit]]
-   goes, a question
+10. **Comet** and **Bounty**, answer 29: they arrive nowhere, they are
+    in their [[Star]] already: **Comet** puts 3 [[Goods]] there,
+    **Bounty** 4, loot for whoever holds the [[Star]], the winner
+    first; the [[Card]]s go to the Scrap, their [[Weak]] [[End]]s
+    print `-`. **Comet** loses its measure, the choice of the fewest
+    [[VictoryPoints]]: a windfall for the winner, its catch-up only
+    where the rival places it
 
-**Verdict**: your answers, the [[Event]] happening at the start of
-the [[Combat]], not fighting there. Three questions are left: the
-moment, an [[Event]] in another [[Combat]], **Comet** and **Bounty**.
+**Verdict**: your answers, an [[Event]] a guard until beaten, then
+the winner's. One question is left: an [[Event]] [[Damaged]] on the
+winning side.
+
+### Every Event gated
+
+Your answers 30 to 32: the [[Prerequisites]] of an [[Event]] are two
+pairs, its [[Level]] − 2 of its [[Class]] and its [[Level]] − 4 of
+another, and an [[Event]] is face up only while a player [[Faction]]
+meets them, rule 9.2. My pick for the other [[Class]] is its
+[[Weak]] [[End]]'s, printed on the [[Card]] already; at [[Level]] 8
+each [[Class]] comes second once:
+
+| [[Level]] | [[Event]]s | [[Prerequisites]] |
+|---|---|---|
+| 2 | **Outbreak**, **Production**, **Settlers**, **First Contact**, **Comet**, **Caravan**, **Warp Storm**, **Flare** | none |
+| 4 | **Invasion** `*2m`, **Peace Treaty** `*2c`, **Renaissance** `*2c`, **Boom** `*2p`, **Collapse** `*2s` | 2 of its [[Class]] |
+| 6 | **Crusade** `*4m *2s`, **Golden Age** `*4c *2p`, **Bounty** `*4p *2c`, **Supernova** `*4s *2m`, **Blackout** `*4s *2c` | 4 of its [[Class]], 2 of the [[Weak]] [[End]]'s |
+| 8 | **Reckoning** `*6m *4c`, **Council** `*6c *4s`, **Monuments** `*6p *4m`, **Darkness** `*6s *4p` | 6 of its [[Class]], 4 of the [[Weak]] [[End]]'s |
+
+1. **The start is easy**: a starting deck holds [[Level]] 2
+   [[Card]]s, [[Setup]] 1, so the [[Level]] 2 [[Event]]s and most of
+   the [[Level]] 4 ones are open from the first [[Turn]]; the
+   [[Level]] 6 ones wait for a [[Level]] 4 [[Card]] researched, the
+   midgame; the [[Level]] 8 ones for a [[Level]] 6 and a [[Level]] 4
+2. **Met by showing**: a [[Faction]] meets them when its player shows
+   the [[Card]]s, [[TechLevel]], and a player shows only what it
+   chooses, [[TechLevel#8]]: any one player that shows opens it, the
+   rival placing it or another. The one who wants it face up shows,
+   the one who doesn't stays silent
+3. **Face up or [[Hidden]]**: unmet, the rival may still place it
+   [[Hidden]]; it waits, a guard to the eye, until a [[Combat]] or
+   **Flare** reveals it. Met then, it stays face up and, beaten,
+   happens; unmet, it goes to the **Galaxy Discard**, never having
+   happened. Your answer 30 says so for the [[Level]] 8 ones; for all,
+   by answer 32, is my reading, a question
+4. **Fewer early [[Event]]s**: 9 of the 22 wait for the midgame; drawn
+   early, they are only [[Hidden]] guards or go to the **Galaxy
+   Discard** and come back with a shuffle. The early **Galaxy
+   Reserve** gives [[Ancient]]s, [[World]]s and the small [[Event]]s,
+   as the **Ages** did, with no **Ages**
+5. **Catch-up waits for a gap**: **Golden Age** and **Bounty** open as
+   the leader grows, when there is a gap to close; **Supernova** and
+   **Blackout**, the disasters, wait for something to destroy
+6. **The deck prints them**: a `<<` column as an [[Objective]]'s,
+   [[GalaxyDeck]] 13; no rule beyond 9.2
+
+**Verdict**: your answers, the [[Weak]] [[End]]'s [[Class]] the second
+pair. Two questions: the second [[Class]], and the [[Hidden]] rule for
+every [[Event]].
 
 ### The clock
 
-Your answers: an [[Event]] of [[Level]] 8 triggers [[Twilight]], and
-plays only when a player [[Faction]] meets its [[Prerequisites]]; an
-[[Event]], it waits in a **Galaxy Star** for an [[Attack]]. The
-**Galaxy Reserve** holds four, **Reckoning**, **Council**,
-**Monuments** and **Darkness**, with [[Prerequisites]] in
-[[GalaxyDeck]]: a [[Level]] 6 of its [[Class]], as a [[World]]'s, the
-[[Strong]] [[Level]] − 2:
+Your answers: an [[Event]] of [[Level]] 8 triggers [[Twilight]] when
+it happens, and is face up only while a player [[Faction]] meets its
+two pairs, rule 9.2. The **Galaxy Reserve** holds four, **Reckoning**,
+**Council**, **Monuments** and **Darkness**:
 
 1. **Ungated, the first comes early**: in one shuffle of 75 it is the
    15th [[Card]] drawn on average, within the first 10 in 44% of
    games, before a second conquest
-2. **The [[Prerequisites]] gate its play**: drawn before any player
-   [[Faction]] shows a [[Level]] 6 of its [[Class]], it has no place,
-   rule 6, and comes back with the shuffle
+2. **Two pairs, a later end**: a [[Level]] 6 of its [[Class]] and a
+   [[Level]] 4 of its [[Weak]] [[End]]'s; a [[Faction]] that rushes
+   one [[Class]] to 6 doesn't open it alone
 3. **Any player [[Faction]]**: the first developed opens the clock for
    all, the [[Class]]es met add up; a wake places it whoever's
    [[Turn]] it is
 4. **The pace follows play**: a [[Duel]] draws a [[Card]] a revealed
    [[Sector]], up to 52, and some five a conquest; each draw places
-   one a time in 75 for every [[Class]] met, in 19 with all four;
-   **Darkness** hides the [[Sector]]s again and speeds the wakes
+   one a time in 75 for every [[Level]] 8 [[Event]] open, in 19 with
+   all four; **Darkness** hides the [[Sector]]s again and speeds the
+   wakes
 5. **The clock is a place**: placed, it waits in its **Galaxy Star**,
-   and the game ends when a player attacks it, [[Twilight#Notes#2]]:
-   the triggering player picks the timing. The leader goes for it,
-   the one behind keeps away, and the rival aims it: in a [[Duel]]
-   the other player, near if it leads, far and guarded if it is
-   behind
-6. **[[Hidden]], it is a trap**: it looks like any guard, and an
-   [[Attacker]] behind may end the game by mistake; face up, it is a
-   goal on the map. A question
-7. **A stall**: nobody attacks it, the leader can't reach it, the one
-   behind won't; the game goes on, the leader grows, the next ones
-   come. If playtests stall, see **Options**
-8. **The end as now**: the [[Attacker]] that sets it off triggers
+   and the game ends when a player beats it, [[Twilight#Notes#2]]:
+   the winner picks the timing. The leader goes for it, the one behind
+   keeps away, and the rival aims it: in a [[Duel]] the other player,
+   near if it leads, far and guarded if it is behind
+6. **Its own guard**: **Reckoning**, [[Military]], defends with 8;
+   **Council**, **Monuments** and **Darkness** with 1 and the guards
+   beside them. The clock is hard or easy by its [[Class]], a question
+7. **[[Hidden]], it is a mine**: the rival may hide one unmet. A
+   [[Combat]] reveals it: with a player showing its pairs it stays,
+   and the one who beat it triggers [[Twilight]], the one behind by
+   mistake too, the leader showing to keep it; with nobody showing it
+   goes to the **Galaxy Discard**. Your answer 30 keeps the trap; it
+   costs the one behind an [[Attack]] on an unknown [[Back]] once the
+   leader is developed
+8. **A stall**: nobody beats it, the leader can't, the one behind
+   won't; the game goes on, the leader grows, the next ones come. If
+   playtests stall, see **Options**
+9. **The end as now**: the winner that sets it off triggers
    [[Twilight]], the others make one last [[Turn]], [[Twilight#3]],
    the [[VictoryPoints]] decide, as [[GalaxyMove#3]]
-9. **No exception on the [[Card]]s**: an [[Event]] says what it does,
-   [[Event#6]], and its [[Prerequisites]] are printed as a
-   [[World]]'s; the clock is rule 9.2
+10. **No exception on the [[Card]]s**: an [[Event]] says what it does,
+    [[Event#6]], its [[Prerequisites]] printed as an [[Objective]]'s;
+    the clock is rule 9.3
 
-**Verdict**: the first [[Level]] 8 [[Event]] that happens, set off by
-an [[Attack]]: the [[Prerequisites]] open the clock, a player's
-[[Attack]] ends the game. The open parts are in [[GalaxyQuestions]].
+**Verdict**: the first [[Level]] 8 [[Event]] beaten: two pairs open
+the clock, a player's won [[Attack]] ends the game. Its own guard is a
+question in [[GalaxyQuestions]].
 
 ## Where a used card goes
 
@@ -433,13 +541,14 @@ or to the [[Discard]] of the [[Faction]] that controls its [[Star]]
 2. **The [[Galaxy]] cycles**: its **Galaxy Discard** is shuffled into
    a new **Galaxy Reserve**, as a player's is: what was beaten comes
    back, a fixed **Galaxy** deck never runs out
-3. **Players gain** by holding, not by owning: the captured [[World]]
-   and [[Objective]]s serve them and raise their
-   [[TechLevel|Tech level]], a [[Recover]]ed wreck counts in their
-   [[History]], a [[Derelict]] gives one use: "played once and lost,
-   but their [[Level]] used"
-4. **Decks stay clean**: no **Galaxy** [[Back]] in a [[Reserve]], no
-   [[Hero]] limit check, no [[Upgrade]] or [[Destroy]] exception
+3. **Players gain** by holding, and by [[Recover]]: the captured
+   [[World]] and [[Objective]]s serve them and raise their
+   [[TechLevel|Tech level]], a [[Recover]]ed wreck joins their deck by
+   your answer 25, a [[Derelict]] gives one use: "played once and
+   lost, but their [[Level]] used"
+4. **Decks stay clean but for the mercenaries**: a used [[Card]]
+   never enters a deck; a [[Recover]]ed [[Ancient]] does, its
+   **Galaxy** [[Back]] known in the [[Reserve]]
 
 ### B: the controller's Discard
 
@@ -452,12 +561,97 @@ or to the [[Discard]] of the [[Faction]] that controls its [[Star]]
 
 ### Verdict
 
-**A** for every [[Galaxy]] [[Card]]: zero rules, a true [[Faction]].
-If a [[Derelict]] should join a deck, the exception lives on its own
-page, [[Derelict]] 3, as a recruit paid by [[Power]], not as B. If
-[[Ancient]]s in the decks are missed later, one clause does it: a
-[[Recover]]ed [[Galaxy]] [[Actor]] goes to the player's [[Discard]],
-not to [[History]], [[Recover#5.2]].
+**A** for every [[Galaxy]] [[Card]], your answer 26: zero rules, a
+true [[Faction]]. If a [[Derelict]] should join a deck, the exception
+lives on its own page, [[Derelict]] 3, as a recruit paid by [[Power]],
+not as B. The [[Ancient]]s join the decks by your answer 25, a
+[[Recover]]ed wreck into the player's [[Discard]], not by B: see
+**Repaired and upgraded Units**.
+
+## Repaired and upgraded Units
+
+Your answer 25: a [[Recover]]ed [[Ancient]] goes to the player's
+[[Discard]]. Should every [[Unit]] go there, own and rival, and an
+[[Upgrade]]d one too, against the repair and the [[Upgrade]] in place
+of today?
+
+### Today: in place
+
+1. **[[Recover]]** [[Flip]]s a wreck face up where it lies, its
+   [[Weak]] [[End]] up, the [[Strong]] one for 1 [[Power]] more,
+   [[Recover#2]]; a rival [[Actor]] goes to the player's
+   [[History]], out of play, [[Recover#5.2]]
+2. **[[Upgrade]]** puts the new [[Card]] into the old one's [[Slot]],
+   its **Paid End** up, the old one to a [[Factory]] pile,
+   [[Upgrade#7]]
+3. **[[Create]]** already sends a new [[Actor]] to the [[Discard]], a
+   [[Structure]] into its [[Star]], [[Create#8]]
+
+### The idea: an Actor into the Discard
+
+One line for the three build actions: **an [[Actor]] created,
+[[Recover]]ed or [[Upgrade]]d goes to its player's [[Discard]], a
+[[Structure]] stays in its [[Star]]**. [[Structure]]s are untouched:
+they never enter a deck, [[DeckBuilding#Notes#1]].
+
+### What it gives
+
+1. **One rule for three actions**, [[Create#8]] already says it: a
+   [[Unit]] is made into the deck, a [[Structure]] onto the [[Field]]
+2. **A shorter [[Recover]]**: no [[End]] to choose, a [[Unit]] chooses
+   its [[End]] at [[Takeoff#2]]; the 1 [[Power]] more for the
+   [[Strong]] [[End]] goes for [[Unit]]s, [[Damaged#Notes#3]] keeps
+   only the [[Size]] of a towed wreck
+3. **[[History]] for [[Legacy]] alone**: a rival [[Actor]] taken joins
+   the deck; its [[Level]] still counts, [[TechLevel#2.2]] shows it
+   from the [[Discard]] and the [[Reserve]] as from [[History]]
+4. **Your answer 25 needs no clause**: an [[Ancient]] is a rival
+   [[Actor]] as any
+5. **The repair in place becomes a [[Technology]]'s**: **Field
+   Repair** [[Flip]]s a [[Damaged]] [[Industrial]] [[Card]] face up
+   where it lies, [[FieldRepair]] 2, the only way to mend a front
+   where it stands: a reason to research it
+6. **The paid landing**: a wreck can't land, [[Landing#Notes#3]], a
+   free repair; [[Recover]] is the landing a wreck pays for
+7. **The [[Upgrade]] the same**: a [[Unit]] goes to the [[Discard]]
+   after its next [[Action]] anyway, [[Deplete]]; the [[End]] it
+   comes back on is chosen at [[Takeoff]], so the **Paid End** of an
+   [[Actor]] only sets the [[Cost]], as it does today in effect
+8. **Physical**: a [[Card]] moved to a pile, no [[Card]] turned in a
+   [[Slot]]
+
+### What it costs
+
+1. **Tempo at the front**: a repaired defender leaves its [[Slot]]
+   and its [[Control]]; a [[Defender]] losing at home repairs its
+   wrecks into the deck, not back into the fight,
+   [[Combat#Notes#7]]. An [[Upgrade]]d [[Unit]] waits a cycle instead
+   of acting in the same [[Turn]], [[Upgrade#5.2]]
+2. **The winner grows**: a rival [[Hero]] taken plays for the thief,
+   not only counts in its [[History]]; it is a leader of the thief,
+   [[PaxGalactica#3.2]], and may be stolen back, wrecked and
+   [[Recover]]ed again. A snowball, paid by half the [[Price]]
+3. **Foreign [[Back]]s**: a rival's or a **Galaxy** [[Card]] in the
+   [[Reserve]] is known before it is drawn; [[Boarding#Notes#1]], a
+   [[Card]] of another color never in a deck, goes for the
+   [[Galaxy]] by your answer 25 already, for the rivals by this one.
+   Sleeves hide it
+4. **A mercenary [[Hero]] needs no [[PlusHero]]**: a captured
+   [[Hero]] skips the gate of [[PlusHero#Notes#1]], as a stolen one
+   in [[History]] never needed it, being out of play
+
+### A middle way
+
+Own and **Galaxy** [[Actor]]s into the [[Discard]], a rival player's
+into [[History]] as now: [[Boarding#Notes#1]] keeps its colors, the
+snowball stays small, one clause in [[Recover#5.2]].
+
+**Verdict**: the idea, for every [[Actor]], [[Upgrade]] too: one line
+with [[Create]], a shorter [[Recover]], **Field Repair** worth a
+[[Research]]; a deckbuilder repairs into its deck. The cost is tempo
+at the front, and the snowball of rival [[Hero]]es, the middle way if
+playtests show it. A question in [[GalaxyQuestions]], with the ends of
+a mercenary and where it goes when [[Destroy]]ed.
 
 ## What the Galaxy gives the game
 
@@ -471,11 +665,12 @@ not to [[History]], [[Recover#5.2]].
 3. **The rival's hand in it**: every wake gives the rival a [[Card]]
    to place, a [[Turn]] of its own inside yours
 4. **Loot**: [[World]]s and [[Objective]]s captured, wrecks
-   [[Recover]]ed into [[History]], [[Derelict]]s used
+   [[Recover]]ed into the deck, [[Derelict]]s used
 5. **Catch-up**: the [[Event]]s, by their own measures, set off by
-   the player they serve
+   the player that beats them, the bigger ones once the leader has
+   grown
 6. **A clock**: a [[Level]] 8 [[Event]] on the map once a
-   [[Faction]] is developed enough, the end when a player attacks it
+   [[Faction]] is developed enough, the end when a player beats it
 7. **Stories**: the same [[Card]]s, a different frontier every game
 
 ### The decisions it adds
@@ -494,9 +689,11 @@ not to [[History]], [[Recover#5.2]].
    it helps
 4. **Everyone**: attack a **stronghold**, an [[Attack]] on the
    [[Galaxy]] as on any [[Faction]], one [[Card]] of reinforcements;
-   tow and [[Recover]] the wrecks; leave a **stronghold** standing as
-   a wall on the rival's route; set off an [[Event]] or leave it; the
-   leader marches on the clock, the one behind keeps away
+   tow and [[Recover]] the wrecks into the deck; leave a
+   **stronghold** standing as a wall on the rival's route; beat an
+   [[Event]] or leave it; show the [[Card]]s that open one face up or
+   stay silent; the leader marches on the clock, the one behind keeps
+   away
 
 ### Stories it tells
 
@@ -510,18 +707,22 @@ not to [[History]], [[Recover#5.2]].
 4. **The modest claim**: you take a [[World]] by its [[Weak]] [[End]],
    one guard fewer, and [[Rotate]] it later
 5. **The race for the wreck**: you beat the Archon, the rival tows
-   its wreck away and [[Recover]]s it into its [[History]]
+   its wreck away and [[Recover]]s it, and the Archon fights you from
+   its deck
 6. **The return**: the Warden you [[Destroy]]ed comes back when the
    **Galaxy Reserve** is shuffled
 7. **The wall**: a lost conquest leaves a **stronghold** with its
    [[World]] between the homes, and both players route around it
    until one retakes it
-8. **The mine**: you attack a **stronghold** of two [[Back]]s; one
-   is **Outbreak**, and before the [[Combat]] a new [[Ancient]] joins
-   every **stronghold**, this one too
+8. **The mine**: you win a **stronghold** of two [[Back]]s; one was
+   **Outbreak**, and you resolve it: a new [[Ancient]] joins every
+   **stronghold** on your way
 9. **The last council**: you lead, **Council** waits face up three
-   [[Star]]s away behind a Warden; you fight your way in, set it off
+   [[Star]]s away behind a Warden; you fight your way in, beat both
    and the rival has one last [[Turn]]
+10. **The hidden clock**: behind, you take a **stronghold** of one
+    [[Back]]; it is **Darkness**, the leader shows a 6 and a 4, and
+    you have ended the game you were losing
 
 ## The combat gap
 
@@ -536,8 +737,9 @@ not to [[History]], [[Recover#5.2]].
    [[Smuggle]] are on no [[Card]]
 3. The [[Galaxy]] closes it two ways: every conquest is a [[Combat]],
    every **stronghold** a target; the [[Ancient]]s carry the war
-   [[Technology|Technologies]], and a [[Recover]]ed one shows their
-   [[Level]] in [[History]]
+   [[Technology|Technologies]], and a [[Recover]]ed one brings them
+   into a deck: [[Siege]], [[Raid]], [[Cloak]], [[Tactics]] and
+   [[Decapitation]] reach the players as mercenaries
 
 ## The Galaxy deck
 
@@ -551,11 +753,11 @@ gallery, 75 [[Card]]s:
    [[Level]] 2 one
 2. **[[Ancient]]s**: 16 [[Hero]]es, a [[Military]] [[Strong]] [[End]]
    to fight, a [[Weak]] [[End]] of another [[Class]] for a captor's
-   [[History]]
+   deck
 3. **[[Event]]s**: 22, catch-up by their own measures, each once a
-   game, to the [[GalaxyScrap|Galaxy Scrap]]; the four of [[Level]] 8
-   the clock, their [[Prerequisites]] a [[Level]] 6 of their
-   [[Class]]
+   game, to the [[GalaxyScrap|Galaxy Scrap]]; gated from [[Level]] 4,
+   two pairs from [[Level]] 6, see **Every Event gated**; the four of
+   [[Level]] 8 the clock
 4. **[[Objective]]s** and **[[Derelict]]s**: 8 and 5
 5. **One shuffle**: an Archon may come at the first conquest, so the
    high [[Level]]s stay rare: 2 [[Ancient]]s of [[Level]] 8
@@ -570,8 +772,8 @@ With the fourth round's **Tides**:
 | [[Cost]] a [[Turn]] | none without an [[Explore]] or an [[Attack]] | a **Bring** and a **Step** |
 | First threat | the first [[Explore]] | [[Turn]] 3 |
 | [[Galaxy]] [[Control]] | as any [[Faction]] | by **Mood**, an exception |
-| Foreign [[Card]]s in decks | none | mercenaries, eight rules |
-| Clock | a [[Level]] 8 [[Event]] attacked, its [[Prerequisites]] met | the deck |
+| Foreign [[Card]]s in decks | [[Recover]]ed [[Ancient]]s | mercenaries, eight rules |
+| Clock | a [[Level]] 8 [[Event]] beaten, its [[Prerequisites]] met | the deck |
 | The rival's part | places at every wake | steps at its own [[Turn]] |
 | Peaceful play | captured [[World]]s and [[Objective]]s, wrecks | taking peaceful [[Ancient]]s |
 
@@ -588,8 +790,8 @@ Parts to add only if playtests ask:
    nearest the leader; with **Invasion**, the **Dangerous** of
    [[Galaxy#5.1]]
 3. **A clock that waits too long**: a placed [[Level]] 8 [[Event]]
-   happens by itself when the next one is placed, its [[Attacker]]
-   the player whose [[Turn]] it is
+   happens by itself when the next one is placed, its winner the
+   player whose [[Turn]] it is
 4. **A guarded [[World]]**: a woken [[World]] only into a
    **stronghold**, if free planets decide games
 
@@ -599,16 +801,19 @@ Parts to add only if playtests ask:
    the [[Galaxy]]: nine rules, all else the [[Faction]] rules
 2. **One place**, the **Galaxy Star**: a [[World]] into an empty
    [[World slot]], the conquest's own last; an [[Event]] as a
-   [[Ship]]
+   [[Ship]], face up only when met
 3. **A lost conquest leaves its [[World]]**: no rule, a
    **stronghold** to retake
 4. **A**: a used [[Galaxy]] [[Card]] goes to the **Galaxy Discard**
 5. **[[World#5]]** stays, the one exception
-6. **[[Event]]s wait** in their [[Star]]s and happen at the start
-   of a [[Combat]] there, the [[Attacker]] resolving, then to the
+6. **[[Event]]s guard** their [[Star]]s for the rival and happen
+   when beaten, the winner resolving, then to the
    [[GalaxyScrap|Galaxy Scrap]]
-7. **The clock**: the first [[Level]] 8 [[Event]] that happens, placed
-   once a player [[Faction]] meets its [[Prerequisites]]
+7. **Every [[Event]] gated** from [[Level]] 4, two pairs from
+   [[Level]] 6, the second its [[Weak]] [[End]]'s [[Class]]
+8. **The clock**: the first [[Level]] 8 [[Event]] beaten
+9. **An [[Actor]] into the [[Discard]]** when [[Create]]d,
+   [[Recover]]ed or [[Upgrade]]d, the [[Ancient]]s too
 
 The choices left, each with its variants to tick, are in
 [[GalaxyQuestions]].
@@ -619,17 +824,22 @@ The choices left, each with its variants to tick, are in
    played by the rival, woken by rule 4, placed by rule 6;
    [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]] go,
    [[GalaxyScrap]] stays
-2. [[Wild]]: rule 7, and 3 the conquest of rule 5
+2. [[Wild]]: rule 7, and 3 the conquest of rule 5; 5 goes
 3. [[Explore]] or [[Sector]] 4: a revealed [[Sector]] wakes the
    [[Galaxy]]
 4. [[Ancient]]: a [[Galaxy]] [[Hero]]; the [[Ancient deck]] and its
    rules go
-5. [[GalaxyDeck]]: rules 4, 8 and 9 go; [[WorldDeck]] lists its part
-   of the one shuffle
-6. [[Event]]: rule 3 is rule 9, placed, set off by an [[Attack]],
-   resolved by the [[Attacker]]; **Comet** and **Bounty** reworded
+5. [[GalaxyDeck]]: rules 4, 8 and 9 go; the [[Event]]s print their
+   [[Prerequisites]], **Comet** and **Bounty** a `-` [[Weak]] [[End]];
+   [[WorldDeck]] lists its part of the one shuffle
+6. [[Event]]: rule 3 is rule 9, a guard until beaten, the winner
+   resolving it, face up only when met; **Comet** and **Bounty**
+   reworded
 7. [[Relic]]: rule 8; the [[SpaceBag|Space bag]] gets 4 [[Relic]]
    [[Tile]]s, 2 of [[Price]] 2 and 2 of [[Price]] 4
-8. [[Twilight]]: rule 9.2 is one more end condition; [[GalaxyMove#3]]
+8. [[Twilight]]: rule 9.3 is one more end condition; [[GalaxyMove#3]]
    goes with its page
-9. [[Backlog]]: I:89, P:68, P:69 get answers
+9. [[Recover]], [[Upgrade]], [[History]], [[Damaged#Notes#3]],
+   [[Boarding#Notes#1]]: an [[Actor]] into the [[Discard]], if
+   adopted; else one clause in [[Recover#5.2]] for the [[Ancient]]s
+10. [[Backlog]]: I:89, P:68, P:69 get answers

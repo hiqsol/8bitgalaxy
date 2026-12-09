@@ -261,14 +261,16 @@ rival stocks, the minor powers of a wargame a neutral player moves.
    rival draws as many [[Card]]s as its [[Level]]; every woken
    [[Card]] goes, [[Hidden]] or not, into a **Galaxy Star**, a
    [[Wild]] one or a **stronghold**, never a player's; an [[Event]]
-   waits there and happens when its [[Star]] is attacked, the
-   [[Attacker]] resolving it, then goes to the
+   guards there for the rival, face up only once a player
+   [[Faction]] meets its [[Prerequisites]], and happens when a player
+   beats it, the winner resolving it, then goes to the
    [[GalaxyScrap|Galaxy Scrap]]; a [[Relic]] is not laid, its
    explorer plays one or two [[Galaxy]] [[Card]]s
 2. **A [[Faction]]**: one shuffled deck of every [[Galaxy]] [[Card]],
    the [[World]]s too; its [[Ancient]]s give [[Control]], fight,
    [[Deplete]] into its own **Galaxy Discard**, which is shuffled as a
-   player's is; only [[World#5]] stays an exception
+   player's is; a beaten one [[Recover]]ed joins the player's deck;
+   only [[World#5]] stays an exception
 3. **Ancients**, [[Hero]]es, guard the frontier and the
    **strongholds**; a lost conquest leaves its [[World]], a
    **stronghold**; they attack only when an [[Event]] says
@@ -276,17 +278,17 @@ rival stocks, the minor powers of a wargame a neutral player moves.
    the [[Attacker]] the [[Star]], the moment and the [[End]], the
    rival where the [[Card]]s go
 5. **End**: the first [[Level]] 8 [[Event]] that happens triggers
-   [[Twilight]]; it is placed only once a player [[Faction]] meets
-   its [[Prerequisites]], and a player's [[Attack]] sets it off
+   [[Twilight]]; face up only once a player [[Faction]] meets its two
+   pairs of [[Prerequisites]], it happens when a player beats it
 
 **For**: few rules, nine; the frontier fills as it is explored; the
-rival plays a part in every wake; no foreign [[Card]]s in the decks;
-catch-up by the [[Event]]s' own measures, set off by the player
-they serve; the end a player's [[Attack]].
+rival plays a part in every wake; the beaten [[Ancient]]s join the
+decks; catch-up by the [[Event]]s' own measures, the bigger ones once
+the leader has grown; the end a player's won [[Attack]].
 **Against**: a wake at every [[Explore]] is a small pause; the
 [[Galaxy]] never threatens a player [[Star]] but by an [[Event]]; a
-woken [[World]] may be a free planet; an [[Event]] nobody attacks
-never happens.
+woken [[World]] may be a free planet; an [[Event]] nobody beats
+never happens; a [[Hidden]] clock may end the game by mistake.
 **Changes**: [[GalaxyMove]], [[FutureEvents]], [[CurrentEvents]],
 the [[Ancient deck]], the [[WorldDeck|World deck]] go;
 [[Wild]] 2 and 3 rewritten, [[Relic]] and [[Event]] 3 too.

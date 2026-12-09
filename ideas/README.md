@@ -16,13 +16,14 @@ scope: idea
 4. [[GalaxyMixes]] - the [[Galaxy]] as a full [[Faction]] that wakes
    at a conquest, a revealed [[Sector]] and an [[Attack]]: the rival
    places its [[Card]]s into the [[Galaxy]]'s own [[Star]]s, an
-   [[Event]] waits there for an [[Attack]], a [[Level]] 8 one ends the
-   game, nine rules
+   [[Event]] guards there until a player beats it, a [[Level]] 8 one
+   ends the game, nine rules; and an [[Actor]] repaired or upgraded
+   into the [[Discard]]
 5. [[GalaxyQuestions]] - the questionnaire to finalize the
    [[Galaxy]], variants to tick
 6. [[GalaxyVariants]] - six ways the [[Galaxy]] could behave,
    compared
-7. [[Naming]] - candidates for the game's name now that Warp Wake
+7. [[Naming]] - candidates for the game's name now that [[Warp Wake]]
    is taken, with the free .com marked
 8. [[OuterSpace]] - a pile inside every [[Star]] outside its [[Slot]]s
 9. [[ReviewIdeas]] - ideas from the rule reviews, borrowed from
