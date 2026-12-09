@@ -5,7 +5,7 @@ scope: duel
 
 1. **History** is a pile in [[Home]]
 2. [[Card]]s come to **History** with [[Legacy]] and as claimed
-   [[Objective]]s, see [[GalaxyDeck#5]]
+   [[Objective]]s, see [[GalaxyDeck#4]]
 3. **History** [[Card]]s are out of play, count for [[Objective]]s and
    stay [[ActiveFor|Active]] for the [[Faction]] of that [[Home]], see
    [[ControlledBy#4]]

@@ -14,8 +14,7 @@ tags: [topic/combat, topic/damage]
 3. Then **Combat Rounds** follow, in each **Combat Round** every party
    adds any number of own [[Participants]], [[Source]] [[Card]]s too,
    and [[Supporter]]s, or passes, in [[Turn]] order starting with the
-   **defender**: with two players the **Defender**, then the
-   **attacker**
+   **defender**
 4. More players can join the **combat** on any side:
 	1. They must have active [[Military]] [[Actor]]s in the [[Star]]
 	2. Their [[Card]]s follow the [[Range]] [[Requirements]], see

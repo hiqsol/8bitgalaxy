@@ -4,13 +4,9 @@ scope: core
 tags: [topic/combat]
 ---
 
-1. **Ancient** is a [[Galaxy]] [[Hero]], the letter `A`, see
-   [[GalaxyDeck#3]]
+1. **Ancient** is a [[Galaxy]] [[Hero]], see [[Galaxy#2]]
 2. An **Ancient** prints no [[Prerequisites]]; its [[Strong]] [[End]]
    is [[Military]], its [[Weak]] one of another [[Class]]
-3. The rival places an **Ancient** into a **Galaxy Star**, see
-   [[Galaxy#7]]: it gives the [[Galaxy]] [[Control]] and fights as any
-   [[Hero]]
 
 #### Notes
 
@@ -20,7 +16,5 @@ tags: [topic/combat]
    meet
 3. The [[Attacker]] sees the [[Back]]s before committing more and can
    [[Retreat]] in time
-4. Beaten, an **Ancient** is a wreck as any, [[Damaged]];
-   [[Recover]]ed, it goes to the player's [[Discard]], a mercenary
-   that serves from the [[Hand]] with either [[End]]. Taken off, it is
-   the [[Galaxy]]'s again, [[ControlledBy#4]]: let go, not lent
+4. Beaten and [[Recover]]ed, an **Ancient** is a mercenary, see
+   [[Recover#Notes#4]]

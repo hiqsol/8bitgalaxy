@@ -9,8 +9,7 @@ tags: [topic/damage]
 2. [[Card]] becomes **damaged** in [[Combat]], when the winner doesn't
    save it
 3. A **Damaged** [[Card]] that becomes **Damaged** again is
-   [[Destroy]]ed; a [[Colony]] in the [[World slot]] and a
-   [[Hyperstructure]] stay **Damaged**, see [[Destroy#2]]
+   [[Destroy]]ed
 4. A **Damaged** [[Card]] stays on the [[Field]] until it is
    [[Destroy]]ed or face up again
 5. Anyone may look at a **Damaged** [[Card]]: a wreck is no secret

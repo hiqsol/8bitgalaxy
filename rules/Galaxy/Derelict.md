@@ -5,7 +5,7 @@ tags: [topic/economy]
 ---
 
 1. **Derelict** is a [[Galaxy]] [[Tool]] lying in a [[Star]], see
-   [[GalaxyDeck#3]]
+   [[Galaxy#2]]
 2. **Derelicts** form a shared market in the [[Field]], like the trade
    row in Star Realms
 3. Player can recruit a **derelict** to own [[Discard]] with

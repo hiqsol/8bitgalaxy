@@ -22,8 +22,7 @@ aliases: [World slot]
 	4. A [[Colony]] in it is never [[Destroy]]ed: [[Damaged]] again it
 	   stays [[Damaged]]
 5. The [[Colony]] in the **World slot** gives the **Star** its
-   [[Class]] and [[Ability|Abilities]]; a **Star** with no
-   [[Structure]], the **World slot** empty too, is [[Wild]]
+   [[Class]] and [[Ability|Abilities]]
 6. A **Star** has [[Level]] 1, a [[Scenario]] may set another: a
    route passing the **Star** counts it, see [[Distance]]
 

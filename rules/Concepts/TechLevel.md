@@ -32,14 +32,11 @@ tags: [topic/build]
    [[Card]] is [[Damaged]], captured or [[Destroy]]ed back into the
    [[Factory]]
 2. An [[ActiveFor|Active]] rival [[Card]] counts too: a [[Structure]]
-   captured in a controlled [[Star]] and the [[World]] of that
-   [[Star]], see [[ControlledBy#4]] and [[World#6]], as a stolen
+   captured in a controlled [[Star]], see [[ControlledBy#4]], as a
+   stolen
    [[Card]] in [[History]] does: a conquest raises the **Tech level**
 3. Showing tells the rivals: a player may keep a [[Hand]] [[Card]]
    unknown and leave unmet what it would meet, e.g. a [[World]], see
    [[Wild]]
 4. Like the technology prerequisites of Twilight Imperium: met by what
    a [[Faction]] has, nothing is spent
-5. A [[Galaxy]] [[Card]] is checked against all [[Faction]]s together,
-   see [[Galaxy#7.2]]: every face-up [[Card]] on the [[Field]] counts,
-   and what any player shows from [[Home]] by 2.2

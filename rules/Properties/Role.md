@@ -15,4 +15,4 @@ scope: core
 
 1. **Roles** differ by where the [[Card]] can be: a [[Unit]] in
    [[Hand]] and on the [[Field]], a [[Structure]] only on the
-   [[Field]], an [[Agenda]] in neither, e.g. an [[Event]] just happens
+   [[Field]], an [[Agenda]] in neither

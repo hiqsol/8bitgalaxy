@@ -64,7 +64,7 @@ export interface DeckCard {
   /** `S4M`, a duplicate `S4M.2` */
   key: string;
   id: string;
-  /** the Type letter of Notation, a Galaxy one by its own name: W a World, A an Ancient, see GalaxyDeck 3 */
+  /** the Type letter of Notation, a Galaxy one by its own name: W a World, A an Ancient, see GalaxyDeck 2 */
   type: string;
   /** the Type the rules give it: a World is a Colony */
   typeName: string;
@@ -105,7 +105,7 @@ function deck(defs: CardDef[]): DeckCard[] {
   const seen: Record<string, number> = {};
   return defs.map((def) => {
     const line = deckLine(def);
-    // a Galaxy card has its own letter, a World is a Colony of no Faction, see WorldDeck and GalaxyDeck 3
+    // a Galaxy card has its own letter, a World is a Colony of no Faction, see WorldDeck and GalaxyDeck 2
     const type = galaxyLetter(def.id) ?? LETTER[def.type];
     const strong = end(def.strong);
     const weak = end(def.weak);

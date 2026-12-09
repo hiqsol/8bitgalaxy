@@ -6,9 +6,9 @@ tags: [tech/immediate, class/military, on/base, planned, topic/damage]
 
 1. **Scuttle** is [[Military]] [[Immediate]]
 2. **Outcome**: a [[Structure]] of the player's [[Faction]] on the
-   [[Field]] is [[Destroy]]ed, also one [[ControlledBy]] a rival; a
-   [[Hyperstructure]] or a [[Colony]] in the [[World slot]] is only
-   [[Damaged]], see [[Destroy#2]]
+   [[Field]] is [[Destroy]]ed, also one [[ControlledBy]] a rival; one
+   that is never [[Destroy]]ed is only [[Damaged]], see [[Star#4.4]],
+   [[Hyperstructure#7]]
 
 #### Notes
 

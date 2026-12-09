@@ -24,10 +24,7 @@ scope: duel
 4. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +1 by its
    [[End]], and `+1power` is a [[Power]] [[Plus]] of any [[Class]]: it
    adds to an [[Action]] of any [[Class]] and to a [[Combat]]
-5. The **Worlds** are shuffled into the [[Galaxy Reserve]] with the
-   [[Card]]s of [[GalaxyDeck]]; one that goes away goes to the
-   [[Galaxy Discard]]
-6. A weak [[Ability]] comes in many copies, a strong one is rare:
+5. A weak [[Ability]] comes in many copies, a strong one is rare:
 
 ```text
 3× W2+1m/1+1m: +1m          / +1m

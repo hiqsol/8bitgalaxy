@@ -7,20 +7,14 @@ aliases: [Galaxy card]
 1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]
    beside the [[World]]s of [[WorldDeck]]: 51 [[Card]]s, 16
    [[Ancient]]s, 22 [[Event]]s, 8 [[Objective]]s and 5
-   [[Derelict]]s; with the 24 [[World]]s the [[Duel]] shuffles 75
-2. A **Galaxy card** is made as a [[Deck]] [[Card]]: a [[Type]], two
-   [[End]]s with [[Level]], [[ExtraPrice]] and [[Class]], its
-   [[Ability|Abilities]] and [[Prerequisites]], written in the same
-   [[Notation]] and drawn by the same skin
-3. The [[Galaxy]]'s [[Type]]s are the [[Deck]]'s under [[Galaxy]]
-   names, a letter each:
-	1. `A` [[Ancient]]: a [[Galaxy]] [[Hero]]
-	2. `E` [[Event]]: a [[Galaxy]] [[Ship]]
-	3. `O` [[Objective]]: a [[Galaxy]] [[Base]]
-	4. `D` [[Derelict]]: a [[Galaxy]] [[Tool]]
-	5. `W` [[World]]: a [[Galaxy]] [[Colony]], listed in
-	   [[WorldDeck]]
-4. One shuffle, no **Ages**: a [[Card]] of any [[Level]] may come
+   [[Derelict]]s
+2. A **Galaxy card** is made as a [[Deck]] [[Card]] of its [[Type]],
+   see [[Galaxy#2]]: two [[End]]s with [[Level]], [[ExtraPrice]] and
+   [[Class]], its [[Ability|Abilities]] and [[Prerequisites]], written
+   in the same [[Notation]] and drawn by the same skin; its [[Type]]
+   is a letter: `A` [[Ancient]], `E` [[Event]], `O` [[Objective]],
+   `D` [[Derelict]], `W` [[World]], listed in [[WorldDeck]]
+3. One shuffle: a [[Card]] of any [[Level]] may come
    first, the [[Prerequisites]] pace it, see [[Galaxy#7.2]]:
 	1. An [[Ancient]] prints none
 	2. An [[Event]] from [[Level]] 4 its [[Level]] − 2 of its
@@ -28,14 +22,12 @@ aliases: [Galaxy card]
 	   [[Weak]] [[End]]'s [[Class]]
 	3. An [[Objective]], a [[Derelict]] and a [[World]] as a
 	   [[Deck]] [[Card]] of their [[Level]]
-5. An [[Objective]] is claimed at **Check** of own [[Turn]] by the
+4. An [[Objective]] is claimed at **Check** of own [[Turn]] by the
    [[Faction]] that controls its [[Star]]: it goes into own
    [[History]] and adds its [[Strong]] [[Level]] to own
    [[VictoryPoints]]; one claim a [[Turn]]. On the [[Field]] it
    serves nobody
-6. An [[Objective]], a [[Derelict]] and a [[World]] stop at [[Level]]
-   6; [[Ancient]]s and [[Event]]s reach 8
-7. A line is the [[Card]] as in the [[Deck]]: an [[Event]] prints its
+5. A line is the [[Card]] as in the [[Deck]]: an [[Event]] prints its
    effect by name, see below, a `-` [[Weak]] [[End]] prints nothing
 
 ```text

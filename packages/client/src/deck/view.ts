@@ -41,7 +41,7 @@ const DECKS: Record<DeckName, Deck> = {
 const HINTS: Partial<Record<DeckName, string>> = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as the pp look of the game draws them, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
   Alien: 'The Alien Deck: the same cards as the Human one, drawn on black, see Duel 3. Rows are Types, columns the Level of the Strong End. Click a card for details; hover a Technology to highlight every card that carries it.',
-  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, see GalaxyDeck 3. An Event prints its name, `-` gives nothing. Click a card for details.',
+  Galaxy: 'The Galaxy deck, one shuffle: the list of GalaxyDeck and the Worlds of WorldDeck, in the Galaxy tint, made as Deck cards under Galaxy names: an Ancient is a Hero, an Event a Ship, an Objective a Base, a Derelict a Tool, a World a Colony, see GalaxyDeck 2. An Event prints its name, `-` gives nothing. Click a card for details.',
 };
 let cards: DeckCard[] = [];
 let byKey: Record<string, DeckCard> = {};
@@ -842,7 +842,7 @@ function renderFlow() {
     { d: 'M370,98 V264', lab: [362, 182, 'end', 'Stealth', 'Stealth 3'] },
     { d: 'M430,264 V100', lab: [438, 182, '', 'reveal', 'Hidden 4'] },
     { d: 'M730,98 V264', cls: 'combat', lab: [722, 182, 'end', 'lost in Combat', 'Damaged 2'] },
-    { d: 'M790,264 V100', cls: 'build', lab: [798, 172, '', 'Recover: Weak End,', 'Strong for 1 more · Recover 2'] },
+    { d: 'M790,264 V100', cls: 'build', lab: [798, 172, '', 'Recover: Weak End,', 'Strong for 1 more · Recover 4'] },
     { d: 'M500,300 H658', cls: 'combat', lab: [579, 280, 'mid', 'lost in Combat', 'Damaged 2'] },
     { d: 'M480,98 L672,264', cls: 'combat' },
     { d: 'M860,69 H978', lab: [919, 49, 'mid', 'Deplete a Unit', 'Deplete 1.1'] },

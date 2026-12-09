@@ -11,7 +11,7 @@ scope: core
    as [[Cargo]]: any, or for a [[Structure]] by [[Class]], when its
    [[Class]] handles the **Card**, see [[Class#5]]
 4. Every **Card** has a [[Class]] and a [[Level]]: a [[Deck]]
-   **Card**, a [[World]] and a [[Galaxy]] **Card** too
+   **Card** and a [[Galaxy]] **Card** too
 
 | [[Type]] | [[Role]] | [[Origin]] | [[Range]] | [[Size]] | [[Capacity]] | [[Cargo]] of |
 |---|---|---|---|---|---|---|
@@ -21,7 +21,6 @@ scope: core
 | [[Colony]] | [[Structure]] | [[Social]] | 0 | L + X | L | a [[Ship]] by [[Class]] |
 | [[Base]] | [[Structure]] | [[Industrial]] | 0 | L + X | L | a [[Ship]] by [[Class]] |
 | [[Hyperstructure]] | [[Structure]] | [[Social]], [[Industrial]] | 0 | L + X | L | never |
-| [[Event]] | [[Agenda]] | none | - | - | - | - |
 | [[Objective]] | [[Agenda]] | none | - | - | - | - |
 
 #### Notes

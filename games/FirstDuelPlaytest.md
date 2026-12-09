@@ -214,7 +214,7 @@ of B's home. B can not make a move.
 - **A Structure that fights never depletes** (RG2-7, RG3-5): S:53.
 - **Ancients are weak**, 6 of 6 [[Combat]]s won by the [[Attacker]]:
   S:60; [[Star]] [[Price]]s dropped, [[Ancient]]s come by the
-  [[World]]'s [[Price]] ([[Ancient#3]]).
+  [[World]]'s [[Price]] (old [[Ancient]] 3).
 - **Energy is marginal**, the cap 5 never reached: S:64, [[Energy]]
   [[World]]s in WorldDeck.
 
@@ -227,7 +227,7 @@ All are stated in the rules now or open in the [[Backlog]].
 | RG1-1 | an upgraded [[Depleted]] [[Structure]] comes [[Ready]] | [[Upgrade#Notes#2]] |
 | RG1-2, RG3-4 | [[Ancient]]s get no [[Star]] bonus; the winner picks whom to save | old [[Ancient]] 4, [[Combat#9.1]] |
 | RG1-3, RG2-5, RG3-1 | [[Research]] onto any [[Factory]] pile | Settled 24, S:47e |
-| RG1-4 | [[Ancient]]s pin | obsolete: [[Ancient]]s come only in an [[Attack]], [[Ancient#3]] |
+| RG1-4 | [[Ancient]]s pin | obsolete: [[Ancient]]s come only in an [[Attack]], old [[Ancient]] 3 |
 | RG1-5 | a [[Move]] into the rival's only [[Star]]: it can not make a move | F:1 |
 | RG1-6, RG2-4, RG3-2 | the old [[Card]] of an [[Upgrade]] goes on top of a [[Factory]] pile | [[Upgrade#7.2]] |
 | RG1-7, RG2-2 | a [[Card]] that fought, a [[Structure]] just created, acts again | nothing tracks [[Card]]s per [[Turn]]: [[Deplete#Notes#1]], [[Takeoff#4]] |

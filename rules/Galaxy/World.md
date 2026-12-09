@@ -4,25 +4,18 @@ scope: core
 tags: [topic/capture]
 ---
 
-1. A **World** is a [[Colony]] [[Card]] of the [[Galaxy]]: a
-   **Galaxy Colony**, of no player [[Faction]]
+1. A **World** is a [[Galaxy]] [[Colony]], see [[Galaxy#2]]
 2. **World** represents the planets of a [[Star]]
 3. **World** prints one [[Ability]]
 4. A conquest puts a **World** into the [[World slot]] of a [[Wild]]
-   [[Star]], see [[Galaxy#6]]; then it is a [[Colony]] like any other:
-   it is [[Damaged]], moved as [[Cargo]] and [[Upgrade]]d, and the
-   [[World slot]] keeps it from a [[Destroy]], see [[Star#4]]
+   [[Star]], see [[Galaxy#6]]; then it is a [[Colony]] like any other,
+   see [[Star#4]]
 5. **World** gives no [[Control]], the one exception of the
    [[Galaxy]]'s [[Card]]s, see [[ControlledBy]]
 6. In a [[Star]] [[ControlledBy]] a [[Faction]] the **World**
    is that [[Faction]]'s like its [[Structure]]s, see
    [[ControlledBy#4]]: its [[Ability]] works for it and it defends
    the [[Star]]
-7. A [[Recover]]ed **World** turns face up and stays the
-   [[Galaxy]]'s
-8. **Worlds** are shuffled into the [[Galaxy Reserve]], see
-   [[WorldDeck]]; one that goes away goes to the [[Galaxy Discard]]:
-   unmet, [[Destroy]]ed or [[Upgrade]]d
 
 #### Notes
 

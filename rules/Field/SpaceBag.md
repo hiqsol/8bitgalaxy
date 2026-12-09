@@ -9,7 +9,8 @@ tags: [topic/movement]
    [[Sector#4]]
 2. In the [[Duel]] it holds 52 [[Tile]]s, one for each [[Hidden]]
    [[Sector]]: the 60 of the list below but the 8 laid at the start,
-   see 7, and 4 [[Relic]] [[Tile]]s, never laid; a line is a [[Tile]]
+   see 7, and 4 [[Relic]] [[Tile]]s, never laid, 2 of [[Price]] 2
+   and 2 of [[Price]] 4; a line is a [[Tile]]
    in the [[Notation]]: its copies, its **Strong** face, `/`, its
    **Weak** face, then `<<` and its [[Price]], the [[Cost]] of the
    [[Explore]] that lays it:

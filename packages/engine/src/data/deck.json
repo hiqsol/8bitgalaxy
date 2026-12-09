@@ -162,7 +162,7 @@
  ],
  "events": [
   {"name":"Supernova","type":"Event","klass":"S","level":6,"text":"[[Destroy]] everything in the most occupied [[Star]] and put [[Supernova]] at any preferably unexplored [[Sector]] around it","source":"Galaxy/Event.md"},
-  {"name":"Ancient Outbreak","type":"Event","klass":"M","level":2,"text":"the resolving player draws one [[Card]] from the [[Galaxy Reserve]] for each [[Star]] with an [[Ancient]] in it and plays it, see [[Galaxy#5.4]]","source":"Galaxy/Event.md"},
+  {"name":"Ancient Outbreak","type":"Event","klass":"M","level":2,"text":"the resolving player draws one [[Card]] from the [[Galaxy Reserve]] for each [[Star]] with an [[Ancient]] in it and plays it as the rival does, see [[Galaxy#7]]","source":"Galaxy/Event.md"},
   {"name":"Ancient Invasion","type":"Event","klass":"M","level":4,"text":"every [[Ancient]] on the [[Field]], not [[Damaged]], attacks a bordering [[Star]] with player [[Card]]s where it can, the resolving player commanding","source":"Galaxy/Event.md"},
   {"name":"Ancient production","type":"Event","klass":"M","level":2,"text":"2 [[Goods]] into every [[Stronghold]]","source":"Galaxy/Event.md"},
   {"name":"Peace Treaty","type":"Event","klass":"C","level":4,"text":"the player [[Faction]]s with the highest [[Military]] [[Level]] each lose one [[ActiveFor|Active]] [[Military]] [[Card]] of their choice","source":"Galaxy/Event.md"}

@@ -7,29 +7,26 @@ tags: [topic/capture]
 
 1. **Galaxy** is the non-player [[Faction]], the living galaxy
    itself: it follows every rule of a [[Faction]]
-2. **Galaxy** [[Card]]s are made as [[Deck]] [[Card]]s, see
-   [[GalaxyDeck]]: an [[Ancient]] is a [[Hero]], an [[Event]] a
-   [[Ship]], an [[Objective]] a [[Base]], a [[Derelict]] a [[Tool]], a
-   [[World]] a [[Colony]]
+2. **Galaxy** [[Card]]s are of the [[Deck]]'s [[Type]]s: an
+   [[Ancient]] is a [[Hero]], an [[Event]] a [[Ship]], an
+   [[Objective]] a [[Base]], a [[Derelict]] a [[Tool]], a [[World]] a
+   [[Colony]]
 3. **Galaxy** [[Home]] has no [[Hand]] and no [[Turn]], only piles:
-	1. **Galaxy Reserve**: every **Galaxy** [[Card]], shuffled face
-	   down
-	2. **Galaxy Discard**: face up, where a **Galaxy** [[Card]] goes
-	   when it [[Deplete]]s, is [[Destroy]]ed or has no place;
-	   shuffled into a new **Galaxy Reserve** when that runs out
+	1. **Galaxy Reserve**: its [[Reserve]], every **Galaxy** [[Card]]
+	   at the start
+	2. **Galaxy Discard**: its [[Discard]], its [[Factory]] too
 	3. [[GalaxyScrap]]: the [[Event]]s that happened
-4. The rival plays the **Galaxy**: in a [[Duel]] the other player;
-   with more players the rivals in [[Turn]] order from the next one,
-   a drawn [[Card]] each; in a [[Combat]] the next player in [[Turn]]
-   order after the [[Attacker]] commands every **Galaxy** [[Card]]
-5. The **Galaxy** moves only when it **wakes**: the rival draws from
-   the **Galaxy Reserve** and plays what it draws, see 7:
+4. The rivals play the **Galaxy** in [[Turn]] order from the next
+   player, a drawn [[Card]] each; in a [[Combat]] the next player in
+   [[Turn]] order after the [[Attacker]] commands every **Galaxy**
+   [[Card]]
+5. The **Galaxy** moves only when a player draws from the **Galaxy
+   Reserve** and plays what it draws, see 7; the rival draws when the
+   **Galaxy** **wakes**:
 	1. A conquest of a [[Wild]] [[Star]], see 6
 	2. A revealed [[Sector]]: one [[Card]]
 	3. An [[Attack]] on a **Stronghold**, not a conquest: one
 	   [[Card]]
-	4. An [[Event]] that draws, e.g. **Ancient Outbreak**: the player
-	   that resolves it plays what it draws, see [[Event#4]]
 6. A conquest is an [[Attack]] on a [[Wild]] [[Star]]:
 	1. The [[Attacker]] draws **Galaxy** [[Card]]s until a [[World]]
 	   that is met, see 7.2, the others go to the **Galaxy Discard**;
@@ -48,12 +45,11 @@ tags: [topic/capture]
 	   of its [[Role]] in a **Galaxy Star**, a [[World]] into an
 	   empty [[World slot]]; a [[Card]] with no place goes to the
 	   **Galaxy Discard**
-	2. A **Galaxy** [[Card]] is shown, face up on the [[Field]],
-	   revealed or from a [[Hand]], only when all [[Faction]]s
-	   together meet its [[Prerequisites]]: every face-up [[Card]] on
-	   the [[Field]] and those the players show, see
-	   [[TechLevel#2.2]]. Shown unmet, it goes to the **Galaxy
-	   Discard**
+	2. A shown **Galaxy** [[Card]], face up on the [[Field]], revealed
+	   or from a [[Hand]], needs its [[Prerequisites]] met by all
+	   [[Faction]]s together: every face-up [[Card]] on the [[Field]]
+	   and those the players show, see [[TechLevel#2.2]]; unmet, it
+	   goes to the **Galaxy Discard**
 8. A **Galaxy Star** is a [[Wild]] [[Star]] or a **Stronghold**, a
    [[Star]] [[ControlledBy]] the **Galaxy**
 9. The [[Scenario]] composes the **Galaxy Reserve**, for example:
@@ -84,9 +80,9 @@ tags: [topic/capture]
    [[Control]], [[ControlledBy#3]], beaten it is a wreck,
    [[Damaged]], [[Recover]]ed it joins the player's deck as a
    mercenary; a [[Hidden]] one shows a [[Unit]] [[Back]],
-   [[Hidden#3.1]]. The one exception is [[World#5]]
+   [[Hidden#3.1]]
 3. **Wakes**, not [[Turn]]s: exploring and conquering wake the
-   frontier, a [[Duel]] with no [[Explore]] and no [[Attack]] pays
+   frontier, a game with no [[Explore]] and no [[Attack]] pays
    nothing
 4. The rival places where it hurts: the guards of a conquest may go
    into another **Stronghold** on the [[Attacker]]'s route, a
