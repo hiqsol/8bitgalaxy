@@ -124,6 +124,21 @@ export function cardWord(a: Ability, klass?: Klass): string {
   return TECH_WORDS[tech] ?? tech.toLowerCase();
 }
 
+/** a name longer than this prints in two lines if it is two words, see splitWord */
+const SPLIT_FROM = 9;
+/**
+ * A long Technology name of two words in two lines, `ancient` over `outbreak`: the words of its CamelCase,
+ * lowercase as cardWord prints them; undefined for a short or a one-word name, a Plus and a kept-short word
+ */
+export function splitWord(a: Ability, klass?: Klass): [string, string] | undefined {
+  if (a.kind === 'spent') return splitWord(a.of, klass);
+  if (a.kind !== 'tech') return undefined;
+  const tech = printedTech(a.tech, klass);
+  if (TECH_WORDS[tech] || tech.length < SPLIT_FROM) return undefined;
+  const words = tech.split(/(?<=[a-z])(?=[A-Z])/);
+  return words.length === 2 ? [words[0].toLowerCase(), words[1].toLowerCase()] : undefined;
+}
+
 /** The icon the badge skin prints after the number of a Plus in place of its word: `+2` and a crate is `+2goods` */
 const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
   energy: 'energy',

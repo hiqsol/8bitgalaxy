@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Ability, type CardDef, type EndName, isSocialType, type Klass } from '@8bitgalaxy/engine';
-import { cardWord, isClassless, isSpent, plusIcon, wordScale } from '../format';
+import { cardWord, isClassless, isSpent, plusIcon, splitWord, wordScale } from '../format';
 import AmountIcon from '../components/AmountIcon.vue';
 import { computed } from 'vue';
 import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
@@ -21,6 +21,8 @@ const props = defineProps<{
   /** the copy in the Show box: the notes go to the End up */
   show?: boolean;
   up?: EndName;
+  /** what the Strong End's Ability does, under it after its Type: an Event's effect, an Objective's task, a Monolith's Ability */
+  text?: { type: string; text: string };
 }>();
 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */
@@ -37,6 +39,8 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
     const sym = isClassPower(a) ? klass : undefined;
     // a Plus with an icon: the badge skin prints its number and the icon, the legacy one the word after it
     const icon = plusIcon(a);
+    // a Galaxy card's long name of two words: two lines in a smaller font, skin/badge.css
+    const split = props.race === 'Galaxy' ? splitWord(a, klass) : undefined;
     return {
       text: (i ? ' ' : '') + (icon ? icon.number : word),
       /** the word the icon stands for, the legacy skin's only */
@@ -45,7 +49,8 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
       /** the width in letters of the font */
       ems: (i ? 1 : 0) + word.length * scale,
       /** the width in letters unscaled: the badge skin's narrow font prints a long word whole, skin/badge.css */
-      letters: (i ? 1 : 0) + (icon ? icon.number.length + SYMBOL_LETTERS : word.length + (sym ? SYMBOL_LETTERS : 0)),
+      letters: (i ? 1 : 0) + (icon ? icon.number.length + SYMBOL_LETTERS : split ? Math.max(...split.map((w) => w.length)) : word.length + (sym ? SYMBOL_LETTERS : 0)),
+      split,
       sym,
       style: scale < 1 ? { fontSize: `${scale}em` } : undefined,
       // a spent Technology prints grey, see [[PlusHero]] 4
@@ -72,6 +77,22 @@ function fit(list: ReturnType<typeof pieces>, spec: 'Power' | 'Cooperation', end
   };
   if (ems * SPEC_FONT[spec][shape] > room) style.fontSize = `${Math.floor(room / ems)}px`;
   return style;
+}
+/**
+ * The text under the Strong End's Ability: the largest font, 13 to 28 px, its lines fit the box down to the Weak
+ * End's band, the narrow font about half a letter wide per px
+ */
+function textStyle(text: string) {
+  const unit = props.unit;
+  const width = (unit ? 250 : 350) - 64;
+  const height = (unit ? 350 : 250) - 66 - 64;
+  let size = 28;
+  for (; size > 13; size--) {
+    const perLine = Math.floor(width / (size * 0.44));
+    const lines = Math.ceil(text.length / perLine);
+    if (lines * size * 1.08 <= height) break;
+  }
+  return { fontSize: `${size}px`, '--text-h': `${height}px` };
 }
 /** a Class symbol in em of its text: its ink as high as the digits, on them */
 function symbolStyle(klass: Klass) {
@@ -205,7 +226,7 @@ const NOTES = {
         <div v-if="def[end].primary.length" class="Spec Power">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(primaryPieces(end), 'Power', end, givesPlus(def[end].primary) ? 1 : 0)">
             <span v-if="givesPlus(def[end].primary)" class="Badge-plus">+</span>
-            <span v-for="(w, i) in primaryPieces(end)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
+            <span v-for="(w, i) in primaryPieces(end)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech"><template v-if="w.split">{{ i ? ' ' : '' }}<span class="Split"><span>{{ w.split[0] }}</span><span>{{ w.split[1] }}</span></span></template><template v-else>{{ w.text }}</template><svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>
@@ -213,15 +234,18 @@ const NOTES = {
         </div>
         <div v-if="def[end].secondary.length || def[end].tertiary?.length" class="Spec Cooperation">
           <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].secondary, def[end].klass, plus), 'Cooperation', end, 0, pieces(def[end].tertiary ?? [], def[end].klass, plus))">
-            <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
+            <span v-for="(w, i) in pieces(def[end].secondary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech"><template v-if="w.split">{{ i ? ' ' : '' }}<span class="Split"><span>{{ w.split[0] }}</span><span>{{ w.split[1] }}</span></span></template><template v-else>{{ w.text }}</template><svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
             <!-- the Tertiary: a third row, under the Secondary, see [[TertiaryAbility]] -->
             <div v-if="def[end].tertiary?.length" class="Tertiary">
-              <span v-for="(w, i) in pieces(def[end].tertiary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
+              <span v-for="(w, i) in pieces(def[end].tertiary, def[end].klass, plus)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech"><template v-if="w.split">{{ i ? ' ' : '' }}<span class="Split"><span>{{ w.split[0] }}</span><span>{{ w.split[1] }}</span></span></template><template v-else>{{ w.text }}</template><svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
             </div>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Secondary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>
           </div>
+        </div>
+        <div v-if="text && end === 'strong'" class="Spec Text">
+          <div class="Value" :style="textStyle(`${text.type}: ${text.text}`)"><span><b>{{ text.type }}:</b> {{ text.text }}</span></div>
         </div>
         <template v-if="end === 'strong'">
           <div v-for="(p, i) in def.prerequisites.slice(0, 3)" :key="i" class="Spec" :class="`Require${i + 1}`">

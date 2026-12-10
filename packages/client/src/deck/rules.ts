@@ -232,12 +232,30 @@ export const eventKey = (name: string) => name.replace(/[^A-Za-z]/g, '').toLower
  * and text, from GalaxyDeck and the Event examples
  */
 function events(): Record<string, string> {
-  const out: Record<string, string> = {};
+  return Object.fromEntries(Object.entries(galaxyTexts()).map(([k, t]) => [k, `${t.type} ${t.name}, ${t.klass}: ${t.rule}`]));
+}
+/**
+ * What an Event, an Objective or a Monolith does, by the key of its name: its Type, name, Class and Level as
+ * `Culture 2`, and its text as the card prints it, capitalized, without the rules' `, see Galaxy#7`
+ */
+export interface GalaxyText {
+  type: string;
+  name: string;
+  klass: string;
+  /** as the rules write it */
+  rule: string;
+  /** as the card prints it */
+  text: string;
+}
+function galaxyTexts(): Record<string, GalaxyText> {
+  const out: Record<string, GalaxyText> = {};
   const lists = [['Event', 'Galaxy/Event.md', /^### Event Examples/], ['Event', 'Galaxy/GalaxyDeck.md', /^### Events/], ['Objective', 'Galaxy/GalaxyDeck.md', /^### Objectives/], ['Monolith', 'Galaxy/GalaxyDeck.md', /^### Monoliths/]] as const;
   for (const [type, path, start] of lists)
     for (const item of items(page(path), start, /^#/)) {
-      const m = plain(item).match(/^\d+\. (.+?) - (.+)$/);
-      if (m) out[eventKey(m[1])] = `${type} ${m[1]}, ${m[2]}`;
+      const m = plain(item.replace(/\s+/g, ' ')).match(/^\d+\. (.+?) - (.+?): (.+)$/);
+      if (!m) continue;
+      const text = m[3].replace(/, see [^,]+$/, '');
+      out[eventKey(m[1])] = { type, name: m[1], klass: m[2], rule: m[3], text: text[0].toUpperCase() + text.slice(1) };
     }
   return out;
 }
@@ -415,6 +433,8 @@ export const D = {
   /** the Galaxy deck: its list and the Worlds, one shuffle, see GalaxyDeck */
   galaxyDeck: indexed(deck([...galaxyDeckDefs(), ...worldDefs()])),
   events: events(),
+  /** an Event's effect, an Objective's task, a Monolith's Ability, by eventKey: printed on the card */
+  texts: galaxyTexts(),
   galaxy: galaxy(),
   space: space(),
   techs,

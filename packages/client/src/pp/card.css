@@ -1,11 +1,30 @@
 /* What the legacy Card styles lack, after them on the board and in the Deck viewer */
 
-/* a World is bare stone in both looks, not the legacy Galaxy #cce */
-.Card.Galaxy { background-color: var(--tint-galaxy); }
-.Card.Galaxy .Image .lni { color: rgba(130, 120, 100, 0.45); }
+/* a Galaxy card, a World too, in both looks: starfield lilac, pale lilac with white star specks in a
+   110 px tile, printable, apart from the white Human and the black Alien card */
+.Card.Galaxy {
+  background-color: #d3cce6;
+  background-image: radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.85) 0 1.4px, transparent 2px), radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.85) 0 1.1px, transparent 1.7px), radial-gradient(circle at 44% 86%, rgba(255, 255, 255, 0.85) 0 1.6px, transparent 2.2px), radial-gradient(circle at 88% 14%, rgba(255, 255, 255, 0.85) 0 1px, transparent 1.6px), radial-gradient(circle at 30% 52%, rgba(255, 255, 255, 0.85) 0 0.9px, transparent 1.5px);
+  background-size: 110px 110px;
+}
+.Card.Galaxy .Image .lni { color: rgba(110, 95, 150, 0.4); }
 
 /* a Plus of no Class, Energy, Goods, Range, Capacity: pure black, white on the black Alien card */
 .Card .Classless { color: #000; }
 .Card.Alien .Classless { color: #fff; }
 /* a spent Technology, see [[PlusHero]] 4: grey on either stock */
 .Card .Spent { color: #999; }
+
+/* what the Strong End's Ability does, under it after its Type: an Event's effect, an Objective's task, a
+   Monolith's Ability; a box right of the Prerequisites, its height and font size set by PPFace, the lines
+   aligned to its top and right */
+.Card .Spec.Text { inset: 0; width: auto; height: auto; pointer-events: none; }
+.Card .Spec.Text .Value {
+  left: 54px; right: 10px; width: auto; top: 66px; height: var(--text-h);
+  display: flex; align-items: flex-start; justify-content: flex-end;
+  white-space: normal; text-align: right; text-wrap: pretty;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 500; line-height: 1.08;
+  color: #111;
+}
+.Card.Alien .Spec.Text .Value { color: #fff; }
+.Card .Spec.Text .Value b { font-weight: 700; }
