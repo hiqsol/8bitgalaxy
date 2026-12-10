@@ -4,6 +4,7 @@ import { endOf, printedOf, techsOf } from './cards';
 import { check } from './errors';
 import { groupNote } from './notation';
 import { cat, lit, record, two } from './record';
+import { GALAXY } from './scenario';
 import type { PlayerId, State } from './types';
 
 /** Who controls each Star and the player's cards in its Slots, `star:uid`, before an Action */
@@ -36,7 +37,8 @@ export function offerIntercept(state: State, player: PlayerId, was: Before, peac
   if (peaceful || state.winner) return;
   for (const star of Object.keys(state.stars)) {
     const rival = was.controllers[star];
-    if (!rival || rival === player) continue;
+    // the Galaxy starts no Action: it never intercepts, see [[Galaxy]] Notes 1
+    if (!rival || rival === player || rival === GALAXY) continue;
     const came = cardsIn(state, star)
       .filter((c) => c.owner === player && !was.cards.has(`${star}:${c.uid}`) && c.face !== 'damaged' && !envoy(state, c.uid))
       .map((c) => c.uid);

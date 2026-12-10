@@ -2,6 +2,7 @@
 import { isUnit } from './cards';
 import { UNKNOWN_STRUCTURE, UNKNOWN_UNIT } from './cards';
 import { setFace } from './face';
+import { GALAXY } from './scenario';
 import type { Card, PlayerId, State } from './types';
 
 /** A State as one player sees it; engine helpers work on it with placeholder cards */
@@ -30,7 +31,8 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     home.reserve = home.reserve.map((uid) => (drop(uid), placeholder(player, true)));
     // Hand cards in a Combat stay in Hand until it resolves, they joined face up
     const open = new Set(v.combat?.entries.map((e) => e.card));
-    if (player !== viewer) home.hand = home.hand.map((uid) => (open.has(uid) ? uid : (drop(uid), placeholder(player, true))));
+    // the Galaxy's Hand lies face up beside a Star: the World of a conquest, see [[Galaxy]] 6.2
+    if (player !== viewer && player !== GALAXY) home.hand = home.hand.map((uid) => (open.has(uid) ? uid : (drop(uid), placeholder(player, true))));
   }
   for (const star of Object.values(v.stars)) {
     for (const row of ['units', 'structures'] as const) {

@@ -2,7 +2,9 @@
 // the [[DeckBuilding|Draw]] [[Plus]] draws from Reserve to Hand.
 import { deplete } from './actions';
 import { card, isActiveFor, locate, moveCard, opponentOf } from './board';
-import { endOf, printedOf, isStructure, techsOf } from './cards';
+import { endOf, galaxyName, printedOf, isStructure, techsOf } from './cards';
+import { EVENT_NAMES, resolveEvent } from './events';
+import { isEvent } from './galaxy';
 import { plusOf } from './pool';
 import { GALAXY } from './scenario';
 import { combatLog } from './combat';
@@ -41,10 +43,41 @@ export function immediateTechs(state: State, player: PlayerId, uid: string, end?
   if ((c.owner !== player && c.owner !== GALAXY) || c.face === 'damaged') return [];
   if (state.combat?.entries.some((e) => e.card === uid)) return [];
   const hand = locate(state, uid).zone === 'hand';
+  // an [[Event]] happens only shown from Hand, by its Strong End that prints it, see [[Event]] 7-8
+  if (isEvent(c.def)) return hand && (end ?? 'strong') === 'strong' ? [galaxyName(c.def)!] : [];
   // a Depleted Structure can't Deplete again
   if (!hand && isStructure(c) && c.end !== 'strong') return [];
   const e = endOf(c, hand ? (end ?? c.end) : c.end);
   return immediatesOf(printedOf(e));
+}
+
+/**
+ * An [[Event]] happens: the player shows it from Hand and resolves it, then it goes to the [[GalaxyScrap]], see [[Event]] 8;
+ * the first of Level 8 triggers [[Twilight]], see [[Event]] 9: `Flare: E2s@Hand -> GalaxyScrap`
+ */
+function happen(state: State, player: PlayerId, uid: string, name: string): void {
+  const c = card(state, uid);
+  const shown = cardNote(state, c, player, null, { place: 'Hand', end: 'strong' });
+  if (state.turn.player === player) state.turn.played++;
+  c.face = 'front';
+  c.end = 'strong';
+  delete c.color;
+  c.owner = GALAXY;
+  moveCard(state, uid, { zone: 'factory', player: GALAXY, pile: 0 });
+  const e = endOf(c, 'strong');
+  const lines = resolveEvent(state, player, name);
+  const first = lit(`${name}: ${shown} -> GalaxyScrap`);
+  if (e.level >= 8 && !state.twilight) {
+    const order = state.players.map((p) => p.id);
+    const i = order.indexOf(player);
+    const last = [...order.slice(i + 1), ...order.slice(0, i)].filter((p) => !state.players.find((x) => x.id === p)!.over);
+    state.twilight = { by: player, last, event: true };
+    lines.push(lit(`Twilight: ${last.length ? `${last.map((p) => markOf(state, p)).join(',')} make${last.length === 1 ? 's' : ''} one last Turn, ` : ''}the most Victory points win`));
+  }
+  if (state.combat) {
+    combatLog(state, player, first, lines, false, e.klass);
+    state.combat.passes = 0;
+  } else record(state, player, first, lines, { klass: e.klass });
 }
 
 /** Hand cards a player may discard: not those committed to a Combat */
@@ -55,12 +88,13 @@ export function discardable(state: State, player: PlayerId): string[] {
 
 export function immediate(state: State, player: PlayerId, move: { tech: string; card: string; end?: EndName }): void {
   check(!state.winner, 'the game is over');
-  check(IMMEDIATE.includes(move.tech), `${move.tech} is not an Immediate action`);
+  check(IMMEDIATE.includes(move.tech) || EVENT_NAMES.has(move.tech), `${move.tech} is not an Immediate action`);
   check(activeNow(state, player), 'an Immediate action is used at your Turn or at your move in a Combat');
   check(state.cards[move.card] && isActiveFor(state, move.card, player), 'show a card from your Hand or one you control on the Field');
   const hand = locate(state, move.card).zone === 'hand';
   check(!hand || move.end, 'name the End the Hand card is shown with');
   check(immediateTechs(state, player, move.card, move.end).includes(move.tech), `the card can't be shown for ${move.tech}`);
+  if (EVENT_NAMES.has(move.tech)) return happen(state, player, move.card, move.tech);
   const c = card(state, move.card);
   const shown = hand ? cardNote(state, c, player, null, { place: 'Hand', end: move.end }) : noteAt(state, move.card, player, null);
   const e = endOf(c, hand ? move.end! : c.end);

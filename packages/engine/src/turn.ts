@@ -3,10 +3,7 @@ import {
   card,
   cardController,
   fieldCardsIn,
-  controlLevel,
-  controller,
   freeSlot,
-  isDisputed,
   isStarActiveFor,
   wouldTake,
   locate,
@@ -22,6 +19,8 @@ import { cat, joinTwo, lit, record, two } from './record';
 import { randomInt, shuffle } from './rng';
 import { achievements, revealForCount, victoryPoints } from './goal';
 import { START } from './scenario';
+import { claimObjective } from './events';
+import { hasGalaxy } from './galaxy';
 import { show, showFor } from './tech';
 import { type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
 
@@ -101,6 +100,11 @@ export function takeoff(
   place(state, move.card, { zone: 'slot', star: move.star, row: 'units', index });
   c.end = move.end;
   c.face = move.hidden ? 'hidden' : 'front';
+  // taken off, a mercenary is its own color's again: let go, not lent, see [[Recover]] Notes 4
+  if (c.color) {
+    c.owner = c.color;
+    delete c.color;
+  }
   const size = move.cargo ? takeoffCargo(state, player, move.card, move.star, move.cargo) : 0;
   check(size + carried <= room, carried ? `Cargo ${size + carried} is over the Capacity ${room}: ${size ? 'the Tool and ' : ''}${carried} Energy` : `Tool Size ${size} is over the Ship Capacity ${room}`);
   spendTokens(state, player, spend);
@@ -179,6 +183,11 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
     state.players.find((p) => p.id === player)!.over = true;
     record(state, player, lit(`Check: ${markOf(state, player)} has no leader and is over`));
   } else if (!state.twilight) checkAchievements(state, player);
+  // an Objective fulfilled is claimed at Check, one a Turn, see [[GalaxyDeck]] 4
+  if (leader && hasGalaxy(state)) {
+    const claimed = claimObjective(state, player);
+    if (claimed) record(state, player, lit(claimed));
+  }
   // Draw: the unused Hand to Discard, then a full Hand, see [[Turn]] 5
   if (home.hand.length) record(state, player, lit(`Discard: ${home.hand.map((uid) => bareNote(state, uid, player, null)).join(',')} -> Discard`));
   home.discard.push(...home.hand.splice(0));
@@ -225,12 +234,7 @@ function nextTurn(state: State): void {
 
 /** A Star [[ActiveFor]] the player: one it controls, or a [[Disputed]] one where it is among the tied, see [[PaxGalactica]] 3.1 */
 function hasStar(state: State, player: PlayerId): boolean {
-  return Object.keys(state.stars).some((star) => {
-    if (controller(state, star) === player) return true;
-    if (!isDisputed(state, star)) return false;
-    const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));
-    return controlLevel(state, star, player) === top;
-  });
+  return Object.keys(state.stars).some((star) => isStarActiveFor(state, star, player));
 }
 
 /** Has an Enabled Hero on the Field, in Hand, Reserve or Discard */
@@ -283,6 +287,15 @@ function checkTwilight(state: State, player: PlayerId): boolean {
   if (state.twilight && state.twilight.by !== player) state.twilight.last = state.twilight.last.filter((p) => p !== player);
   if (!state.twilight || state.twilight.last.length) return false;
   const alive = state.players.filter((p) => !p.over).map((p) => p.id);
+  // a Level 8 Event's Twilight: the most Victory points win, see [[Event]] 9
+  if (state.twilight.event) {
+    revealForCount(state);
+    const points = alive.map((id) => ({ id, vp: victoryPoints(state, id) }));
+    record(state, player, lit(`Victory points: ${points.map((p) => `${markOf(state, p.id)} ${p.vp}`).join(', ')}`));
+    const best = Math.max(...points.map((p) => p.vp));
+    win(state, { players: points.filter((p) => p.vp === best).map((p) => p.id), path: 'victoryPoints' });
+    return true;
+  }
   // the achievements are counted again, then the Hidden cards revealed, see [[Goal]] Notes 3, [[VictoryPoints]] 2
   const counts = alive.map((id) => ({ id, list: achievements(state, id, (p) => showFor(state, p, crownNeeds())).list }));
   record(state, player, lit(`Achievements: ${counts.map((c) => `${markOf(state, c.id)} ${c.list.length ? c.list.join(',') : 'none'}`).join('; ')}`));

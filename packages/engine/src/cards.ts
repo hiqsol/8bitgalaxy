@@ -1,5 +1,6 @@
 // Card definitions and derived [[Property]]s.
 import deck from './data/deck.json';
+import { galaxyLetter } from './deck/parse';
 import { HOME_WORLD } from './scenario';
 import type { Ability, Card, CardDef, CardType, EndDef, EndName, GalaxyCardDef, Klass, TechScope } from './types';
 
@@ -11,8 +12,23 @@ const unknown = (id: string, type: CardType): CardDef => {
   return { id, type, strong: end, weak: end, prerequisites: [], culturePoints: 0 };
 };
 
+/** The first Technology an End prints, a Galaxy card's name: `AncientOutbreak`, the Ancient's Secondary `Ambush` */
+const techName = (d: CardDef): string | undefined => {
+  for (const a of [...d.strong.primary, ...d.strong.secondary]) if (a.kind === 'tech') return a.tech;
+  return undefined;
+};
+
+/**
+ * The Galaxy cards but the Worlds with ids of their own: the Galaxy deck lists several `Ancient 2M`, the
+ * engine names each by its first Technology, `Ancient 2M Ambush`, `Event 2S Flare`, see [[GalaxyDeck]] 5
+ */
+const GALAXY_CARDS: CardDef[] = (deck.galaxyDeck as CardDef[]).map((d) => {
+  const name = techName(d);
+  return name ? { ...d, id: `${d.id} ${name}` } : d;
+});
+
 const DEFS: Record<string, CardDef> = {};
-for (const def of [...(deck.cards as CardDef[]), ...(deck.worlds as CardDef[]), HOME_WORLD, unknown(UNKNOWN_UNIT, 'Ship'), unknown(UNKNOWN_STRUCTURE, 'Base')]) {
+for (const def of [...(deck.cards as CardDef[]), ...(deck.worlds as CardDef[]), ...GALAXY_CARDS, HOME_WORLD, unknown(UNKNOWN_UNIT, 'Ship'), unknown(UNKNOWN_STRUCTURE, 'Base')]) {
   DEFS[def.id] = def;
 }
 export const isUnknown = (id: string) => id.startsWith('?');
@@ -28,8 +44,26 @@ export function cardDef(id: string): CardDef {
 /** A [[World]]: of the [[GalaxyDeck]] or the home one, a Colony of no Faction */
 export const isWorld = (def: CardDef) => def.id.startsWith('World') || def.id === HOME_WORLD.id;
 
+/** A card of the [[Galaxy]]: a [[World]] of the [[GalaxyDeck]] or the home one, an Ancient, an Event, an Objective, a Derelict, a Monolith */
+export const isGalaxyDef = (def: CardDef) => isWorld(def) || !!galaxyLetter(def.id);
+
+/** The Galaxy letter of a card: `A` [[Ancient]], `E` [[Event]], `O` [[Objective]], `D` [[Derelict]], `M` [[Monolith]], `W` [[World]] */
+export const galaxyKind = (def: string) => galaxyLetter(def);
+
+/** The name of a Galaxy card that prints one, an Event's, an Objective's, a Monolith's: `Flare`, `Settlement` */
+export const galaxyName = (def: string): string | undefined => {
+  const l = galaxyLetter(def);
+  return l === 'E' || l === 'O' || l === 'M' ? techName(cardDef(def)) : undefined;
+};
+
 /** the [[Deck]] cards */
-export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id) && !isWorld(d));
+export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id) && !isGalaxyDef(d));
+
+/** The cards of the [[Galaxy Reserve]] at the start, one per copy: the 79 of the [[GalaxyDeck]], see [[Galaxy]] 3.1 */
+export const galaxyReserveDefs = (): CardDef[] => [...worldDeckDefs(), ...GALAXY_CARDS];
+
+/** The Galaxy cards with ids of their own, one each, Worlds aside */
+export const galaxyCardDefs = (): CardDef[] => GALAXY_CARDS;
 
 /** the World deck cards of [[EngineGaps]] 10, the Worlds of [[GalaxyDeck]], one per copy */
 /** The World definitions, one each */

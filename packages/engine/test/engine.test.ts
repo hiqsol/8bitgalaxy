@@ -944,6 +944,8 @@ describe('Conquest, see [[Wild]] 3', () => {
   /** Ship 2M at home, a Space revealed toward the Wild S12, the World and Ancient decks set, top last */
   function wild(worlds: string[], ancients: number[]) {
     const s = duel();
+    // the old conquest of a game without the Galaxy's Home, see [[EngineGaps]] 10
+    delete s.homes.galaxy;
     revealBetween(s, '21', [1]);
     s.worldDeck = worlds;
     s.ancients = { deck: ancients, discard: [] };
@@ -1259,7 +1261,7 @@ describe('more rules', () => {
     expect(s.cards[ship].face).toBe('front');
   });
 
-  it('Recover of a rival wreck steals it: a Structure serves in place, an Actor goes to History', () => {
+  it('Recover of a rival wreck steals it: a Structure serves in place, an Actor goes to the Discard, a mercenary', () => {
     let s = duel();
     const ship = toSlot(s, 'p2', 'Ship 2M', '21');
     const base = toSlot(s, 'p2', 'Base 2C', '21');
@@ -1272,8 +1274,8 @@ describe('more rules', () => {
         participants: [{ card: hub }, { card: toHand(s, 'p1', 'Ship 1P'), use: 'primary', end: 'strong' }], recover: { card: target },
       });
     s = ok(s, 'p1', recover(ship, yard));
-    expect(locate(s, ship)).toEqual({ zone: 'history', player: 'p1' });
-    expect(s.cards[ship]).toMatchObject({ owner: 'p1', face: 'front' });
+    expect(locate(s, ship)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(s.cards[ship]).toMatchObject({ owner: 'p1', face: 'front', color: 'p2' });
     s.cards[yard].end = 'strong'; // the first Recover depleted the Shipyard
     s = ok(s, 'p1', recover(base, yard));
     expect(locate(s, base)).toMatchObject({ zone: 'slot', star: '21', row: 'structures' });
@@ -2015,6 +2017,8 @@ describe('World Abilities, see [[World]] 6', () => {
 
   it('a Colony in the World slot gets Damaged, never Destroyed; elsewhere a World is Destroyed to the World discard', () => {
     const s = duel();
+    // the World discard of a game without the Galaxy's Home, see [[EngineGaps]] 10
+    delete s.homes.galaxy;
     const w = world(s, '12', 'World 2P');
     expect(damage(s, w)).toBeNull();
     expect(s.cards[w].face).toBe('damaged');
@@ -2099,11 +2103,13 @@ describe('World Abilities, see [[World]] 6', () => {
 });
 
 describe('Worlds are Colonies, see [[World]]', () => {
-  it('a Star is Wild only with no Structure, its World slot empty', () => {
+  it('a Star is Wild with no card in its World slot, see [[Wild]] 2; a game without the Galaxy also with no Structure', () => {
     const s = duel();
     expect(isWild(s, '12')).toBe(true);
     expect(isWild(s, '21')).toBe(false);
     toSlot(s, 'p1', 'Base 2M', '12');
+    expect(isWild(s, '12')).toBe(true);
+    delete s.homes.galaxy;
     expect(isWild(s, '12')).toBe(false);
   });
 
@@ -2118,8 +2124,8 @@ describe('Worlds are Colonies, see [[World]]', () => {
     expect(locate(s, w)).toMatchObject({ zone: 'slot', star: '12', row: 'structures' });
     expect(s.stars['12'].world).toBeNull();
     expect(s.log.at(-1)!.text).toBe('Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1] << 1r3l');
-    // a Structure stays: the Star is not Wild, there is nothing to conquer
-    expect(isWild(s, '12')).toBe(false);
+    // the World slot is empty: the Star is Wild again, its Structures still there, see [[Wild]] Notes 4
+    expect(isWild(s, '12')).toBe(true);
     // back into the World slot: `@w` names it
     s.cards[ship].end = 'strong';
     moveCard(s, ship, { zone: 'slot', star: '12', row: 'units', index: 0 });
@@ -2132,6 +2138,8 @@ describe('Worlds are Colonies, see [[World]]', () => {
 
   it('upgrades a World into an own Colony, the World goes to the World discard', () => {
     let s = duel();
+    // the World discard of a game without the Galaxy's Home, see [[EngineGaps]] 10
+    delete s.homes.galaxy;
     const academy = uid(s, 'p1', 'Colony 2C');
     moveCard(s, academy, { zone: 'slot', star: '21', row: 'structures', index: 0 });
     placeWorld(s, '21', 'World 2C');

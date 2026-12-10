@@ -50,9 +50,22 @@ export function conquer(state: State, star: string, def = 'World 2P'): string {
   return id;
 }
 
+/** Put Galaxy cards on top of the Galaxy Reserve, the first drawn first, as a test setup */
+export function galaxyTop(state: State, defs: string[]): string[] {
+  const reserve = state.homes[GALAXY].reserve;
+  const uids = defs.map((def) => {
+    const uid = reserve.find((u) => state.cards[u].def === def);
+    if (!uid) throw new Error(`no ${def} in the Galaxy Reserve`);
+    reserve.splice(reserve.indexOf(uid), 1);
+    return uid;
+  });
+  reserve.push(...[...uids].reverse());
+  return uids;
+}
+
 /** Empty both Hands into Reserve, so a test controls what is in Hand */
 export function clearHands(state: State): void {
-  for (const home of Object.values(state.homes)) home.reserve.push(...home.hand.splice(0));
+  for (const [p, home] of Object.entries(state.homes)) if (p !== GALAXY) home.reserve.push(...home.hand.splice(0));
 }
 
 export function revealBetween(state: State, star: string, bearings: number[]): string[] {
@@ -71,7 +84,7 @@ export function ok(state: State, player: PlayerId, move: Move): State {
 }
 
 /** Moves a player writes in [[Notation]]: the first line of the record, an Action with its Participants line */
-const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'contact', 'counter', 'combatDamage', 'combatDestroy']);
+const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'conquest', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'contact', 'counter', 'combatDamage', 'combatDestroy']);
 
 /** The record of a move, read back as a move, plays the same record, see [[Notation]] Reading */
 export function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {

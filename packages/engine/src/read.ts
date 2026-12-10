@@ -41,11 +41,11 @@ export interface Line {
 export class NotationError extends Error {}
 
 const MARK = '[A-Z][a-z]{0,2}';
-const NAME = String.raw`(?:(?:HS|HW|[SHBCWT])\d+(?:\+\d+)?[mcps](?:/\d+(?:\+\d+)?[mcps])?|A(?:\d+|\?)|Hidden (?:Unit|Structure))`;
+const NAME = String.raw`(?:(?:HS|HW|[SHBCWTAEODM])\d+(?:\+\d+)?[mcps](?:/\d+(?:\+\d+)?[mcps])?|A(?:\d+|\?)|Hidden (?:Unit|Structure))`;
 const STAR = String.raw`S(?:[+-]?\d){2}`;
 const SLOT = String.raw`(?:u\d+|s\d+|w|o\d+)`;
 const PILE = String.raw`(?:Hand|Reserve|Discard|History|Fac\d*|Lab\d*)`;
-const DECK = '(?:WorldDeck|AncientDeck|AncientDiscard)';
+const DECK = '(?:WorldDeck|AncientDeck|AncientDiscard|GalaxyReserve|GalaxyDiscard|GalaxyScrap|GalaxyAside)';
 const PLACE = `(?:${STAR}${SLOT}?|${SLOT}|(?:${MARK}\\.)?${PILE}|${DECK})`;
 /** a boost names its origin, the amount and what it boosts: `e1r`, `g2l@S21`, see [[Notation]] Lines 6 */
 const BOOST = String.raw`[eg]\d+[a-z](?:@${STAR})?`;

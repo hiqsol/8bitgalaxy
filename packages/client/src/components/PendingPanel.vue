@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { counters, tileFrom } from '@8bitgalaxy/engine';
+import { cardName, counters, endOf, tileFrom } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { game } from '../session';
 import { act, confirmDiscard, mustDiscard, ui } from '../ui';
@@ -24,6 +24,14 @@ function togglePicked(uid: string) {
 const answers = computed(() => (pending.value.kind === 'counter' && pending.value.player === game.seat ? counters(view.value, game.seat!) : []));
 const mine = computed(() => pending.value.player === game.seat);
 
+/** a conquest's World, the End it may be laid with and the guards that End draws, see [[Galaxy]] 6.2-6.3 */
+const worldEnds = computed(() => {
+  const p = pending.value;
+  if (p.kind !== 'conquest') return [];
+  const c = view.value.cards[p.world];
+  return (['strong', 'weak'] as const).map((end) => ({ end, guards: endOf(c, end).level }));
+});
+
 /** the head: what waits, who it waits for, the Space or Star in [[Notation]] */
 const head = computed(() => {
   const p = pending.value;
@@ -31,7 +39,9 @@ const head = computed(() => {
     case 'tile':
       return { kind: 'Explore', of: p.decl.target?.kind === 'tile' ? tileFrom(view.value, p.decl.target.id, p.decl.source) : '', wait: 'to pick a Tile' };
     case 'world':
-      return { kind: 'Contact', of: `S${p.decl.destination}`, wait: `to pay for ${p.world} or stop` };
+      return { kind: 'Contact', of: `S${p.decl.destination}`, wait: `to pay for ${cardName(view.value.cards[p.world]?.def ?? p.world)} or stop` };
+    case 'conquest':
+      return { kind: 'Conquest', of: `S${p.decl.destination}`, wait: `to choose the End of ${cardName(view.value.cards[p.world].def)}` };
     case 'counter':
       return { kind: p.tech, of: `by ${name(p.by)}`, wait: `to answer the ${p.tech}` };
     case 'intercept':
@@ -61,6 +71,22 @@ const head = computed(() => {
           <span class="from">{{ a.end ?? '' }}</span>
           <span class="use" />
           <span class="gives"><button title="show it: the rival's play is cancelled" @click="act({ type: 'counter', card: a.card, end: a.end })">Cancel</button></span>
+          <span />
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="pending.kind === 'conquest' && mine">
+      <div class="hint">
+        The World drawn for S{{ pending.decl.destination }}<span v-if="pending.unmet.length">, {{ pending.unmet.join(', ') }} unmet to the Galaxy Discard</span>: lay it with an End,
+        the rival draws as many Galaxy cards as its Level to guard it.
+      </div>
+      <div class="rows">
+        <div v-for="w in worldEnds" :key="w.end" class="prow">
+          <span class="pcard"><CardHeader :uid="pending.world" :end="w.end" bare /></span>
+          <span class="from">{{ w.end }}</span>
+          <span class="use">{{ w.guards }} guard{{ w.guards === 1 ? '' : 's' }}</span>
+          <span class="gives"><button :title="`lay the World with its ${w.end === 'strong' ? 'Strong' : 'Weak'} End`" @click="act({ type: 'conquest', end: w.end })">Lay</button></span>
           <span />
         </div>
       </div>

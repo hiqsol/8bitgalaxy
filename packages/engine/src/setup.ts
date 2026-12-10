@@ -7,6 +7,7 @@ import { randomInt, shuffle } from './rng';
 import { FIELD_ROWS, HOME_STARS, OPENINGS, SPACE_BAG, SPACE_START, STAR_SLOTS, START, START_SPACES } from './scenario';
 import { cardName, playerMarks, spaceSpec } from './notation';
 import { drawCards } from './turn';
+import { setupGalaxy } from './galaxy';
 import { bagTile, setFace, weakFace } from './face';
 import { type Card, type Home, type Opening, type OpeningDef, type PlayerId, type Space, type State } from './types';
 
@@ -45,6 +46,8 @@ export function createGame(options: GameOptions): State {
   const openings = options.players.map((p) => resolveOpening(p.opening));
   for (const [i, p] of state.players.entries()) setupHome(state, p.id, HOME_STARS[i], openings[i]);
   for (const [i, p] of state.players.entries()) recordOpening(state, p.id, openings[i]);
+  // the Galaxy's Home: every Galaxy card in the Galaxy Reserve, see [[Galaxy]] 3
+  setupGalaxy(state);
 
   // P27 f: the first player is random and draws a smaller Hand
   const marks = state.players.map((p) => p.mark);

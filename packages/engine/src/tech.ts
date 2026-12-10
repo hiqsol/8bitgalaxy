@@ -96,3 +96,22 @@ export function show(state: State, player: PlayerId, shown: Shown[]): string {
   if (shown.some((s) => reserve.includes(s.uid))) shuffle(state, reserve);
   return notes.join(',');
 }
+
+/**
+ * All [[Faction]]s together meet the Needs, the gate of a Galaxy card, see [[Galaxy]] 7.2: every face-up card on the
+ * Field by its End up and the cards the players show. ASSUMPTION: the players show what all see already, their Discard
+ * and History, never Hand or Reserve, so the gate asks nobody
+ */
+export function together(state: State, needs: Need[]): boolean {
+  if (!needs.length) return true;
+  const cards: Showable[] = [];
+  for (const star of Object.values(state.stars)) {
+    for (const uid of [star.world, ...star.units, ...star.structures]) {
+      if (uid && card(state, uid).face === 'front') cards.push({ uid, ends: [card(state, uid).end], known: true });
+    }
+  }
+  for (const p of state.players) {
+    for (const uid of [...state.homes[p.id].discard, ...state.homes[p.id].history]) cards.push({ uid, ends: ['strong', 'weak'], known: true });
+  }
+  return !!match(needs, cards, state, true);
+}

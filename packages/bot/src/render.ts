@@ -14,6 +14,7 @@ import {
   isUnknown,
   isWild,
   isWorld,
+  galaxyLetter,
   LETTER,
   locate,
   type Klass,
@@ -40,7 +41,7 @@ function endSpec(e: EndDef): string {
 export function spec(def: string): string {
   const d = cardDef(def);
   const pre = d.prerequisites.length ? ` << ${d.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}` : '';
-  const letter = def === scenario.HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : LETTER[d.type];
+  const letter = def === scenario.HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : (galaxyLetter(def) ?? LETTER[d.type]);
   const end = (e: EndDef) => [e.primary, e.secondary, e.tertiary ?? []].filter((l, i) => !i || l.length).map((l) => abilities(l, e.klass)).join(' ');
   return `${letter}${endSpec(d.strong)}/${endSpec(d.weak)}: ${end(d.strong)} / ${end(d.weak)}${pre}`;
 }
@@ -100,7 +101,10 @@ export function render(v: View): string {
         `\n    u: ${row('units')}\n    s: ${row('structures')}\n    w: ${at(s.world, 'w')}`,
     );
   }
-  out.push(`World deck: ${v.worldDeck?.length ?? worldDeckDefs().length} cards, World discard: ${v.worldDiscard?.map((d) => cardName(d)).join(',') || 'none'}, Ancient deck: ${v.ancients?.deck.length ?? 12}, Ancient discard: ${v.ancients?.discard.join(',') || 'none'}`);
+  const galaxy = v.homes[scenario.GALAXY];
+  // the Galaxy's piles, see [[Galaxy]] 3; a game without them plays the old World and Ancient decks
+  if (galaxy) out.push(`Galaxy Reserve: ${galaxy.reserve.length} cards, Galaxy Discard: ${galaxy.discard.map((u) => cardName(v.cards[u].def)).join(',') || 'none'}, Galaxy Scrap: ${galaxy.factory[0].cards.map((u) => cardName(v.cards[u].def)).join(',') || 'none'}`);
+  else out.push(`World deck: ${v.worldDeck?.length ?? worldDeckDefs().length} cards, World discard: ${v.worldDiscard?.map((d) => cardName(d)).join(',') || 'none'}, Ancient deck: ${v.ancients?.deck.length ?? 12}, Ancient discard: ${v.ancients?.discard.join(',') || 'none'}`);
   const spaces = Object.values(v.spaces);
   const sides = (sp: (typeof spaces)[number]) => sp.sides.map((x) => `S${x.star}`).join('-');
   const revealed = spaces.filter((sp) => sp.revealed && sp.type !== 'void');
@@ -150,8 +154,14 @@ export function render(v: View): string {
       if (p.player === me) out.push(`  Drawn: ${p.offer.map((x) => `${spaceSpec(x)} Price ${x.cost}`).join(', ')}`, '  Move: Explore: <the Sector> => <a Tile drawn> | => none (the Explore fails)');
     } else if (p.kind === 'world') {
       // a Contact learned its Cost: twice the World's Price, see [[Contact]] 5
-      out.push('', `## Pending: ${mark(p.player)} contacts S${p.decl.destination}, ${cardName(p.world)} drawn, it pays or stops, nothing else goes on until then`);
-      if (p.player === me) out.push(`  Move: Contact: S${p.decl.destination} => ${cardName(p.world)}@S${p.decl.destination}w (pays twice its Price) | Contact: S${p.decl.destination} => none`);
+      const world = cardName(v.cards[p.world]?.def ?? p.world);
+      out.push('', `## Pending: ${mark(p.player)} contacts S${p.decl.destination}, ${world} drawn, it pays or stops, nothing else goes on until then`);
+      if (p.player === me) out.push(`  Move: Contact: S${p.decl.destination} => ${world}@S${p.decl.destination}w (pays twice its Price) | Contact: S${p.decl.destination} => none`);
+    } else if (p.kind === 'conquest') {
+      // a conquest drew its World: the Attacker chooses the End, as many guards as its Level come, see [[Galaxy]] 6.2
+      const def = v.cards[p.world].def;
+      out.push('', `## Pending: ${mark(p.player)} conquers S${p.decl.destination}, ${cardName(def)} drawn, it chooses the End to lay it with, nothing else goes on until then`);
+      if (p.player === me) out.push(`  Move: Attack: S${p.decl.destination} -> ${cardName(def, 'strong')}@S${p.decl.destination}w (Strong End, more guards) | Attack: S${p.decl.destination} -> ${cardName(def, 'weak')}@S${p.decl.destination}w (Weak End)`);
     } else if (p.kind === 'counter') {
       out.push('', `## Pending: ${mark(p.by)} shows a card for ${p.tech}, ${mark(p.player)} cancels it with Counterintelligence or lets it be, nothing else goes on until then`);
       if (p.player === me) out.push('  Move: Counterintelligence: <a card that gives it>@Hand | Counterintelligence: none');

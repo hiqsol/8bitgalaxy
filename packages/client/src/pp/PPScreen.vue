@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PATH_NAMES, victoryPoints, isUnknown, restorable, strongTile, weakFace } from '@8bitgalaxy/engine';
+import { fullName, PATH_NAMES, victoryPoints, isUnknown, restorable, scenario, strongTile, weakFace } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import ActionPanel from '../components/ActionPanel.vue';
 import CombatPanel from '../components/CombatPanel.vue';
@@ -56,6 +56,14 @@ function concede() {
 onMounted(() => window.addEventListener('keydown', onKey));
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 
+/** The Galaxy's piles, see [[Galaxy]] 3: how many in the Reserve, the open Discard and Scrap by name in the tooltip */
+const galaxy = computed(() => {
+  const home = view.value.homes[scenario.GALAXY];
+  if (!home) return null;
+  const names = (uids: string[]) => uids.map((u) => fullName(view.value.cards[u].def)).join('\n') || 'empty';
+  return { reserve: home.reserve.length, discard: home.discard, scrap: home.factory[0]?.cards ?? [], names };
+});
+
 const shareLink = computed(() => `${location.origin}${location.pathname}?room=${game.roomId}`);
 </script>
 
@@ -97,6 +105,10 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
           Turn {{ view.turn.number }} <span :class="`pp-${view.players.find((p) => p.id === view.turn.player)?.faction.toLowerCase()}`">{{ name(view.turn.player) }}</span>
           <template v-if="local"><br />you see as {{ name(me) }}</template>
           <template v-if="view.twilight"><br />Twilight</template>
+          <template v-if="galaxy">
+            <br />Galaxy <span title="Galaxy Reserve: face down">R{{ galaxy.reserve }}</span> <span :title="`Galaxy Discard:\n${galaxy.names(galaxy.discard)}`">D{{ galaxy.discard.length }}</span>
+            <span :title="`Galaxy Scrap:\n${galaxy.names(galaxy.scrap)}`">S{{ galaxy.scrap.length }}</span>
+          </template>
           <template v-if="game.kind === 'online' && game.roomId">
             <br />room {{ game.roomId }} <a :href="shareLink">invite</a>
             <template v-if="game.status"><br />{{ game.status }}</template>

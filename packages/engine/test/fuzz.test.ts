@@ -16,6 +16,7 @@ const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const pick = <T>(xs: T[]): T => xs[Math.floor(r() * xs.length)];
   if (s.pending?.kind === 'tile') return { player: s.pending.player, move: { type: 'pickTile', lay: r() < 0.2 ? 'none' : spaceSpec(pick(s.pending.offer)) } };
+  if (s.pending?.kind === 'conquest') return { player: s.pending.player, move: { type: 'conquest', end: pick(['strong', 'weak']) } };
   if (s.pending) {
     const player = s.pending.player;
     return { player, move: { type: 'discard', card: pick(s.homes[player].hand) } };

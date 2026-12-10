@@ -18,6 +18,7 @@ import {
 import { boostNote, checkTokens, goodsAt, spendTokens, tokensOf } from './boost';
 import { endOf, isActor, isHero, isStructure, typeOf } from './cards';
 import { ancientsNote, discardAncients, discardWorld, drawAncients, drawWorld, placeWorld, toDiscard } from './conquest';
+import { drawGalaxy, drawWorld as drawGalaxyWorld, galaxyDefenders, guardsOf, hasGalaxy, layWorld, rivalPlays, wake } from './galaxy';
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
@@ -58,18 +59,21 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   const rivals = fieldCardsIn(state, target.id).filter((c) => c.owner === rival && c.face !== 'damaged');
   // a Wild Star with no rival cards is conquered, with them the Attacker chooses, see [[Wild]] 3
   const conquest = isWild(state, target.id) && (!!decl.conquest || !rivals.length);
-  check(conquest || rivals.length > 0, `${decl.destination} has no rival cards to attack`);
-  check(!variant || !conquest, `${variant} is an Attack on a rival: no conquest`);
+  const galaxyMode = hasGalaxy(state);
+  // an Attack on a **Stronghold**, a Star the Galaxy controls: the Galaxy defends, see [[Galaxy]] 5.3
+  const stronghold = galaxyMode && !conquest && controller(state, target.id) === GALAXY;
+  check(conquest || stronghold || rivals.length > 0, `${decl.destination} has no rival cards to attack`);
+  check(!variant || (!conquest && !stronghold), `${variant} is an Attack on a rival: no conquest`);
   // the Galaxy's Colonies, the World first, defend a Star the rival controls, see [[World]] 6
   const galaxy = controller(state, target.id) === rival ? fieldCardsIn(state, target.id).filter((c) => c.owner === GALAXY && c.face !== 'damaged') : [];
-  let defenders = conquest ? [] : [...rivals, ...galaxy];
+  let defenders = conquest || stronghold ? [] : [...rivals, ...galaxy];
   if (variant === 'Decapitation') {
     // one rival face-up Hero is the only defending direct participant, see [[Decapitation]] 2-3
     const hero = decl.decapitate ? state.cards[decl.decapitate] : undefined;
     check(hero && hero.owner === rival && hero.face === 'front' && isHero(hero) && starOf(state, hero.uid) === target.id, `Decapitation strikes a rival face-up Hero in S${target.id}`);
     defenders = [hero!];
   }
-  const defender = conquest ? GALAXY : rival;
+  const defender = conquest || stronghold ? GALAXY : rival;
   const r = decl.source === decl.destination ? 0 : rangeNeeded(state, pool, decl.destination, routeRules(state, player, pool, true));
   const attackers = direct.filter((c) => starOf(state, c.card) === decl.source).map((c) => c.card);
   const from = two(player, (sees) => groupNote(state, decl.source, attackers, player, sees));
@@ -77,7 +81,27 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
 
   let won: Combat['conquest'];
   const worldLines: Two[] = [];
-  if (conquest) {
+  if (conquest && galaxyMode) {
+    const p = state.pending?.kind === 'conquest' && state.pending.player === player ? state.pending : null;
+    if (!decl.worldEnd || !p) {
+      // the Attacker draws until a World that is met, then chooses its End: the game waits, see [[Galaxy]] 6.1-6.2
+      const draw = drawGalaxyWorld(state);
+      if (!draw.world) {
+        state.turn.played++;
+        const under = draw.unmet.length ? [`${draw.unmet.join(',')}->GalaxyDiscard`] : [];
+        return { first: cat('Attack: ', from, ` -> S${target.id}${range}`), world: lit(`World: ${[...under, 'none met'].join(', ')}`) };
+      }
+      state.pending = { kind: 'conquest', player, decl, world: draw.world, unmet: draw.unmet };
+      return null;
+    }
+    // the rival draws as many as the Level of the End chosen and plays them, then the World goes in, see [[Galaxy]] 6.3-6.4
+    const name = cardName(card(state, p.world).def, decl.worldEnd);
+    worldLines.push(lit(`World: ${[...(p.unmet.length ? [`${p.unmet.join(',')}->GalaxyDiscard`] : []), name].join(', ')}`));
+    const guards = drawGalaxy(state, guardsOf(state, p.world, decl.worldEnd));
+    if (guards.length) worldLines.push(lit(`Galaxy: ${rivalPlays(state, guards, [target.id]).join(', ')}`));
+    layWorld(state, p.world, target.id, decl.worldEnd);
+    defenders = galaxyDefenders(state, target.id).map((uid) => card(state, uid));
+  } else if (conquest) {
     const draw = drawWorld(state, player);
     const under = draw.unmet.length ? [`${draw.unmet.map((def) => cardName(def)).join(',')}->WorldDiscard`] : [];
     if (!draw.world) {
@@ -87,6 +111,11 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     worldLines.push(lit(`World: ${[...under, cardName(draw.world)].join(', ')}`));
     if (draw.shown.length) worldLines.push(lit(`Shown: ${show(state, player, draw.shown)}`));
     won = { world: draw.world, ancients: drawAncients(state, draw.world) };
+  } else if (stronghold) {
+    // the Galaxy wakes: the rival draws one card and plays it, the Stronghold first, see [[Galaxy]] 5.3
+    const line = wake(state, 1, [target.id]);
+    if (line) worldLines.push(lit(line));
+    defenders = galaxyDefenders(state, target.id).map((uid) => card(state, uid));
   }
 
   const entries: CombatEntry[] = [];
@@ -112,7 +141,9 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   spendTokens(state, player, pool.spend);
   state.turn.played++;
   // the Ancients come face up before the first round, named by their Defense: `S01[A1,A3]`, see [[Notation]]
-  const to = won ? lit(`S${target.id}[${ancientsNote(won.ancients)}]`) : two(player, (sees) => groupNote(state, target.id, defenders.map((c) => c.uid), player, sees));
+  // a conquest of the Galaxy names the World laid with its End up among the defenders, see [[Galaxy]] 6.4
+  const shown = conquest && galaxyMode && target.world && !defenders.some((c) => c.uid === target.world) ? [target.world, ...defenders.map((c) => c.uid)] : defenders.map((c) => c.uid);
+  const to = won ? lit(`S${target.id}[${ancientsNote(won.ancients)}]`) : shown.length ? two(player, (sees) => groupNote(state, target.id, shown, player, sees)) : lit(`S${target.id}`);
   const label = variant ? ` with ${variant}${variant === 'Raid' && decl.raid === 'structures' && goodsAt(state, target.id) ? ' on Structures' : ''}` : '';
   const e = record(state, player, cat(`Attack${label}: `, from, ' -> ', to, range), [parts, ...worldLines], { klass: pool.klass });
   state.combat = {
@@ -122,8 +153,8 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     target: decl.destination,
     starter: decl.starter,
     entries,
-    // the Ancients add nothing and always pass: the Attacker acts alone, see [[EngineGaps]] 10
-    toAct: won ? player : defender,
+    // the Galaxy adds nothing and always passes: the Attacker acts alone, see [[EngineGaps]] 10
+    toAct: defender === GALAXY ? player : defender,
     passes: 0,
     phase: 'commit',
     lines: 0,
@@ -140,8 +171,8 @@ export function combatLog(state: State, player: PlayerId, first: Two, lines: Two
   const combat = state.combat!;
   const n = combat.lines ?? 0;
   record(state, player, first, lines, { play: combat.play ?? state.turn.line ?? state.turn.played, round: Math.floor(n / 2) + 1, klass });
-  // against the Ancients a line of the Attacker is a whole round
-  if (counts) combat.lines = n + (combat.conquest ? 2 : 1);
+  // against the Galaxy a line of the Attacker is a whole round
+  if (counts) combat.lines = n + (combat.defender === GALAXY ? 2 : 1);
 }
 
 /** The round after the last one, for the result */
@@ -223,7 +254,7 @@ export function combatPass(state: State, player: PlayerId): void {
   const combat = requireToAct(state, player, 'commit');
   combat.passes++;
   combatLog(state, player, lit('passes'));
-  if (combat.passes >= 2 || combat.conquest) resolveCombat(state);
+  if (combat.passes >= 2 || combat.defender === GALAXY) resolveCombat(state);
   else combat.toAct = other(combat, player);
 }
 
@@ -261,8 +292,8 @@ function depleteAll(state: State, combat: Combat, which: (e: CombatEntry) => boo
   return depleteNote(state, player, units, turned);
 }
 
-/** Who acts after the player: against the Ancients the Attacker again */
-const other = (combat: Combat, player: PlayerId) => (combat.conquest || player !== combat.attacker ? combat.attacker : combat.defender);
+/** Who acts after the player: against the Galaxy the Attacker again */
+const other = (combat: Combat, player: PlayerId) => (combat.defender === GALAXY || player !== combat.attacker ? combat.attacker : combat.defender);
 
 /**
  * The World and the Ancients after a conquest: a won one puts the World into the Star, a lost one
@@ -391,6 +422,10 @@ function roomNeeded(state: State, combat: Combat): number {
 function nextChoice(state: State): void {
   const combat = state.combat!;
   const r = combat.result!;
+  // the Galaxy wins: the engine Damages its strongest cards up to its loss, as the default choice, see [[EngineGaps]] 10
+  if (combat.damage === undefined && r.winner === GALAXY) {
+    combat.damage = r.loss > 0 ? defaultDamage(state, combat) : [];
+  }
   if (combat.damage === undefined) {
     combat.damage = [];
     const cards = r.loss > 0 ? lossCards(state, combat) : [];
@@ -416,6 +451,19 @@ function nextChoice(state: State): void {
   finishCombat(state, room > 0 ? candidates : []);
 }
 
+/** The winner's strongest own cards up to its loss: the default Damage */
+function defaultDamage(state: State, combat: Combat): string[] {
+  const cards = lossCards(state, combat).sort((a, b) => powerOfEntry(state, combat, b) - powerOfEntry(state, combat, a));
+  const out: string[] = [];
+  let n = 0;
+  for (const e of cards) {
+    if (n >= combat.result!.loss) break;
+    out.push(e.card);
+    n += powerOfEntry(state, combat, e);
+  }
+  return out;
+}
+
 /**
  * The winner's choice the Combat waits for, with a default that is legal: the strongest own cards
  * first up to the loss; in a Rout all the loser's cards, else those the room needs
@@ -423,17 +471,7 @@ function nextChoice(state: State): void {
 export function combatChoice(state: State): { phase: 'damage' | 'destroy'; cards: string[]; need: number } | null {
   const combat = state.combat;
   if (!combat || combat.phase === 'commit') return null;
-  if (combat.phase === 'damage') {
-    const cards = lossCards(state, combat).sort((a, b) => powerOfEntry(state, combat, b) - powerOfEntry(state, combat, a));
-    const out: string[] = [];
-    let n = 0;
-    for (const e of cards) {
-      if (n >= combat.result!.loss) break;
-      out.push(e.card);
-      n += powerOfEntry(state, combat, e);
-    }
-    return { phase: 'damage', cards: out, need: combat.result!.loss };
-  }
+  if (combat.phase === 'damage') return { phase: 'damage', cards: defaultDamage(state, combat), need: combat.result!.loss };
   const candidates = destroyable(state, combat);
   const room = Math.min(roomNeeded(state, combat), candidates.length);
   return { phase: 'destroy', cards: combat.result!.rout ? candidates : candidates.slice(0, room), need: combat.result!.rout ? 0 : room };
@@ -616,6 +654,11 @@ function boarding(state: State, combat: Combat, damaged: string[]): { ship: stri
 function destroyFromHand(state: State, uid: string, line: PlayerId): string {
   const c = card(state, uid);
   c.face = 'front';
+  // a mercenary goes home to its color, see [[Destroy]] Notes 2
+  if (c.color) {
+    c.owner = c.color;
+    delete c.color;
+  }
   moveCard(state, uid, { zone: 'factory', player: c.owner, pile: 0 });
   c.end = 'strong';
   delete c.known;
@@ -649,9 +692,14 @@ export function destroy(state: State, uid: string, line: PlayerId, to?: number):
   const c = card(state, uid);
   check(locate(state, uid).zone !== 'world', 'a Colony in the World slot is never Destroyed, see [[Star]] 4');
   check(typeOf(c) !== 'Hyperstructure', 'a Hyperstructure is never Destroyed, see [[Hyperstructure]] 7');
+  // by color: a mercenary goes home to its own Faction, a Galaxy card to the Galaxy Scrap, see [[Destroy]] Notes 2, [[GalaxyScrap]] 3
+  if (c.color) {
+    c.owner = c.color;
+    delete c.color;
+  }
   if (c.owner === GALAXY) {
     discardWorld(state, uid);
-    return 'WorldDiscard';
+    return hasGalaxy(state) ? 'GalaxyScrap' : 'WorldDiscard';
   }
   // on a Factory pile of the player's choice, by default the first, see [[Destroy]] 1.1
   const piles = state.homes[c.owner].factory;

@@ -1,6 +1,6 @@
 // [[Goal]]: the non-Military achievements, [[Twilight]] they trigger and the [[VictoryPoints]] that break a tie.
 import { card, cardController, fieldCardsIn, isActiveFor, locate, onField } from './board';
-import { endOf, printedOf, isActor, isSocialType, isStructure, techsOf, typeOf } from './cards';
+import { endOf, galaxyKind, printedOf, isActor, isSocialType, isStructure, techsOf, typeOf } from './cards';
 import { type Shown } from './tech';
 import type { PlayerId, State } from './types';
 
@@ -46,14 +46,17 @@ export const kardashevAscension = (state: State, player: PlayerId): boolean => h
  * [[VictoryPoints]]: the current Levels of the non-Damaged Social cards on the Field the Faction controls,
  * a Hidden one by its Level, it is revealed for the count, see [[VictoryPoints]] 2
  */
-export function victoryPoints(state: State, player: PlayerId): number {
+export function victoryPoints(state: State, player: PlayerId, faceUp = false): number {
   let points = 0;
   for (const star of Object.keys(state.stars)) {
     for (const c of fieldCardsIn(state, star)) {
-      if (c.face === 'damaged' || !isSocialType(typeOf(c)) || cardController(state, c.uid) !== player) continue;
+      if (c.face === 'damaged' || (faceUp && c.face !== 'front') || !isSocialType(typeOf(c)) || cardController(state, c.uid) !== player) continue;
       points += endOf(c).level;
     }
   }
+  // a claimed [[Objective]] adds its Strong Level, see [[GalaxyDeck]] 4; after **Monuments** a Hyperstructure adds 2
+  for (const uid of state.homes[player]?.history ?? []) if (galaxyKind(card(state, uid).def) === 'O') points += endOf(card(state, uid), 'strong').level;
+  if (state.galaxy?.monuments) points += 2 * hyperstructures(state, player).length;
   return points;
 }
 

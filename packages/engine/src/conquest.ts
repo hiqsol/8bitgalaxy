@@ -1,5 +1,5 @@
 // A [[Wild]] Star's conquest as the engine plays it, the old one: a World deck and an Ancient deck beside the Field, see [[EngineGaps]] 10.
-import { remove } from './board';
+import { moveCard, remove } from './board';
 import { cardDef, costOf, worldDeckDefs } from './cards';
 import { shuffle } from './rng';
 import { ANCIENTS, GALAXY } from './scenario';
@@ -25,8 +25,19 @@ export function placeWorld(state: State, star: string, def: string): void {
   state.stars[star].world = uid;
 }
 
-/** A Destroyed or upgraded World leaves the Field for the World discard, face up, see [[Destroy]] 1.2 */
+/**
+ * A Destroyed or upgraded Galaxy card leaves the Field for the Galaxy Scrap, face up, see [[GalaxyScrap]] 3; a game
+ * without the Galaxy's Home puts a World to the World discard
+ */
 export function discardWorld(state: State, uid: string): void {
+  if (state.homes[GALAXY]) {
+    const c = state.cards[uid];
+    c.face = 'front';
+    c.end = 'strong';
+    delete c.known;
+    moveCard(state, uid, { zone: 'factory', player: GALAXY, pile: 0 });
+    return;
+  }
   const def = state.cards[uid].def;
   remove(state, uid);
   delete state.cards[uid];

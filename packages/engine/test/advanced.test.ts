@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, spaceSpec, tileFrom, viewFor, type ActionDecl, type State } from '../src';
 import { hyperstructures } from '../src/goal';
-import { action, clearHands, conquer, energy, err, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
+import { action, clearHands, conquer, energy, err, galaxyTop, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 function duel(): State {
   const s = game();
@@ -356,7 +356,7 @@ describe('Contact, see [[Contact]]', () => {
   const declared = () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    s.worldDeck = ['World 2M'];
+    galaxyTop(s, ['World 2M']);
     s.homes.p1.energy = 1;
     const colony = toSlot(s, 'p1', 'Colony 4C', '21'); // Contact, +4c
     // a Ship from Hand gives the Range 2 to S12
@@ -367,7 +367,8 @@ describe('Contact, see [[Contact]]', () => {
 
   it('draws the World, its Cost twice the Price comes after, then the World goes into the Star with no Combat', () => {
     const { s: waiting } = declared();
-    expect(waiting.pending).toMatchObject({ kind: 'world', player: 'p1', world: 'World 2M' });
+    expect(waiting.pending).toMatchObject({ kind: 'world', player: 'p1' });
+    expect(waiting.cards[(waiting.pending as { world: string }).world].def).toBe('World 2M');
     expect(err(waiting, 'p1', { type: 'endTurn' })).toMatch(/pay the Contact or stop/);
     const s = ok(waiting, 'p1', { type: 'contact', go: true });
     expect(s.stars['12'].world).toBeTruthy();
@@ -376,11 +377,11 @@ describe('Contact, see [[Contact]]', () => {
     expect(s.combat).toBeNull();
   });
 
-  it('a stop sends the World to the World discard, the participants Deplete', () => {
+  it('a stop sends the World to the Galaxy Discard, the participants Deplete', () => {
     const { s: waiting, colony } = declared();
     const s = ok(waiting, 'p1', { type: 'contact', go: false });
     expect(s.stars['12'].world).toBeNull();
-    expect(s.worldDiscard).toEqual(['World 2M']);
+    expect(s.homes.galaxy.discard.map((u) => s.cards[u].def)).toEqual(['World 2M']);
     expect(s.cards[colony].end).toBe('weak');
   });
 });

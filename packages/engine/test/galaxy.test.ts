@@ -1,0 +1,225 @@
+// The [[Galaxy]] of the rules: its Home, the conquest, the wakes, Events and Objectives, see [[GalaxyDeck]].
+import { describe, expect, it } from 'vitest';
+import { combatChoice, controller, isWild, locate, viewFor, type ActionDecl, type State } from '../src';
+
+const combatChoiceOf = (s: State) => combatChoice(s)!.cards;
+import { destroy } from '../src/combat';
+import { victoryPoints } from '../src/goal';
+import { action, clearHands, err, galaxyTop, game, ok, revealBetween, toHand, toSlot } from './helpers';
+
+function duel(): State {
+  const s = game();
+  clearHands(s);
+  return s;
+}
+
+const defsOf = (s: State, uids: string[]) => uids.map((u) => s.cards[u].def);
+
+/** Ship 2M at home, a Space revealed toward the Wild S12, the Galaxy Reserve stacked, the first drawn first */
+function wild(top: string[]) {
+  const s = duel();
+  revealBetween(s, '21', [1]);
+  galaxyTop(s, top);
+  const ship = toSlot(s, 'p1', 'Ship 2M', '21');
+  const starter = toHand(s, 'p1', 'Ship 1M');
+  const hero = toHand(s, 'p1', 'Hero 2M');
+  const attack = (a: Partial<ActionDecl> = {}) =>
+    action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: hero, use: 'primary', end: 'strong' }], ...a });
+  return { s, ship, hero, attack };
+}
+
+describe('the Galaxy Home, see [[Galaxy]] 3', () => {
+  it('holds every Galaxy card in the Galaxy Reserve, face down to all', () => {
+    const s = game();
+    expect(s.homes.galaxy.reserve).toHaveLength(79);
+    expect(s.homes.galaxy.factory).toEqual([{ cards: [] }]);
+    const v = viewFor(s, 'p1');
+    expect(v.homes.galaxy.reserve).toHaveLength(79);
+    expect(v.cards[v.homes.galaxy.reserve[0]].def).toBe('?Unit');
+  });
+});
+
+describe('a conquest, see [[Galaxy]] 6', () => {
+  it('draws until a World that is met, the Attacker chooses its End, the rival plays as many guards, then the Combat', () => {
+    const f = wild(['Ancient 6M Decapitation', 'World 2C', 'Ancient 2M Ambush', 'Event 2C Settlers']);
+    let s = ok(f.s, 'p1', f.attack());
+    // the Ancient 6M asks *4m *3c, unmet: it goes to the Galaxy Discard; the World waits beside the Star
+    expect(s.pending).toMatchObject({ kind: 'conquest', player: 'p1', unmet: ['A6m'] });
+    expect(defsOf(s, s.homes.galaxy.discard)).toEqual(['Ancient 6M Decapitation']);
+    expect(defsOf(s, s.homes.galaxy.hand)).toEqual(['World 2C']);
+    expect(s.combat).toBeNull();
+    expect(err(s, 'p1', { type: 'endTurn' })).toMatch(/choose the End of the World/);
+    // the Weak End: one guard, the World 1/0 defends with 1
+    s = ok(s, 'p1', { type: 'conquest', end: 'weak' });
+    expect(s.pending).toBeNull();
+    expect(s.combat).toMatchObject({ defender: 'galaxy', toAct: 'p1' });
+    const attack = s.log.at(-1)!;
+    expect(attack.text).toMatch(/^Attack: .* -> S12\[W1c@w \+ G.A2m@u1\]/);
+    expect(attack.lines).toContain('World: A6m->GalaxyDiscard, W1c');
+    expect(attack.lines).toContain('Galaxy: A2m -> S12u1');
+    expect(s.cards[s.stars['12'].world!]).toMatchObject({ def: 'World 2C', end: 'weak', owner: 'galaxy' });
+    expect(controller(s, '12')).toBe('galaxy');
+    s = ok(s, 'p1', { type: 'combatPass' });
+    expect(s.combat).toMatchObject({ phase: 'damage' });
+    s = ok(s, 'p1', { type: 'combatDamage', cards: [f.hero] });
+    expect(s.log.at(-1)!.text).toBe('Total: 4m against 3d, A wins, Advantage 1');
+    expect(s.log.at(-1)!.lines!.join('\n')).toContain('W1c,G.A2m Damaged');
+    expect(controller(s, '12')).toBe('p1');
+    expect(isWild(s, '12')).toBe(false);
+  });
+
+  it('the Strong End draws more guards; a lost conquest leaves its World', () => {
+    const f = wild(['World 2C', 'Ancient 2M Ambush', 'Event 2C Settlers']);
+    let s = ok(f.s, 'p1', f.attack());
+    s = ok(s, 'p1', { type: 'conquest', end: 'strong' });
+    expect(s.log.at(-1)!.lines).toContain('Galaxy: A2m -> S12u1, E2c -> S12u2');
+    s = ok(s, 'p1', { type: 'combatPass' });
+    // a tie goes to the Defender: the Galaxy chooses nothing, the engine Damages for it
+    expect(s.combat).toBeNull();
+    expect(s.log.at(-1)!.text).toMatch(/^Total: 4m against 4d, G wins/);
+    expect(s.cards[s.stars['12'].world!].def).toBe('World 2C');
+    expect(isWild(s, '12')).toBe(false);
+    expect(s.cards[f.ship].face).toBe('damaged');
+  });
+
+  it('an Attack on a Stronghold wakes the Galaxy: one card for the rival to play there', () => {
+    const f = wild(['Ancient 2M Ambush', 'World 2C', 'Ancient 2M Siege']);
+    const [ancient, world] = f.s.homes.galaxy.reserve.splice(-2).reverse();
+    f.s.stars['12'].units[0] = ancient;
+    f.s.stars['12'].world = world;
+    expect(controller(f.s, '12')).toBe('galaxy');
+    const s = ok(f.s, 'p1', f.attack());
+    expect(s.pending).toBeNull();
+    expect(s.log.at(-1)!.lines).toContain('Galaxy: A2m -> S12u2');
+    expect(s.combat).toMatchObject({ defender: 'galaxy', toAct: 'p1' });
+    expect(s.combat!.entries.filter((e) => e.side === 'galaxy')).toHaveLength(3);
+  });
+});
+
+describe('a wake at a revealed Sector, see [[Galaxy]] 5.2', () => {
+  it('the rival plays one card into a Galaxy Star the Sector borders', () => {
+    let s = duel();
+    galaxyTop(s, ['Ancient 2M Ambush']);
+    const space = Object.values(s.spaces).find((sp) => !sp.revealed && sp.sides.some((sd) => sd.star === '21') && sp.sides.some((sd) => sd.star === '12'))!.id;
+    const explore = action({ kind: 'explore', starter: toHand(s, 'p1', 'Hero 2M'), starterUse: 'secondary', source: '21', destination: space, target: { kind: 'tile', id: space }, participants: [{ card: toHand(s, 'p1', 'Ship 2M'), use: 'primary', end: 'strong' }] });
+    s = ok(s, 'p1', explore);
+    s = ok(s, 'p1', { type: 'pickTile', lay: 'Space1r' });
+    const line = s.log.at(-1)!.lines!.find((l) => l.startsWith('Galaxy:'));
+    expect(line).toMatch(/^Galaxy: A2m -> S\d\du1$/);
+  });
+});
+
+describe('Events and Objectives, see [[Event]] 8, [[GalaxyDeck]] 4', () => {
+  it('a recovered Event is shown from Hand: it happens, then goes to the Galaxy Scrap', () => {
+    let s = duel();
+    const [flare] = galaxyTop(s, ['Event 2S Flare']);
+    s.homes.galaxy.reserve.pop();
+    s.homes.p1.hand.push(flare);
+    s.cards[flare] = { ...s.cards[flare], owner: 'p1', color: 'galaxy' };
+    const hidden = toSlot(s, 'p2', 'Ship 2S', '12');
+    s.cards[hidden].face = 'hidden';
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Flare', card: flare, end: 'strong' });
+    expect(s.log.at(-1)!.text).toBe('Flare: E2s@Hand -> GalaxyScrap');
+    expect(s.cards[hidden].face).toBe('front');
+    expect(locate(s, flare)).toEqual({ zone: 'factory', player: 'galaxy', pile: 0 });
+    expect(s.cards[flare].owner).toBe('galaxy');
+  });
+
+  it('a Level 8 Event triggers Twilight: the most Victory points win', () => {
+    let s = duel();
+    const [council] = galaxyTop(s, ['Event 8C Council']);
+    s.homes.galaxy.reserve.pop();
+    s.homes.p1.hand.push(council);
+    s.cards[council].owner = 'p1';
+    s = ok(s, 'p1', { type: 'immediate', tech: 'Council', card: council, end: 'strong' });
+    expect(s.twilight).toMatchObject({ by: 'p1', last: ['p2'], event: true });
+    s = ok(s, 'p1', { type: 'endTurn' });
+    s = ok(s, 'p2', { type: 'endTurn' });
+    expect(s.winner?.path).toBe('victoryPoints');
+  });
+
+  it('an Objective whose task the Faction fulfills is claimed at Check, its Level adds to the Victory points', () => {
+    let s = duel();
+    const [industry] = galaxyTop(s, ['Objective 2P Industry']);
+    s.homes.galaxy.reserve.pop();
+    s.stars['12'].structures[0] = industry;
+    toSlot(s, 'p1', 'Base 2C', '21');
+    const before = victoryPoints(s, 'p1');
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(s.log.some((e) => e.text === 'Objective: G.O2p@S12s1 -> History, +2 VP')).toBe(true);
+    expect(locate(s, industry)).toEqual({ zone: 'history', player: 'p1' });
+    expect(victoryPoints(s, 'p1')).toBe(before + 2);
+  });
+});
+
+describe('the view of the Galaxy', () => {
+  it('shows the World beside the Star to all while the Attacker chooses its End', () => {
+    const f = wild(['World 2C']);
+    const s = ok(f.s, 'p1', f.attack());
+    const world = (s.pending as { world: string }).world;
+    expect(viewFor(s, 'p2').cards[world].def).toBe('World 2C');
+  });
+});
+
+describe('the Galaxy never breaks the engine', () => {
+  it('every Event happens shown from Hand', () => {
+    const events = Object.values(game().cards).filter((c) => c.def.startsWith('Event '));
+    for (const ev of events) {
+      const s = duel();
+      // a Stronghold and an Ancient to act on, a hidden card to reveal, a damaged one to repair
+      const [ancient] = galaxyTop(s, ['Ancient 2M Ambush']);
+      s.homes.galaxy.reserve.pop();
+      s.stars['12'].units[0] = ancient;
+      const hidden = toSlot(s, 'p2', 'Ship 2S', '00');
+      s.cards[hidden].face = 'hidden';
+      s.cards[toSlot(s, 'p1', 'Ship 2M', '21')].face = 'damaged';
+      const reserve = s.homes.galaxy.reserve;
+      if (reserve.includes(ev.uid)) reserve.splice(reserve.indexOf(ev.uid), 1);
+      s.homes.p1.hand.push(ev.uid);
+      s.cards[ev.uid].owner = 'p1';
+      const name = ev.def.split(' ')[2];
+      const res = ok(s, 'p1', { type: 'immediate', tech: name, card: ev.uid, end: 'strong' });
+      expect(res.log.at(-1)!.text, name).toMatch(new RegExp(`^${name}: E\\d[mcps]@Hand -> GalaxyScrap`));
+    }
+  });
+
+  it('conquests of any World and End play to the end', () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      const s0 = game(seed);
+      clearHands(s0);
+      revealBetween(s0, '21', [1]);
+      const ship = toSlot(s0, 'p1', 'Ship 2M', '21');
+      const attack = action({ kind: 'attack', starter: toHand(s0, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [{ card: ship }, { card: toHand(s0, 'p1', 'Hero 2M'), use: 'primary', end: 'strong' }] });
+      let s = ok(s0, 'p1', attack);
+      if (!s.pending) continue;
+      s = ok(s, 'p1', { type: 'conquest', end: seed % 2 ? 'strong' : 'weak' });
+      for (let i = 0; i < 10 && s.combat; i++) {
+        const c = s.combat;
+        if (c.phase === 'commit') s = ok(s, c.toAct, { type: 'combatPass' });
+        else {
+          const choice = combatChoiceOf(s);
+          s = ok(s, c.toAct, { type: c.phase === 'damage' ? 'combatDamage' : 'combatDestroy', cards: choice });
+        }
+      }
+      expect(s.combat, `seed ${seed}`).toBeNull();
+      expect(s.stars['12'].world, `seed ${seed}`).toBeTruthy();
+    }
+  });
+});
+
+describe('a Galaxy wreck, see [[Galaxy]] Notes 2', () => {
+  it('Recovered it joins the Discard as a mercenary; Destroyed it goes to the Galaxy Scrap by its color', () => {
+    let s = duel();
+    const [ancient] = galaxyTop(s, ['Ancient 2M Ambush']);
+    s.homes.galaxy.reserve.pop();
+    s.stars['21'].units[0] = ancient;
+    s.cards[ancient].face = 'damaged';
+    const academy = s.stars['21'].world!;
+    s = ok(s, 'p1', action({ kind: 'recover', starter: toHand(s, 'p1', 'Hero 2C'), starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: academy }, { card: toHand(s, 'p1', 'Ship 2C'), use: 'primary', end: 'strong' }], recover: { card: ancient } }));
+    expect(locate(s, ancient)).toEqual({ zone: 'discard', player: 'p1' });
+    expect(s.cards[ancient]).toMatchObject({ owner: 'p1', color: 'galaxy', face: 'front' });
+    expect(destroy(s, ancient, 'p1')).toBe('GalaxyScrap');
+    expect(locate(s, ancient)).toEqual({ zone: 'factory', player: 'galaxy', pile: 0 });
+    expect(s.cards[ancient].owner).toBe('galaxy');
+  });
+});

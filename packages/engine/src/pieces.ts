@@ -19,7 +19,7 @@ export interface Piece {
 }
 
 const CLASS_LETTERS = 'mcps';
-const PILES = 'Fac\\d+|Lab\\d+|Hand|Reserve|Discard|History|WorldDeck|WorldDiscard|AncientDeck|AncientDiscard';
+const PILES = 'Fac\\d+|Lab\\d+|Hand|Reserve|Discard|History|WorldDeck|WorldDiscard|AncientDeck|AncientDiscard|GalaxyReserve|GalaxyDiscard|GalaxyScrap|GalaxyAside';
 
 /**
  * One alternative per kind, tried in order at each position:
@@ -29,7 +29,7 @@ const PILES = 'Fac\\d+|Lab\\d+|Hand|Reserve|Discard|History|WorldDeck|WorldDisca
  */
 const TOKEN = new RegExp(
   [
-    String.raw`(?<!\w)(?<card>(?:HS|HW|[SHBCTW])\d(?:[+-]\d)?(?<k>[mcps])(?:\/\d(?:[+-]\d)?[mcps])?)(?!\w)`,
+    String.raw`(?<!\w)(?<card>(?:HS|HW|[SHBCTWAEODM])\d(?:[+-]\d)?(?<k>[mcps])(?:\/\d(?:[+-]\d)?[mcps])?)(?!\w)`,
     String.raw`(?<hidden>Hidden (?:Unit|Structure))`,
     String.raw`(?<!\w)(?<place>S[+-]?\d[+-]?\d(?:[us]\d+|w|o\d+)?|${PILES}|(?<=@)(?:[us]\d+|w))(?!\w)`,
     String.raw`(?<!\w)(?<dot>[A-Z][a-z]?|P\d)\.(?=[A-Z])`,

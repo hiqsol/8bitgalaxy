@@ -48,26 +48,34 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
    [[Field]], only a [[Takeoff]] with the [[Hidden]] [[End]] up; a
    [[Tool]] takes off face up as [[Cargo]], never [[Hidden]] of
    [[Size]] 9, so the engine makes no [[Hidden]] [[Tool]]
-10. **The [[Galaxy]]**: the engine plays the old conquest, not the
-    [[Galaxy]] of the rules:
-	1. A conquest draws from a deck of the 24 [[World]]s of
-	   [[GalaxyDeck]] alone until one the [[Attacker]]'s
-	   [[Faction]] meets, the others to a [[World]] discard, shuffled
-	   in once; as many [[Ancient]]s as the [[World]]'s [[Price]]
-	   defend it, from an [[Ancient]] deck of 12, [[Level]] 1, 2 and
-	   3, four of each, defending with their [[Level]], taking no
-	   [[Slot]], then to their discard: the `ANCIENTS` `ASSUMPTION` in
-	   `scenario.ts`. [[Contact]] and [[Xenoarchaeology]] draw from
-	   that deck of [[World]]s
-	2. A [[Star]] is [[Wild]] with no [[Structure]] at all, not only
-	   none in its [[World slot]]
-	3. No wake at a revealed [[Sector]] or an [[Attack]] on a
-	   [[Stronghold]], no [[Galaxy Reserve]], no rival placement, no
-	   gate of [[Galaxy#7.2]], no [[Event]]s, [[Relic]]s,
-	   [[Derelict]]s or [[Galaxy]] [[Objective]]s
-	4. [[Recover]] [[Flip]]s an [[Actor]] in place, a rival one goes
-	   to [[History]], not into the player's [[Discard]]: no stolen
-	   [[Hero]] leads its thief, [[PaxGalactica#Notes#10]]
+10. **The [[Galaxy]]**: the engine plays the [[Galaxy]] of the
+    rules, its [[Home]] in `homes.galaxy`, with these readings and
+    gaps; a saved game without that [[Home]] plays the old conquest,
+    a deck of [[World]]s and one of [[Ancient]]s
+	1. The engine plays the rival's choices: each drawn [[Card]] face
+	   up on its [[Strong]] [[End]], into the first free [[Slot]] of
+	   its [[Role]] in the first **Galaxy Star** near the wake, a
+	   conquest's guards into its [[Star]]; a drawn [[World]] is never
+	   placed, it goes to the [[Galaxy Discard]]; the **Galaxy**
+	   adds nothing to a [[Combat]], always passes and never
+	   [[Intercept]]s; the engine Damages its [[Card]]s when it wins
+	2. The gate of [[Galaxy#7.2]] counts the face-up [[Card]]s on the
+	   [[Field]] and every player's [[Discard]] and [[History]]: no
+	   player shows from [[Hand]] or [[Reserve]], and the [[Attacker]]
+	   never leaves a [[World]] unmet, [[Wild#Notes#3]]
+	3. No wake at a [[Sector]] a [[Jump]] reveals, only at an
+	   [[Explore]]
+	4. The engine makes the choices an [[Event]] leaves open: the
+	   [[Star]] with the most room for [[Goods]], the first pile that
+	   fits, the highest [[Damaged]] [[Card]]; **Warp Storm**,
+	   **Ancient Invasion**, **Ancient Crusade**, **Peace Treaty**,
+	   **Supernova** and **Reckoning** say they are not played yet
+	5. No [[Monolith]] [[Ability]] and no [[Derelict]] recruit,
+	   [[Derelict#3]]: their [[Card]]s are blank but their [[Level]]s
+	6. Recovered, a rival [[Actor]] goes into the player's [[Discard]]
+	   as a mercenary, its color kept for [[Destroy]] and
+	   [[Takeoff]]; a **Galaxy** [[Structure]] stays the
+	   **Galaxy**'s, serving the [[Star]]'s controller
 
 ## Readings chosen
 

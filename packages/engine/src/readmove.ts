@@ -5,6 +5,7 @@ import { boostTo, readBoostItem } from './boost';
 import { card, controller, locate, onField, starTechs } from './board';
 import { createHubTech, hubTech, isActor, isUnknown, typeOf } from './cards';
 import { apply } from './engine';
+import { EVENT_NAMES } from './events';
 import { amounts, cardName, knows, playerOfMark } from './notation';
 import { contribution, plusOf } from './pool';
 import { NotationError, parseLine, type Term, type Tok } from './read';
@@ -13,7 +14,7 @@ import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participan
 /** Plays a move starts with, the move words without a play */
 const KINDS = Object.fromEntries(Object.entries(ACTIONS).map(([k, v]) => [v, k])) as Record<string, ActionKind>;
 const WORDS = new Set(['End', 'Undo', 'Redo', 'Concede', 'passes', 'retreats']);
-const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw', 'Intercept', 'Counterintelligence']);
+const LABELS = new Set([...Object.keys(KINDS), 'Takeoff', 'adds', 'damages', 'destroys', 'Discard', 'Reveal', 'Restore', 'Disrupt', 'Draw', 'Intercept', 'Counterintelligence', ...EVENT_NAMES]);
 
 /** Does a line start a move, else it goes on the one before: the Participants */
 export function startsMove(line: string): boolean {
@@ -134,7 +135,11 @@ function findCard(state: State, player: PlayerId, term: Term, used: Set<string>,
     const loc = locOf(state, player, place, star);
     if (!loc) throw new NotationError(`"${place}" is no place of a card`);
     uids = cardsAt(state, loc);
-  } else uids = [...state.homes[player].hand, ...Object.keys(state.cards).filter((u) => !state.homes[player].hand.includes(u))];
+  } else {
+    // the Hand first, then the cards of a Combat, then the rest: two Galaxy cards may share a name, see [[GalaxyDeck]] 5
+    const first = [...state.homes[player].hand, ...(state.combat?.entries.map((e) => e.card) ?? [])];
+    uids = [...new Set([...first, ...Object.keys(state.cards)])];
+  }
   for (const uid of uids) {
     if (used.has(uid) || !state.cards[uid]) continue;
     const c = card(state, uid);
@@ -421,6 +426,15 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     return { type: 'contact', go, ...(committed ? { action: committed } : {}) };
   }
 
+  // a conquest that drew its World: the End chosen is the one the World is named by in the Star, `W3c@S12w`, see [[Galaxy]] 6.2
+  if (state.pending?.kind === 'conquest' && state.pending.player === player && name === 'Attack') {
+    const def = card(state, state.pending.world).def;
+    const star = state.pending.decl.destination;
+    const weak = cardName(def, 'weak');
+    const end = plain.includes(`${weak}@w`) || plain.includes(`${weak}@S${star}w`) ? 'weak' : 'strong';
+    return { type: 'conquest', end };
+  }
+
   if (name === 'Takeoff') {
     const [main] = cs;
     if (!main || main.lists.length !== 2) throw new NotationError('Takeoff: a card from Hand -> a Star or its Slot, `S2m -> S21u1`');
@@ -488,7 +502,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (name === 'Discard') return { type: 'discard', card: findCard(state, player, cs[0].lists[0][0], used, undefined, 'Hand').uid };
   if (name === 'Reveal') return { type: 'reveal', card: findCard(state, player, cs[0].lists[0][0], used).uid };
   if (name === 'Restore') return { type: 'endTurn', restore: findCard(state, player, cs[0].lists[0][0], used).uid };
-  if (name === 'Disrupt' || name === 'Draw') {
+  if (name === 'Disrupt' || name === 'Draw' || EVENT_NAMES.has(name)) {
     // the Draw phase of a Turn is no move: `Draw: S1p,S2m`; the Draw Plus shows its card: `Draw: W6c@S12w`
     const t = cs[0]?.lists[0]?.[0];
     if (!t || (name === 'Draw' && !cs[0].arrows.length && !(t.t === 'card' && t.at))) throw new NotationError(`${name}: the card shown, \`${name}: W6c@S12w\``);

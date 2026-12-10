@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { PATH_NAMES, victoryPoints, restorable } from '@8bitgalaxy/engine';
+import { fullName, PATH_NAMES, victoryPoints, restorable, scenario } from '@8bitgalaxy/engine';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
@@ -55,6 +55,14 @@ function concede() {
   if (confirm('Concede the game?')) void act({ type: 'concede' });
 }
 
+/** The Galaxy's piles, see [[Galaxy]] 3: how many in the Reserve, the open Discard and Scrap by name */
+const galaxy = computed(() => {
+  const home = view.value.homes[scenario.GALAXY];
+  if (!home) return null;
+  const names = (uids: string[]) => uids.map((u) => fullName(view.value.cards[u].def)).join('\n') || 'empty';
+  return { reserve: home.reserve.length, discard: home.discard, scrap: home.factory[0]?.cards ?? [], names };
+});
+
 const shareLink = computed(() => `${location.origin}${location.pathname}?room=${game.roomId}`);
 </script>
 
@@ -77,6 +85,12 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
       </div>
       <div v-if="game.kind === 'local'" class="seat">you see as <b :class="`p-${me}`">{{ name(me) }}</b></div>
       <div v-if="view.twilight" class="error">Twilight: last turns</div>
+      <div v-if="galaxy" class="galaxy">
+        Galaxy<br />
+        <span title="Galaxy Reserve: face down">Reserve {{ galaxy.reserve }}</span><br />
+        <span :title="`Galaxy Discard:\n${galaxy.names(galaxy.discard)}`">Discard {{ galaxy.discard.length }}</span><br />
+        <span :title="`Galaxy Scrap:\n${galaxy.names(galaxy.scrap)}`">Scrap {{ galaxy.scrap.length }}</span>
+      </div>
       <template v-if="myTurn">
         <select v-if="restoreOptions.length" v-model="ui.restore" title="Structure to restore at the end of Turn">
           <option value="">restore: best</option>
@@ -149,8 +163,10 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
   flex-direction: column;
   gap: 6px;
 }
-.controls .turn, .controls .seat, .controls .share { font-family: var(--font-title); font-size: 9px; line-height: 1.5; color: #aaa; text-shadow: 0 0 3px #000; }
+.controls .turn, .controls .seat, .controls .share, .controls .galaxy { font-family: var(--font-title); font-size: 9px; line-height: 1.5; color: #aaa; text-shadow: 0 0 3px #000; }
 .controls .turn b { font-size: 11px; }
+.controls .galaxy { color: var(--galaxy); }
+.controls .galaxy span { cursor: help; }
 .controls .share a { color: var(--p1); }
 .controls select { font-size: 15px; }
 

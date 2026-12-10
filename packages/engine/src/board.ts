@@ -1,6 +1,7 @@
 // Card locations, [[Control]], [[ControlledBy]] and [[ActiveFor]].
-import { actsAsActor, endOf, printedOf, isActor, isStructure, isUnit, techsOf, typeOf } from './cards';
+import { actsAsActor, defOf, endOf, printedOf, isActor, isStructure, isUnit, isWorld, techsOf, typeOf } from './cards';
 import { check } from './errors';
+import { GALAXY } from './scenario';
 import type { Card, Klass, Location, LogEntry, PlayerId, Row, Star, State } from './types';
 
 export function card(state: State, uid: string): Card {
@@ -102,6 +103,8 @@ export function isOverlapped(state: State, uid: string): boolean {
 /** The [[Control]] level a card gives: 0 none, 1 Structure, 2 Actor; Enabled or Hidden cards count, a face-up Tool gives none */
 export function controlOf(c: Card): number {
   if (c.face === 'damaged') return 0;
+  // a World gives no Control, the one exception of the Galaxy's cards, see [[World]] 5
+  if (isWorld(defOf(c))) return 0;
   // a face-up card with [[Envoy]] comes in peace: no Control
   if (c.face === 'front' && techsOf(printedOf(endOf(c))).includes('Envoy')) return 0;
   return actsAsActor(c) ? 2 : isStructure(c) ? 1 : 0;
@@ -114,10 +117,13 @@ export function controlLevel(state: State, star: string, player: PlayerId): numb
   return level;
 }
 
+/** The [[Faction]]s that hold Control: the players and the [[Galaxy]], a Faction by every rule, see [[Galaxy]] 1 */
+export const factions = (state: State): PlayerId[] => [...state.players.map((p) => p.id), GALAXY];
+
 /** A card coming into a [[Disputed]] Star would take it: its Control beats the tie, see [[Takeoff]] 2 */
 export function wouldTake(state: State, star: string, c: Card): boolean {
   if (!isDisputed(state, star)) return false;
-  const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));
+  const top = Math.max(...factions(state).map((p) => controlLevel(state, star, p)));
   return controlOf(c) > top;
 }
 
@@ -126,10 +132,10 @@ export function controller(state: State, star: string): PlayerId | null {
   let best: PlayerId | null = null;
   let bestLevel = 0;
   let tie = false;
-  for (const p of state.players) {
-    const level = controlLevel(state, star, p.id);
+  for (const p of factions(state)) {
+    const level = controlLevel(state, star, p);
     if (level > bestLevel) {
-      best = p.id;
+      best = p;
       bestLevel = level;
       tie = false;
     } else if (level === bestLevel && level > 0) tie = true;
@@ -138,7 +144,7 @@ export function controller(state: State, star: string): PlayerId | null {
 }
 
 export function isDisputed(state: State, star: string): boolean {
-  const levels = state.players.map((p) => controlLevel(state, star, p.id));
+  const levels = factions(state).map((p) => controlLevel(state, star, p));
   const top = Math.max(...levels);
   return top > 0 && levels.filter((l) => l === top).length > 1;
 }
@@ -147,7 +153,7 @@ export function isDisputed(state: State, star: string): boolean {
 export function isStarActiveFor(state: State, star: string, player: PlayerId): boolean {
   if (controller(state, star) === player) return true;
   if (!isDisputed(state, star)) return false;
-  const top = Math.max(...state.players.map((p) => controlLevel(state, star, p.id)));
+  const top = Math.max(...factions(state).map((p) => controlLevel(state, star, p)));
   return controlLevel(state, star, player) === top;
 }
 
@@ -159,7 +165,7 @@ export function cardController(state: State, uid: string): PlayerId | null {
   // an Actor stays its owner's, a face-up Tool is captured as a Structure, see [[ControlledBy]] 4
   if (!star || actsAsActor(c)) return c.owner;
   if (isDisputed(state, star)) {
-    const levels = state.players.map((p) => controlLevel(state, star, p.id));
+    const levels = factions(state).map((p) => controlLevel(state, star, p));
     const top = Math.max(...levels);
     return controlLevel(state, star, c.owner) === top ? c.owner : null;
   }
@@ -211,8 +217,15 @@ export function jammedFor(state: State, player: PlayerId): Set<string> {
   return out;
 }
 
-/** [[Wild]]: no Structure in the Star, its World slot included, see [[EngineGaps]] 10 */
-export const isWild = (state: State, star: string): boolean => !state.stars[star].world && state.stars[star].structures.every((u) => u === null);
+/**
+ * [[Wild]]: no card in the World slot, see [[Wild]] 2; a game without the [[Galaxy]]'s Home plays the old reading,
+ * no Structure in the Star either, see [[EngineGaps]] 10
+ */
+export const isWild = (state: State, star: string): boolean =>
+  !state.stars[star].world && (!!state.homes[GALAXY] || state.stars[star].structures.every((u) => u === null));
+
+/** A **Galaxy Star**: a [[Wild]] Star or a **Stronghold**, a Star the Galaxy controls, see [[Galaxy]] 8 */
+export const isGalaxyStar = (state: State, star: string): boolean => isWild(state, star) || controller(state, star) === GALAXY;
 
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>
   state.players.find((p) => p.id !== player)!.id;

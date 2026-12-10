@@ -26,6 +26,10 @@ import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, star
 import { actsAsActor, capacityOf, cardDef, carries, costOf, createHubTech, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { damage, destroy, startCombat } from './combat';
 import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
+import { drawWorld as galaxyDrawWorld, hasGalaxy, layWorld, wake } from './galaxy';
+
+/** Where a World that goes away goes: the Galaxy Discard, a game without the Galaxy the World discard, see [[EngineGaps]] 10 */
+const discardPile = (state: State) => (hasGalaxy(state) ? 'GalaxyDiscard' : 'WorldDiscard');
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
 import { canWeaken, restoreFace, setFace, strongTile, weaken } from './face';
@@ -166,6 +170,8 @@ export interface Resolved {
   energy?: number;
   /** the Worlds a [[Contact]] drew: `World: W2m->WorldDiscard, W4c` */
   worldLine?: string;
+  /** the Galaxy woke and the rival played: `Galaxy: A2m -> S12u1`, see [[Galaxy]] 5 */
+  galaxyLine?: string;
   /** the Spaces whose Strong face the Action used: they flip to the Weak one, see [[Sector]] */
   used?: string[];
 }
@@ -196,7 +202,7 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const flipped = weakenUsed(state, decl.source, [...(res.used ?? []), ...(pool.bonus ?? []).map((b) => b.space)]);
   const outcome = cat(res.outcome, lost ? `, ${lost}e lost` : '', flipped);
   const first = cat(`${ACTIONS[decl.kind]}${navigation(state, decl, pool)}${res.label ?? ''}: `, outcome, res.req ? ` << ${res.req}` : '');
-  const world = res.worldLine ? [lit(`World: ${res.worldLine}`)] : [];
+  const world = [...(res.worldLine ? [lit(`World: ${res.worldLine}`)] : []), ...(res.galaxyLine ? [lit(res.galaxyLine)] : [])];
   record(state, player, first, playLines(parts, deplete, ...world, ...(res.shown ? [lit(`Shown: ${res.shown}`)] : [])), { klass: pool.klass });
   // the rival that controlled a Star the cards came into may intercept them, see [[Intercept]]
   offerIntercept(state, player, was, hasTech(pool, 'Envoy'));
@@ -219,7 +225,7 @@ function weakenUsed(state: State, source: string, ids: string[]): string {
 }
 
 /** The Energy an Action brings comes to Hand when it ends, Tokens over the Hand size are lost: how many, see [[Energy]] 7 */
-function gainEnergy(state: State, player: PlayerId, n: number): number {
+export function gainEnergy(state: State, player: PlayerId, n: number): number {
   const home = state.homes[player];
   home.energy += n;
   const lost = Math.max(0, home.energy - START.handSize);
@@ -690,7 +696,9 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     const space = state.spaces[t.id];
     space.revealed = true;
     backToBag(state, t.id, []);
-    return { keep: new Set(), outcome: lit(`${tileFrom(state, t.id, decl.source)} => ${tileSpec(state, t.id)}`), req };
+    // a revealed Sector wakes the Galaxy: one card, near the Sector, see [[Galaxy]] 5.2
+    const galaxyLine = wake(state, 1, space.sides.map((sd) => sd.star)) ?? undefined;
+    return { keep: new Set(), outcome: lit(`${tileFrom(state, t.id, decl.source)} => ${tileSpec(state, t.id)}`), req, galaxyLine };
   }
   const c = card(state, t.card);
   if (c.face !== 'hidden') {
@@ -762,7 +770,7 @@ function layTile(state: State, id: string, spec: string): void {
 }
 
 /** The bag is shuffled after a draw: the Tiles not laid lie on the Hidden Spaces anew, but those kept apart */
-function backToBag(state: State, id: string, apart: string[]): void {
+export function backToBag(state: State, id: string, apart: string[]): void {
   const spaces = hiddenSpaces(state, id).filter((s) => !apart.includes(s.id));
   if (!state.spaces[id].revealed) spaces.push(state.spaces[id]);
   const tiles = shuffle(state, spaces.map(strongTile));
@@ -1056,13 +1064,13 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const before = noteAt(state, old.uid, player);
   remove(state, fresh.uid);
   if (world) {
-    // an upgraded World goes to the World discard, see [[EngineGaps]] 10
+    // an upgraded World goes to the Galaxy Scrap by its color, see [[Destroy]] Notes 2; without the Galaxy to the World discard
     const bare = bareNote(state, old.uid, player);
     discardWorld(state, old.uid);
     place(state, fresh.uid, oldLoc);
     fresh.face = 'front';
     fresh.end = 'strong';
-    const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bare}->WorldDiscard`);
+    const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bare}->${hasGalaxy(state) ? 'GalaxyScrap' : 'WorldDiscard'}`);
     return { keep: new Set(), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, diff)), label: ` at ${hub}` };
   }
   remove(state, old.uid);
@@ -1095,8 +1103,15 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = withRange(state, pool, decl, rules, buildReq(pool, endOf(target).level));
   const before = noteAt(state, uid, player);
   target.face = 'front';
+  // with the Galaxy a rival or Galaxy Actor goes into the player's Discard, a mercenary of its color, see [[Recover]] 2.1, 5
+  if (hasGalaxy(state) && target.owner !== player && isActor(target)) {
+    target.color = target.color ?? target.owner;
+    target.owner = player;
+    moveCard(state, uid, { zone: 'discard', player });
+    return { keep: new Set(), outcome: lit(`${before} -> Discard`), req, label: ` at ${hub}` };
+  }
   // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[EngineGaps]] 10;
-  // a World stays the Galaxy's, see [[World]] 1
+  // a Galaxy card stays the Galaxy's, it serves the Star's controller, see [[World]] 6
   if (target.owner !== player && target.owner !== GALAXY) {
     target.owner = player;
     if (isActor(target)) {
@@ -1508,8 +1523,9 @@ function declareContact(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(star && isWild(state, star.id), 'Contact goes to a Wild Star');
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, star.id, rules);
-  const draw = drawWorld(state, player);
-  const under = draw.unmet.map((def) => cardName(def));
+  // with the Galaxy the World is a card of the Galaxy Reserve, drawn as for a conquest, see [[Contact]] 4
+  const draw = hasGalaxy(state) ? { ...galaxyDrawWorld(state), shown: [] } : drawWorld(state, player);
+  const under = hasGalaxy(state) ? draw.unmet : draw.unmet.map((def) => cardName(def));
   if (draw.world) {
     const shown = draw.shown.length ? show(state, player, draw.shown) : '';
     state.pending = { kind: 'world', player, decl, world: draw.world, shown, unmet: under };
@@ -1517,7 +1533,7 @@ function declareContact(state: State, player: PlayerId, decl: ActionDecl, pool: 
   }
   state.turn.played++;
   const deplete = finishAction(state, player, decl, pool, new Set());
-  record(state, player, lit(`Contact: S${star.id} => none`), playLines(parts, deplete, lit(`World: ${[...under.map((n) => `${n}->WorldDiscard`), 'none met'].join(', ')}`)), { klass: pool.klass });
+  record(state, player, lit(`Contact: S${star.id} => none`), playLines(parts, deplete, lit(`World: ${[...under.map((n) => `${n}->${discardPile(state)}`), 'none met'].join(', ')}`)), { klass: pool.klass });
 }
 
 /** The player that learned the Cost of its [[Contact]] pays it, or stops: the World goes to the World discard */
@@ -1530,23 +1546,37 @@ export function contact(state: State, player: PlayerId, go: boolean, more?: Acti
   state.pending = null;
 }
 
+/** The Attacker of a conquest chooses the End of the World drawn: the guards come, the Combat starts, see [[Galaxy]] 6.2-6.4 */
+export function conquer(state: State, player: PlayerId, end: EndName): void {
+  const p = state.pending;
+  check(p?.kind === 'conquest' && p.player === player, 'no conquest waits');
+  check(end === 'strong' || end === 'weak', 'choose the Strong or the Weak End');
+  performAction(state, player, { ...p.decl, worldEnd: end });
+  state.pending = null;
+}
+
 /** [[Contact]] 5-6: twice the World's Price in Culture, the World goes into the Star; stopped, it goes to the World discard */
 function resolveContact(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const { world, go } = decl.contact!;
+  const galaxy = hasGalaxy(state);
+  // with the Galaxy the World is a card beside the Star, else a card definition of the World deck
+  const def = galaxy ? card(state, world).def : world;
   const p = state.pending?.kind === 'world' ? state.pending : null;
-  const lines = [...(p?.unmet ?? []).map((n) => `${n}->WorldDiscard`), cardName(world)];
+  const lines = [...(p?.unmet ?? []).map((n) => `${n}->${discardPile(state)}`), cardName(def)];
   const shown = p?.shown || undefined;
   if (!go) {
-    toDiscard(state, [world]);
-    return { keep: new Set(), outcome: lit(`S${decl.destination} => none, ${cardName(world)}->WorldDiscard`), shown, worldLine: lines.join(', ') };
+    if (galaxy) moveCard(state, world, { zone: 'discard', player: GALAXY });
+    else toDiscard(state, [world]);
+    return { keep: new Set(), outcome: lit(`S${decl.destination} => none, ${cardName(def)}->${discardPile(state)}`), shown, worldLine: lines.join(', ') };
   }
-  const cost = 2 * costOf(cardDef(world));
+  const cost = 2 * costOf(cardDef(def));
   const k = pool.klass!;
   requirePower(pool, k, cost, 'Contact');
   const rules = routeRules(state, player, pool, false);
   const req = withRange(state, pool, decl, rules, `${cost}${k.toLowerCase()}`);
-  placeWorld(state, decl.destination, world);
-  return { keep: new Set(), outcome: lit(`S${decl.destination} => ${cardName(world)}@S${decl.destination}w`), req, shown, worldLine: lines.join(', ') };
+  if (galaxy) layWorld(state, world, decl.destination, 'strong');
+  else placeWorld(state, decl.destination, world);
+  return { keep: new Set(), outcome: lit(`S${decl.destination} => ${cardName(def)}@S${decl.destination}w`), req, shown, worldLine: lines.join(', ') };
 }
 
 // --- Plus Pile

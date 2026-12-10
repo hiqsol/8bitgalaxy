@@ -1,6 +1,6 @@
 // Writing [[Notation]]: cards, places, tiles and players as text, see meta/Notation.md; read.ts reads it back.
 import { card, locate } from './board';
-import { allCardDefs, cardDef, isUnit, isUnknown, isWorld, UNKNOWN_UNIT, worldDefs } from './cards';
+import { allCardDefs, cardDef, galaxyCardDefs, galaxyKind, isUnit, isUnknown, isWorld, UNKNOWN_UNIT, worldDefs } from './cards';
 import { GALAXY, HOME_WORLD } from './scenario';
 import type { Card, CardDef, EndName, Location, LogEntry, PlayerId, Space, SpaceType, State } from './types';
 
@@ -10,13 +10,13 @@ export const LETTER: Record<string, string> = { Ship: 'S', Hero: 'H', Base: 'B',
 /** The mark of the [[Galaxy]], no player takes it */
 export const GALAXY_MARK = 'G';
 
-const letterOf = (d: CardDef) => (d.id === HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : LETTER[d.type]);
+const letterOf = (d: CardDef) => (d.id === HOME_WORLD.id ? 'HW' : isWorld(d) ? 'W' : (galaxyKind(d.id) ?? LETTER[d.type]));
 const endText = (d: CardDef, end: EndName) => `${d[end].level}${d[end].klass.toLowerCase()}`;
 const shortOf = (d: CardDef, end: EndName) => `${letterOf(d)}${endText(d, end)}`;
 
 /** How many Ends of the Deck write each short form */
 const SHORTS = new Map<string, number>();
-for (const d of [...allCardDefs(), ...worldDefs()]) for (const end of ['strong', 'weak'] as const) SHORTS.set(shortOf(d, end), (SHORTS.get(shortOf(d, end)) ?? 0) + 1);
+for (const d of [...allCardDefs(), ...worldDefs(), ...galaxyCardDefs()]) for (const end of ['strong', 'weak'] as const) SHORTS.set(shortOf(d, end), (SHORTS.get(shortOf(d, end)) ?? 0) + 1);
 
 /**
  * A card by the End that is up: short `S2m`, the normal form `S1s/2m` only when the
@@ -34,7 +34,9 @@ export function cardName(def: string, end: EndName = 'strong'): string {
 export function fullName(def: string): string {
   if (isUnknown(def)) return cardName(def);
   const d = cardDef(def);
-  return `${d.id === HOME_WORLD.id ? 'Homeworld' : isWorld(d) ? 'World' : d.type}-${endText(d, 'strong')}/${endText(d, 'weak')}`;
+  const galaxy = galaxyKind(d.id) ? d.id.split(' ')[0] : undefined;
+  const name = d.id.split(' ')[2];
+  return `${d.id === HOME_WORLD.id ? 'Homeworld' : (galaxy ?? d.type)}-${endText(d, 'strong')}/${endText(d, 'weak')}${name ? ` ${name}` : ''}`;
 }
 
 /** Distinct player marks, chosen before the start: the first letter of the name, more letters when it is taken or `G` */
@@ -65,10 +67,14 @@ export const playerOfMark = (state: State, mark: string): PlayerId | undefined =
 
 const PILE = { hand: 'Hand', reserve: 'Reserve', discard: 'Discard', history: 'History' } as const;
 
+/** The piles of the [[Galaxy]]'s Home by their own names, its Hand the place beside a Star, see [[Galaxy]] 3 */
+const GALAXY_PILE = { hand: 'GalaxyAside', reserve: 'GalaxyReserve', discard: 'GalaxyDiscard', history: 'GalaxyHistory', factory: 'GalaxyScrap', laboratory: 'GalaxyLab' } as const;
+
 /** A place: `S00u1`, `S00s2`, `S00w`, `Hand`, `Fac2`; a pile of another player than the line's adds the mark: `B.Hand` */
 export function placeNote(state: State, loc: Location, line: PlayerId): string {
   if (loc.zone === 'slot') return `S${loc.star}${loc.row === 'units' ? 'u' : 's'}${loc.index + 1}`;
   if (loc.zone === 'world') return `S${loc.star}w`;
+  if (loc.player === GALAXY) return GALAXY_PILE[loc.zone];
   const pile = loc.zone === 'factory' ? `Fac${loc.pile + 1}` : loc.zone === 'laboratory' ? `Lab${loc.pile + 1}` : PILE[loc.zone];
   return loc.player === line ? pile : `${markOf(state, loc.player)}.${pile}`;
 }

@@ -69,6 +69,11 @@ export interface Card {
   face: Face;
   /** players who know a hidden card besides its owner */
   known?: PlayerId[];
+  /**
+   * the [[Faction]] of its color when another holds it: a mercenary, a [[Galaxy]] Actor [[Recover]]ed into a player's
+   * Discard; it goes home to that color when Destroyed or taken off, see [[Destroy]] Notes 2, [[Recover]] Notes 4
+   */
+  color?: PlayerId;
 }
 
 /** a Factory or Laboratory pile: the piles are equal, known by their number */
@@ -342,6 +347,8 @@ export interface ActionDecl {
   manage?: ManageOp[];
   /** plusPile: the own card that goes Home as a new pile of the row, see [[PlusPile]] */
   plusPile?: { card: string; zone: 'factory' | 'laboratory' };
+  /** attack, a conquest: the End the drawn World is laid with, chosen once it is drawn, see [[Galaxy]] 6.2 */
+  worldEnd?: EndName;
   /** contact: the World drawn and whether the player pays for it, set when the Cost is known, see [[Contact]] 5 */
   contact?: { world: string; go: boolean };
   /** defection: the rival Damaged Hero the own copy replaces, see [[Defection]] */
@@ -443,6 +450,8 @@ export type Move =
   | { type: 'combatRetreat' }
   /** the Tile laid of the 2 drawn; `action` the Explore with more committed, the declared cards and boosts stay, see [[Explore]] 7 */
   | { type: 'pickTile'; lay: string; action?: ActionDecl }
+  /** a conquest that drew its [[World]]: the End it is laid with, see [[Galaxy]] 6.2 */
+  | { type: 'conquest'; end: EndName }
   /** a [[Contact]] that learned its Cost: `go` pays it, else it fails; `action` the Contact with more committed */
   | { type: 'contact'; go: boolean; action?: ActionDecl }
   /** cancel the rival's [[Immediate]] with a card that gives [[Counterintelligence]], none lets it take effect */
@@ -517,6 +526,16 @@ export type Pending =
       unmet: string[];
     }
   | {
+      /** a conquest drew its [[World]], laid beside the Star: the Attacker chooses its End, see [[Galaxy]] 6.2 */
+      kind: 'conquest';
+      player: PlayerId;
+      decl: ActionDecl;
+      /** the World, a card of the Galaxy's Home beside the Star */
+      world: string;
+      /** the Galaxy cards drawn before it that went to the Galaxy Discard */
+      unmet: string[];
+    }
+  | {
       /** the rival of an [[Immediate]] may cancel it with [[Counterintelligence]] before it takes effect */
       kind: 'counter';
       player: PlayerId;
@@ -564,10 +583,15 @@ export interface State {
   worldDiscard?: string[];
   /** the Ancient deck and discard of [[EngineGaps]] 10: the Levels, top last; absent as the World deck is */
   ancients?: { deck: number[]; discard: number[] };
+  /**
+   * the state of the [[Galaxy]] beyond its Home, `homes.galaxy`: a game without that Home plays the old conquest of
+   * [[EngineGaps]] 10; `monuments` once **Monuments** happened, `claimed` the Turn a Faction claimed an [[Objective]]
+   */
+  galaxy?: { monuments?: boolean; claimed?: Record<PlayerId, number> };
   /** the game waits for this choice, absent in older saves */
   pending?: Pending | null;
   /** [[Twilight]]: who triggered it by an achievement, the players who still make their last Turn */
-  twilight: { by: PlayerId; last: PlayerId[] } | null;
+  twilight: { by: PlayerId; last: PlayerId[]; /** a Level 8 [[Event]] triggered it: [[VictoryPoints]] decide, see [[Event]] 9 */ event?: boolean } | null;
   winner: Winner | null;
   log: LogEntry[];
   /** states before the undoable moves of the current Turn */
