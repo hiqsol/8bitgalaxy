@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { KEYS, ui } from '../ui';
+import { game } from '../session';
+import { KEYS, REPLAY_KEYS, ui } from '../ui';
 </script>
 
 <template>
   <div v-if="ui.help" class="keys-help panel" @click.stop="ui.help = false">
     <h2>Keys</h2>
     <table>
-      <tr v-for="[key, what] in KEYS" :key="key">
+      <tr v-for="[key, what] in game.kind === 'replay' ? REPLAY_KEYS : KEYS" :key="key">
         <th>{{ key }}</th>
         <td>{{ what }}</td>
       </tr>

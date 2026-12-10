@@ -43,7 +43,7 @@ import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes
 import { cardName } from './format';
 import { keyOf } from './keys';
 import { PP } from './look';
-import { cancelCover, game, passCover, send } from './session';
+import { cancelCover, game, goReplay, passCover, playReplay, replay, replayTurn, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
 export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target' | 'recover' | 'recycle' | 'old' | 'rotate' | 'shift' | 'land' | 'teleport' | 'route';
@@ -1040,6 +1040,43 @@ export const KEYS: [string, string][] = [
   ['?', 'show or hide this list'],
 ];
 
+/** The keys of a replay, as the ? list shows them */
+export const REPLAY_KEYS: [string, string][] = [
+  ['←, →', 'a move back or on'],
+  ['Shift-←, Shift-→, PgUp, PgDn', 'the start of this Turn or the one before, the next Turn'],
+  ['Home, End', 'the start of the game, the last position'],
+  ['Space', 'play the moves one after the other, or pause'],
+  ['Esc', 'clear the shown card'],
+  ['?', 'show or hide this list'],
+];
+
+/** Runs a key of the replay, true when it did something */
+function replayKey(e: KeyboardEvent): boolean {
+  const key = keyOf(e);
+  if (e.ctrlKey) return false;
+  switch (key) {
+    case 'ArrowLeft':
+      return (e.shiftKey ? replayTurn(-1) : goReplay(replay.step - 1), true);
+    case 'ArrowRight':
+      return (e.shiftKey ? replayTurn(1) : goReplay(replay.step + 1), true);
+    case 'PageUp':
+      return (replayTurn(-1), true);
+    case 'PageDown':
+      return (replayTurn(1), true);
+    case 'Home':
+      return (goReplay(0), true);
+    case 'End':
+      return (goReplay(replay.count - 1), true);
+    case ' ':
+      return (playReplay(), true);
+    case '?':
+      return ((ui.help = !ui.help), true);
+    case 'Escape':
+      return escape();
+  }
+  return false;
+}
+
 /** Runs the key, true when it did something; nothing but passing or Cancel works under the hot-seat cover */
 function runKey(e: KeyboardEvent, v: View): boolean {
   if (game.cover) {
@@ -1093,6 +1130,11 @@ export function onKey(e: KeyboardEvent): void {
   const target = e.target as HTMLElement | null;
   if (target?.matches?.('textarea, input[type=text], input:not([type])')) return;
   if (target?.matches?.('input[type=number]') && !e.ctrlKey && e.key !== 'Enter' && e.key !== 'Escape') return;
+  if (game.kind === 'replay') {
+    // a focused slider or list moves by itself
+    if (!target?.matches?.('input[type=range], select') && replayKey(e)) e.preventDefault();
+    return;
+  }
   if (runKey(e, v)) e.preventDefault();
 }
 

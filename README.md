@@ -40,6 +40,11 @@ mise run site    # the site in dist/: game, pp/, docs.html
   between turns; `open hands` plays without secrets
 - **Online**: `Create game` gives an invite link for the rival, the
   server holds the game, every player sees only their view
+- **Replay**: `Replay…` in the lobby opens a saved game, `Replay` the
+  hot-seat game of this browser: the board shows the position after
+  any move, open or as one player saw it, `Play from here` goes on
+  playing; an Export keeps the start and every move since, an older
+  one shows its last position and log only
 - `?seed=N` in the URL starts a reproducible hot-seat game
 - `VITE_LOOK=pp` builds the pixel perfect look, served at `/pp/`, see
   [ADR 0002](adr/0002-appearance.md)

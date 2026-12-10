@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { loadChoice, toOpening } from '../opening';
-import { game, importLocal, resumeLocal, savedLocal, startLocal, startOnline } from '../session';
+import { game, importLocal, replayableLocal, replayLocal, resumeLocal, savedLocal, startLocal, startOnline, startReplay } from '../session';
 import OpeningPicker from './OpeningPicker.vue';
 
 const params = new URLSearchParams(location.search);
@@ -14,6 +14,7 @@ const openHands = ref(false);
 const onlineName = ref(localStorage.getItem('8bitgalaxy.name') ?? '');
 const roomId = ref(roomParam);
 const canResume = savedLocal();
+const canReplay = replayableLocal();
 /** each seat's Opening: the hot-seat players', then this browser's online one */
 const openings = ref([loadChoice('p1'), loadChoice('p2')]);
 const onlineOpening = ref(loadChoice('online'));
@@ -34,6 +35,12 @@ const copy = () => navigator.clipboard?.writeText(inviteLink.value);
 async function importFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (file) importLocal(await file.text());
+}
+
+/** a saved game, an Export or a seat's view, played again a move at a time */
+async function replayFile(e: Event) {
+  const file = (e.target as HTMLInputElement).files?.[0];
+  if (file) startReplay(await file.text());
 }
 </script>
 
@@ -71,7 +78,9 @@ async function importFile(e: Event) {
           <div class="status">
             <span v-if="game.error && !game.roomId && !game.status" class="bad">{{ game.error }}</span>
           </div>
+          <label class="file" title="play a saved game again, a move at a time"><input type="file" accept=".json" @change="replayFile" /> <span>Replay…</span></label>
           <label class="file"><input type="file" accept=".json" @change="importFile" /> <span>Import…</span></label>
+          <button v-if="canReplay" title="play the saved hot-seat game again, a move at a time" @click="replayLocal">Replay</button>
           <button v-if="canResume" @click="resumeLocal">Resume</button>
           <button class="perform" @click="hotSeat">New game</button>
         </div>

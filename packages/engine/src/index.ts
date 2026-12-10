@@ -21,3 +21,4 @@ export { RuleError } from './errors';
 export { galaxyPlaces, hasGalaxy, rivalOf } from './galaxy';
 export * as scenario from './scenario';
 export { deckLine, deckLines, GALAXY_NAMES, galaxyLetter, parseAliases, parseDeck, printAbility, TECH_FOLDERS } from './deck/parse';
+export { isGameRecord, replay, type GameRecord, type RecordedMove, type Replay, type Step } from './replay';

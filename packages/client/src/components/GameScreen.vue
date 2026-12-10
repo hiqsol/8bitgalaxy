@@ -3,6 +3,7 @@ import { fullName, PATH_NAMES, victoryPoints, restorable, scenario } from '@8bit
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { cardName } from '../format';
 import { downloadLocal, game, leave } from '../session';
+import ReplayPanel from './ReplayPanel.vue';
 import { act, endTurn, exploring, inMyHand, menu, onKey, reset, startManual, ui } from '../ui';
 import ActionPanel from './ActionPanel.vue';
 import CombatPanel from './CombatPanel.vue';
@@ -34,7 +35,8 @@ const view = computed(() => game.view!);
 const me = computed(() => game.seat!);
 const rival = computed(() => view.value.players.find((p) => p.id !== me.value)!.id);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
-const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
+const replaying = computed(() => game.kind === 'replay');
+const myTurn = computed(() => !replaying.value && view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
 const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.value) : []));
 
 const zoom = ref(0.3);
@@ -83,6 +85,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         Turn {{ view.turn.number }}<br />
         <b :class="`p-${view.turn.player}`">{{ name(view.turn.player) }}</b>
       </div>
+      <div v-if="replaying" class="seat">replay, bottom <b :class="`p-${me}`">{{ name(me) }}</b></div>
       <div v-if="game.kind === 'local'" class="seat">you see as <b :class="`p-${me}`">{{ name(me) }}</b></div>
       <div v-if="view.twilight" class="error">Twilight: last turns</div>
       <div v-if="galaxy" class="galaxy">
@@ -98,13 +101,15 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         </select>
         <button class="primary" title="Ctrl-Enter" @click="endTurn">End turn</button>
       </template>
-      <button :disabled="!view.undoable" title="Ctrl-Z" @click="act({ type: 'undo' })">Undo</button>
-      <button :disabled="!view.redoable" title="Ctrl-Y" @click="act({ type: 'redo' })">Redo</button>
-      <button :class="{ on: ui.mode === 'manual' }" title="Free table moves for what the engine doesn't handle, logged" @click="ui.mode === 'manual' ? reset() : startManual()">
-        Table
-      </button>
-      <button v-if="game.kind === 'local'" @click="downloadLocal">Export</button>
-      <button :disabled="!!view.winner" @click="concede">Concede</button>
+      <template v-if="!replaying">
+        <button :disabled="!view.undoable" title="Ctrl-Z" @click="act({ type: 'undo' })">Undo</button>
+        <button :disabled="!view.redoable" title="Ctrl-Y" @click="act({ type: 'redo' })">Redo</button>
+        <button :class="{ on: ui.mode === 'manual' }" title="Free table moves for what the engine doesn't handle, logged" @click="ui.mode === 'manual' ? reset() : startManual()">
+          Table
+        </button>
+        <button v-if="game.kind === 'local'" @click="downloadLocal">Export</button>
+        <button :disabled="!!view.winner" @click="concede">Concede</button>
+      </template>
       <button @click="leave">Leave</button>
       <button title="?" @click.stop="ui.help = !ui.help">Keys</button>
       <div v-if="game.kind === 'online' && game.roomId" class="share">
@@ -115,6 +120,9 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
     <aside class="side">
       <div v-if="game.error" class="panel error-bar error" @click="game.error = ''">{{ game.error }}</div>
+      <!-- a replay: only the moves, the board shows the position of the move lit -->
+      <ReplayPanel v-if="replaying" />
+      <template v-else>
       <PendingPanel v-if="view.pending && !exploring()" />
       <CombatPanel v-if="view.combat" />
       <ActionPanel v-else-if="ui.mode === 'action' && ui.draft" />
@@ -132,6 +140,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         Your turn: click a card in your Hand to take it off or start an action. Play cards, then end the turn: ending with no play passes.
       </div>
       <LogPanel v-if="ui.log" />
+      </template>
       <Inspector class="inspector" />
     </aside>
 

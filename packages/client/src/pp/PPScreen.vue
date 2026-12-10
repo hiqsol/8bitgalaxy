@@ -12,6 +12,7 @@ import TakeoffPanel from '../components/TakeoffPanel.vue';
 import { cardName } from '../format';
 import { spaceTile } from '../spaceLook';
 import { downloadLocal, game, importLocal, leave } from '../session';
+import ReplayPanel from '../components/ReplayPanel.vue';
 import { skin, toggleSkin } from '../skin/skin';
 import { act, endTurn, exploring, menu, onKey, reset, startManual, ui } from '../ui';
 import PPCard from './PPCard.vue';
@@ -24,7 +25,8 @@ import PPHome from './PPHome.vue';
 const view = computed(() => game.view!);
 const me = computed(() => game.seat!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
-const myTurn = computed(() => view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
+const replaying = computed(() => game.kind === 'replay');
+const myTurn = computed(() => !replaying.value && view.value.turn.player === me.value && !view.value.combat && !view.value.pending && !view.value.winner);
 const local = computed(() => game.kind === 'local');
 const restoreOptions = computed(() => (myTurn.value ? restorable(view.value, me.value) : []));
 const shown = computed(() => {
@@ -89,15 +91,16 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
           <option value="">restore: best</option>
           <option v-for="uid in restoreOptions" :key="uid" :value="uid">{{ cardName(view.cards[uid]) }}</option>
         </select>
-        <label :class="{ 'pp-on': ui.mode === 'manual' }" title="Free table moves for what the engine doesn't handle, logged" @click="ui.mode === 'manual' ? reset() : startManual()">Table</label>
-        <label :class="{ 'pp-on': ui.log }" title="Ctrl-L" @click="ui.log = !ui.log">Log</label>
-        <label :class="{ 'pp-off': !!view.winner }" @click="!view.winner && concede()">Concede</label>
+        <label :class="{ 'pp-on': ui.mode === 'manual', 'pp-off': replaying }" title="Free table moves for what the engine doesn't handle, logged" @click="replaying || (ui.mode === 'manual' ? reset() : startManual())">Table</label>
+        <label :class="{ 'pp-on': ui.log && !replaying, 'pp-off': replaying }" title="Ctrl-L" @click="replaying || (ui.log = !ui.log)">Log</label>
+        <label :class="{ 'pp-off': !!view.winner || replaying }" @click="!view.winner && !replaying && concede()">Concede</label>
         <label @click="leave">Leave</label>
         <label :class="{ 'pp-on': ui.help }" title="?" @click.stop="ui.help = !ui.help">Keys</label>
         <label :class="{ 'pp-on': skin === 'badge' }" title="Card skin: legacy or badge, adr/0005-card-skin.md" @click.stop="toggleSkin">Skin</label>
         <div class="pp-status">
           Turn {{ view.turn.number }} <span :class="`pp-${view.players.find((p) => p.id === view.turn.player)?.faction.toLowerCase()}`">{{ name(view.turn.player) }}</span>
           <template v-if="local"><br />you see as {{ name(me) }}</template>
+          <template v-if="replaying"><br />replay, bottom {{ name(me) }}</template>
           <template v-if="view.twilight"><br />Twilight</template>
           <template v-if="game.kind === 'online' && game.roomId">
             <br />room {{ game.roomId }} <a :href="shareLink">invite</a>
@@ -109,6 +112,8 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
     <aside class="pp-ui pp-side" @click.stop>
       <div v-if="game.error" class="panel error" @click="game.error = ''">{{ game.error }}</div>
+      <ReplayPanel v-if="replaying" />
+      <template v-else>
       <PendingPanel v-if="view.pending && !exploring()" />
       <!-- a drop that allows more than one action: the player picks, see drag.ts -->
       <div v-if="ui.choices.length" class="panel">
@@ -131,6 +136,7 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <p v-if="!menu().length" class="muted">no action: select more cards</p>
       </div>
       <LogPanel v-if="ui.log" />
+      </template>
     </aside>
 
     <div class="pp-ui"><KeysHelp /><CubeHand /></div>
