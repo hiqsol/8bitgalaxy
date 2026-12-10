@@ -18,7 +18,7 @@ import {
 import { boostNote, checkTokens, goodsAt, spendTokens, tokensOf } from './boost';
 import { endOf, isActor, isHero, isStructure, typeOf } from './cards';
 import { ancientsNote, discardAncients, discardWorld, drawAncients, drawWorld, placeWorld, toDiscard } from './conquest';
-import { drawGalaxy, drawWorld as drawGalaxyWorld, galaxyDefenders, guardsOf, hasGalaxy, layWorld, rivalPlays, wake } from './galaxy';
+import { askRival, drawGalaxy, drawWorld as drawGalaxyWorld, galaxyDefenders, guardsOf, hasGalaxy, layWorld, wake } from './galaxy';
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
@@ -82,8 +82,11 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   let won: Combat['conquest'];
   const worldLines: Two[] = [];
   if (conquest && galaxyMode) {
-    const p = state.pending?.kind === 'conquest' && state.pending.player === player ? state.pending : null;
-    if (!decl.worldEnd || !p) {
+    const pend = state.pending;
+    const p = pend?.kind === 'conquest' && pend.player === player ? pend : null;
+    // the guards placed: the rival's pending holds the World and the End chosen
+    const placed = pend?.kind === 'galaxy' && pend.by === player && pend.world ? pend : null;
+    if (!placed && (!decl.worldEnd || !p)) {
       // the Attacker draws until a World that is met, then chooses its End: the game waits, see [[Galaxy]] 6.1-6.2
       const draw = drawGalaxyWorld(state);
       if (!draw.world) {
@@ -94,12 +97,18 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
       state.pending = { kind: 'conquest', player, decl, world: draw.world, unmet: draw.unmet };
       return null;
     }
-    // the rival draws as many as the Level of the End chosen and plays them, then the World goes in, see [[Galaxy]] 6.3-6.4
-    const name = cardName(card(state, p.world).def, decl.worldEnd);
-    worldLines.push(lit(`World: ${[...(p.unmet.length ? [`${p.unmet.join(',')}->GalaxyDiscard`] : []), name].join(', ')}`));
-    const guards = drawGalaxy(state, guardsOf(state, p.world, decl.worldEnd));
-    if (guards.length) worldLines.push(lit(`Galaxy: ${rivalPlays(state, guards, [target.id]).join(', ')}`));
-    layWorld(state, p.world, target.id, decl.worldEnd);
+    const world = placed ? placed.world! : p!.world;
+    const end = decl.worldEnd!;
+    const unmet = (placed ? placed.unmet : p!.unmet) ?? [];
+    if (!placed) {
+      // the rival draws as many as the Level of the End chosen and places them: the game waits, see [[Galaxy]] 6.3
+      const guards = drawGalaxy(state, guardsOf(state, world, end));
+      askRival(state, guards, [target.id], player, { decl, world, unmet });
+      if (state.pending?.kind === 'galaxy') return null;
+    }
+    // then the World goes in, see [[Galaxy]] 6.4
+    worldLines.push(lit(`World: ${[...(unmet.length ? [`${unmet.join(',')}->GalaxyDiscard`] : []), cardName(card(state, world).def, end)].join(', ')}`));
+    layWorld(state, world, target.id, end);
     defenders = galaxyDefenders(state, target.id).map((uid) => card(state, uid));
   } else if (conquest) {
     const draw = drawWorld(state, player);
@@ -112,9 +121,16 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     if (draw.shown.length) worldLines.push(lit(`Shown: ${show(state, player, draw.shown)}`));
     won = { world: draw.world, ancients: drawAncients(state, draw.world) };
   } else if (stronghold) {
-    // the Galaxy wakes: the rival draws one card and plays it, the Stronghold first, see [[Galaxy]] 5.3
-    const line = wake(state, 1, [target.id]);
-    if (line) worldLines.push(lit(line));
+    // the Galaxy wakes: the rival draws one card and places it, the game waits, see [[Galaxy]] 5.3
+    const pend = state.pending;
+    if (!(pend?.kind === 'galaxy' && pend.by === player && pend.decl)) {
+      const line = wake(state, 1, [target.id], player);
+      if (state.pending?.kind === 'galaxy') {
+        state.pending.decl = decl;
+        return null;
+      }
+      if (line) worldLines.push(lit(line));
+    }
     defenders = galaxyDefenders(state, target.id).map((uid) => card(state, uid));
   }
 

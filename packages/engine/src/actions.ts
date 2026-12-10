@@ -697,7 +697,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     space.revealed = true;
     backToBag(state, t.id, []);
     // a revealed Sector wakes the Galaxy: one card, near the Sector, see [[Galaxy]] 5.2
-    const galaxyLine = wake(state, 1, space.sides.map((sd) => sd.star)) ?? undefined;
+    const galaxyLine = wake(state, 1, space.sides.map((sd) => sd.star), player) ?? undefined;
     return { keep: new Set(), outcome: lit(`${tileFrom(state, t.id, decl.source)} => ${tileSpec(state, t.id)}`), req, galaxyLine };
   }
   const c = card(state, t.card);
@@ -788,7 +788,8 @@ export function pickTile(state: State, player: PlayerId, lay: string, more?: Act
   const decl = { ...(more ?? p.decl), target: { ...(p.decl.target as Extract<ExploreTarget, { kind: 'tile' }>), lay } };
   check(lay === 'none' || p.offer.some((x) => spaceSpec(x) === lay), `lay one of the Tiles drawn: ${p.offer.map(spaceSpec).join(' or ')}, or none`);
   performAction(state, player, decl);
-  state.pending = null;
+  // a wake of the Galaxy may wait now, see [[Galaxy]] 5.2
+  if (state.pending === p) state.pending = null;
 }
 
 const boostSize = (b?: { tokens: { n: number }[] }) => (b?.tokens ?? []).reduce((n, t) => n + t.n, 0);
@@ -1543,7 +1544,7 @@ export function contact(state: State, player: PlayerId, go: boolean, more?: Acti
   if (more) checkCommitted(p.decl, more);
   const decl = { ...(more ?? p.decl), contact: { world: p.world, go } };
   performAction(state, player, decl);
-  state.pending = null;
+  if (state.pending === p) state.pending = null;
 }
 
 /** The Attacker of a conquest chooses the End of the World drawn: the guards come, the Combat starts, see [[Galaxy]] 6.2-6.4 */
@@ -1552,7 +1553,8 @@ export function conquer(state: State, player: PlayerId, end: EndName): void {
   check(p?.kind === 'conquest' && p.player === player, 'no conquest waits');
   check(end === 'strong' || end === 'weak', 'choose the Strong or the Weak End');
   performAction(state, player, { ...p.decl, worldEnd: end });
-  state.pending = null;
+  // the guards drawn wait for the rival to place them, see [[Galaxy]] 6.3
+  if (state.pending === p) state.pending = null;
 }
 
 /** [[Contact]] 5-6: twice the World's Price in Culture, the World goes into the Star; stopped, it goes to the World discard */

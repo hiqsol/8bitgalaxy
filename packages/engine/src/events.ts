@@ -2,7 +2,7 @@
 import { backToBag, deplete, gainEnergy, goodsRoom } from './actions';
 import { card, cardController, controller, fieldCardsIn, isActiveFor, isStarActiveFor, isWild, locate, moveCard, onField } from './board';
 import { cardDef, endOf, galaxyCardDefs, galaxyKind, galaxyName, isStructure } from './cards';
-import { drawGalaxy, rivalPlays } from './galaxy';
+import { askRival, drawGalaxy, drawsLine } from './galaxy';
 import { hyperstructures, victoryPoints } from './goal';
 import { bareNote, markOf, noteAt, tileNote } from './notation';
 import { lit, two, type Two } from './record';
@@ -55,11 +55,13 @@ type Resolver = (state: State, player: PlayerId) => Two[];
  * Damaged card; the Events it doesn't play yet say so, see [[EngineGaps]] 10
  */
 const EVENTS: Record<string, Resolver> = {
-  AncientOutbreak: (state) => {
+  AncientOutbreak: (state, player) => {
     const stars = Object.keys(state.stars).filter((s) => fieldCardsIn(state, s).some((c) => c.owner === GALAXY && galaxyKind(c.def) === 'A' && c.face !== 'damaged'));
     if (!stars.length) return [lit('no Star with an Ancient')];
+    // the rival places them, the game waits, see [[Galaxy]] 7.1
     const drawn = drawGalaxy(state, stars.length);
-    return [lit(drawn.length ? `Galaxy: ${rivalPlays(state, drawn, stars).join(', ')}` : 'Galaxy: none to draw')];
+    askRival(state, drawn, stars, player);
+    return [lit(drawsLine(drawn.length))];
   },
   AncientProduction: (state) => {
     const notes = Object.keys(state.stars)

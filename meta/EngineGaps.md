@@ -52,13 +52,11 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
     rules, its [[Home]] in `homes.galaxy`, with these readings and
     gaps; a saved game without that [[Home]] plays the old conquest,
     a deck of [[World]]s and one of [[Ancient]]s
-	1. The engine plays the rival's choices: each drawn [[Card]] face
-	   up on its [[Strong]] [[End]], into the first free [[Slot]] of
-	   its [[Role]] in the first **Galaxy Star** near the wake, a
-	   conquest's guards into its [[Star]]; a drawn [[World]] is never
-	   placed, it goes to the [[Galaxy Discard]]; the **Galaxy**
-	   adds nothing to a [[Combat]], always passes and never
-	   [[Intercept]]s; the engine Damages its [[Card]]s when it wins
+	1. The rival places each drawn [[Card]], a move a [[Card]], but
+	   only face up: no [[Hidden]] **Galaxy** [[Card]] yet; the
+	   **Galaxy** adds nothing to a [[Combat]], always passes and
+	   never [[Intercept]]s; the engine Damages its [[Card]]s when it
+	   wins
 	2. The gate of [[Galaxy#7.2]] counts the face-up [[Card]]s on the
 	   [[Field]] and every player's [[Discard]] and [[History]]: no
 	   player shows from [[Hand]] or [[Reserve]], and the [[Attacker]]

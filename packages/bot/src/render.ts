@@ -1,5 +1,6 @@
 // A View as text in Notation for a player who reads instead of looking: Field, Homes, Combat, log, the moves.
 import {
+  galaxyPlaces,
   type Ability,
   actingPlayer,
   abilityLabel,
@@ -162,6 +163,13 @@ export function render(v: View): string {
       const def = v.cards[p.world].def;
       out.push('', `## Pending: ${mark(p.player)} conquers S${p.decl.destination}, ${cardName(def)} drawn, it chooses the End to lay it with, nothing else goes on until then`);
       if (p.player === me) out.push(`  Move: Attack: S${p.decl.destination} -> ${cardName(def, 'strong')}@S${p.decl.destination}w (Strong End, more guards) | Attack: S${p.decl.destination} -> ${cardName(def, 'weak')}@S${p.decl.destination}w (Weak End)`);
+    } else if (p.kind === 'galaxy') {
+      // the Galaxy woke: the rival places each card drawn into a Galaxy Star or the Galaxy Discard, see [[Galaxy]] 7.1
+      out.push('', `## Pending: the Galaxy woke, ${mark(p.player)} plays it and places the cards drawn, one move a card, nothing else goes on until then`);
+      if (p.player === me) {
+        const places = (uid: string) => galaxyPlaces(v, uid).map((s) => `S${s}`).join(',') || 'none, unmet or no room';
+        out.push(`  Drawn: ${p.cards.map((uid) => `${cardName(v.cards[uid].def)} / ${cardName(v.cards[uid].def, 'weak')} (into ${places(uid)})`).join('; ')}`, '  Move: Galaxy: <a card drawn, by the End chosen> -> S12u1 | -> S12w (a World) | -> GalaxyDiscard');
+      }
     } else if (p.kind === 'counter') {
       out.push('', `## Pending: ${mark(p.by)} shows a card for ${p.tech}, ${mark(p.player)} cancels it with Counterintelligence or lets it be, nothing else goes on until then`);
       if (p.player === me) out.push('  Move: Counterintelligence: <a card that gives it>@Hand | Counterintelligence: none');

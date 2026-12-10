@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { cancelCover, game, passCover } from '../session';
 
 const name = computed(() => game.view?.players.find((p) => p.id === game.seat)?.name);
-const why = computed(() => (game.view?.combat ? 'to answer in Combat' : 'for the turn'));
+const why = computed(() => (game.view?.pending?.kind === 'galaxy' ? 'to play the Galaxy' : game.view?.pending ? 'to answer' : game.view?.combat ? 'to answer in Combat' : 'for the turn'));
 </script>
 
 <template>

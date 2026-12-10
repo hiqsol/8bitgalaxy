@@ -34,7 +34,8 @@ const envoy = (state: State, uid: string) => {
  * that rival may intercept them, see [[Intercept]] 2. With [[Envoy]] in the Action none can be selected, see [[Envoy]] 3
  */
 export function offerIntercept(state: State, player: PlayerId, was: Before, peaceful: boolean): void {
-  if (peaceful || state.winner) return;
+  // a wake of the Galaxy waits first, see [[Galaxy]] 5
+  if (peaceful || state.winner || state.pending?.kind === 'galaxy') return;
   for (const star of Object.keys(state.stars)) {
     const rival = was.controllers[star];
     // the Galaxy starts no Action: it never intercepts, see [[Galaxy]] Notes 1

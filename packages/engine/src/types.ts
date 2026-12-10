@@ -452,6 +452,8 @@ export type Move =
   | { type: 'pickTile'; lay: string; action?: ActionDecl }
   /** a conquest that drew its [[World]]: the End it is laid with, see [[Galaxy]] 6.2 */
   | { type: 'conquest'; end: EndName }
+  /** the rival places a drawn Galaxy card with an End into a Galaxy Star, none to the Galaxy Discard, see [[Galaxy]] 7.1 */
+  | { type: 'galaxy'; card: string; end: EndName; star?: string }
   /** a [[Contact]] that learned its Cost: `go` pays it, else it fails; `action` the Contact with more committed */
   | { type: 'contact'; go: boolean; action?: ActionDecl }
   /** cancel the rival's [[Immediate]] with a card that gives [[Counterintelligence]], none lets it take effect */
@@ -534,6 +536,21 @@ export type Pending =
       world: string;
       /** the Galaxy cards drawn before it that went to the Galaxy Discard */
       unmet: string[];
+    }
+  | {
+      /** the Galaxy woke: the rival places the cards drawn, one move a card, see [[Galaxy]] 7.1 */
+      kind: 'galaxy';
+      player: PlayerId;
+      /** the player whose play woke it */
+      by: PlayerId;
+      /** the cards still to place, in the Galaxy's Hand */
+      cards: string[];
+      /** the Stars the wake is near, offered first */
+      near: string[];
+      /** an Attack that goes on once they are placed: a conquest with its World and the End chosen, or on a Stronghold */
+      decl?: ActionDecl;
+      world?: string;
+      unmet?: string[];
     }
   | {
       /** the rival of an [[Immediate]] may cancel it with [[Counterintelligence]] before it takes effect */

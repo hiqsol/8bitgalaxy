@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { apply, createGame, entryLines, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type State } from '../src';
+import { apply, createGame, entryLines, galaxyPlaces, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type State } from '../src';
 import { setFace } from '../src/face';
 import { spaceAt } from '../src/field';
 import { GALAXY } from '../src/scenario';
@@ -63,6 +63,19 @@ export function galaxyTop(state: State, defs: string[]): string[] {
   return uids;
 }
 
+/** The rival places the Galaxy cards drawn: each on its Strong End into the first Galaxy Star with room, near first, else to the Galaxy Discard */
+export function placeGalaxy(state: State): State {
+  let s = state;
+  while (s.pending?.kind === 'galaxy') {
+    const p = s.pending;
+    const uid = p.cards[0];
+    const places = galaxyPlaces(s, uid);
+    const star = [...p.near, ...places].find((x) => places.includes(x));
+    s = ok(s, p.player, { type: 'galaxy', card: uid, end: 'strong', ...(star ? { star } : {}) });
+  }
+  return s;
+}
+
 /** Empty both Hands into Reserve, so a test controls what is in Hand */
 export function clearHands(state: State): void {
   for (const [p, home] of Object.entries(state.homes)) if (p !== GALAXY) home.reserve.push(...home.hand.splice(0));
@@ -84,7 +97,7 @@ export function ok(state: State, player: PlayerId, move: Move): State {
 }
 
 /** Moves a player writes in [[Notation]]: the first line of the record, an Action with its Participants line */
-const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'conquest', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'contact', 'counter', 'combatDamage', 'combatDestroy']);
+const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'conquest', 'galaxy', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'contact', 'counter', 'combatDamage', 'combatDestroy']);
 
 /** The record of a move, read back as a move, plays the same record, see [[Notation]] Reading */
 export function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {

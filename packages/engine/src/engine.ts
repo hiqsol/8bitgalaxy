@@ -1,5 +1,6 @@
 // The only entry point that changes a game: apply(state, player, move).
 import { conquer, contact, performAction, pickTile } from './actions';
+import { place } from './galaxy';
 import { dropExcessGoods } from './boost';
 import { combatAdd, combatDamage, combatDestroy, combatPass, combatRetreat } from './combat';
 import { check, RuleError } from './errors';
@@ -45,6 +46,8 @@ function dispatch(state: State, player: PlayerId, move: Move): void {
       return contact(state, player, move.go, move.action);
     case 'conquest':
       return conquer(state, player, move.end);
+    case 'galaxy':
+      return place(state, player, move.card, move.end, move.star);
     case 'counter':
       return counter(state, player, move);
     case 'reveal':
@@ -70,8 +73,8 @@ export function apply(state: State, player: PlayerId, move: Move): Result {
     const pending = state.pending;
     if (pending && move.type !== 'concede') {
       const who = state.players.find((p) => p.id === pending.player)!.name;
-      const answer = { tile: 'pickTile', intercept: 'intercept', world: 'contact', conquest: 'conquest', discard: 'discard', counter: 'counter' }[pending.kind];
-      const what = { tile: 'pick a Tile', intercept: 'intercept or let the cards stay', world: 'pay the Contact or stop', conquest: 'choose the End of the World', discard: 'discard a card', counter: `answer the ${pending.kind === 'counter' ? pending.tech : ''}` }[pending.kind];
+      const answer = { tile: 'pickTile', intercept: 'intercept', world: 'contact', conquest: 'conquest', galaxy: 'galaxy', discard: 'discard', counter: 'counter' }[pending.kind];
+      const what = { tile: 'pick a Tile', intercept: 'intercept or let the cards stay', world: 'pay the Contact or stop', conquest: 'choose the End of the World', galaxy: 'place the Galaxy cards', discard: 'discard a card', counter: `answer the ${pending.kind === 'counter' ? pending.tech : ''}` }[pending.kind];
       check(move.type === answer && player === pending.player, `waiting for ${who} to ${what}`);
     }
     // a saved game of an older version has no redo stack

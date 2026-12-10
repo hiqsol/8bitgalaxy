@@ -400,6 +400,16 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (plain === 'Concede') return { type: 'concede' };
   if (plain === 'passes') return { type: 'combatPass' };
   if (plain === 'retreats') return { type: 'combatRetreat' };
+  // the rival places a drawn Galaxy card: `Galaxy: A2m -> S12u1`, `W2c -> S12w`, `A4m -> GalaxyDiscard`, see [[Galaxy]] 7.1
+  const pend = state.pending;
+  if (pend?.kind === 'galaxy' && pend.player === player && plain.startsWith('Galaxy:')) {
+    const m = /^Galaxy: (\S+) -> (?:S((?:[+-]?\d){2})(?:[us]\d+|w)|GalaxyDiscard)$/.exec(plain);
+    if (!m) throw new NotationError('Galaxy: a card drawn -> a Galaxy Star\'s Slot or the Galaxy Discard, `Galaxy: A2m -> S12u1`');
+    const ends = ['strong', 'weak'] as const;
+    for (const end of ends)
+      for (const uid of pend.cards) if (cardName(card(state, uid).def, end) === m[1]) return { type: 'galaxy', card: uid, end, ...(m[2] ? { star: m[2] } : {}) };
+    throw new NotationError(`Galaxy: ${m[1]} is not drawn`);
+  }
   const { labels, toks } = bodyOf(plain);
   const label = labels[0];
   if (!label) throw new NotationError(`"${head}" is no move: start with a play, as \`Takeoff: S2m -> S21u1\``);

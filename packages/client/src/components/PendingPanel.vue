@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cardName, counters, endOf, tileFrom } from '@8bitgalaxy/engine';
+import { cardName, counters, type EndName, endOf, galaxyPlaces, tileFrom } from '@8bitgalaxy/engine';
 import { computed, ref } from 'vue';
 import { game } from '../session';
 import { act, confirmDiscard, mustDiscard, ui } from '../ui';
@@ -32,6 +32,19 @@ const worldEnds = computed(() => {
   return (['strong', 'weak'] as const).map((end) => ({ end, guards: endOf(c, end).level }));
 });
 
+/** the Galaxy cards drawn for the rival to place: the End picked, the Galaxy Stars it fits, the near ones first, see [[Galaxy]] 7.1 */
+const ends = ref<Record<string, EndName>>({});
+const flip = (uid: string) => (ends.value = { ...ends.value, [uid]: ends.value[uid] === 'weak' ? 'strong' : 'weak' });
+const drawn = computed(() => {
+  const p = pending.value;
+  if (p.kind !== 'galaxy') return [];
+  return p.cards.map((uid) => {
+    const places = galaxyPlaces(view.value, uid);
+    return { uid, end: ends.value[uid] ?? 'strong', stars: [...p.near.filter((s) => places.includes(s)), ...places.filter((s) => !p.near.includes(s))] };
+  });
+});
+const placeGalaxy = (uid: string, end: EndName, star?: string) => act({ type: 'galaxy', card: uid, end, ...(star ? { star } : {}) });
+
 /** the head: what waits, who it waits for, the Space or Star in [[Notation]] */
 const head = computed(() => {
   const p = pending.value;
@@ -44,6 +57,8 @@ const head = computed(() => {
       return { kind: 'Conquest', of: `S${p.decl.destination}`, wait: `to choose the End of ${cardName(view.value.cards[p.world].def)}` };
     case 'counter':
       return { kind: p.tech, of: `by ${name(p.by)}`, wait: `to answer the ${p.tech}` };
+    case 'galaxy':
+      return { kind: 'Galaxy', of: `by ${name(p.by)}`, wait: 'to place the Galaxy cards drawn' };
     case 'intercept':
       return { kind: 'Intercept', of: `S${p.star}`, wait: 'to intercept or let the cards stay' };
     default:
@@ -88,6 +103,22 @@ const head = computed(() => {
           <span class="use">{{ w.guards }} guard{{ w.guards === 1 ? '' : 's' }}</span>
           <span class="gives"><button :title="`lay the World with its ${w.end === 'strong' ? 'Strong' : 'Weak'} End`" @click="act({ type: 'conquest', end: w.end })">Lay</button></span>
           <span />
+        </div>
+      </div>
+    </template>
+
+    <template v-else-if="pending.kind === 'galaxy' && mine">
+      <div class="hint">
+        The Galaxy woke: you play it. Place each card on an End into a Galaxy Star, a Wild one or a Stronghold, or to the Galaxy Discard; an unmet one only there.
+      </div>
+      <div class="rows">
+        <div v-for="d in drawn" :key="d.uid" class="prow gprow">
+          <span class="pcard"><CardHeader :uid="d.uid" :end="d.end" bare /></span>
+          <span class="from"><button :title="`placed on its ${d.end === 'strong' ? 'Strong' : 'Weak'} End: click to turn`" @click="flip(d.uid)">{{ d.end }}</button></span>
+          <span class="use stars">
+            <button v-for="s in d.stars" :key="s" :title="`into S${s}`" @click="placeGalaxy(d.uid, d.end, s)">S{{ s }}</button>
+          </span>
+          <span class="gives"><button title="to the Galaxy Discard" @click="placeGalaxy(d.uid, d.end)">Discard</button></span>
         </div>
       </div>
     </template>
@@ -142,4 +173,9 @@ const head = computed(() => {
 .head .route:last-child { padding-right: 12px; }
 .route .place { font-family: var(--head); font-weight: 700; font-size: 15px; color: var(--fg); }
 .prow.pickable { cursor: pointer; }
+.prow.gprow { grid-template-columns: 119px 56px minmax(0, 1fr) 62px; }
+/* the Galaxy Stars under the card, the whole row wide */
+.prow.gprow .stars { grid-column: 1 / -1; grid-row: 2; }
+.use.stars { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; }
+.use.stars button { width: auto; flex: 0 0 auto; padding: 2px 10px; }
 </style>

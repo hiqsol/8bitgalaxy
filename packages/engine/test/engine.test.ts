@@ -468,7 +468,8 @@ describe('Explore', () => {
     expect(failed.spaces[space].revealed).toBe(false);
     expect(failed.homes.p1.discard).toEqual(expect.arrayContaining([hero, ship]));
     s = ok(s, 'p1', { type: 'pickTile', lay: 'Space3r' });
-    expect(s.pending).toBeNull();
+    // the revealed Sector wakes the Galaxy: the rival places the card drawn, see [[Galaxy]] 5.2
+    expect(s.pending).toMatchObject({ kind: 'galaxy', player: 'p2' });
     expect(s.spaces[space]).toMatchObject({ revealed: true, length: 3, cost: 1 });
     expect(s.log.at(-1)!.text).toBe(`Explore: ${tileFrom(s, space, '21')} => Space3r << 1m`);
     // the other went back into the bag

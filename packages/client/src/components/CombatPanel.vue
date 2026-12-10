@@ -14,8 +14,8 @@ import CubePile from './CubePile.vue';
 // and the footer with the status and the green button, see [[Combat]]
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
-// the Galaxy defends a conquest with its Ancients, see [[Ancient]]
-const name = (p: string) => view.value.players.find((x) => x.id === p)?.name ?? 'the Ancients';
+// the Galaxy defends a conquest and a Stronghold, see [[Galaxy]] 6
+const name = (p: string) => view.value.players.find((x) => x.id === p)?.name ?? 'the Galaxy';
 const myMove = computed(() => combat.value.toAct === game.seat);
 const fromHand = computed(() => where(ui.combat.card)?.zone === 'hand');
 /** Immediate actions the picked card can be shown for instead of being added */

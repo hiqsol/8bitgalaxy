@@ -17,6 +17,7 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const pick = <T>(xs: T[]): T => xs[Math.floor(r() * xs.length)];
   if (s.pending?.kind === 'tile') return { player: s.pending.player, move: { type: 'pickTile', lay: r() < 0.2 ? 'none' : spaceSpec(pick(s.pending.offer)) } };
   if (s.pending?.kind === 'conquest') return { player: s.pending.player, move: { type: 'conquest', end: pick(['strong', 'weak']) } };
+  if (s.pending?.kind === 'galaxy') return { player: s.pending.player, move: { type: 'galaxy', card: s.pending.cards[0], end: pick(['strong', 'weak']), ...(r() < 0.8 ? { star: pick(Object.keys(s.stars)) } : {}) } };
   if (s.pending) {
     const player = s.pending.player;
     return { player, move: { type: 'discard', card: pick(s.homes[player].hand) } };

@@ -425,10 +425,10 @@ function setTeleported(e: Event) {
       <button v-if="!exploring()" class="close" title="Esc" aria-label="cancel" @click="reset">✕</button>
     </div>
 
-    <div v-if="choosesConquest" class="choice" title="a Wild Star: attack the rival's cards there, or conquer it against the Ancients">
+    <div v-if="choosesConquest" class="choice" title="a Wild Star: attack the rival's cards there, or conquer it against the Galaxy">
       attack
       <label><input type="radio" :checked="!d.conquest" @change="d.conquest = undefined" /> the rival</label>
-      <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Ancients</label>
+      <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Galaxy</label>
     </div>
 
     <div v-if="variants.length" class="choice" title="an Attack a participant's Technology gives: Siege, Raid or Decapitation">

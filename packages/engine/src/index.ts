@@ -18,5 +18,6 @@ export { actionClass, boostLimit, goodsAt, type Spend, starCapacity } from './bo
 export { hasLeader, PATH_NAMES, restorable, topLevels } from './turn';
 export { achievements, galacticDiaspora, hyperstructures, KARDASHEV, kardashevAscension, victoryPoints, type Achievement } from './goal';
 export { RuleError } from './errors';
+export { galaxyPlaces, hasGalaxy, rivalOf } from './galaxy';
 export * as scenario from './scenario';
 export { deckLine, deckLines, GALAXY_NAMES, galaxyLetter, parseAliases, parseDeck, printAbility, TECH_FOLDERS } from './deck/parse';
