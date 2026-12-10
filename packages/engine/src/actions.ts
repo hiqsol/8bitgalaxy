@@ -758,12 +758,13 @@ function layTile(state: State, id: string, spec: string): void {
   const offer = state.pending?.kind === 'tile' && state.pending.player ? state.pending.offer : drawTiles(state, id);
   const pick = offer.findIndex((x) => spaceSpec(x) === spec);
   check(pick >= 0, `lay one of the Tiles drawn: ${offer.map(spaceSpec).join(' or ')}`);
+  const own = strongTile(state.spaces[id]);
+  // the Space takes the picked Tile, its own too: a player's view sees it masked, see view.ts
+  setFace(state.spaces[id], offer[pick]);
   if (pick === 0) return;
-  // the Space takes the picked Tile, the bag gives it up and takes the Space's own back
+  // the bag gives the picked Tile up and takes the Space's own back
   const rest = hiddenSpaces(state, id);
   const from = rest.find((s) => spaceSpec(s) === spec && s.cost === offer[pick].cost);
-  const own = strongTile(state.spaces[id]);
-  setFace(state.spaces[id], offer[pick]);
   // a player's view doesn't know the bag: the Tile is laid, the bag stays as it is seen
   if (!from) return;
   setFace(from, own);

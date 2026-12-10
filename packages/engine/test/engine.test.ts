@@ -457,6 +457,10 @@ describe('Explore', () => {
     expect(err(s, 'p1', { type: 'pickTile', lay: 'Space2r' })).toMatch(/lay one of the Tiles drawn: Space1r or Space3r/);
     // knowing the Cost, the explorer commits more cards, the declared ones stay, see [[Explore]] 7
     const decl = (explore as { action: ActionDecl }).action;
+    // the explorer's view sees the Hidden Space masked: the Space's own Tile picked still costs its Price
+    const lay = (l: string): ActionDecl => ({ ...decl, target: { kind: 'tile', id: space, lay: l } });
+    expect(actionNeed(viewFor(s, 'p1'), 'p1', lay('Space1r'))).toEqual({ klass: 'M', cost: 3 });
+    expect(actionNeed(viewFor(s, 'p1'), 'p1', lay('Space3r'))).toEqual({ klass: 'M', cost: 1 });
     const added = { ...decl, participants: [...decl.participants, { card: more, use: 'primary' as const, end: 'strong' as const }] };
     const dear = ok(s, 'p1', { type: 'pickTile', lay: 'Space1r', action: added });
     expect(dear.spaces[space]).toMatchObject({ revealed: true, length: 1, cost: 3 });
