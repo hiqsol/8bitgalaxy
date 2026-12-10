@@ -31,14 +31,12 @@ const shape = computed(() => (def.value ? shapeOf(def.value) : null));
 const tone = computed(() => (!def.value ? '' : def.value.type === 'Hyperstructure' ? 'both' : isSocialType(def.value.type) ? 'social' : 'industrial'));
 const mask = maskId();
 
-/** as PPFace: a Power or a Plus of Power gets its Class symbol, a one letter Secondary a plus, a given Power a plus */
-const isClassPower = (a: Ability) => a.kind === 'power' || (a.kind === 'plus' && a.what === 'power');
+/** as PPFace: a Power gets its Class symbol, a one letter Secondary a plus */
+const isClassPower = (a: Ability) => a.kind === 'plus' && a.what === 'power';
 function words(list: Ability[], klass: Klass, secondary: boolean) {
-  const givesPlus = !secondary && list.length === 1 && list[0].kind === 'power' && list[0].base > 0 && !list[0].field;
   return list.map((a, i) => {
     let text = cardWord(a, klass);
     if (list.length === 1 && secondary && text.length === 1) text = `+${text}`;
-    if (givesPlus) text = `+${text}`;
     // a Plus with an icon prints its number and the icon, as PPFace in the badge skin
     const icon = plusIcon(a);
     if (icon) text = icon.number;

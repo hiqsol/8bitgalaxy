@@ -36,7 +36,7 @@ function endSpec(e: EndDef): string {
   return `${lv}${e.klass.toLowerCase()}`;
 }
 
-/** A card spec in Notation: `S2+1s/1+2p: 1s Explore / 1p +1p << *2s` */
+/** A card spec in Notation: `S2+1s/1+2p: +1s Explore / +1p +1p << *2s` */
 export function spec(def: string): string {
   const d = cardDef(def);
   const pre = d.prerequisites.length ? ` << ${d.prerequisites.map((p) => `*${p.level}${p.klass.toLowerCase()}`).join(' ')}` : '';

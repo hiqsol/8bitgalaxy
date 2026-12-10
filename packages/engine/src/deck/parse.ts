@@ -52,7 +52,7 @@ export function deckLines(md: string): string[] {
   return m[1].split('\n').filter((l) => l.trim() !== '');
 }
 
-/** One printed item: `2m` Power, `+1m` Plus, `+1d` Defense, a Technology; `A+B` combines them */
+/** One printed item: `+2m` Power, `+1d` Defense, a Technology; `A+B` combines them */
 export function parseAbility(token: string, klass: Klass, aliases: Aliases = {}): Ability[] {
   // `-` gives nothing, see [[GalaxyDeck]] 5
   if (token === TBD || token === '-') return [];
@@ -64,11 +64,8 @@ export function parseAbility(token: string, klass: Klass, aliases: Aliases = {})
       return { kind: 'spent', of } satisfies Ability;
     });
   }
-  const power = token.match(/^(\d+)([mcps])$/);
-  if (power) {
-    if (klassOf(power[2]) !== klass) throw new Error(`power ${token} of another class than ${klass}`);
-    return [{ kind: 'power', base: Number(power[1]), field: 0 }];
-  }
+  // a Power is a Plus, see [[Deck]] 2.2
+  if (/^\d+[mcps]$/.test(token)) throw new Error(`a Power is printed as a Plus: +${token}`);
   const word = token.match(/^\+(\d+)([A-Za-z]{2,})$/);
   if (word && PLUS_WORDS[word[2].toLowerCase()]) return [{ kind: 'plus', what: PLUS_WORDS[word[2].toLowerCase()], n: Number(word[1]) }];
   const plus = token.match(/^\+(\d+)([a-z])$/);
@@ -140,10 +137,9 @@ export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
 /** [[Plus]] letters of a non-Class Plus, the inverse of PLUS_KINDS and PLUS_WORDS: `+1d`, `+1power` */
 const PLUS_LETTERS: Partial<Record<PlusKind, string>> = { defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', anypower: 'power' };
 
-/** One printed item, the inverse of parseAbility: `2m`, `+1m`, `+1d`, a Technology by its name */
+/** One printed item, the inverse of parseAbility: `+1m`, `+1d`, a Technology by its name */
 export function printAbility(a: Ability, klass: Klass): string {
   const k = klass.toLowerCase();
-  if (a.kind === 'power') return `${a.base}${k}`;
   if (a.kind === 'tech') return a.tech;
   if (a.kind === 'spent') return `(${printAbility(a.of, klass)})`;
   const letter = a.what === 'power' ? k : PLUS_LETTERS[a.what];
@@ -158,7 +154,7 @@ function printGives(e: EndDef): string {
   return [row(e.primary) || '-', row(e.secondary), row(e.tertiary ?? [])].filter(Boolean).join(' ');
 }
 
-/** A card's line of the Deck listing in [[Notation]], the inverse of parseDeck: `2× S2+1m/1+2s: 1m Retreat / 1s +1s << *2m` */
+/** A card's line of the Deck listing in [[Notation]], the inverse of parseDeck: `2× S2+1m/1+2s: +1m Retreat / +1s +1s << *2m` */
 export function deckLine(def: CardDef): string {
   const letter = galaxyLetter(def.id) ?? Object.keys(TYPES).find((l) => !GALAXY_NAMES[l] && TYPES[l] === def.type)!;
   const head = (e: EndDef) => `${e.level}${e.extraCost < 0 ? '-' : '+'}${Math.abs(e.extraCost)}${e.klass.toLowerCase()}`;

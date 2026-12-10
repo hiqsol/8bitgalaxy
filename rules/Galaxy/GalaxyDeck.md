@@ -32,12 +32,12 @@ aliases: [Galaxy card]
 3× W2+1c/1+1c: +1c                   / +1c
 3× W2+1p/1+1p: +1p                   / +1p
 3× W2+1s/1+1s: +1s                   / +1s
-A2+1m/1+1s:    2m Ambush             / 2s Explore
-A2+1m/1+1c:    2m SensorArray        / 2c Settle
-A2+1m/1+1p:    2m Siege              / 2p Salvage
-A2+1m/1+1s:    2m Raid               / 2s Scan
-A2+1m/1+1c:    2m Tactics            / 2c Envoy
-A2+1m/1+1p:    2m Cloak              / 2p FieldRepair
+A2+1m/1+1s:    +2m Ambush            / +2s Explore
+A2+1m/1+1c:    +2m SensorArray       / +2c Settle
+A2+1m/1+1p:    +2m Siege             / +2p Salvage
+A2+1m/1+1s:    +2m Raid              / +2s Scan
+A2+1m/1+1c:    +2m Tactics           / +2c Envoy
+A2+1m/1+1p:    +2m Cloak             / +2p FieldRepair
 E2+1m/1+2p:    AncientOutbreak       / -
 E2+1m/1+2s:    AncientProduction     / -
 E2+1c/1+2m:    Settlers              / -
@@ -49,19 +49,19 @@ E2+1s/1+2p:    Flare                 / -
 O2+1c/1+1c:    Settlement            / Settlement
 O2+1p/1+1p:    Industry              / Industry
 O2+1s/1+1s:    Discovery             / Discovery
-D2+0c/1+1c:    2c Recall             / Recall
-D2+0p/1+1p:    2p +1l                / +1l
-D2+0s/1+1s:    2s Forecast           / Forecast
+D2+0c/1+1c:    +2c Recall            / Recall
+D2+0p/1+1p:    +2p +1l               / +1l
+D2+0s/1+1s:    +2s Forecast          / Forecast
 
 2× W4+1m/3+1m: +3defence             / +1defence          << *2m
 2× W4+1c/3+1c: +1goods               / +1power            << *2c
 2× W4+1p/3+1p: +3capacity            / +1capacity         << *2p
 2× W4+1s/3+1s: +3range               / +1range            << *2s
-A4+1m/3+1s:    3m Jamming            / 3s Navigation      << *2m *1s
-A4+1m/3+1c:    3m Occupation         / 3c Recover         << *2m *1c
-A4+1m/3+1p:    3m Raid               / 3p Logistics       << *2m *1p
-A4+1m/3+1s:    3m Cloak              / 3s Forecast        << *2m *1s
-A4+1m/3+1c:    3m Defection          / 3c Mentor          << *2m *1c
+A4+1m/3+1s:    +3m Jamming           / +3s Navigation     << *2m *1s
+A4+1m/3+1c:    +3m Occupation        / +3c Recover        << *2m *1c
+A4+1m/3+1p:    +3m Raid              / +3p Logistics      << *2m *1p
+A4+1m/3+1s:    +3m Cloak             / +3s Forecast       << *2m *1s
+A4+1m/3+1c:    +3m Defection         / +3c Mentor         << *2m *1c
 E4+1m/3+2c:    AncientInvasion       / -                  << *2m *1c
 E4+1c/3+2m:    PeaceTreaty           / -                  << *2c *1m
 E4+1c/3+2p:    Renaissance           / -                  << *2c *1p
@@ -70,16 +70,16 @@ E4+1s/3+2m:    Collapse              / -                  << *2s *1m
 O4+1c/3+1c:    Dominion              / Dominion           << *2c
 O4+1p/3+1p:    HeavyIndustry         / HeavyIndustry      << *2p
 O4+1s/3+1s:    Enlightenment         / Enlightenment      << *2s
-D4+0p/3+1p:    4p Salvage            / Salvage            << *2p
-D4+0s/3+1s:    4s Espionage          / Espionage          << *2s
+D4+0p/3+1p:    +4p Salvage           / Salvage            << *2p
+D4+0s/3+1s:    +4s Espionage         / Espionage          << *2s
 
 1× W6+1m/5+1m: Disrupt               / (Disrupt)          << *4m
 1× W6+1c/5+1c: +1Draw                / (+1Draw)           << *4c
 1× W6+1p/5+1p: Teleport              / (Teleport)         << *4p
 1× W6+1s/5+1s: +1energy              / (+1energy)         << *4s
-A6+1m/5+1p:    4m Ambush+Jamming     / 4p Teleport        << *4m *3p
-A6+1m/5+1s:    4m Siege+Tactics      / 4s Jump            << *4m *3s
-A6+1m/5+1c:    4m Decapitation       / 4c Heritage        << *4m *3c
+A6+1m/5+1p:    +4m Ambush+Jamming    / +4p Teleport       << *4m *3p
+A6+1m/5+1s:    +4m Siege+Tactics     / +4s Jump           << *4m *3s
+A6+1m/5+1c:    +4m Decapitation      / +4c Heritage       << *4m *3c
 E6+1m/5+2s:    AncientCrusade        / -                  << *4m *3s
 E6+1c/5+2p:    GoldenAge             / -                  << *4c *3p
 E6+1p/5+2c:    Bounty                / -                  << *4p *3c
@@ -92,8 +92,8 @@ M6+0c/5+0c:    Senate                / Senate             << *4c
 M6+0p/5+0p:    DysonSphere           / DysonSphere        << *4p
 M6+0s/5+0s:    WarpGate              / WarpGate           << *4s
 
-A8+1m/7+1p:    5m Raid+Cloak         / 5p StellarForge    << *6m *5p
-A8+1m/7+1s:    5m NovaBomb           / 5s UnifiedTheory   << *6m *5s
+A8+1m/7+1p:    +5m Raid+Cloak        / +5p StellarForge   << *6m *5p
+A8+1m/7+1s:    +5m NovaBomb          / +5s UnifiedTheory  << *6m *5s
 
 E8+1m/7+2c:    Reckoning             / -                  << *6m *5c
 E8+1c/7+2m:    Council               / -                  << *6c *5m

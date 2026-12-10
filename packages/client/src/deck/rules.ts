@@ -83,9 +83,8 @@ export interface DeckCard {
 }
 
 const UNIT_LETTERS: Record<string, string> = { anypower: 'power', defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', restore: 'restore' };
-/** One Ability in Notation: `2m`, `+1m`, `+1d`, `Recon` */
+/** One Ability in Notation: `+1m`, `+1d`, `Recon` */
 export function notation(a: Ability, cls: Cls): string {
-  if (a.kind === 'power') return `${a.base}${cls}`;
   if (a.kind === 'plus') return `+${a.n}${a.what === 'power' ? cls : UNIT_LETTERS[a.what]}`;
   // a spent Ability in brackets, see [[Deck]] 2.2
   if (a.kind === 'spent') return `(${notation(a.of, cls)})`;

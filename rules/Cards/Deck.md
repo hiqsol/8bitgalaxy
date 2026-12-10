@@ -15,11 +15,12 @@ aliases: [Crown, Starting cards]
 	   [[Science]]
 	2. Then what each [[End]] gives, apart by `/`: [[PrimaryAbility]],
 	   then [[SecondaryAbility]], then [[TertiaryAbility]], apart by
-	   spaces; [[Power]] `2m`, [[Plus]] `+1m`,
+	   spaces; a [[Plus]] always with its sign, [[Power]] `+2m`,
 	   `+1d` [[Defense]], `+1r` [[Range]], `+1l` [[Capacity]],
 	   [[Technology]] by name, a combined [[Ability]] joined by `+`,
 	   a spent [[Ability]] in brackets: printed grey, it gives
-	   nothing, `(PlusHero)`, `(+1Draw)`
+	   nothing, `(PlusHero)`, `(+1Draw)`, `-` an [[End]] that gives
+	   nothing
 	3. Then `<<` the [[Prerequisites]] as [[Level]] and [[Class]]
 	   pairs, `*2m`, same for both [[End]]s
 	4. `2×` - two copies
@@ -36,31 +37,31 @@ aliases: [Crown, Starting cards]
    [[Tool]]
 
 ```text
-S1+0m/0+1c:    1m                    / 0c
-S1+0c/0+1m:    1c                    / 0m
-S1+0p/0+1s:    1p                    / 0s
-S1+0s/0+1p:    1s                    / 0p
-S2+1m/1+2s:    1m Retreat            / 1s +1s
-S2+1c/1+2m:    1c Settle             / 1m +1m
-S2+1p/1+2c:    1p Extract            / 1c +1c
-S2+1s/1+2p:    1s Explore            / 1p +1p
-S4+1m/3+2c:    2m Disrupt            / 2c +1c             << *2m *1c
-S4+1p/3+2s:    2p Settle             / 2s +1s             << *2p *1s
-S4+1s/3+2m:    2s Exhaust            / 2m +1m             << *2s *1m
-S6+1m/5+2s:    3m Siege              / 3s Jump            << *4m *3s
-S6+1p/5+2c:    3p Boarding           / 3c Settle          << *4p *3c
-S8+1m/7+2s:    4m Decapitation       / 4s Barrier         << *4c *4s *6m
+S1+0m/0+1c:    +1m                   / -
+S1+0c/0+1m:    +1c                   / -
+S1+0p/0+1s:    +1p                   / -
+S1+0s/0+1p:    +1s                   / -
+S2+1m/1+2s:    +1m Retreat           / +1s +1s
+S2+1c/1+2m:    +1c Settle            / +1m +1m
+S2+1p/1+2c:    +1p Extract           / +1c +1c
+S2+1s/1+2p:    +1s Explore           / +1p +1p
+S4+1m/3+2c:    +2m Disrupt           / +2c +1c            << *2m *1c
+S4+1p/3+2s:    +2p Settle            / +2s +1s            << *2p *1s
+S4+1s/3+2m:    +2s Exhaust           / +2m +1m            << *2s *1m
+S6+1m/5+2s:    +3m Siege             / +3s Jump           << *4m *3s
+S6+1p/5+2c:    +3p Boarding          / +3c Settle         << *4p *3c
+S8+1m/7+2s:    +4m Decapitation      / +4s Barrier        << *4c *4s *6m
 
-H2+1m/1+1c:    2m Recon              / 2c Upgrade
-H2+1c/1+1p:    2c Fix                / 2p Upgrade
-H2+1p/1+1s:    2p Fix                / 2s Extract
-H2+1s/1+1m:    2s Recycle            / 2m Stealth
-H4+1m/3+1p:    3m Disrupt Stealth    / 3p Fix Upgrade     << *2m *1p
-H4+1c/3+1s:    3c Fix Upgrade        / 3s Navi Recycle    << *2c *1s
-H4+1s/3+1m:    3s Navi Extract       / 3m Hijack Recon    << *2s *1m
-H6+1c/5+1m:    4c Envoy              / 4m Defection       << *4c *3m
-H6+1s/5+1p:    4s Invent             / 4p FieldRepair     << *4s *3p
-H8+1s/7+1m:    5s UnifiedTheory      / 5m Counterintelligence << *6s *5m
+H2+1m/1+1c:    +2m Recon             / +2c Upgrade
+H2+1c/1+1p:    +2c Fix               / +2p Upgrade
+H2+1p/1+1s:    +2p Fix               / +2s Extract
+H2+1s/1+1m:    +2s Recycle           / +2m Stealth
+H4+1m/3+1p:    +3m Disrupt Stealth   / +3p Fix Upgrade    << *2m *1p
+H4+1c/3+1s:    +3c Fix Upgrade       / +3s Navi Recycle   << *2c *1s
+H4+1s/3+1m:    +3s Navi Extract      / +3m Hijack Recon   << *2s *1m
+H6+1c/5+1m:    +4c Envoy             / +4m Defection      << *4c *3m
+H6+1s/5+1p:    +4s Invent            / +4p FieldRepair    << *4s *3p
+H8+1s/7+1m:    +5s UnifiedTheory     / +5m Counterintelligence << *6s *5m
 
 B2+1m/1+1m:    Hijack +1m            / Hijack
 B2+1c/1+1c:    Starter +1c           / (Starter)
@@ -85,14 +86,14 @@ HS6+0p/5+0p:   DysonCollector +1e    / DysonCollector     << *4p
 HS6+0c/5+0c:   PlusHero +1e          / (PlusHero)         << *4c
 HS8+0p/7+0p:   StellarForge +2e      / StellarForge       << *6p *5s
 
-T1+0m/0+1m:    1m                    / 0m
-T1+0c/0+1c:    1c                    / 0c
-T1+0p/0+1p:    1p                    / 0p
-T1+0s/0+1s:    1s                    / 0s
-T2+0m/1+1m:    2m                    / 0m
-T2+0c/1+1c:    2c                    / 0c
-T2+0p/1+1p:    2p                    / 0p
-T2+0s/1+1s:    2s                    / 0s
+T1+0m/0+1m:    +1m                   / -
+T1+0c/0+1c:    +1c                   / -
+T1+0p/0+1p:    +1p                   / -
+T1+0s/0+1s:    +1s                   / -
+T2+0m/1+1m:    +2m                   / -
+T2+0c/1+1c:    +2c                   / -
+T2+0p/1+1p:    +2p                   / -
+T2+0s/1+1s:    +2s                   / -
 ```
 
 #### Notes

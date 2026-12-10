@@ -42,7 +42,6 @@ const TECH_SHORT: Record<string, string> = {
 
 export function abilityText(a: Ability, short = false): string {
   if (a.kind === 'spent') return `(${abilityText(a.of, short)})`;
-  if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : a.what === 'anypower' ? `+${a.n} ${short ? 'pow' : 'power'}` : `+${a.n} ${short ? a.what.slice(0, 3) : a.what}`;
   const name = short ? (TECH_SHORT[a.tech] ?? a.tech.slice(0, 4)) : a.tech;
   return isPlayable(a) ? name : `(${name})`;
@@ -120,7 +119,6 @@ export const isClassless = (a: Ability) => a.kind === 'plus' && CLASSLESS.has(a.
 export function cardWord(a: Ability, klass?: Klass): string {
   // a spent one prints what it would give, grey, see isSpent
   if (a.kind === 'spent') return cardWord(a.of, klass);
-  if (a.kind === 'power') return a.field ? `${a.base}+${a.field}` : `${a.base}`;
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${PLUS_WORDS[a.what]}`;
   const tech = printedTech(a.tech, klass);
   return TECH_WORDS[tech] ?? tech.toLowerCase();

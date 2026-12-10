@@ -65,8 +65,7 @@ export function abilitiesInUse(state: State, uid: string, end: EndName, mode: 'd
   const overlapped = field && isOverlapped(state, uid);
   const secondary = overlapped ? [] : e.secondary;
   const tertiary = overlapped ? [] : (e.tertiary ?? []);
-  // `+Y` of a printed power is added on the Field, see [[PrimaryAbility]]
-  const primary = e.primary.map((a) => (a.kind === 'power' && !field ? { ...a, field: 0 } : a));
+  const primary = e.primary;
   let list: Ability[];
   if (mode === 'direct') list = [...primary, ...secondary, ...tertiary];
   else if (use === 'primary') list = primary;
@@ -84,7 +83,6 @@ export const overloads = (list: Ability[]) => techsOf(list).includes('Exhaust');
 export function powerOf(abilities: Ability[]): number {
   let n = 0;
   for (const a of abilities) {
-    if (a.kind === 'power') n += a.base + a.field;
     if (a.kind === 'plus' && a.what === 'power') n += a.n;
   }
   return n;

@@ -25,8 +25,8 @@ const props = defineProps<{
 
 /** SpecDrawer.decorate: a one letter plusable value gets a plus */
 const plus = (v: string) => (v.length === 1 ? `+${v}` : v);
-/** a Power of the End's Class, given or a Plus: the badge skin prints its Class symbol after the number */
-const isClassPower = (a: Ability) => a.kind === 'power' || (a.kind === 'plus' && a.what === 'power');
+/** a Power of the End's Class: the badge skin prints its Class symbol after the number */
+const isClassPower = (a: Ability) => a.kind === 'plus' && a.what === 'power';
 /** the symbol's width in letters of the badge skin's font, for its fit */
 const SYMBOL_LETTERS = 2;
 /** each Ability apart: a Plus of no Class prints in black, not in its End's color; a long word is smaller */
@@ -80,10 +80,15 @@ function symbolStyle(klass: Klass) {
 }
 
 /**
- * The badge skin prints a Power given as the Primary with a plus too, as the Secondary: `+2`; the legacy
- * plusses the Cooperation and the Extracost only (Prop.isPlusable), the Power was the card's own `X+Y`
+ * A Power alone as the Primary: the badge skin prints its plus apart, `+2`; the legacy plusses the
+ * Cooperation and the Extracost only (Prop.isPlusable), so it hides that plus
  */
-const givesPlus = (list: Ability[]) => list.length === 1 && list[0].kind === 'power' && list[0].base > 0 && !list[0].field;
+const givesPlus = (list: Ability[]) => list.length === 1 && isClassPower(list[0]);
+/** the Primary's pieces, without the plus givesPlus prints apart */
+const primaryPieces = (end: EndName) => {
+  const list = props.def![end].primary;
+  return pieces(list, props.def![end].klass, givesPlus(list) ? (v) => v.replace(/^\+/, '') : undefined);
+};
 
 /** the badge skin's corner badge and watermark, hidden in the legacy skin */
 const shape = computed(() => (props.def ? shapeOf(props.def) : null));
@@ -198,9 +203,9 @@ const NOTES = {
           </div>
         </div>
         <div v-if="def[end].primary.length" class="Spec Power">
-          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(pieces(def[end].primary, def[end].klass), 'Power', end, givesPlus(def[end].primary) ? 1 : 0)">
+          <div class="Value" :class="KLASS_NAMES[def[end].klass]" :style="fit(primaryPieces(end), 'Power', end, givesPlus(def[end].primary) ? 1 : 0)">
             <span v-if="givesPlus(def[end].primary)" class="Badge-plus">+</span>
-            <span v-for="(w, i) in pieces(def[end].primary, def[end].klass)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
+            <span v-for="(w, i) in primaryPieces(end)" :key="i" :class="w.cls" :style="w.style" :data-tech="w.tech">{{ w.text }}<svg v-if="w.sym" class="Badge-sym" viewBox="0 0 60 60" :style="symbolStyle(w.sym)" aria-hidden="true"><path :d="CLASS_SYMBOLS[w.sym].fill" :fill-rule="CLASS_SYMBOLS[w.sym].evenodd ? 'evenodd' : 'nonzero'" /><path v-if="CLASS_SYMBOLS[w.sym].stroke" class="Badge-sym-line" :d="CLASS_SYMBOLS[w.sym].stroke" :stroke-width="CLASS_SYMBOLS[w.sym].width" /></svg><span v-if="w.word" class="Badge-word">{{ w.word }}</span><AmountIcon v-if="w.icon" class="Badge-icon" :name="w.icon" /></span>
             <template v-if="noted(end)">
               <div v-for="(n, i) in NOTES.Primary" :key="i" :class="n.cls" :style="n.pos"><div class="Line" :style="n.line" /><div class="Text" :style="n.label">{{ n.text }}</div></div>
             </template>

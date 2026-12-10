@@ -14,9 +14,8 @@ export type Resource = 'energy' | 'goods';
 /** `power` adds to its End's Class, `anypower` to the Action's Class whatever it is: `+1power` */
 export type PlusKind = 'power' | 'anypower' | 'defense' | 'capacity' | 'range' | 'energy' | 'goods' | 'draw' | 'restore';
 
-/** An [[Ability]] that gives: a printed [[Power]], a [[Plus]] or a [[Technology]] */
+/** An [[Ability]] that gives: a [[Plus]], a printed [[Power]] too, or a [[Technology]] */
 export type GivenAbility =
-  | { kind: 'power'; base: number; field: number }
   | { kind: 'plus'; what: PlusKind; n: number }
   | { kind: 'tech'; tech: string };
 
