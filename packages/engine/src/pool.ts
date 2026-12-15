@@ -17,7 +17,10 @@ export interface Contribution {
   level: number;
   /** abilities in use */
   abilities: Ability[];
+  /** Power of its End's Class */
   power: number;
+  /** Power of other Classes, see otherPowerOf */
+  otherPower: Partial<Record<Klass, number>>;
   techs: string[];
   range: number;
   capacity: number;
@@ -80,12 +83,22 @@ export function abilitiesInUse(state: State, uid: string, end: EndName, mode: 'd
 /** The Abilities in use give [[Exhaust]] */
 export const overloads = (list: Ability[]) => techsOf(list).includes('Exhaust');
 
+/** Power of the End's Class */
 export function powerOf(abilities: Ability[]): number {
   let n = 0;
   for (const a of abilities) {
-    if (a.kind === 'plus' && a.what === 'power') n += a.n;
+    if (a.kind === 'plus' && a.what === 'power' && !a.klass) n += a.n;
   }
   return n;
+}
+
+/** Power of other Classes than the End's, by Class: `+1m` on a Production End, see [[Plus]] 3.1 */
+export function otherPowerOf(abilities: Ability[]): Partial<Record<Klass, number>> {
+  const out: Partial<Record<Klass, number>> = {};
+  for (const a of abilities) {
+    if (a.kind === 'plus' && a.what === 'power' && a.klass) out[a.klass] = (out[a.klass] ?? 0) + a.n;
+  }
+  return out;
 }
 
 export const plusOf = (abilities: Ability[], what: string) =>
@@ -116,6 +129,7 @@ export function contribution(
     level: e.level,
     abilities,
     power: powerOf(abilities),
+    otherPower: otherPowerOf(abilities),
     techs: techsOf(abilities),
     range: (direct || opts.use === 'range' ? rangeOf(virtual, end) : 0) + plusOf(abilities, 'range'),
     capacity: (direct || opts.use === 'capacity' ? capacityOf(virtual, end) : 0) + plusOf(abilities, 'capacity'),
@@ -187,6 +201,7 @@ export function buildPool(state: State, player: PlayerId, decl: ActionDecl): Poo
   const techs = new Map<string, Klass[]>();
   for (const c of contributions) {
     power[c.klass] += c.power;
+    for (const [k, n] of Object.entries(c.otherPower)) power[k as Klass] += n;
     for (const t of c.techs) techs.set(t, [...(techs.get(t) ?? []), c.klass]);
   }
 
@@ -258,7 +273,9 @@ const groupOf = (c: Contribution) => (c.from === 'hand' ? c.group : c.from);
 function givesOf(state: State, decl: ActionDecl, c: Contribution): Gives {
   const star = groupOf(c);
   const destStar = state.stars[decl.destination] ? decl.destination : null;
-  return { card: c.card, klass: c.klass, power: c.power, range: c.range, capacity: c.capacity, hidden: c.hidden, grouped: !!star && star !== destStar };
+  const power: Partial<Record<Klass, number>> = { ...c.otherPower };
+  if (c.power) power[c.klass] = (power[c.klass] ?? 0) + c.power;
+  return { card: c.card, klass: c.klass, power, anypower: plusOf(c.abilities, 'anypower'), range: c.range, capacity: c.capacity, hidden: c.hidden, grouped: !!star && star !== destStar };
 }
 
 /**

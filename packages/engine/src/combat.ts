@@ -22,7 +22,7 @@ import { askRival, drawGalaxy, drawWorld as drawGalaxyWorld, galaxyDefenders, gu
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
-import { abilitiesInUse, hasTech, overloads, plusOf, type Pool, powerOf } from './pool';
+import { abilitiesInUse, hasTech, otherPowerOf, overloads, plusOf, type Pool, powerOf } from './pool';
 import { cat, joinTwo, lit, record, two, type Two } from './record';
 import { GALAXY } from './scenario';
 import { show } from './tech';
@@ -332,7 +332,7 @@ function abilitiesFor(state: State, e: CombatEntry) {
 export function attackOf(state: State, e: CombatEntry): number {
   const c = card(state, e.card);
   const abilities = abilitiesFor(state, e);
-  return (endOf(c, e.end ?? c.end).klass === 'M' ? powerOf(abilities) : 0) + plusOf(abilities, 'anypower');
+  return (endOf(c, e.end ?? c.end).klass === 'M' ? powerOf(abilities) : 0) + (otherPowerOf(abilities).M ?? 0) + plusOf(abilities, 'anypower');
 }
 
 /**

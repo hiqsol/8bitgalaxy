@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { type Ability, type CardDef, type EndName, isSocialType, type Klass } from '@8bitgalaxy/engine';
-import { cardWord, isClassless, isSpent, plusIcon, splitWord, wordScale } from '../format';
+import { cardWord, isClassless, isSpent, plusIcon, powerClass, splitWord, wordScale } from '../format';
 import AmountIcon from '../components/AmountIcon.vue';
 import { computed } from 'vue';
 import { BADGE_H, BADGE_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';
@@ -36,7 +36,7 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
   return list.map((a, i) => {
     const word = list.length === 1 ? decorate(cardWord(a, klass)) : cardWord(a, klass);
     const scale = wordScale(word);
-    const sym = isClassPower(a) ? klass : undefined;
+    const sym = isClassPower(a) ? (powerClass(a) ?? klass) : undefined;
     // a Plus with an icon: the badge skin prints its number and the icon, the legacy one the word after it
     const icon = plusIcon(a);
     // a Galaxy card's long name of two words: two lines in a smaller font, skin/badge.css
@@ -54,7 +54,8 @@ function pieces(list: Ability[], klass: Klass, decorate = (v: string) => v) {
       sym,
       style: scale < 1 ? { fontSize: `${scale}em` } : undefined,
       // a spent Technology prints grey, see [[PlusHero]] 4
-      cls: isSpent(a) ? 'Spent' : isClassless(a) ? 'Classless' : undefined,
+      // a Power of another Class prints in that Class's color, see [[Plus]] 3.1
+      cls: isSpent(a) ? 'Spent' : isClassless(a) ? 'Classless' : powerClass(a) ? KLASS_NAMES[powerClass(a)!] : undefined,
       tech: a.kind === 'tech' ? a.tech : undefined,
     };
   });

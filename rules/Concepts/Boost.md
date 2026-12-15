@@ -9,7 +9,10 @@ tags: [topic/economy]
 2. A participant **boosts** the [[Ability]] it gives to the
    [[Action]] by up to the amount it gives:
 	1. [[Power]] that counts toward the [[Action]], of the
-	   [[Action]]'s [[Class]], see [[PerformAction#1.2]]
+	   [[Action]]'s [[Class]], see [[PerformAction#1.2]]: the
+	   [[Power]] it gives, not its [[End]]'s [[Class]], `+1m` on a
+	   [[Production]] [[End]] **boosts** a [[Military]] [[Action]]
+	   up to 1, see [[Plus]]
 	2. [[Range]], to its [[Group]]
 	3. [[Capacity]], to the [[Cargo]] total
 3. A participant **boosts** one [[Ability]]: a [[Direct participant]]

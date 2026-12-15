@@ -70,11 +70,12 @@ tags: [topic/combat, topic/damage]
 2. [[Direct participant]]s hold ground like chess pieces: survivors
    stay or move in
 3. Both sides can add any [[Card]]s, but a non-[[Military]] [[Card]]
-   has no [[Military power]]: it attacks with 0 and can't [[Boost]],
-   defends with 1 in a [[Star]] and boosts up to 1, with 0 from
-   [[Hand]], see [[Defense]]. It joins an [[Attack]] for its
-   [[Technology|Technologies]], [[Range]] and [[Capacity]], or to
-   move in, and falls with its side
+   has no [[Military power]] but a printed one, `+1m`: else it
+   attacks with 0 and can't [[Boost]]; it defends with 1 in a
+   [[Star]], 0 from [[Hand]], and its [[Plus]] [[Defense]],
+   `+1d`, and boosts up to that, see [[Defense]]. It joins an
+   [[Attack]] for its [[Technology|Technologies]], [[Range]] and
+   [[Capacity]], or to move in, and falls with its side
 4. Every [[Card]] added is a bet: a [[Card]] with **Combat power** 0
    doesn't raise the winner's loss, but the loser loses it too
 5. One scale from a tie to a **Rout**: at a tie the winning

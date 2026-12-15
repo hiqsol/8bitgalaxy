@@ -254,7 +254,7 @@ function provides(uid: string): { n: number; what: 'power' | 'range' | 'capacity
   const out: { n: number; what: 'power' | 'range' | 'capacity' }[] = [];
   if (klass.value && d.value.kind !== 'move') {
     const any = c.abilities.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'anypower' ? a.n : 0), 0);
-    const n = (c.klass === klass.value ? c.power : 0) + any + boostTo(uid, 'power');
+    const n = (c.klass === klass.value ? c.power : 0) + (c.otherPower[klass.value] ?? 0) + any + boostTo(uid, 'power');
     if (n) out.push({ n, what: 'power' });
   }
   if (moving.value && c.range + boostTo(uid, 'range')) out.push({ n: c.range + boostTo(uid, 'range'), what: 'range' });

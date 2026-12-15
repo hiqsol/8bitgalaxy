@@ -201,6 +201,7 @@ export function givesFor(state: State, uid: string, end: EndName, use: SupportUs
   const c = contribution(state, uid, 'support', from, { end, use });
   const n: Record<string, number> = {};
   if (c.power) n[c.klass.toLowerCase()] = c.power;
+  for (const [k, p] of Object.entries(c.otherPower)) n[k.toLowerCase()] = p;
   if (use === 'range' && c.range) n.r = c.range;
   if (use === 'capacity' && c.capacity) n.l = c.capacity;
   const d = plusOf(c.abilities, 'defense');

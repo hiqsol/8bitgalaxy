@@ -144,7 +144,7 @@ function starterUseFor(kind: ActionKind, uid: string, end: EndName): SupportUse 
     if (techs.some((t) => tertiary.techs.includes(t))) return 'tertiary';
   }
   if (kind === 'move' || kind === 'landing') return 'primary';
-  const power = (x: typeof primary) => x.power + x.abilities.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'anypower' ? a.n : 0), 0);
+  const power = (x: typeof primary) => x.power + Object.values(x.otherPower).reduce((n, p) => n + p, 0) + x.abilities.reduce((n, a) => n + (a.kind === 'plus' && a.what === 'anypower' ? a.n : 0), 0);
   return power(secondary) > power(primary) ? 'secondary' : 'primary';
 }
 

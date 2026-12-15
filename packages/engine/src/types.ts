@@ -16,7 +16,8 @@ export type PlusKind = 'power' | 'anypower' | 'defense' | 'capacity' | 'range' |
 
 /** An [[Ability]] that gives: a [[Plus]], a printed [[Power]] too, or a [[Technology]] */
 export type GivenAbility =
-  | { kind: 'plus'; what: PlusKind; n: number }
+  /** `klass` a Power of another Class than its End's: `+1m` on a Production End, see [[Plus]] 3.1 */
+  | { kind: 'plus'; what: PlusKind; n: number; klass?: Klass }
   | { kind: 'tech'; tech: string };
 
 /** [[Ability]]: a given one, or a spent one, `of` what it prints, grey, giving nothing: `(PlusHero)`, `(+1Draw)`, see [[PlusHero]] 4 */

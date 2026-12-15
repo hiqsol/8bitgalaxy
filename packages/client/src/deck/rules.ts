@@ -85,13 +85,13 @@ export interface DeckCard {
 const UNIT_LETTERS: Record<string, string> = { anypower: 'power', defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', restore: 'restore' };
 /** One Ability in Notation: `+1m`, `+1d`, `Recon` */
 export function notation(a: Ability, cls: Cls): string {
-  if (a.kind === 'plus') return `+${a.n}${a.what === 'power' ? cls : UNIT_LETTERS[a.what]}`;
+  if (a.kind === 'plus') return `+${a.n}${a.what === 'power' ? (a.klass?.toLowerCase() ?? cls) : UNIT_LETTERS[a.what]}`;
   // a spent Ability in brackets, see [[Deck]] 2.2
   if (a.kind === 'spent') return `(${notation(a.of, cls)})`;
   return printedTech(a.tech, KLASS[cls]);
 }
 /** The unit of an Ability in Notation: a Class letter, `d`, `r`, `Draw` */
-export const unitOf = (a: Ability, cls: Cls) => (a.kind === 'plus' && a.what !== 'power' ? UNIT_LETTERS[a.what] : cls);
+export const unitOf = (a: Ability, cls: Cls) => (a.kind === 'plus' ? (a.what !== 'power' ? UNIT_LETTERS[a.what] : (a.klass?.toLowerCase() ?? cls)) : cls);
 
 function end(e: CardDef['strong']): End {
   const cls = e.klass.toLowerCase() as Cls;

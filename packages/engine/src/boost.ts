@@ -146,7 +146,9 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
 export interface Gives {
   card: string;
   klass: Klass;
-  power: number;
+  /** the Power it provides, by Class: its End's, another a Plus names, `+1power` to any, see [[Plus]] 3.1 */
+  power: Partial<Record<Klass, number>>;
+  anypower: number;
   range: number;
   capacity: number;
   hidden: boolean;
@@ -160,9 +162,11 @@ export function boostLimit(state: State, decl: ActionDecl, klass: Klass | null, 
   if (to === 'power') {
     if (!klass && decl.kind === 'move') return `a Move needs no Power: ${name} boosts Range or Capacity`;
     if (!klass) return `the Action has no Class yet, its Hub or Technology sets it: ${name} can't boost Power`;
-    if (g.klass !== klass || !g.power) return `${name} gives no ${klass} power to this ${klass} Action`;
+    // it boosts the Power it provides to the Action's Class, whatever its End's Class, see [[Boost]] 2.1
+    const power = (g.power[klass] ?? 0) + g.anypower;
+    if (!power) return `${name} gives no ${klass} power to this ${klass} Action`;
     // a Hidden card boosts a Combat up to 1, see [[Combat]] 6.2
-    return decl.kind === 'attack' && g.hidden ? 1 : g.power;
+    return decl.kind === 'attack' && g.hidden ? 1 : power;
   }
   if (to === 'range') return g.range && g.grouped ? g.range : `${name} gives no Range to a Group`;
   if (decl.kind !== 'move') return `only a Move carries Cargo: ${name} can't boost Capacity`;

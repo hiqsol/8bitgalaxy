@@ -72,8 +72,9 @@ export function parseAbility(token: string, klass: Klass, aliases: Aliases = {})
   if (plus) {
     const n = Number(plus[1]);
     if (PLUS_KINDS[plus[2]]) return [{ kind: 'plus', what: PLUS_KINDS[plus[2]], n }];
-    if (klassOf(plus[2]) !== klass) throw new Error(`plus ${token} of another class than ${klass}`);
-    return [{ kind: 'plus', what: 'power', n }];
+    // a Power of another Class names it, see [[Plus]] 3.1
+    const of = klassOf(plus[2]);
+    return [of === klass ? { kind: 'plus', what: 'power', n } : { kind: 'plus', what: 'power', n, klass: of }];
   }
   // a combined print is one Ability: `Recover+Upgrade`, `Hijack+1d`
   const parts = token.split(/\+(?=[A-Z\d])/);

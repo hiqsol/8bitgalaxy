@@ -89,6 +89,7 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
     } else others++;
     const con = contribution(state, p.card, 'direct', star ?? 'hand', { end: p.end });
     power[con.klass] += con.power;
+    for (const [k, n] of Object.entries(con.otherPower)) power[k as Klass] += n;
     for (const t of con.techs) techs.add(t);
     if (actsAsActor(c)) {
       actor = true;
@@ -313,6 +314,7 @@ function givesOf(decl: ActionDecl, c: Contribution, klass: Klass | null): { text
   const use = useOf(decl, c);
   const n: Record<string, number> = {};
   if (c.power) n[c.klass.toLowerCase()] = c.power;
+  for (const [k, p] of Object.entries(c.otherPower)) n[k.toLowerCase()] = p;
   const far = decl.source !== decl.destination;
   if (c.range && (use === 'range' || (c.mode === 'direct' && far && c.from === decl.source))) n.r = c.range;
   if (c.capacity && (use === 'capacity' || (c.mode === 'direct' && decl.kind === 'move' && decl.cargo?.length))) n.l = c.capacity;
@@ -321,10 +323,10 @@ function givesOf(decl: ActionDecl, c: Contribution, klass: Klass | null): { text
   const techs = c.abilities.filter((a) => a.kind === 'tech' && isPlayable(a)).map((a) => (a as { tech: string }).tech);
   // `+1power` gives to the Action's Class: `1power`, it counts in the total of that Class
   const any = plusOf(c.abilities, 'anypower');
-  const text = [...techs, amounts(n), any ? `${any}power` : ''].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, c.klass)) : '');
+  const text = [...techs, amounts(n), any ? `${any}power` : ''].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, klass ?? c.klass)) : '');
   if (any && klass) n[klass.toLowerCase()] = (n[klass.toLowerCase()] ?? 0) + any;
   if (c.boost) {
-    const k = boostLetter(c.boost.to, c.klass);
+    const k = boostLetter(c.boost.to, klass ?? c.klass);
     n[k] = (n[k] ?? 0) + tokensOf(c.boost.tokens);
   }
   return { text: text || undefined, n };

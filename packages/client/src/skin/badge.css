@@ -130,6 +130,11 @@
 [data-skin="badge"] .Card .Spec .Value.Colonization { color: var(--text-c); }
 [data-skin="badge"] .Card .Spec .Value.Production { color: var(--text-p); }
 [data-skin="badge"] .Card .Spec .Value.Science { color: var(--text-s); }
+/* a Power of another Class than its End's, `+1m` on a Production End: that Class's color, see [[Plus]] 3.1 */
+[data-skin="badge"] .Card .Spec .Value .Attack { color: var(--text-m); }
+[data-skin="badge"] .Card .Spec .Value .Colonization { color: var(--text-c); }
+[data-skin="badge"] .Card .Spec .Value .Production { color: var(--text-p); }
+[data-skin="badge"] .Card .Spec .Value .Science { color: var(--text-s); }
 /* a Power's Class symbol after its number, in its color: sized and lifted in em by skin/symbols.ts */
 [data-skin="badge"] .Card .Badge-sym { margin-left: 0.04em; overflow: visible; }
 [data-skin="badge"] .Card .Badge-sym path { fill: currentColor; }

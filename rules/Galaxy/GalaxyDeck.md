@@ -38,18 +38,21 @@ A2+1m/1+1p:    +2m Siege             / +2p Salvage
 A2+1m/1+1s:    +2m Raid              / +2s Scan
 A2+1m/1+1c:    +2m Tactics           / +2c Envoy
 A2+1m/1+1p:    +2m Cloak             / +2p FieldRepair
-E2+1m/1+2p:    AncientOutbreak       / -
-E2+1m/1+2s:    AncientProduction     / -
-E2+1c/1+2m:    Settlers              / -
-E2+1c/1+2s:    FirstContact          / -
-E2+1p/1+2c:    Comet                 / -
-E2+1p/1+2m:    Caravan               / -
-E2+1s/1+2c:    WarpStorm             / -
-E2+1s/1+2p:    Flare                 / -
-O2+1m/1+1m:    Beachhead             / Beachhead
-O2+1c/1+1c:    Settlement            / Settlement
-O2+1p/1+1p:    Industry              / Industry
-O2+1s/1+1s:    Discovery             / Discovery
+
+E2+1m/1+2m:    AncientOutbreak       / (AncientOutbreak)    +1m
+E2+1m/1+2m:    AncientProduction     / (AncientProduction)  +1m
+E2+1c/1+2c:    Settlers              / (Settlers)           +1m
+E2+1c/1+2c:    FirstContact          / (FirstContact)       +1m
+E2+1p/1+2p:    Comet                 / (Comet)              +1m
+E2+1p/1+2p:    Caravan               / (Caravan)            +1m
+E2+1s/1+2s:    WarpStorm             / (WarpStorm)          +1m
+E2+1s/1+2s:    Flare                 / (Flare)              +1m
+
+O2+1m/1+1m:    Beachhead             / (Beachhead)          +1m
+O2+1c/1+1c:    Settlement            / (Settlement)         +1m
+O2+1p/1+1p:    Industry              / (Industry)           +1m
+O2+1s/1+1s:    Discovery             / (Discovery)          +1m
+
 D2+0c/1+1c:    +2c Recall            / Recall
 D2+0p/1+1p:    +2p +1l               / +1l
 D2+0s/1+1s:    +2s Forecast          / Forecast
