@@ -4,8 +4,8 @@ scope: duel
 aliases: [Galaxy card]
 ---
 
-1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]: 79
-   [[Card]]s, 24 [[World]]s, 16 [[Ancient]]s, 22 [[Event]]s, 8
+1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]: 80
+   [[Card]]s, 24 [[World]]s, 16 [[Ancient]]s, 22 [[Event]]s, 9
    [[Objective]]s, 5 [[Derelict]]s and 4 [[Monolith]]s
 2. A **Galaxy card** is made as a [[Deck]] [[Card]] of its [[Type]],
    see [[Galaxy#2]]: two [[End]]s with [[Level]], [[ExtraPrice]] and
@@ -46,6 +46,7 @@ E2+1p/1+2c:    Comet                 / -
 E2+1p/1+2m:    Caravan               / -
 E2+1s/1+2c:    WarpStorm             / -
 E2+1s/1+2p:    Flare                 / -
+O2+1m/1+1m:    Beachhead             / Beachhead
 O2+1c/1+1c:    Settlement            / Settlement
 O2+1p/1+1p:    Industry              / Industry
 O2+1s/1+1s:    Discovery             / Discovery
@@ -171,18 +172,20 @@ Each [[Event]] names its [[Class]] and [[Level]], as the
 Each [[Objective]] names its [[Class]] and [[Level]] and the task of
 the [[Faction]] that claims it:
 
-1. **Settlement** - [[Culture]] 2: controls 3 [[Star]]s
-2. **Industry** - [[Production]] 2: has 3 [[Structure]]s
+1. **Beachhead** - [[Military]] 2: controls a [[Star]] with a
+   [[World]], see [[World#6]]
+2. **Settlement** - [[Culture]] 2: controls 3 [[Star]]s
+3. **Industry** - [[Production]] 2: has 3 [[Structure]]s
    [[ActiveFor|Active]] for it on the [[Field]]
-3. **Discovery** - [[Science]] 2: shows a [[Level]] 4, see
+4. **Discovery** - [[Science]] 2: shows a [[Level]] 4, see
    [[TechLevel]]
-4. **Dominion** - [[Culture]] 4: controls 4 [[Star]]s
-5. **Heavy Industry** - [[Production]] 4: has 5 [[Structure]]s
+5. **Dominion** - [[Culture]] 4: controls 4 [[Star]]s
+6. **Heavy Industry** - [[Production]] 4: has 5 [[Structure]]s
    [[ActiveFor|Active]] for it on the [[Field]]
-6. **Enlightenment** - [[Science]] 4: shows [[Level]] 4 of three
+7. **Enlightenment** - [[Science]] 4: shows [[Level]] 4 of three
    [[Class]]es
-7. **Empire** - [[Culture]] 6: controls 5 [[Star]]s
-8. **Wonder** - [[Production]] 6: possesses a [[Hyperstructure]], see
+8. **Empire** - [[Culture]] 6: controls 5 [[Star]]s
+9. **Wonder** - [[Production]] 6: possesses a [[Hyperstructure]], see
    [[Hyperstructure#5]]
 
 ### Monoliths
@@ -219,7 +222,7 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
 	5. A [[Monolith]] is a wonder of the [[Ancient]]s, as a
 	   [[Hyperstructure]] is a player's
 3. The rarity of high [[Level]]s and the [[Prerequisites]] pace the
-   one shuffle, 2 [[Ancient]]s of [[Level]] 8 in 55; the four
+   one shuffle, 2 [[Ancient]]s of [[Level]] 8 in 56; the four
    [[Event]]s of [[Level]] 8 are the clock, see [[Event#9]], each
    guarded by a [[Military]] [[End]]: **Reckoning** its [[Strong]]
    one, the others a `7+2m` [[Weak]] one

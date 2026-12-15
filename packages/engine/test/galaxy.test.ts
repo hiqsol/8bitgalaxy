@@ -4,6 +4,7 @@ import { combatChoice, controller, galaxyPlaces, isWild, locate, viewFor, type A
 
 const combatChoiceOf = (s: State) => combatChoice(s)!.cards;
 import { destroy } from '../src/combat';
+import { fulfills } from '../src/events';
 import { victoryPoints } from '../src/goal';
 import { action, clearHands, err, galaxyTop, game, ok, placeGalaxy, revealBetween, toHand, toSlot } from './helpers';
 
@@ -31,10 +32,10 @@ function wild(top: string[]) {
 describe('the Galaxy Home, see [[Galaxy]] 3', () => {
   it('holds every Galaxy card in the Galaxy Reserve, face down to all', () => {
     const s = game();
-    expect(s.homes.galaxy.reserve).toHaveLength(79);
+    expect(s.homes.galaxy.reserve).toHaveLength(80);
     expect(s.homes.galaxy.factory).toEqual([{ cards: [] }]);
     const v = viewFor(s, 'p1');
-    expect(v.homes.galaxy.reserve).toHaveLength(79);
+    expect(v.homes.galaxy.reserve).toHaveLength(80);
     expect(v.cards[v.homes.galaxy.reserve[0]].def).toBe('?Unit');
   });
 });
@@ -190,6 +191,18 @@ describe('Events and Objectives, see [[Event]] 8, [[GalaxyDeck]] 4', () => {
     expect(s.log.some((e) => e.text === 'Objective: G.O2p@S12s1 -> History, +2 VP')).toBe(true);
     expect(locate(s, industry)).toEqual({ zone: 'history', player: 'p1' });
     expect(victoryPoints(s, 'p1')).toBe(before + 2);
+  });
+
+  it('Beachhead: a Star it controls holds a World, its own Homeworld not one', () => {
+    const s = duel();
+    const [beachhead, world] = galaxyTop(s, ['Objective 2M Beachhead', 'World 2C']);
+    s.homes.galaxy.reserve.splice(-2);
+    s.stars['12'].structures[0] = beachhead;
+    toSlot(s, 'p1', 'Base 2C', '21');
+    expect(fulfills(s, 'p1', beachhead)).toBe(false);
+    s.stars['21'].world = world;
+    expect(fulfills(s, 'p1', beachhead)).toBe(true);
+    expect(fulfills(s, 'p2', beachhead)).toBe(false);
   });
 });
 

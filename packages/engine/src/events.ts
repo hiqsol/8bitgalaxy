@@ -1,12 +1,12 @@
 // The [[Galaxy]]'s [[Event]]s, shown from Hand, and its [[Objective]]s, claimed at Check, see [[GalaxyDeck]].
 import { backToBag, deplete, gainEnergy, goodsRoom } from './actions';
 import { card, cardController, controller, fieldCardsIn, isActiveFor, isStarActiveFor, isWild, locate, moveCard, onField } from './board';
-import { cardDef, endOf, galaxyCardDefs, galaxyKind, galaxyName, isStructure } from './cards';
+import { cardDef, endOf, galaxyCardDefs, galaxyKind, galaxyName, isStructure, isWorld } from './cards';
 import { askRival, drawGalaxy, drawsLine } from './galaxy';
 import { hyperstructures, victoryPoints } from './goal';
 import { bareNote, markOf, noteAt, tileNote } from './notation';
 import { lit, two, type Two } from './record';
-import { GALAXY } from './scenario';
+import { GALAXY, HOME_WORLD } from './scenario';
 import { showFor } from './tech';
 import { drawCards } from './turn';
 import { KLASSES, type PlayerId, type State } from './types';
@@ -193,7 +193,13 @@ export function objectivesOnField(state: State): string[] {
     .map((c) => c.uid);
 }
 
-const starsOf = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => isStarActiveFor(state, s, player) && controller(state, s) === player).length;
+const ownStars = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => isStarActiveFor(state, s, player) && controller(state, s) === player);
+const starsOf = (state: State, player: PlayerId) => ownStars(state, player).length;
+/** A Galaxy [[World]] in the World slot, not a Faction's own Homeworld, see [[World]] Notes 4 */
+const hasWorld = (state: State, star: string) => {
+  const uid = state.stars[star].world;
+  return !!uid && isWorld(cardDef(card(state, uid).def)) && card(state, uid).def !== HOME_WORLD.id;
+};
 const activeStructures = (state: State, player: PlayerId) =>
   Object.keys(state.stars).flatMap((s) => fieldCardsIn(state, s)).filter((c) => isStructure(c) && cardController(state, c.uid) === player && isActiveFor(state, c.uid, player)).length;
 const showsLevel4 = (state: State, player: PlayerId, classes: number) => {
@@ -203,6 +209,7 @@ const showsLevel4 = (state: State, player: PlayerId, classes: number) => {
 
 /** The task of each Objective, see [[GalaxyDeck]] Objectives */
 const TASKS: Record<string, (state: State, player: PlayerId) => boolean> = {
+  Beachhead: (state, p) => ownStars(state, p).some((s) => hasWorld(state, s)),
   Settlement: (state, p) => starsOf(state, p) >= 3,
   Dominion: (state, p) => starsOf(state, p) >= 4,
   Empire: (state, p) => starsOf(state, p) >= 5,

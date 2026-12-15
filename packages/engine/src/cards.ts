@@ -59,7 +59,7 @@ export const galaxyName = (def: string): string | undefined => {
 /** the [[Deck]] cards */
 export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id) && !isGalaxyDef(d));
 
-/** The cards of the [[Galaxy Reserve]] at the start, one per copy: the 79 of the [[GalaxyDeck]], see [[Galaxy]] 3.1 */
+/** The cards of the [[Galaxy Reserve]] at the start, one per copy: the 80 of the [[GalaxyDeck]], see [[Galaxy]] 3.1 */
 export const galaxyReserveDefs = (): CardDef[] => [...worldDeckDefs(), ...GALAXY_CARDS];
 
 /** The Galaxy cards with ids of their own, one each, Worlds aside */
