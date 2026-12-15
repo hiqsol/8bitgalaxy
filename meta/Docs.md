@@ -29,8 +29,8 @@ How the wiki is kept.
 A page in `rules/` takes the module it belongs to as its `scope`, see
 [[Rules]]. The other folders take a docs scope:
 
-1. `meta` - [[Backlog]], [[Studies]], review and documentation
-   support, in `meta/` and the repo root
+1. `meta` - [[Backlog]], [[Studies]], [[DesignTheory]], review and
+   documentation support, in `meta/` and the repo root
 2. `playtest` - [[Playtest]] procedure, [[Notation]] and played games,
    in `games/`, `meta/` and the repo root
 3. `idea` - out of the rules, kept for later in `ideas/`
