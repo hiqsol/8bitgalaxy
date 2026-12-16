@@ -176,6 +176,13 @@ export interface GalaxyCardDef {
   source: string;
 }
 
+/** What a Galaxy card prints under its Strong End: an [[Event]]'s effect, an [[Objective]]'s task, a [[Monolith]]'s [[Ability]] */
+export interface CardText {
+  type: 'Event' | 'Objective' | 'Monolith';
+  /** as the card prints it: plain text, capitalized */
+  text: string;
+}
+
 /** [[Sector]] tile, shared by the Stars it borders */
 export interface Space {
   id: string;

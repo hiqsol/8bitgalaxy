@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cardDef, costOf, isUnknown } from '@8bitgalaxy/engine';
+import { cardDef, cardText, costOf, isUnknown } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { abilitiesText, KLASS_NAMES } from '../format';
 import { game } from '../session';
@@ -9,6 +9,7 @@ import CardView from './CardView.vue';
 // The hovered card, large, as the legacy Show box.
 const card = computed(() => (ui.inspect ? game.view?.cards[ui.inspect] : undefined));
 const def = computed(() => (card.value && !isUnknown(card.value.def) ? cardDef(card.value.def) : null));
+const text = computed(() => (def.value ? cardText(def.value) : undefined));
 const loc = computed(() => {
   const l = ui.inspect ? where(ui.inspect) : null;
   if (!l) return '';
@@ -31,6 +32,7 @@ const owner = computed(() => game.view?.players.find((p) => p.id === card.value?
           <span :class="`k-${def[e].klass}`">{{ e }} {{ def[e].level }}{{ KLASS_NAMES[def[e].klass][0] }}</span>:
           {{ abilitiesText(def[e].primary) }} / {{ abilitiesText(def[e].secondary) }}<template v-if="def[e].tertiary"> / {{ abilitiesText(def[e].tertiary) }}</template>
         </div>
+        <div v-if="text"><b>{{ text.type }}:</b> {{ text.text }}</div>
         <div class="muted">cost {{ costOf(def) }}<template v-if="def.prerequisites.length">, needs {{ def.prerequisites.map((p) => `${p.level}${p.klass}`).join(' ') }}</template><template v-if="def.culturePoints">, {{ def.culturePoints }} CP</template></div>
       </template>
     </div>

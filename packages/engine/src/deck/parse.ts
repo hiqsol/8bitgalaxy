@@ -1,6 +1,6 @@
 // Parses the decks of the rules into definitions: the Deck, the Galaxy deck with its Worlds, the Space bag,
 // the Galaxy cards given by example, and the Technology catalog. Self-contained: run by plain node in scripts/cards.ts.
-import type { Ability, BagRow, CardDef, CardType, EndDef, GalaxyCardDef, Klass, OpeningDef, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
+import type { Ability, BagRow, CardDef, CardText, CardType, EndDef, GalaxyCardDef, Klass, OpeningDef, PlusKind, Prerequisite, SpaceType, TechScope } from '../types.ts';
 
 /** [[Type]] letters of the card notation, see [[Notation]] */
 const TYPES: Record<string, CardType> = {
@@ -290,6 +290,35 @@ export function parseGalaxyCards(md: string, source: string, type: GalaxyCardDef
 
 /** The Event examples of rules/Galaxy/Event.md */
 export const parseEvents = (md: string) => parseGalaxyCards(md, 'Galaxy/Event.md', 'Event', /^### Event Examples/, /^#/);
+
+/** The key of a Galaxy card's name, as printed or as written: `AncientCrusade`, `Ancient Crusade` */
+export const textKey = (name: string) => name.replace(/[^A-Za-z]/g, '').toLowerCase();
+/** Markdown as printed: a link as its label or page, no bold */
+const plainText = (md: string) =>
+  md.replace(/\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\\?\|([^\]]*))?\]\]/g, (_, p: string, label?: string) => label || p).replaceAll('\\|', '|').replaceAll('**', '');
+
+/**
+ * What a Galaxy card prints under its Strong End, by the textKey of its Technology: an Event's effect, an
+ * Objective's task, a Monolith's Ability, capitalized, without the rules' `, see Galaxy#7`; the Event examples
+ * of rules/Galaxy/Event.md first, the Galaxy deck's lists over them
+ */
+export function parseCardTexts(galaxyDeckMd: string, eventMd: string): Record<string, CardText> {
+  const lists = [
+    ['Event', eventMd, /^### Event Examples/],
+    ['Event', galaxyDeckMd, /^### Events/],
+    ['Objective', galaxyDeckMd, /^### Objectives/],
+    ['Monolith', galaxyDeckMd, /^### Monoliths/],
+  ] as const;
+  const out: Record<string, CardText> = {};
+  for (const [type, md, start] of lists)
+    for (const item of items(md, start, /^#/)) {
+      const m = item.match(GALAXY_ITEM)?.groups;
+      if (!m) continue;
+      const text = plainText(m.text).replace(/, see [^,]+$/, '');
+      out[textKey(m.name)] = { type, text: text[0].toUpperCase() + text.slice(1) };
+    }
+  return out;
+}
 
 /** A card id by its Strong End in the notation: `HS4c` is `Hyperstructure 4C`, see [[Notation]] */
 function cardOfShort(short: string): string {

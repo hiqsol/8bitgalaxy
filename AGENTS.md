@@ -45,7 +45,8 @@ The game is in `packages/`, see `README.md` and
 - The engine reads every deck of the rules into `deck.json`: the
   [[Deck]], the [[GalaxyDeck]] with its [[World]]s, the
   [[SpaceBag|Space bag]], the [[Event]] and
-  [[Hyperstructure]] examples, the technology table; after editing one
+  [[Hyperstructure]] examples, the text an [[Event]], an [[Objective]]
+  or a [[Monolith]] prints, the technology table; after editing one
   run `npm run cards`, the engine test checks they are in sync. The
   [[Deck]] gallery shows them from the engine, never from the pages
 - Run `npm test` and `npm run typecheck` after code changes

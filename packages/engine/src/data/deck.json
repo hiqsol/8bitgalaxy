@@ -172,6 +172,148 @@
   {"name":"Ancient production","type":"Event","klass":"M","level":2,"text":"2 [[Goods]] into every [[Stronghold]]","source":"Galaxy/Event.md"},
   {"name":"Peace Treaty","type":"Event","klass":"C","level":4,"text":"the player [[Faction]]s with the highest [[Military]] [[Level]] each lose one [[ActiveFor|Active]] [[Military]] [[Card]] of their choice","source":"Galaxy/Event.md"}
  ],
+ "texts": {
+  "supernova": {
+   "type": "Event",
+   "text": "Destroy everything in the most occupied Star and put Supernova at any preferably unexplored Sector around it"
+  },
+  "ancientoutbreak": {
+   "type": "Event",
+   "text": "The resolving player draws one Card from the Galaxy Reserve for each Star with an Ancient in it and plays it as the rival does"
+  },
+  "ancientinvasion": {
+   "type": "Event",
+   "text": "Every Ancient on the Field, not Damaged, attacks a bordering Star with player Cards where it can, the resolving player commanding"
+  },
+  "ancientproduction": {
+   "type": "Event",
+   "text": "2 Goods into every Stronghold"
+  },
+  "peacetreaty": {
+   "type": "Event",
+   "text": "The player Factions with the highest Military Level each lose one Active Military Card of their choice"
+  },
+  "settlers": {
+   "type": "Event",
+   "text": "Each player Faction puts the top Card of one own Factory pile, Strong Level 2 at most, into its Discard, free; the one with the fewest VictoryPoints two"
+  },
+  "firstcontact": {
+   "type": "Event",
+   "text": "Each player Faction makes one free Research, its Prerequisites met as usual"
+  },
+  "comet": {
+   "type": "Event",
+   "text": "Puts 3 Goods into a Star of the choice of the Faction with the fewest VictoryPoints"
+  },
+  "caravan": {
+   "type": "Event",
+   "text": "Each player Faction puts 2 Goods into a Star it controls"
+  },
+  "warpstorm": {
+   "type": "Event",
+   "text": "The resolving player puts the Warp storm on two neighbouring Sectors, or moves it by one Sector"
+  },
+  "flare": {
+   "type": "Event",
+   "text": "Every Hidden Card on the Field is revealed, the Ancients too"
+  },
+  "renaissance": {
+   "type": "Event",
+   "text": "Each player Faction draws 1 Card, the one with the fewest VictoryPoints 2"
+  },
+  "boom": {
+   "type": "Event",
+   "text": "Each player Faction takes 1 Energy, the one with the fewest VictoryPoints 2"
+  },
+  "collapse": {
+   "type": "Event",
+   "text": "The resolving player turns two revealed Sectors Hidden again, as a Barrier does"
+  },
+  "ancientcrusade": {
+   "type": "Event",
+   "text": "Every Ancient on the Field, not Damaged, attacks a bordering Star with player Cards alone, with its Power, those of the Faction with the most VictoryPoints first"
+  },
+  "goldenage": {
+   "type": "Event",
+   "text": "Each player Faction Flips one own Damaged Card face up, the one with the fewest VictoryPoints two"
+  },
+  "bounty": {
+   "type": "Event",
+   "text": "Puts 4 Goods into a Wild Star of the resolving player's choice"
+  },
+  "blackout": {
+   "type": "Event",
+   "text": "Every player Structure on the Field becomes Depleted"
+  },
+  "reckoning": {
+   "type": "Event",
+   "text": "The resolving player draws from the Galaxy Reserve until as many Ancients as the Stars controlled by the Faction with the most VictoryPoints, the others to the Galaxy Discard; they attack one of those Stars of its choice, and after the Combat they go to the Galaxy Discard"
+  },
+  "council": {
+   "type": "Event",
+   "text": "Each player Faction claims one Objective on the Field, its task not needed"
+  },
+  "monuments": {
+   "type": "Event",
+   "text": "Each Hyperstructure adds 2 to the VictoryPoints of the Faction that possesses it, till the end of the game"
+  },
+  "darkness": {
+   "type": "Event",
+   "text": "Every revealed Sector but a Void turns Hidden again"
+  },
+  "beachhead": {
+   "type": "Objective",
+   "text": "Controls a Star with a World"
+  },
+  "settlement": {
+   "type": "Objective",
+   "text": "Controls 3 Stars"
+  },
+  "industry": {
+   "type": "Objective",
+   "text": "Has 3 Structures Active for it on the Field"
+  },
+  "discovery": {
+   "type": "Objective",
+   "text": "Shows a Level 4"
+  },
+  "dominion": {
+   "type": "Objective",
+   "text": "Controls 4 Stars"
+  },
+  "heavyindustry": {
+   "type": "Objective",
+   "text": "Has 5 Structures Active for it on the Field"
+  },
+  "enlightenment": {
+   "type": "Objective",
+   "text": "Shows Level 4 of three Classes"
+  },
+  "empire": {
+   "type": "Objective",
+   "text": "Controls 5 Stars"
+  },
+  "wonder": {
+   "type": "Objective",
+   "text": "Possesses a Hyperstructure"
+  },
+  "citadel": {
+   "type": "Monolith",
+   "text": "+3 Defense to its Cards in the Monolith's Star"
+  },
+  "senate": {
+   "type": "Monolith",
+   "text": "Its Hand size +1"
+  },
+  "dysonsphere": {
+   "type": "Monolith",
+   "text": "An Energy Deposit of 2"
+  },
+  "warpgate": {
+   "type": "Monolith",
+   "text": "Distance between the Monolith's Star and every Star with a Colony of it is 2, as between adjacent Stars"
+  }
+ },
  "techScopes": {
   "Explore": "duel",
   "Retreat": "duel",

@@ -2,7 +2,7 @@
 // Worlds too, the Galaxy's cards given by example, the Sector tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
-import { type Ability, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
+import { type Ability, cardText, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
 import { SHAPES } from '../skin/shapes';
 import { AMOUNT_ICONS, CLASS_SYMBOLS, type IconName, iconMarkup } from '../skin/symbols';
 import { SPACE_LOOK, tileSvg } from '../spaceLook';
@@ -146,19 +146,10 @@ const UNIT_TYPES = new Set(['S', 'H', 'T']);
 const KLASS_LEGACY: Record<Cls, string> = { m: 'Attack', c: 'Colonization', p: 'Production', s: 'Science' };
 const spec = (name: string, cls: string, html: string | number) => `<div class="Spec ${name}"><div class="Value ${cls}">${html}</div></div>`;
 
-/**
- * The Galaxy cards that print what their Ability does, on the Strong End only: an Event its effect, an Objective
- * its task, a Monolith its Ability, by the name of its Technology, see D.texts
- */
-function cardText(c: DeckCard) {
-  const a = c.def.strong.primary[0];
-  const t = a?.kind === 'tech' ? D.texts[eventKey(a.tech)] : undefined;
-  return t ? { type: t.type, text: t.text } : undefined;
-}
 function cardHtml(c: DeckCard) {
   return faceHtml(c.def, {
     race: DECKS[F.deck].race,
-    text: DECKS[F.deck].race === 'Galaxy' ? cardText(c) : undefined,
+    text: cardText(c.def),
     attrs: { 'data-key': c.key, title: `${c.name}: ${c.line}` },
     extra: c.copies > 1 ? `<span class="copies">${c.copies}×</span>` : '',
   });

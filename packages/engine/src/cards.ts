@@ -1,8 +1,8 @@
 // Card definitions and derived [[Property]]s.
 import deck from './data/deck.json';
-import { galaxyLetter } from './deck/parse';
+import { galaxyLetter, textKey } from './deck/parse';
 import { HOME_WORLD } from './scenario';
-import type { Ability, Card, CardDef, CardType, EndDef, EndName, GalaxyCardDef, Klass, TechScope } from './types';
+import type { Ability, Card, CardDef, CardText, CardType, EndDef, EndName, GalaxyCardDef, Klass, TechScope } from './types';
 
 /** Placeholders for cards a viewer doesn't know: only the Role is seen, see view.ts */
 export const UNKNOWN_UNIT = '?Unit';
@@ -71,6 +71,15 @@ export const worldDefs = (): CardDef[] => deck.worlds as CardDef[];
 
 /** The Galaxy cards the rules give by example: the [[Event]]s */
 export const galaxyDefs = (): GalaxyCardDef[] => deck.events as GalaxyCardDef[];
+
+/**
+ * What a card prints under its Strong End, by the name of its first Technology: an [[Event]]'s effect, an
+ * [[Objective]]'s task, a [[Monolith]]'s [[Ability]]; none for any other card
+ */
+export function cardText(def: CardDef): CardText | undefined {
+  const a = def.strong.primary[0];
+  return a?.kind === 'tech' ? (deck.texts as Record<string, CardText>)[textKey(a.tech)] : undefined;
+}
 
 /** The [[GalaxyDeck|Galaxy deck]] but its [[World]]s, one each: Ancients, Events, Objectives, Derelicts, Monoliths; not played yet */
 export const galaxyDeckDefs = (): CardDef[] => deck.galaxyDeck as CardDef[];

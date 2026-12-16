@@ -433,8 +433,6 @@ export const D = {
   /** the Galaxy deck: its list and the Worlds, one shuffle, see GalaxyDeck */
   galaxyDeck: indexed(deck([...galaxyDeckDefs(), ...worldDefs()])),
   events: events(),
-  /** an Event's effect, an Objective's task, a Monolith's Ability, by eventKey: printed on the card */
-  texts: galaxyTexts(),
   galaxy: galaxy(),
   space: space(),
   techs,

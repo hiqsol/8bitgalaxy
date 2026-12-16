@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { cardDef, isStructureType, isUnknown, scenario } from '@8bitgalaxy/engine';
+import { cardDef, cardText, isStructureType, isUnknown, scenario } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { cardMarks, clickCard, handEnd, inMyHand, rotateHand, ui } from '../ui';
@@ -23,6 +23,8 @@ const turned = computed(() => !props.show && (!def.value || card.value.face !== 
 /** the End up: a Hand card of the seat as a shift-click turned it */
 const up = computed(() => (inMyHand(props.uid) ? handEnd(props.uid) : card.value.end));
 const altered = computed(() => (turned.value ? card.value.face === 'damaged' : up.value === 'weak'));
+/** an Event's effect, an Objective's task, a Monolith's Ability, printed under the Strong End */
+const text = computed(() => (def.value ? cardText(def.value) : undefined));
 const unit = computed(() => (def.value ? !isStructureType(def.value.type) : card.value.def === '?Unit'));
 /** the Faction of the owner, the Human deck on white, the Alien one on black, a World of no Faction in the Galaxy tint */
 const race = computed(() =>
@@ -65,6 +67,7 @@ function onLeave() {
     :altered="altered"
     :show="show"
     :up="up"
+    :text="text"
     :data-uid="uid"
     :class="['Alterable', marks]"
     @click="onClick"

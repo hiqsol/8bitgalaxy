@@ -1,6 +1,6 @@
 // Generates src/data/deck.json from the rules docs: npm run cards
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { galaxyLetter, parseAliases, parseDeck, parseEvents, parseOpenings, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse.ts';
+import { galaxyLetter, parseAliases, parseCardTexts, parseDeck, parseEvents, parseOpenings, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse.ts';
 
 const docs = new URL('../../../rules/', import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, docs), 'utf8');
@@ -22,6 +22,7 @@ const data = {
   galaxyDeck: galaxy.filter((d) => !isWorld(d)),
   spaceBag: parseSpaceBag(read('Field/SpaceBag.md')),
   events: parseEvents(read('Galaxy/Event.md')),
+  texts: parseCardTexts(read('Galaxy/GalaxyDeck.md'), read('Galaxy/Event.md')),
   techScopes: parseTechScopes(read('Concepts/Technology.md')),
   openings: parseOpenings(read('Opening.md')),
 };
