@@ -18,8 +18,11 @@ defines the `scope` and `status` values.
    [[Void]], a `core` page doesn't depend on a `duel` one
 4. A capitalized word is a defined term, a page name or an alias, and
    is linked; a lowercase one is plain English. A [[Faction]] holds
-   the states, a player acts: "[[ControlledBy]] own [[Faction]]",
-   "the player shows", see [[Faction#5]], checkdocs flags the mix
+   the states, a player acts: "[[ControlledBy]] own [[Faction]]", "the
+   player shows", see [[Faction#5]], checkdocs flags the mix. Not
+   linked: a title or a plain word in italics, *Rules of Play*, a UI
+   label in backticks, `Export`, a name `mentions-ignore` of
+   `uwiki.toml` lists, `Hidden`
 5. Cite a rule by item link: `[[Upgrade#7.2]]`,
    `[[Upgrade#Notes#2]]`; fix them when rules renumber
 6. Open items live in [[Backlog]] and [[Guidance]], they set the

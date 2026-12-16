@@ -43,7 +43,7 @@ mise run site    # the site in dist/: game, pp/, docs.html
 - **Replay**: `Replay…` in the lobby opens a saved game, `Replay` the
   hot-seat game of this browser: the board shows the position after
   any move, open or as one player saw it, `Play from here` goes on
-  playing; an Export keeps the start and every move since, an older
+  playing; an `Export` keeps the start and every move since, an older
   one shows its last position and log only
 - `?seed=N` in the URL starts a reproducible hot-seat game
 - `VITE_LOOK=pp` builds the pixel perfect look, served at `/pp/`, see

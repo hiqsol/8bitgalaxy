@@ -96,5 +96,5 @@ a game, not just analysing it:
 5. Elias, Garfield & Gutschera, *Characteristics of Games*
 
 If you want, I can apply one of these to your rules, for example a
-cost-curve pass on the deck or a feedback-loop check on Combat and the
-Galaxy.
+cost-curve pass on the deck or a feedback-loop check on [[Combat]] and
+the [[Galaxy]].

@@ -20,7 +20,7 @@ Waken Warp ✓, Warp Woken ✓, Awaken Warp ✓, Warp Trace ✗
 
 ## Stir: to wake and to ripple
 
-Keeps the double meaning of Warp Wake.
+Keeps the double meaning of *Warp Wake*.
 
 - **Warpstir** ✓, Stirwarp ✓, Riftstir ✓, Voidstir ✓
 - **Warprouse** ✓, Starrouse ✓
@@ -37,20 +37,21 @@ Keeps the double meaning of Warp Wake.
 
 ## The Galaxy wakes
 
-Close to the current name, 8-bit Galaxy.
+Close to the current name, *8-bit Galaxy*.
 
-- **Wake the Galaxy** ✓, Don't Wake the Galaxy ✓, for co-op
-- The Galaxy Wakes ✓, Galaxy Stirs ✓, Galaxy Awake ✓,
-  Waking Galaxy ✓
-- Stir the Stars ✓, Stars Awake ✓, Waking Void ✓, Wake the Void ✓
+- **Wake the Galaxy** ✓, *Don't Wake the Galaxy* ✓, for co-op
+- *The Galaxy Wakes* ✓, *Galaxy Stirs* ✓, *Galaxy Awake* ✓,
+  *Waking Galaxy* ✓
+- *Stir the Stars* ✓, *Stars Awake* ✓, *Waking Void* ✓,
+  *Wake the Void* ✓
 
 ## The game's own pieces
 
 - **Woken Worlds** ✓, a woken [[World]] is a mechanic of the
   [[Galaxy]], see [[Galaxy#5]]
-- Sleeping Worlds ✓, Wakeworlds ✓
-- Ancients Stir ✓, Ancients Awake ✓, Ancientwake ✓,
-  Wake of Ancients ✓
+- *Sleeping Worlds* ✓, *Wakeworlds* ✓
+- *Ancients Stir* ✓, *Ancients Awake* ✓, *Ancientwake* ✓,
+  *Wake of Ancients* ✓
 - Sectorwake ✓, after the [[Sector]]
 - Taken: Elderwake, Relicwake, Worldwake
 
@@ -59,7 +60,7 @@ Close to the current name, 8-bit Galaxy.
 Too close to the existing Warp : Wake.
 
 - Wakewarp ✓, Warp & Wake ✓ (warpandwake.com), Wake of Warp ✓,
-  Warpwaker ✓, Warpwakes ✓, Warpawake ✓
+  Warpwaker ✓, *Warpwakes* ✓, Warpawake ✓
 
 ## Other wakes
 
@@ -70,8 +71,8 @@ All taken as .com, only with another top-level domain.
 
 ## Shortlist
 
-1. **Warpstir** - the nearest to Warp Wake in sound and meaning,
+1. **Warpstir** - the nearest to *Warp Wake* in sound and meaning,
    short
 2. **Woken Worlds** - fits only this game, names the mechanic
-3. **Wake the Galaxy** - says the hook, keeps "Galaxy"
+3. **Wake the Galaxy** - says the hook, keeps *Galaxy*
 4. **Warpscar** - the trace angle, punchier
