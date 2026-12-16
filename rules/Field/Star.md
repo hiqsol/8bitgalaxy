@@ -19,8 +19,7 @@ aliases: [World slot]
 	3. A [[Colony]] enters or leaves it only as [[Cargo]] of a
 	   [[Move]] with [[Range]] 1, in its own **Star** too, never by
 	   a [[Manage]] **Shift**
-	4. A [[Colony]] in it is never [[Destroy]]ed: [[Damaged]] again it
-	   stays [[Damaged]]
+	4. A [[Colony]] in it is never [[Destroy]]ed, see [[Destroy#2]]
 5. The [[Colony]] in the **World slot** gives the **Star** its
    [[Class]] and [[Ability|Abilities]]
 6. A **Star** has [[Level]] 1, a [[Scenario]] may set another: a

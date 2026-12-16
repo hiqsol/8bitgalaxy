@@ -25,14 +25,8 @@ export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', 
 export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) => id.startsWith(`${GALAXY_NAMES[l]} `));
 /** [[Plus]] letters besides a Class letter: power of that Class */
 const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw' };
-/** [[Plus]] words as a card prints them whole, see [[GalaxyDeck]] Worlds 3: `+3defence`, `+1power` is a Power of any Class */
+/** [[Plus]] words a card prints whole, every other Plus by its letter, see [[Deck]] 2.2: `+1Draw`, `+1power` is a Power of any Class, see [[GalaxyDeck]] Worlds 3 */
 const PLUS_WORDS: Record<string, PlusKind> = {
-  defence: 'defense',
-  defense: 'defense',
-  range: 'range',
-  capacity: 'capacity',
-  energy: 'energy',
-  goods: 'goods',
   draw: 'draw',
   power: 'anypower',
 };

@@ -57,10 +57,10 @@ D2+0c/1+1c:    +2c Recall            / Recall
 D2+0p/1+1p:    +2p +1l               / +1l
 D2+0s/1+1s:    +2s Forecast          / Forecast
 
-2× W4+1m/3+1m: +3defence             / +1defence          << *2m
-2× W4+1c/3+1c: +1goods               / +1power            << *2c
-2× W4+1p/3+1p: +3capacity            / +1capacity         << *2p
-2× W4+1s/3+1s: +3range               / +1range            << *2s
+2× W4+1m/3+1m: +3d                   / +1d                << *2m
+2× W4+1c/3+1c: +1g                   / +1power            << *2c
+2× W4+1p/3+1p: +3l                   / +1l                << *2p
+2× W4+1s/3+1s: +3r                   / +1r                << *2s
 A4+1m/3+1s:    +3m Jamming           / +3s Navigation     << *2m *1s
 A4+1m/3+1c:    +3m Occupation        / +3c Recover        << *2m *1c
 A4+1m/3+1p:    +3m Raid              / +3p Logistics      << *2m *1p
@@ -80,7 +80,7 @@ D4+0s/3+1s:    +4s Espionage         / Espionage          << *2s
 1× W6+1m/5+1m: Disrupt               / (Disrupt)          << *4m
 1× W6+1c/5+1c: +1Draw                / (+1Draw)           << *4c
 1× W6+1p/5+1p: Teleport              / (Teleport)         << *4p
-1× W6+1s/5+1s: +1energy              / (+1energy)         << *4s
+1× W6+1s/5+1s: +1e                   / (+1e)              << *4s
 A6+1m/5+1p:    +4m Ambush+Jamming    / +4p Teleport       << *4m *3p
 A6+1m/5+1s:    +4m Siege+Tactics     / +4s Jump           << *4m *3s
 A6+1m/5+1c:    +4m Decapitation      / +4c Heritage       << *4m *3c

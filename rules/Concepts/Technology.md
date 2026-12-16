@@ -63,7 +63,8 @@ scope: core
 12. [[Shipyard]]: 2p - [[Industrial Hub]] - [[Base]] -
     Player - duel Building facility for [[Industrial]] [[Card]]s
 13. [[MegaYard]]: 4p - [[Industrial Hub]] - [[Hyperstructure]] -
-    Player - duel A [[Shipyard]] that also repairs
+    Player - duel
+    A [[Shipyard]] that also [[Recover]]s and [[Upgrade]]s
 14. [[Navigation]]: 4s - Modifier - [[Hero]], [[Hyperstructure]] -
     Player - duel
     A route passes a [[Void]]

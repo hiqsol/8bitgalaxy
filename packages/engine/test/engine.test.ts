@@ -29,6 +29,7 @@ import {
   place,
   parseLine,
   printLine,
+  printsTech,
   readMove,
   readsBack,
   restorable,
@@ -123,6 +124,10 @@ describe('cards', () => {
     expect(card('Base 8C').strong.secondary).toEqual([]);
     expect(card('Base 2C').weak.primary).toEqual([{ kind: 'spent', of: { kind: 'tech', tech: 'Starter' } }]);
     expect(cards.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(52);
+  });
+
+  it('a MegaYard Recovers and Upgrades as a Megacademy does, see [[MegaYard]] 2', () => {
+    for (const id of ['Hyperstructure 4P', 'Hyperstructure 4C']) for (const tech of ['Recover', 'Upgrade']) expect(printsTech(cardDef(id), tech), `${id} ${tech}`).toBe(true);
   });
 });
 

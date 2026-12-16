@@ -406,10 +406,9 @@ const lossCards = (state: State, combat: Combat) => inPlay(state, combat, combat
 /** The loser's cards the winner may Destroy: any in a Rout, else those Damaged in the target in this Combat, see [[Combat]] 10, 12 */
 function destroyable(state: State, combat: Combat): string[] {
   const loser = loserOf(combat);
-  // a Hyperstructure or a Colony in the World slot is never Destroyed, see [[Destroy]] 2
   const cards = inPlay(state, combat, loser)
     .map((e) => e.card)
-    .filter((uid) => locate(state, uid).zone !== 'world' && typeOf(card(state, uid)) !== 'Hyperstructure');
+    .filter((uid) => !neverDestroyed(state, uid));
   if (combat.result!.rout) return cards;
   return cards.filter((uid) => {
     const loc = locate(state, uid);
@@ -686,16 +685,17 @@ function endCombat(state: State): void {
   checkGoals(state);
 }
 
-/**
- * [[Damaged]]: a Damaged card that gets Damaged again is [[Destroyed]]: where it goes; a Colony in
- * the World slot is never Destroyed, it stays Damaged, see [[Star]] 4
- */
+/** A card that is never Destroyed, it is Damaged in place of it: a Colony in the World slot, a Hyperstructure, see [[Destroy]] 2 */
+export function neverDestroyed(state: State, uid: string): boolean {
+  return locate(state, uid).zone === 'world' || typeOf(card(state, uid)) === 'Hyperstructure';
+}
+
+/** [[Damaged]]: a Damaged card that gets Damaged again is [[Destroyed]]: where it goes; one never Destroyed stays Damaged */
 export function damage(state: State, uid: string): string | null {
   const c = card(state, uid);
   const loc = locate(state, uid);
   if (!onField(loc)) return null;
-  // a Hyperstructure stays Damaged too, see [[Hyperstructure]] 7
-  if (c.face === 'damaged' && loc.zone === 'slot' && typeOf(c) !== 'Hyperstructure') return destroy(state, uid, state.combat?.attacker ?? state.turn.player);
+  if (c.face === 'damaged' && !neverDestroyed(state, uid)) return destroy(state, uid, state.combat?.attacker ?? state.turn.player);
   c.face = 'damaged';
   return null;
 }
@@ -706,8 +706,7 @@ export function damage(state: State, uid: string): string | null {
  */
 export function destroy(state: State, uid: string, line: PlayerId, to?: number): string {
   const c = card(state, uid);
-  check(locate(state, uid).zone !== 'world', 'a Colony in the World slot is never Destroyed, see [[Star]] 4');
-  check(typeOf(c) !== 'Hyperstructure', 'a Hyperstructure is never Destroyed, see [[Hyperstructure]] 7');
+  check(!neverDestroyed(state, uid), `${typeOf(c)} ${c.def} is never Destroyed, see [[Destroy]] 2`);
   // by color: a mercenary goes home to its own Faction, a Galaxy card to the Galaxy Scrap, see [[Destroy]] Notes 2, [[GalaxyScrap]] 3
   if (c.color) {
     c.owner = c.color;

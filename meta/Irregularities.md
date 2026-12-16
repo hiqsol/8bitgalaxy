@@ -196,20 +196,17 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 	   [[Level]] and [[Class]]
 	2. **E** a [[World]] and a [[Monolith]] never reach 8,
 	   [[GalaxyDeck#Notes#7]]
-7. **Galaxy prints** spell what the [[Deck]] abbreviates:
-	1. **P** [[World]] 4/3 prints `+3defence`, `+1goods`, `+1power`,
-	   `+3capacity`, `+3range`, [[World]] 6S `+1energy`; the [[Deck]]
-	   prints `+1d`, `+1g`, `+1l`, `+1r`, `+1e`, [[Deck#2.2]], and
-	   spells **Defense** in American
-	2. **E** `+1power` is a [[Plus]] of any [[Class]], [[GalaxyDeck]]
+7. **Galaxy prints** a [[Plus]] by its letter as the [[Deck]] does,
+   [[Deck#2.2]], yet:
+	1. **E** `+1power` is a [[Plus]] of any [[Class]], [[GalaxyDeck]]
 	   [[World]]s 3, and the `+1m` of an [[Event]]'s or an
 	   [[Objective]]'s [[Weak]] [[End]] is of another [[Class]] than
 	   its [[End]], [[Plus#3.1]]: every other [[Power]] [[Plus]] is of
 	   its [[End]]'s [[Class]]
-	3. **P** a [[World]] 2/1 gives its [[Ability]] on both [[End]]s, a
+	2. **P** a [[World]] 2/1 gives its [[Ability]] on both [[End]]s, a
 	   [[World]] 4/3 a weaker one on the [[Weak]] [[End]], a [[World]]
 	   6/5 nothing there
-	4. **C** the catalog of [[Technology]] lists [[Recall]] and
+	3. **C** the catalog of [[Technology]] lists [[Recall]] and
 	   [[Forecast]] at [[Level]] 1 on a [[Tool]], the [[Derelict]]s
 	   print them at 2; the catalog names Player, not [[Galaxy]], for
 	   most of the [[Technology|Technologies]] only the [[Galaxy]]
@@ -244,15 +241,14 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 	1. **E** two [[Origin]]s; built by two [[Create]]s in one [[Star]]
 	   and [[Turn]], the first [[Social]] though its [[Weak]] [[End]]
 	   is above [[Level]] 1, against [[Create#3]]
-	2. **E** never [[Destroy]]ed, moved or [[Upgrade]]d; [[Damaged]]
-	   again it stays [[Damaged]], against [[Damaged#3]]
+	2. **E** never [[Destroy]]ed, [[Destroy#2]], moved or
+	   [[Upgrade]]d
 	3. **E** never [[Cargo]], [[Card]] table
 	4. **E** a [[Faction]] **possesses** it, a [[State]] of its own,
 	   [[Hyperstructure#5]], not [[ControlledBy]] or [[ActiveFor]]
 4. **Colony in the World slot**, [[Star#4]]:
-	1. **E** never [[Destroy]]ed, [[Damaged]] again it stays
-	   [[Damaged]]; never shifted by [[Manage]]; in or out only as
-	   [[Cargo]] with [[Range]] 1
+	1. **E** never [[Destroy]]ed, [[Destroy#2]]; never shifted by
+	   [[Manage]]; in or out only as [[Cargo]] with [[Range]] 1
 	2. **I** the [[World slot]] is a [[Structure]] [[Slot]] outside
 	   the rows: never overlapped, never overlapping, [[Slot#5]]
 	3. **E** [[Recycle]] can't take it, [[Recycle#2.1]]
@@ -382,9 +378,9 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 ## Damage and destruction
 
 1. **Damaged again is Destroyed**, [[Damaged#3]], except:
-	1. **E** a [[Colony]] in the [[World slot]], [[Star#4.4]], and a
-	   [[Hyperstructure]], [[Hyperstructure#7]]: [[Scuttle]] and
-	   [[NovaBomb]] only damage them
+	1. **E** a [[Card]] never [[Destroy]]ed is [[Damaged]] in place
+	   of it, [[Destroy#2]]: a [[Colony]] in the [[World slot]],
+	   [[Star#4.4]], and a [[Hyperstructure]], [[Hyperstructure#7]]
 2. **Destroy puts a Card on a Factory pile of its own Faction**,
    [[Destroy#1]]:
 	1. **E** a [[Galaxy]] [[Card]] goes to the [[GalaxyScrap]],
@@ -405,9 +401,9 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 	2. **E** [[FieldRepair]], an [[Industrial]] [[Card]] at
 	   **Restore**, in place of the [[Restore]]
 	3. **E** **Golden Age**, one per [[Faction]]
-	4. **P** [[Megacademy]] provides [[Recover]] and [[Upgrade]],
-	   [[MegaYard]] only [[Recover]], [[Megacademy#2]],
-	   [[MegaYard#2]]: the two big [[Hub]]s are not alike
+	4. **E** a [[Megacademy]] and a [[MegaYard]] provide [[Recover]]
+	   and [[Upgrade]] besides their [[Hub]], [[Megacademy#2]],
+	   [[MegaYard#2]]
 	5. **E** [[Heritage]] counts [[Damaged]] [[Card]]s for
 	   [[GalacticDiaspora|Galactic Diaspora]], [[Heritage#2]]
 
@@ -632,19 +628,13 @@ by one:
 3. **The Hero 6/5 and 8/7** break the Queen pattern: keep a lower
    [[Technology]] as a [[TertiaryAbility|Tertiary]] or drop the
    pattern's claim
-4. **The Galaxy's Plus spelling**: `+3d`, `+1g`, `+1l`, `+3r`, `+1e`
-   as in the [[Deck]]
-5. **Route blockers**: one scope for all, every route or moving
+4. **Route blockers**: one scope for all, every route or moving
    [[Card]]s only; a [[BlackHole|Black hole]] alone lets some routes
    through
-6. **Never Destroyed**: the [[World slot]] [[Colony]] and the
-   [[Hyperstructure]] share the rule, one page could own it
-7. **The Class of Move**, the **Science hub**, the [[Megacademy]]'s
+5. **The Class of Move**, the **Science hub**, the [[Megacademy]]'s
    [[Academy]] defense, [[Siege]] on a [[Depleted]] [[Military]]
    [[Base]], the [[Hub]] as a [[Participants|Participant]]: gaps to
    settle in the [[Backlog]]
-8. **Megacademy and MegaYard**: both [[Recover]] and [[Upgrade]], or
-   say why the yard doesn't upgrade
-9. **Agenda and Event in the Card table**: the [[Galaxy]]'s
+6. **Agenda and Event in the Card table**: the [[Galaxy]]'s
    [[Objective]] stands on the [[Field]], the [[Event]] is a
    [[Ship]]; the table and [[Agenda#2]] lag (P:69)

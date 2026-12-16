@@ -173,7 +173,7 @@ export function isPlayable(ability: Ability): boolean {
 
 /** A full [[Hub]] that also provides other technologies: [[MegaYard]], [[Megacademy]] */
 const PROVIDES: Record<string, string[]> = {
-  MegaYard: ['Shipyard', 'Recover'],
+  MegaYard: ['Shipyard', 'Recover', 'Upgrade'],
   Megacademy: ['Academy', 'Recover', 'Upgrade'],
 };
 
