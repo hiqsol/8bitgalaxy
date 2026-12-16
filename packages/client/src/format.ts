@@ -32,7 +32,6 @@ const TECH_SHORT: Record<string, string> = {
   Navigation: 'Navi',
   Hijack: 'Hijk',
   Trade: 'Trad',
-  Export: 'Expt',
   Extract: 'Extr',
   Recycle: 'Recy',
   Exhaust: 'Exht',

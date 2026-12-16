@@ -113,112 +113,110 @@ scope: core
 30. [[Debt]]: 4c - [[Immediate]] - [[Ship]] - Player - advanced
     [[Energy]] equal to the [[Card]]'s [[Level]], then the
     [[Card]] is Destroyed
-31. [[Export]]: 4c - [[Action]] - [[Colony]] - Player - advanced
-    [[Goods]] carried to a rival [[Colony]] turn into [[Energy]]
-32. [[MinusDeplete]]: 4c - Modifier - [[Colony]] - Player - advanced
+31. [[MinusDeplete]]: 4c - Modifier - [[Colony]] - Player - advanced
     -[[Deplete]]: one participant doesn't [[Deplete]]
-33. [[Sell]]: 4c - [[Action]] - [[Ship]] - Player - advanced A
+32. [[Sell]]: 4c - [[Action]] - [[Ship]] - Player - advanced A
     [[Trade]] over a [[Card]]: its [[Price]] turns into [[Goods]], the
     [[Card]] is Destroyed
-34. [[Assimilate]]: 6c - [[Action]] - [[Hero]] - Player - advanced
+33. [[Assimilate]]: 6c - [[Action]] - [[Hero]] - Player - advanced
     Replaces a rival [[Colony]] in a [[Star]] [[ControlledBy]] own
     [[Faction]] with an own one
-35. [[Contact]]: 4c - [[Action]] - [[Colony]] - Player - advanced
+34. [[Contact]]: 4c - [[Action]] - [[Colony]] - Player - advanced
     Conquers a [[Wild]] [[Star]] with no guards, for twice the
     [[World]]'s [[Price]]
-36. [[Emulate]]: 6c - Modifier - [[Hero]] - Player - advanced Uses a
+35. [[Emulate]]: 6c - Modifier - [[Hero]] - Player - advanced Uses a
     **Technology** printed on the top [[Card]] of a rival's
     [[Discard]]
-37. [[Envoy]]: 6c - Modifier - [[Hero]] - Player - advanced
+36. [[Envoy]]: 6c - Modifier - [[Hero]] - Player - advanced
     Gives no [[Control]], doesn't pin and can't be Intercepted, the
     other [[Card]]s of its [[Action]] don't pin and can't be
     Intercepted
-38. [[Festival]]: 6c - Modifier - [[Hyperstructure]] - Player -
+37. [[Festival]]: 6c - Modifier - [[Hyperstructure]] - Player -
     advanced +[[Restore]]: [[Restore]]s every own [[Structure]] in its
     [[Star]] at each [[Restore]] phase
-39. [[Mentor]]: 6c - Modifier - [[Hero]] - Player - advanced
+38. [[Mentor]]: 6c - Modifier - [[Hero]] - Player - advanced
     -[[Hub]]: a [[Grow]] in its [[Star]] needs no [[Hub]]
-40. [[PlusHero]]: 6c - [[Social Hub]] - [[Hyperstructure]] -
+39. [[PlusHero]]: 6c - [[Social Hub]] - [[Hyperstructure]] -
     Player - duel +[[Hero]]: the only [[Hub]] that [[Create]]s a
     [[Hero]], one at a time, its [[Weak]] [[End]] spent
-41. [[Heritage]]: 8c - Modifier - [[Base]] - Player -
+40. [[Heritage]]: 8c - Modifier - [[Base]] - Player -
     advanced Own [[Damaged]] [[Card]]s count for
     [[GalacticDiaspora|Galactic Diaspora]]
-42. [[Extract]]: 2ps 4s - [[Action]] - [[Ship]], [[Hero]],
+41. [[Extract]]: 2ps 4s - [[Action]] - [[Ship]], [[Hero]],
     [[Colony]] - Player - duel +[[Resource]]: turns [[Power]] into a
     [[Resource]] from the [[Deposit]]s at its [[Destination]]
-43. [[EfficientUpgrade]]: 4p - Modifier - [[Base]] - Player - advanced
+42. [[EfficientUpgrade]]: 4p - Modifier - [[Base]] - Player - advanced
     -[[Cost]]: [[Upgrade]] costs 1 less
-44. [[Guard]]: 4p - Modifier - [[Base]] - Player - advanced
+43. [[Guard]]: 4p - Modifier - [[Base]] - Player - advanced
     +Pin: a [[Structure]] pins like a [[Military]] [[Actor]]
-45. [[Logistics]]: 4p - Modifier - [[Base]] - Player - advanced An
+44. [[Logistics]]: 4p - Modifier - [[Base]] - Player - advanced An
     [[Action]] spends [[Goods]] of the [[Star]]s of all its [[Group]]s
-46. [[PlusPile]]: 4ps 6s - [[Action]] - [[Base]] - Player - advanced
+45. [[PlusPile]]: 4ps 6s - [[Action]] - [[Base]] - Player - advanced
     +Pile: its [[Card]] goes [[Home]] [[Back]] up as a new [[Factory]]
     or [[Laboratory]] pile
-47. [[Salvage]]: 4p - Modifier - [[Ship]] - Player - advanced
+46. [[Salvage]]: 4p - Modifier - [[Ship]] - Player - advanced
     +[[Goods]]: 1 for each rival [[Card]] [[Damaged]] in the
     [[Combat]], winner or loser
-48. [[Boarding]]: 6p - Modifier - [[Ship]] - Player - advanced
+47. [[Boarding]]: 6p - Modifier - [[Ship]] - Player - advanced
     The [[Combat]] winner [[Destroy]]s one rival [[Ship]] that would
     be [[Damaged]] and takes the own copy of it into its [[Discard]]
-49. [[DysonCollector]]: 6p - Modifier - [[Hyperstructure]] - Player -
+48. [[DysonCollector]]: 6p - Modifier - [[Hyperstructure]] - Player -
     advanced +[[Deposit]]: 1 more [[Energy]] in its own with 3
     [[Ready]] own [[Structure]]s in its [[Star]]
-50. [[FieldRepair]]: 6p - Modifier - [[Hero]] - Player - advanced
+49. [[FieldRepair]]: 6p - Modifier - [[Hero]] - Player - advanced
     -[[Damaged]]: a [[Restore]] can [[Flip]] a [[Damaged]]
     [[Industrial]] [[Card]] face up
-51. [[FloatingFactory]]: 6p - [[Industrial Hub]] -
+50. [[FloatingFactory]]: 6p - [[Industrial Hub]] -
     [[Ship]] - Player - advanced A [[Shipyard]] on a [[Ship]], it
     moves with the [[Ship]]
-52. [[Retool]]: 6p - Modifier - [[Hero]] - Player - advanced
+51. [[Retool]]: 6p - Modifier - [[Hero]] - Player - advanced
     [[Enhance]] turns a [[Tool]] on the [[Field]] into a [[Ship]]
-53. [[Teleport]]: 6p - Modifier - [[Colony]] - [[Galaxy]] - duel A
+52. [[Teleport]]: 6p - Modifier - [[Colony]] - [[Galaxy]] - duel A
     [[Landing]] puts one [[Unit]] with no route: into [[Hand]], on top
     of the [[Reserve]], into an own [[Star]] or [[Discard]]
-54. [[StellarForge]]: 8p - Modifier - [[Hyperstructure]] - Player -
+53. [[StellarForge]]: 8p - Modifier - [[Hyperstructure]] - Player -
     advanced The [[Social]] half of a [[Hyperstructure]] is built at
     an [[Industrial]] [[Hub]], paid in [[Production]]
-55. [[Forecast]]: 1s - [[Immediate]] - [[Tool]] - Player - advanced
+54. [[Forecast]]: 1s - [[Immediate]] - [[Tool]] - Player - advanced
     looks at the top 3 [[Card]]s of the [[Reserve]], puts
     them back in any order
-56. [[Recycle]]: 2s 4ps - [[Action]] - [[Hero]], [[Base]] - Player -
+55. [[Recycle]]: 2s 4ps - [[Action]] - [[Hero]], [[Base]] - Player -
     duel Converts a [[Card]] to [[Goods]] for its [[Level]] in
     [[Power]], the [[Card]] is Destroyed
-57. [[Exhaust]]: 4s - Modifier - [[Ship]] - Player - advanced
+56. [[Exhaust]]: 4s - Modifier - [[Ship]] - Player - advanced
     Overloads a [[Card]]: all its [[Ability|Abilities]] as a
     [[Supporter]], then it is Destroyed or [[Damaged]]
-58. [[Scan]]: 4s - Modifier - [[Ship]] - Player - advanced [[Explore]]
+57. [[Scan]]: 4s - Modifier - [[Ship]] - Player - advanced [[Explore]]
     also reveals a [[Hidden]] [[Tile]] bordering the target
-59. [[Standby]]: 4s - Modifier - [[Base]] - Player - advanced
+58. [[Standby]]: 4s - Modifier - [[Base]] - Player - advanced
     One unused [[Card]] stays in [[Hand]] at [[Draw]]
-60. [[Xenoarchaeology]]: 4s - Modifier - [[Colony]] - [[Galaxy]] -
+59. [[Xenoarchaeology]]: 4s - Modifier - [[Colony]] - [[Galaxy]] -
     advanced A conquest picks its [[World]] among the top 3 of the
     [[Galaxy Reserve]]
-61. [[Espionage]]: 6s - Modifier - [[Tool]] - Player - advanced Use a
+60. [[Espionage]]: 6s - Modifier - [[Tool]] - Player - advanced Use a
     rival's **Technology** in the same [[Star]], paying its [[Cost]]
     in [[Science power]]
-62. [[GreatLibrary]]: 6s - Modifier - [[Hyperstructure]] - Player -
+61. [[GreatLibrary]]: 6s - Modifier - [[Hyperstructure]] - Player -
     advanced -[[Prerequisites]]: [[Research]] ignores them for a
     [[Card]] a rival has on the [[Field]]
-63. [[Invent]]: 6s - [[Action]] - [[Hero]] - Player - advanced
+62. [[Invent]]: 6s - [[Action]] - [[Hero]] - Player - advanced
     [[Research]] takes any [[Card]] from any own [[Laboratory]] pile
-64. [[Jump]]: 6s - Modifier - [[Ship]] - Player - advanced
+63. [[Jump]]: 6s - Modifier - [[Ship]] - Player - advanced
     A [[Move]] passes one [[Hidden]] [[Sector]] and reveals it
-65. [[MinusRequirement]]: 6s - Modifier - [[Hero]] - Player - advanced
+64. [[MinusRequirement]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Prerequisites]]: [[Research]] ignores one pair of them
-66. [[SensorArray]]: 6s - Modifier - [[Hero]] - Player - advanced
+65. [[SensorArray]]: 6s - Modifier - [[Hero]] - Player - advanced
     -[[Hidden]]: rival [[Card]]s in its [[Star]] can't stay [[Hidden]]
-67. [[Barrier]]: 8s - [[Action]] - [[Ship]] - Player - advanced
+66. [[Barrier]]: 8s - [[Action]] - [[Ship]] - Player - advanced
     +[[Hidden]]: takes a revealed [[Sector]]'s [[Tile]] next to the
     [[Source]] back into the [[Space bag]]
-68. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
+67. [[UnifiedTheory]]: 8s - Modifier - [[Hero]] - Player - advanced
     +[[Class]]: its [[Card]] provides its [[Level]] in one more
     [[Class]] too, for [[Prerequisites]] only
-69. [[Legacy]]: 4c - [[Immediate]] - [[Colony]] - Player - objectives
+68. [[Legacy]]: 4c - [[Immediate]] - [[Colony]] - Player - objectives
     +[[History]]: a [[Card]] from the [[Discard]] goes to
     [[History]]
-70. [[NovaBomb]]: 8m - [[Action]] - [[Ship]] - [[Galaxy]] - events
+69. [[NovaBomb]]: 8m - [[Action]] - [[Ship]] - [[Galaxy]] - events
     [[Destroy]]s every [[Card]] in a [[Star]] for their total
     [[Level]], its own [[Card]] too
 

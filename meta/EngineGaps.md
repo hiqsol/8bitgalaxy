@@ -16,7 +16,7 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
 1. **Technologies without a card**: no [[Deck]] [[Card]] prints them,
    so nothing can use them, see [[Technology#Notes#1]]: [[Scuttle]],
    [[Smuggle]], [[Ambush]], [[Cloak]], [[Occupation]], [[Tactics]],
-   [[Recall]], [[Trade]], [[Debt]], [[Export]], [[MinusDeplete]],
+   [[Recall]], [[Trade]], [[Debt]], [[MinusDeplete]],
    [[Sell]], [[Assimilate]], [[Emulate]], [[Festival]], [[Mentor]],
    [[EfficientUpgrade]], [[Guard]], [[Logistics]], [[Salvage]],
    [[FloatingFactory]], [[Retool]], [[Forecast]], [[Scan]],

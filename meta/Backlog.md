@@ -347,7 +347,7 @@ hold.
   settles.
 - [ ] **P:57. Economy roles**, `advanced`: [[Goods]] pay builds at a
   [[Hub]] where they are, [[Energy]] [[Boost]]s, [[Trade]] turns
-  [[Power]] into [[Energy]].
+  [[Power]] into [[Goods]].
 - [ ] **S:39. One conversion outcome**: [[Extract]] and [[Trade]]
   define conversion once in [[Goods]].
 - [ ] **I:43. Objectives details**: a) the list, c) points of a

@@ -573,8 +573,7 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 	1. **I** [[Siege]], [[Raid]] and [[Decapitation]] are "an
 	   [[Attack]] ..." as [[Action]]s of their own; [[Cloak]],
 	   [[Jump]], [[Tactics]] change a [[Move]] or an [[Attack]] as
-	   modifiers. [[Smuggle]] and [[Sell]] are [[Trade]]s,
-	   [[Export]] "a [[Move]] of [[Goods]]"
+	   modifiers. [[Smuggle]] and [[Sell]] are [[Trade]]s
 	2. **C** a [[TechnologyModifier]] changes a rule "for better",
 	   [[TechnologyModifier#1]]: [[Envoy]] takes [[Control]] away
 2. **Hubs**: a [[Hub]] is a kind of [[Technology]] that provides
