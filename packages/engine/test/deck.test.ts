@@ -1,6 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { galaxyLetter, parseDeck, parseEvents, parseGalaxyCards, parseSpaceBag, textKey } from '../src/deck/parse.ts';
+import { galaxyLetter, parseAliases, parseCardTexts, parseDeck, parseEvents, parseGalaxyCards, parseSpaceBag, TECH_FOLDERS, textKey } from '../src/deck/parse.ts';
 
 const rules = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 
@@ -86,5 +86,25 @@ describe('the rules about the lists hold for the lists', () => {
       const card = galaxy.find((c) => c.strong.primary.some((a) => a.kind === 'tech' && textKey(a.tech ?? '') === textKey(x.name)));
       expect(card?.id, x.name).toBe(`${x.type} ${x.level}${x.klass}`);
     }
+  });
+});
+
+describe('a Card prints only names the rules give', () => {
+  // a Technology is a page of TECH_FOLDERS, a print its name or an alias of it; a Galaxy card may print its text's name
+  const pages = Object.fromEntries(
+    TECH_FOLDERS.flatMap((dir) =>
+      readdirSync(new URL(`../../../rules/${dir}/`, import.meta.url))
+        .filter((f) => f.endsWith('.md'))
+        .map((f) => [f.slice(0, -3), rules(`${dir}/${f}`)]),
+    ),
+  );
+  const aliases = parseAliases(pages);
+  const texts = parseCardTexts(rules('Galaxy/GalaxyDeck.md'), rules('Galaxy/Event.md'));
+  const known = (t: string) => t in pages || textKey(t) in texts;
+  const techs = (x: unknown): string[] =>
+    !x || typeof x !== 'object' ? [] : Object.values(x).flatMap(techs).concat('kind' in x && x.kind === 'tech' && 'tech' in x ? [String(x.tech)] : []);
+  it.each(['Cards/Deck.md', 'Galaxy/GalaxyDeck.md'])('%s prints no name without a Technology page or a text', (path) => {
+    const unknown = parseDeck(rules(path), aliases).flatMap((c) => techs(c).filter((t) => !known(t)).map((t) => `${c.id}: ${t}`));
+    expect(unknown).toEqual([]);
   });
 });
