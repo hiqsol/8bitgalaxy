@@ -7,8 +7,8 @@ scope: core
 2. **Plus** of all [[Participants]] sums up
 3. **Plus** can add:
 	1. [[Power]] of the [[Class]] it names, `+1m`, the [[End]]'s or
-	   another, as an [[Event]]'s or an [[Objective]]'s [[Weak]]
-	   [[End]] gives, see [[GalaxyDeck]]
+	   another; `+1Power` of any [[Class]]: it adds to an [[Action]]
+	   of any [[Class]] and to a [[Combat]]
 	2. [[Goods]]
 	3. [[Energy]]
 	4. [[Defense]]

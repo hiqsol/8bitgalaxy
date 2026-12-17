@@ -310,7 +310,7 @@ describe('a Galaxy wreck, see [[Galaxy]] Notes 2', () => {
   });
 });
 
-describe('a mercenary Weak End, see [[GalaxyDeck]] 6', () => {
+describe('a mercenary Weak End, see [[Plus]] 3.1', () => {
   it('defends with its printed `+Nm` as it attacks, see [[Defense]] 3', () => {
     const s = duel();
     const [comet, council, reckoning] = galaxyTop(s, ['Event 2P Comet', 'Event 8C Council', 'Event 8M Reckoning']);
@@ -333,7 +333,7 @@ describe('a mercenary Weak End, see [[GalaxyDeck]] 6', () => {
     moveCard(s, w6, { zone: 'slot', star: '01', row: 'structures', index: 0 });
     expect([defends(base, 'strong'), defends(base, 'weak')]).toEqual([5, 4]);
     expect([defends(w6, 'strong'), defends(w6, 'weak')]).toEqual([5, 4]);
-    // a World 2M's Weak End defends with 1 more, see [[GalaxyDeck]] Worlds 3
+    // a World 2M's Weak End defends with 1 more
     expect([defends(w2, 'strong'), defends(w2, 'weak')]).toEqual([1, 2]);
     // overlapped, a Structure loses its Secondary, the `+5m` and the `+3d`, see [[Slot]] 5
     toSlot(s, 'p2', 'Colony 4M', '12', 1);

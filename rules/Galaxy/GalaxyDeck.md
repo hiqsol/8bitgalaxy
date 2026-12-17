@@ -4,9 +4,7 @@ scope: duel
 aliases: [Galaxy card]
 ---
 
-1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]: 80
-   [[Card]]s, 24 [[World]]s, 16 [[Ancient]]s, 22 [[Event]]s, 9
-   [[Objective]]s, 5 [[Derelict]]s and 4 [[Monolith]]s
+1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]
 2. A **Galaxy card** is made as a [[Deck]] [[Card]] of its [[Type]],
    see [[Galaxy#2]]: two [[End]]s with [[Level]], [[ExtraPrice]] and
    [[Class]], its [[Ability|Abilities]] and [[Prerequisites]], written
@@ -14,11 +12,7 @@ aliases: [Galaxy card]
    is a letter: `A` [[Ancient]], `E` [[Event]], `O` [[Objective]],
    `D` [[Derelict]], `M` [[Monolith]], `W` [[World]]
 3. One shuffle: a [[Card]] of any [[Level]] may come first, its
-   [[Prerequisites]] pace it, see [[Galaxy#7.2]]; they start as a
-   [[Deck]] [[Card]]'s, see [[Deck#Notes#1]]: none at [[Level]] 2,
-   from [[Level]] 4 the [[Strong]] [[Level]] − 2 of its [[Class]], an
-   [[Ancient]]'s and an [[Event]]'s one less of another [[Class]]
-   too
+   [[Prerequisites]] pace it, see [[Galaxy#7.2]]
 4. An [[Objective]] prints a task on its [[Strong]] [[End]], see
    below: at **Check** of own [[Turn]] a [[Faction]] that fulfills it
    claims the [[Objective]] face up on the [[Field]], [[Strong]]
@@ -27,12 +21,6 @@ aliases: [Galaxy card]
 5. A line is the [[Card]] as in the [[Deck]]: an [[Event]] prints its
    effect, an [[Objective]] its task, a [[Monolith]] its [[Ability]],
    by name, see below; `3×` counts the copies
-6. An [[Event]]'s or an [[Objective]]'s [[Weak]] [[End]] is of its
-   [[Strong]] [[End]]'s [[Class]] and prints its name spent, in
-   brackets, and `+Nm`, N half its [[Strong]] [[Level]] to start:
-   [[Military power]] on an [[End]] of any [[Class]], see
-   [[Plus#3.1]], that it attacks with, see [[Combat#Notes#3]]
-
 ```text
 3× W2+1m/1+1m: +1m                   / +1m +1d
 3× W2+1c/1+1c: +1c                   / +1c
@@ -113,18 +101,7 @@ E8+1s/7+2s:    Darkness              / (Darkness)           +4m << *6s *5m
 
 ### Worlds
 
-Each [[World]] is a [[Colony]] made as the [[Deck]]'s
-[[Structure]]s, 3, 2 and 1 of each [[Class]] at [[Level]] 2, 4 and 6:
-
-1. Both [[End]]s of one [[Class]], [[ExtraPrice]] 1 on both, so the
-   [[Price]] is the [[Strong]] [[Level]] + 1
-2. One [[Ability]], the Primary of its [[Strong]] [[End]], printed on
-   the [[Weak]] [[End]] too, spent in brackets where it gives nothing
-3. A [[Military]] [[World]] defends with its [[Defense]] [[Plus]] too,
-   see [[Defense#3]]: its [[Weak]] [[End]] with 1 less than its
-   [[Strong]] [[End]], a [[World]] 2M's with 1 more; `+1Power` is a
-   [[Power]] [[Plus]] of any [[Class]]: it
-   adds to an [[Action]] of any [[Class]] and to a [[Combat]]
+Each [[World]] is a [[Colony]]
 
 ### Events
 
@@ -233,8 +210,8 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
 	5. A [[Monolith]] is a wonder of the [[Ancient]]s, as a
 	   [[Hyperstructure]] is a player's
 3. The rarity of high [[Level]]s and the [[Prerequisites]] pace the
-   one shuffle, 2 [[Ancient]]s of [[Level]] 8 in 56; the four
-   [[Event]]s of [[Level]] 8 are the clock, see [[Event#9]]
+   one shuffle; the [[Event]]s of [[Level]] 8 are the clock, see
+   [[Event#9]]
 4. Catch-up, see [[Event#Notes#1]]: windfalls give more to the fewest
    [[VictoryPoints]], threats aim at the most
 5. An [[Objective]]'s task checks the table as it is, see
@@ -254,11 +231,12 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
 9. [[Energy]] is above [[Power]]: an [[Energy]] [[Token]] [[Boost]]s
    an [[Action]] of any [[Class]] anywhere and stays between [[Turn]]s
 10. `+1Draw` is the [[Draw]] [[Plus]], see [[DeckBuilding]]
-11. Weapon or [[Technology]], see 6: a won [[Event]] or [[Objective]]
-    fights for its holder on its [[Weak]] [[End]], or waits for its
-    moment on its [[Strong]] [[End]]; happened or claimed it is gone,
-    a mercenary it stays in the deck and fights again. No dead loot:
-    an [[Objective]] out of reach or an [[Event]] that helps the
-    rivals still fights. The [[Weak]] [[End]] keeps the [[Class]]
-    color, so either [[End]] up tells whose [[Technology]] it is
+11. Weapon or [[Technology]], see [[Plus#3.1]]: a won [[Event]] or
+    [[Objective]] fights for its holder on its [[Weak]] [[End]], or
+    waits for its moment on its [[Strong]] [[End]]; happened or
+    claimed it is gone, a mercenary it stays in the deck and fights
+    again. No dead loot: an [[Objective]] out of reach or an [[Event]]
+    that helps the rivals still fights. The [[Weak]] [[End]] keeps the
+    [[Class]] color, so either [[End]] up tells whose [[Technology]]
+    it is
 12. Open: [[Backlog]] P:69

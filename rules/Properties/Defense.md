@@ -18,6 +18,6 @@ tags: [topic/combat]
    [[Military power]]: even forces tie. The [[Defender]] keeps the
    tie, see [[Combat#8.3]], the 1 in a [[Star]] and [[Plus]]
    **Defense**, e.g. a [[Depleted]] [[Military]] [[Structure]]'s
-   [[Weak]] [[End]], see [[Deck#Notes#1.2]]
+   [[Weak]] [[End]], see [[GameBalance#7.2]]
 2. The 1 is only in a [[Star]]: otherwise any [[Hand]] is a reserve
    of 5 [[Defense]] behind every [[Star]]

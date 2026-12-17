@@ -10,7 +10,7 @@ import { printedTech } from '../format';
 import { keyOf } from '../keys';
 import { faceHtml, type FaceOptions } from './face';
 import {
-  CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, eventKey, EXPECTED_ENDS, type GalaxyCard, KLASS, notation, plain,
+  CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, eventKey, type GalaxyCard, KLASS, notation, plain,
   type Rules, SOURCES, type Tech, type Tile, TYPE_NAMES, unitOf,
 } from './rules';
 
@@ -21,19 +21,20 @@ const UNITS: Record<string, string> = {
 const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'A', 'E', 'O', 'D', 'M', 'W'];
 const KINDS = ['Action', 'Modifier', 'Immediate', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map((t) => t.scope))];
-const ALL_LEVELS = Object.keys(EXPECTED_ENDS).map(Number);
+const ALL_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 type DeckName = 'Human' | 'Alien' | 'Galaxy' | 'Examples' | 'Sector' | 'Anatomy';
 interface Deck {
   cards?: DeckCard[];
   race?: string;
   source: string;
-  expected?: Record<number, number> | null;
+  /** every Class has as many Ends at each Level as any other, Deck 5 */
+  balanced?: boolean;
 }
 /* the tabs: the Human and the Alien Deck are one list in two looks, the Galaxy deck in the Galaxy tint */
 const DECKS: Record<DeckName, Deck> = {
-  Human: { cards: D.cards, race: 'Human', source: SOURCES.Deck, expected: EXPECTED_ENDS },
-  Alien: { cards: D.cards, race: 'Alien', source: SOURCES.Deck, expected: EXPECTED_ENDS },
-  Galaxy: { cards: D.galaxyDeck, race: 'Galaxy', source: SOURCES.Galaxy, expected: null },
+  Human: { cards: D.cards, race: 'Human', source: SOURCES.Deck, balanced: true },
+  Alien: { cards: D.cards, race: 'Alien', source: SOURCES.Deck, balanced: true },
+  Galaxy: { cards: D.galaxyDeck, race: 'Galaxy', source: SOURCES.Galaxy },
   Examples: { source: SOURCES.Examples },
   Sector: { source: SOURCES.Space },
   Anatomy: { source: SOURCES.Anatomy },
@@ -179,7 +180,7 @@ function renderTechTable() {
   const carriers: Record<string, { c: DeckCard; end: 'Strong' | 'Weak' }[]> = {};
   for (const c of cards) for (const t of c.techs) (carriers[t.name] ||= []).push({ c, end: t.end });
   const list = Object.values(D.techs)
-    .filter((t) => DECKS[F.deck].expected || carriers[t.name])
+    .filter((t) => DECKS[F.deck].balanced || carriers[t.name])
     .sort((a, b) => CLASSES.indexOf(a.classes[0]) - CLASSES.indexOf(b.classes[0]) || a.minLevel - b.minLevel || a.name.localeCompare(b.name));
   let h = '<thead><tr><th>Technology</th><th>Levels</th><th>Kind</th><th>Scope</th><th>Carried by</th><th>Description</th></tr></thead><tbody>';
   for (const t of list) {
@@ -211,7 +212,13 @@ function balanceCounts(set: DeckCard[]): Counts {
 function renderBalance(matched: DeckCard[]) {
   const all = balanceCounts(cards);
   const sel = balanceCounts(matched);
-  const expected = DECKS[F.deck].expected;
+  const count = (l: number, k: Cls) => (all[l + k] ? all[l + k].s + all[l + k].w : 0);
+  // Deck 5: the count most Classes have at a Level is the one the others should have
+  const mode = (l: number) => {
+    const ns = CLASSES.map((k) => count(l, k));
+    return ns.reduce((best, n) => (ns.filter((x) => x === n).length > ns.filter((x) => x === best).length ? n : best), ns[0]);
+  };
+  const expected = DECKS[F.deck].balanced ? Object.fromEntries(ALL_LEVELS.map((l) => [l, mode(l)])) : null;
   let h = '<thead><tr><th>Class \\ Level</th>' + ALL_LEVELS.map((l) => `<th>${l}</th>`).join('') + '<th>Total</th></tr></thead><tbody>';
   for (const k of CLASSES) {
     h += `<tr class="${k}"><th>${CLASS_NAMES[k]}</th>`;
@@ -222,13 +229,13 @@ function renderBalance(matched: DeckCard[]) {
       const m = sel[l + k] ? sel[l + k].s + sel[l + k].w : 0;
       total += n;
       const cls = [expected && n !== expected[l] ? 'off' : '', n ? '' : 'zero', F.lc && F.lc.level === l && F.lc.cls === k ? 'on' : ''].join(' ');
-      h += `<td class="${cls}" data-level="${l}" data-cls="${k}" title="${CLASS_NAMES[k]} Level ${l}: ${a.s} Strong + ${a.w} Weak${expected ? `, rule 6 wants ${expected[l]}` : ''}">
+      h += `<td class="${cls}" data-level="${l}" data-cls="${k}" title="${CLASS_NAMES[k]} Level ${l}: ${a.s} Strong + ${a.w} Weak${expected ? `, Deck 5 wants as many as the other Classes, ${expected[l]}` : ''}">
         <span class="n">${active() ? `${m}/${n}` : n}</span><span class="sw">${a.s} / ${a.w}</span></td>`;
     }
     h += `<td><span class="n">${total}</span></td></tr>`;
   }
   if (expected)
-    h += '<tr class="exp"><th>rule 6</th>' + ALL_LEVELS.map((l) => `<td>${expected[l]}</td>`).join('') + `<td>${ALL_LEVELS.reduce((s, l) => s + expected[l], 0)}</td></tr>`;
+    h += '<tr class="exp"><th>Deck 5</th>' + ALL_LEVELS.map((l) => `<td>${expected[l]}</td>`).join('') + `<td>${ALL_LEVELS.reduce((s, l) => s + expected[l], 0)}</td></tr>`;
   $('bal').innerHTML = h + '</tbody>';
 }
 
@@ -391,13 +398,13 @@ function setDeck(deck: DeckName) {
     byKey = Object.fromEntries(cards.map((c) => [c.key, c]));
     LEVELS = [...new Set(cards.map((c) => c.strong.level))].sort((a, b) => a - b);
     $('hint-cards').textContent = HINTS[deck] ?? '';
-    $('hint-bal').textContent = d.expected
-      ? 'Ends of each Class at each Level, Strong + Weak, against Deck rule 6. Click a cell to filter by that Level and Class.'
+    $('hint-bal').textContent = d.balanced
+      ? 'Ends of each Class at each Level, Strong + Weak, against Deck 5: as many as every other Class. Click a cell to filter by that Level and Class.'
       : 'Ends of each Class at each Level, Strong + Weak, of every Galaxy card, the Worlds too: an Ancient is Military on its Strong End, see Ancient 2. Click a cell to filter by that Level and Class.';
-    $('hint-tech').textContent = d.expected
+    $('hint-tech').textContent = d.balanced
       ? 'The catalog in Technology, filtered with the cards. Grey rows are planned: no card carries them yet. Click a row to filter cards by it.'
       : 'The Technologies the Galaxy cards print, from the catalog in Technology; an Event prints its name instead. Click a row to filter cards by it.';
-    (document.querySelector('.legend .rule6') as HTMLElement).hidden = !d.expected;
+    (document.querySelector('.legend .rule6') as HTMLElement).hidden = !d.balanced;
     renderGrid();
     renderTechTable();
   }

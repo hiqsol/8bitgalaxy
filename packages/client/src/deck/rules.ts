@@ -38,8 +38,6 @@ export const CLASS_NAMES: Record<Cls, string> = { m: 'Military', c: 'Culture', p
 const CLASS_LETTERS: Record<string, Cls> = { Military: 'm', Culture: 'c', Production: 'p', Science: 's' };
 export const KLASS: Record<Cls, Klass> = { m: 'M', c: 'C', p: 'P', s: 'S' };
 export const TYPE_NAMES: Record<string, string> = { S: 'Ship', H: 'Hero', B: 'Base', C: 'Colony', HS: 'Hyperstructure', T: 'Tool', W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict', M: 'Monolith' };
-/** Ends per Level of every Class, see Deck#6 */
-export const EXPECTED_ENDS: Record<number, number> = { 0: 2, 1: 6, 2: 4, 3: 4, 4: 4, 5: 2, 6: 2, 7: 1, 8: 1 };
 
 const WIKILINK = /\[\[([^\]|#]*)(?:#[^\]|]*)?(?:\\?\|([^\]]*))?\]\]/g;
 /** Markdown to text: a link reads as its label */

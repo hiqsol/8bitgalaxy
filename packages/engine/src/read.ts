@@ -49,7 +49,7 @@ const DECK = '(?:WorldDeck|AncientDeck|AncientDiscard|GalaxyReserve|GalaxyDiscar
 const PLACE = `(?:${STAR}${SLOT}?|${SLOT}|(?:${MARK}\\.)?${PILE}|${DECK})`;
 /** a boost names its origin, the amount and what it boosts: `e1r`, `g2l@S21`, see [[Notation]] Lines 6 */
 const BOOST = String.raw`[eg]\d+[a-z](?:@${STAR})?`;
-// `1Power`: a Plus of any Class, see [[GalaxyDeck]] Worlds 3
+// `1Power`: a Plus of any Class, see [[Plus]] 3.1
 const ITEM = String.raw`(?:[A-Z][A-Za-z]*|\d+Power|\*?\d+[a-z*](?:\d+[a-z*])*|${BOOST})`;
 const GIVES = String.raw`\+?${ITEM}(?:\+${ITEM})*`;
 // a Space Tile: `Space2r`, `Belt2r+2g`, `Space1r+1p`, `BlackHole`, `BlackHole+1s`, on its Weak face its spent Plus

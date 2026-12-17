@@ -11,7 +11,7 @@ tags: [tech/action, class/military, on/ship, topic/combat]
 
 #### Notes
 
-1. Breaks a fortress: a [[World]] 4M gives +3 [[Defense]], see
+1. Breaks a fortress: a [[World]] 4M's [[Plus]] [[Defense]], see
    [[GalaxyDeck]]
 2. A [[Depleted]] [[Military]] [[Structure]] defends with its
    [[Weak]] [[End]]'s [[Plus]] [[Defense]]: in a **Siege** with 1,

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { galaxyLetter, parseDeck, parseEvents, parseSpaceBag } from '../src/deck/parse.ts';
+import { galaxyLetter, parseDeck, parseEvents, parseGalaxyCards, parseSpaceBag, textKey } from '../src/deck/parse.ts';
 
 const rules = (path: string) => readFileSync(new URL(`../../../rules/${path}`, import.meta.url), 'utf8');
 
 describe('parseDeck of the Worlds of the Galaxy deck', () => {
   const worlds = parseDeck(rules('Galaxy/GalaxyDeck.md')).filter((c) => galaxyLetter(c.id) === 'W');
-  it('reads the Worlds as Colonies, GalaxyDeck 1', () => {
+  it('reads the Worlds as Colonies, GalaxyDeck Worlds', () => {
     expect(worlds.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(24);
     expect(worlds.every((c) => c.type === 'Colony' && c.id.startsWith('World '))).toBe(true);
   });
@@ -51,5 +51,40 @@ describe('the other decks of the rules', () => {
     // a Monolith is a Galaxy Hyperstructure, one per Class, see [[Galaxy]] 2
     const monoliths = parseDeck(rules('Galaxy/GalaxyDeck.md')).filter((c) => c.id.startsWith('Monolith '));
     expect(monoliths.map((c) => `${c.id} ${c.type}`)).toEqual(['Monolith 6M', 'Monolith 6C', 'Monolith 6P', 'Monolith 6S'].map((id) => `${id} Hyperstructure`));
+  });
+});
+
+/* The prose of the rules states no value a card prints: what it says of the lists, these tests check, see AGENTS 8 */
+describe('the rules about the lists hold for the lists', () => {
+  const deck = parseDeck(rules('Cards/Deck.md'));
+  const galaxy = parseDeck(rules('Galaxy/GalaxyDeck.md'));
+  it('a Weak End is one Level below its Strong End, Deck 4', () => {
+    for (const c of [...deck, ...galaxy]) expect(c.weak.level, c.id).toBe(c.strong.level - 1);
+  });
+  it('every Class has as many Ends at each Level as any other, and one Level 8 card, its crown, Deck 5 and 6', () => {
+    const ends: Record<string, number> = {};
+    for (const c of deck) for (const e of [c.strong, c.weak]) ends[`${e.level}${e.klass}`] = (ends[`${e.level}${e.klass}`] ?? 0) + (c.copies ?? 1);
+    for (let level = 0; level <= 8; level++) {
+      const counts = ['M', 'C', 'P', 'S'].map((k) => ends[`${level}${k}`] ?? 0);
+      expect(new Set(counts).size, `Level ${level}: ${counts}`).toBe(1);
+    }
+    expect(deck.filter((c) => c.strong.level === 8).map((c) => c.strong.klass).sort()).toEqual(['C', 'M', 'P', 'S']);
+  });
+  it('each Strong Level from 2 holds fewer cards than the one below, Tools out of the count, Deck Notes 2', () => {
+    const n = (level: number) => deck.filter((c) => c.type !== 'Tool' && c.strong.level === level).reduce((s, c) => s + (c.copies ?? 1), 0);
+    for (const level of [4, 6, 8]) expect(n(level), `Level ${level}`).toBeLessThan(n(level - 2));
+  });
+  it('no World and no Monolith reaches Level 8, GalaxyDeck Notes 7', () => {
+    expect(galaxy.filter((c) => ['W', 'M'].includes(galaxyLetter(c.id) ?? '') && c.strong.level >= 8).map((c) => c.id)).toEqual([]);
+  });
+  it('the text of an Event, an Objective and a Monolith names the Class and Level of its card', () => {
+    const md = rules('Galaxy/GalaxyDeck.md');
+    // a list of the Galaxy deck, typed by the card it names
+    const list = (type: string, start: RegExp) => parseGalaxyCards(md, 'Galaxy/GalaxyDeck.md', 'Event', start, /^#/).map((x) => ({ ...x, type }));
+    const texts = [...parseEvents(rules('Galaxy/Event.md')), ...list('Event', /^### Events/), ...list('Objective', /^### Objectives/), ...list('Monolith', /^### Monoliths/)];
+    for (const x of texts) {
+      const card = galaxy.find((c) => c.strong.primary.some((a) => a.kind === 'tech' && textKey(a.tech ?? '') === textKey(x.name)));
+      expect(card?.id, x.name).toBe(`${x.type} ${x.level}${x.klass}`);
+    }
   });
 });

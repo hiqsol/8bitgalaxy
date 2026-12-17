@@ -7,23 +7,16 @@ scope: meta
 
 Every place where the rules of `rules/` leave a uniform mechanic: an
 exception a page states, one that follows from the rules without being
-called one, a [[Card]] off a pattern of the [[Deck]] or the
-[[GalaxyDeck]], and two rules that disagree. Found by a reading of all
+called one, and two rules that disagree. Found by a reading of all
 pages, 2026-12-15, for the elegance lens of [[DesignTheory]]: each
 item costs a player memory. Open items of the [[Backlog]] are cited,
 not repeated.
-
-A **P** item is a value to know, not a fault: the patterns are where
-the values start, not formulae, [[Deck#Notes#1]]; playtest tunes a
-[[Card]] off its pattern, and its item only records it.
 
 Each item starts with its kind:
 
 1. **E** - explicit: a page names the exception
 2. **I** - implicit: it follows from the rules, no page calls it one
-3. **P** - pattern: a [[Card]] or a [[Tile]] is off the pattern its
-   list states or follows
-4. **C** - conflict or gap: two rules disagree, or a rule cites what
+3. **C** - conflict or gap: two rules disagree, or a rule cites what
    doesn't exist
 
 ## Action
@@ -114,119 +107,38 @@ The frame of [[PerformAction]]: a [[Starter]] from [[Hand]], a
 	5. **E** an [[Immediate]] is no [[Action]], yet its [[Card]]
 	   [[Deplete]]s at once, [[Immediate#3]]
 7. **Cost**: one word, many formulas:
-	1. **P** the [[Price]]: [[Create]], [[Research]], [[Explore]] and
+	1. **E** the [[Price]]: [[Create]], [[Research]], [[Explore]] and
 	   [[Barrier]] of a [[Sector]]; half of it, rounded up:
 	   [[Upgrade]]; half and +1 for a [[Structure]]'s [[Strong]]
 	   [[End]]: [[Recover#4]]; twice: [[Contact#5]]; the [[Price]] of
 	   one [[End]]: [[Assimilate#5]]
-	2. **P** the [[Level]]: [[Recycle]], [[Hijack]] per [[Card]],
+	2. **E** the [[Level]]: [[Recycle]], [[Hijack]] per [[Card]],
 	   [[Defection]]; the total [[Level]] of a [[Star]]: [[NovaBomb]]
-	3. **P** 1 per [[Card]]: [[Manage]], a move between
+	3. **E** 1 per [[Card]]: [[Manage]], a move between
 	   [[Laboratory]] piles; none: [[Move]], [[Landing]], [[Attack]]
 	4. **E** learned after the start: [[Explore#7]], [[Contact#5]],
 	   [[NovaBomb#4]], against [[PerformAction#Notes#2]]
 	5. **E** [[Upgrade]] on a [[Structure]]'s [[Weak]] [[End]] costs 1
 	   less and comes [[Depleted]], [[Upgrade#Notes#2]]
 
-## Card patterns
+## Card prints
 
-The [[Deck]] states its patterns in [[Deck#Notes#1]], where the
-values start; these [[Card]]s or [[Type]]s are off them, values to
-know.
+A [[Card]]'s values are its print, tuned by playtest from the patterns
+of [[GameBalance#7]]: a [[Card]] off its pattern is no irregularity.
+What a print means:
 
-1. **Price** is the [[Strong]] [[Level]] + 1, [[Deck#Notes#1.6]],
-   except:
-	1. **P** a [[Card]] 1/0 costs 1, a [[Tool]] its [[Level]], a
-	   [[Hyperstructure]] its [[Level]] with [[ExtraPrice]] 0 and two
-	   [[Create]]s summing 7, 11, 15
-	2. **P** the [[ExtraPrice]]s: a [[Ship]] `+1/+2`, so its [[Size]]
-	   doesn't change with a rotation, [[Deck#Notes#1.3]]; a [[Hero]],
-	   [[Base]] or [[Colony]] `+1/+1`; a [[Tool]] and a [[Ship]] 1/0
-	   `+0/+1`; a [[Hyperstructure]] `+0/+0`; the [[Galaxy]]'s
-	   [[Event]]s `+1/+2` as [[Ship]]s, [[Derelict]]s `+0/+1` as
-	   [[Tool]]s
-2. **Prerequisites** start as each [[End]]'s [[Level]] − 2 of its
-   [[Class]], the [[Strong]] [[End]]'s alone where both share a
-   [[Class]]. These are off it:
-	1. **P** [[Ship]] 8M `<< *4c *4s *6m`, by the pattern `*6m *5s`:
-	   it follows the **Crown** pattern of [[Deck#Notes#1.5]],
-	   [[Level]] 6 of its [[Class]] and 4 of two others
-	2. **P** the other **Crowns** don't follow [[Deck#Notes#1.5]]:
-	   [[Base]] 8C `*6c *5s`, [[Hyperstructure]] 8P `*6p *5s`,
-	   [[Hero]] 8S `*6s *5m`, two pairs; by the pattern the
-	   [[Base]] and the [[Hyperstructure]] would need `*6c`, `*6p`
-	3. **P** [[Base]] 6S `*4s *4p`, by the pattern `*4s`
-	4. **P** a [[Galaxy]] [[Event]] 4/3, 6/5 or 8/7: both [[End]]s of
-	   one [[Class]], yet a pair of another, `*6c *5m`,
-	   [[GalaxyDeck#3]]
-3. **Actor Ends**, [[Deck#Notes#1.1]]: Primary [[Power]], Secondary
-   `+1` or a [[Technology]]:
-	1. **P** the [[Weak]] [[End]] of a [[Ship]] 2/1 or 4/3 gives two
-	   [[Plus]]es of [[Power]], `+1s +1s`, `+2c +1c`, the [[Strong]]
-	   [[End]] a [[Power]] and a [[Technology]]
-	2. **P** a [[Hero]]'s Primary is one more than a [[Ship]]'s,
-	   [[Deck#Notes#1.4]], the same at both [[End]]s; a [[Ship]]'s
-	   [[Weak]] Primary equals its [[Strong]] one
-	3. **P** the Queen pattern, [[Deck#Notes#1.9]],
-	   [[TertiaryAbility#3]]: a [[Hero]] 4/3 keeps a [[Technology]] of
-	   its [[Class]] from a [[Hero]] 2/1, but the [[Hero]]es 6/5 and
-	   8/7 print one [[Technology]] per [[End]] and keep none:
-	   **Envoy**, **Defection**, **Invent**, **FieldRepair**,
-	   **UnifiedTheory**, **Counterintelligence**
-	4. **E** only [[Hero]]es print a [[TertiaryAbility]],
-	   [[TertiaryAbility#3]]
-4. **Structure Ends**, [[Deck#Notes#1.2]]: Primary a [[Technology]] or
-   a non-[[Power]] [[Plus]], Secondary [[Power]] on the [[Strong]]
-   [[End]], a [[Base]]'s the [[Strong]] [[Level]] − 1,
-   [[Deck#Notes#1.7]]:
-	1. **P** [[Base]] 6S and 8C give no [[Power]]: `PlusPile`,
-	   `Heritage` alone, by the pattern +5s and +7c
-	2. **P** [[Base]] 4P has no [[Technology]]: `+3l +3p / +1l`
-	3. **P** a spent [[Weak]] [[End]] on two [[Structure]]s,
-	   `(Starter)` of [[Base]] 2C and `(PlusHero)` of
-	   [[Hyperstructure]] 6C, [[PlusHero#4]]; every other
-	   [[Structure]] keeps its [[Technology]] on the [[Weak]] [[End]]
-	4. **E** a [[Hyperstructure]]'s Secondary is [[Energy]], `+1e`,
-	   `+2e`, not [[Power]]
-5. **Classes and Ends**: an [[Actor]]'s two [[End]]s differ in
-   [[Class]], a [[Structure]]'s are one, [[Class#4]]:
-	1. **P** a [[Tool]] is a [[Unit]] with one [[Class]] on both
-	   [[End]]s, like a [[Structure]], and a [[Weak]] [[End]] that
-	   gives nothing, [[Deck#Notes#1.8]]
-	2. **I** the **Crowns** are four [[Type]]s, [[Ship]] 8M, [[Base]]
-	   8C, [[Hyperstructure]] 8P, [[Hero]] 8S: the [[Culture]] one is
-	   [[Industrial]], built and handled by [[Production]],
-	   [[Class#5]], [[Class#6]]
-6. **Levels by Type**, [[Deck#Notes#4]]: a [[Ship]], [[Hero]] and
-   [[Base]] climb to 8:
-	1. **P** a [[Colony]] ends at 4, a [[Tool]] at 2, a
-	   [[Hyperstructure]] starts at 4; a [[Base]] above 2 is one per
-	   [[Level]] and [[Class]]
-	2. **E** a [[World]] and a [[Monolith]] never reach 8,
-	   [[GalaxyDeck#Notes#7]]
-7. **Galaxy prints** a [[Plus]] by its letter as the [[Deck]] does,
-   [[Deck#2.2]], yet:
-	1. **E** `+1Power` is a [[Plus]] of any [[Class]], [[GalaxyDeck]]
-	   [[World]]s 3, and the `+Nm` of an [[Event]]'s or an
-	   [[Objective]]'s [[Weak]] [[End]] is of another [[Class]] than
-	   its [[End]] but on a [[Military]] one, [[GalaxyDeck#6]],
-	   [[Plus#3.1]]: every other [[Power]] [[Plus]] is of its
-	   [[End]]'s [[Class]]
-	2. **P** a [[World]] 2/1 gives its [[Ability]] on both [[End]]s, a
-	   [[World]] 4/3 a weaker one on the [[Weak]] [[End]], a [[World]]
-	   6/5 nothing there
-	3. **P** a [[Military]] [[World]] adds a [[Plus]] [[Defense]],
-	   its [[Weak]] [[End]] defends with 1 less than its [[Strong]]
-	   [[End]], [[GalaxyDeck]] [[World]]s 3, but a [[World]] 2M's
-	   with 1 more, and a [[Base]] 2M's [[Weak]] [[End]] as its
-	   [[Strong]] [[End]]: 1 is the floor in a [[Star]],
-	   [[Defense#3]]
-	4. **C** the catalog of [[Technology]] lists [[Recall]] and
-	   [[Forecast]] at [[Level]] 1 on a [[Tool]], the [[Derelict]]s
-	   print them at 2; the catalog names Player, not [[Galaxy]], for
-	   most of the [[Technology|Technologies]] only the [[Galaxy]]
-	   prints (P:69g)
-8. **E** flavour names: [[Explore]] prints **Recon** on a
+1. **E** `+1Power` is a [[Plus]] of any [[Class]], and a `+Nm` on an
+   [[End]] of another [[Class]] is [[Military power]], [[Plus#3.1]]:
+   every other [[Power]] [[Plus]] is of its [[End]]'s [[Class]]
+2. **I** the **Crowns** are four [[Type]]s, [[Ship]] 8M, [[Base]] 8C,
+   [[Hyperstructure]] 8P, [[Hero]] 8S: the [[Culture]] one is
+   [[Industrial]], built and handled by [[Production]], [[Class#5]],
+   [[Class#6]]
+3. **C** the catalog of [[Technology]] lists [[Recall]] and
+   [[Forecast]] at [[Level]] 1 on a [[Tool]], the [[Derelict]]s print
+   them at 2; the catalog names Player, not [[Galaxy]], for most of
+   the [[Technology|Technologies]] only the [[Galaxy]] prints (P:69g)
+4. **E** flavour names: [[Explore]] prints **Recon** on a
    [[Military]] [[End]], **Survey** is its [[Science]] name,
    [[Recover]] prints **Fix**, [[Navigation]] **Navi**; only **Recon**
    is told in [[Deck#Notes#8]]
@@ -629,8 +541,7 @@ know.
 
 The irregularities that cost most memory for least play, to weigh one
 by one. A [[Card]] off its pattern is none of them: playtest tunes its
-values, [[Deck#Notes#1]], so the **P** items of the [[Card]] patterns
-stay as they are:
+values, [[GameBalance#7]]:
 
 1. **Route blockers**: one scope for all, every route or moving
    [[Card]]s only; a [[BlackHole|Black hole]] alone lets some routes

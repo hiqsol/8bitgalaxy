@@ -33,8 +33,7 @@ aliases: [Crown, Starting cards]
    [[Class]]
 6. Every [[Class]] has one [[Level]] 8 [[Card]], its **crown**
 7. **Starting cards** are the [[Ship]]s 1/0, see [[Setup]]
-8. **Tools** are the [[Card]]s of the [[Tool]] [[Type]], four 1/0
-   and four 2/1, one of each [[Class]] at each [[Level]], see
+8. **Tools** are the [[Card]]s of the [[Tool]] [[Type]], see
    [[Tool]]
 
 ```text
@@ -99,66 +98,28 @@ T2+0s/1+1s:    +2s                   / -
 
 #### Notes
 
-1. Patterns are where the values start, not formulae: a
-   [[Card]]'s [[Class]]es, [[Level]]s, [[Ability|Abilities]] and
-   [[Prerequisites]] aren't bound to each other, playtest tunes each
-   [[Card]] on its own, see [[Playtest]]; a [[Card]] off its pattern
-   is a value to know, not a fault to fix:
-	1. [[Actor]]s: Primary is [[Power]], Secondary is `+1` or
-	   [[Technology]], a [[Technology]] on both [[End]]s from
-	   [[Level]] 6, [[End]]s have different [[Class]]es
-	2. [[Structure]]s: Primary is [[Technology]] or a non-[[Power]]
-	   [[Plus]] at both [[End]]s, Secondary is [[Power]] at [[Strong]]
-	   [[End]] only, both [[End]]s have the same [[Class]]: a
-	   [[Depleted]] [[Structure]] keeps the [[Technology]] but gives
-	   no [[Power]]; a [[Military]] [[Weak]] [[End]] defends with 1
-	   less than its [[Strong]] [[End]], by a Secondary [[Plus]]
-	   [[Defense]] on a 4/3 and a 6/5, see [[Defense#3]]; a
-	   [[Hyperstructure]]'s Secondary is [[Energy]] instead, `+1e` on
-	   a 4/3 and a 6/5, `+2e` on an 8/7
-	3. [[Ship]] [[End]]s have equal [[Level]] + ExtraPrice, so
-	   [[Size]] doesn't change with rotation
-	4. [[Ship]] Primary is half the [[Strong]] [[Level]], [[Hero]]
-	   Primary one more, at both [[End]]s, above 1/0
-	5. A **Crown** needs [[Level]] 6 of its [[Class]] and [[Level]] 4
-	   of two other [[Class]]es: three [[Card]]s shown, see
-	   [[TechLevel|Tech level]]
-	6. [[Price]] of a [[Card]] is its [[Strong]] [[Level]] + 1: 3, 5,
-	   7, 9; a [[Card]] 1/0 costs 1; a [[Hyperstructure]] has
-	   [[ExtraPrice]] 0, both [[Create]]s cost 7 for a 4/3, 11 for a
-	   6/5, 15 for an 8/7
-	7. [[Base]] Secondary is the [[Strong]] [[Level]] − 1 and
-	   [[Colony]] Secondary equals the [[Strong]] [[Level]]
-	8. [[Tool]]s: Primary [[Power]] only, its [[Strong]] [[Level]] on
-	   the [[Strong]] [[End]], nothing on the [[Weak]] [[End]], no
-	   Secondary, both [[End]]s of one [[Class]] and the same [[Size]]
-	9. [[Hero]]es grow as the Queen in chess: a [[Hero]] [[End]] 4/3
-	   keeps a [[Technology]] of a [[Hero]] [[End]] 2/1 of its
-	   [[Class]], its [[TertiaryAbility|Tertiary]], and adds a new
-	   one, its Secondary; a [[Culture]] or [[Production]] [[End]]
-	   keeps both of its [[Class]]
+1. A new [[Card]] starts from the patterns of [[GameBalance#7]]:
+   playtest tunes each [[Card]] on its own, and no page repeats what
+   a [[Card]] prints, the list above is its one source
 2. Each [[Strong]] [[Level]] from 2 holds fewer [[Card]]s than the
-   one below, 16, 12, 8, 4, like the Trade Deck of Star Realms above
-   cost 2: big [[Card]]s are few, decisive and contested. The
-   [[Ship]]s 1/0 and all [[Tool]]s, 4 and 8, are out of that count,
-   added for the starting deck
+   one below, like the Trade Deck of Star Realms above cost 2: big
+   [[Card]]s are few, decisive and contested. The starting [[Ship]]s
+   and the [[Tool]]s are out of that count, added for the starting
+   deck
 3. [[End]]s balance the [[Class]]es, not [[Strong]] [[End]]s: an
    [[Actor]]'s [[Weak]] [[End]] is of another [[Class]], a [[Card]]
    shows either [[End]], one in each check, see
    [[TechLevel|Tech level]]
-4. [[Ship]], [[Hero]] and [[Base]] climb to [[Level]] 8 by
-   [[Upgrade]], a [[Colony]] [[End]]s at [[Level]] 4. The six
-   [[Hyperstructure]]s spread over the [[Level]]s as the [[Card]]s
-   do, three 4/3, two 6/5 and one 8/7, built by their own rule:
+4. The [[Hyperstructure]]s spread over the [[Level]]s as the
+   [[Card]]s do, built by their own rule:
 	1. Wonders come through the whole game, as in 7 Wonders and
-	   Through the Ages: an early one costs 7, the last 15
+	   Through the Ages: an early one is cheap, the last costly
 	2. A [[Hyperstructure]] carries a [[Technology]] worth keeping for
 	   good, a [[Hub]] or a rule for the whole [[Faction]]: the
 	   [[Hub]]s [[Megacademy]] and [[MegaYard]] are never
 	   [[Destroy]]ed, a rival [[Damaged|Damages]] or captures one
 	3. A [[Technology]] of its own [[Star]] or a narrow one is on a
-	   [[Base]] a rival can [[Destroy]]: [[Jamming]], [[Heritage]],
-	   and [[PlusPile]], which takes its [[Card]] off the [[Field]]
+	   [[Base]] a rival can [[Destroy]]
 5. The **Crowns** are the [[Card]]s of [[Singularity]]. Reaching all
    four takes both [[Origin]]s and both [[Hub]]s
 6. **Starting cards** and [[Tool]]s are like Scouts and Vipers of Star
@@ -171,13 +132,12 @@ T2+0s/1+1s:    +2s                   / -
    [[Technology]] of the **Deck** serves both. Later [[Faction]]s will
    be [[Asymmetric]], with decks and [[Technology|Technologies]] of
    their own
-10. A combined print, joined by `+`, is one [[Ability]]: no **Deck**
-    [[Card]] prints one now, [[Hero]] 4C [[Strong]] prints `Fix` and
-    `Upgrade` as two, its Secondary and its
+10. A combined print, joined by `+`, is one [[Ability]]; two
+    [[Ability|Abilities]] print apart, a Secondary and a
     [[TertiaryAbility|Tertiary]]
 11. The [[Weak]] [[End]] `0+1` of a [[Card]] 1/0 tells its
     [[Strong]] [[End]]: one [[Level]] more, and for a [[Ship]] the
-    same [[Size]] 1, see the patterns. [[Level]] 0 meets no
+    same [[Size]] 1, see [[GameBalance#7]]. [[Level]] 0 meets no
     [[Prerequisites]], but it has a [[Class]]: any [[Actor]] starts
     any [[Action]], and a [[Manage]] it starts pays in the [[Power]]
     of that [[Class]], see [[Manage#4]]
