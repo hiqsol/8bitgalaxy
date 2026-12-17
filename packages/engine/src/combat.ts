@@ -341,15 +341,16 @@ export function attackOf(state: State, e: CombatEntry): number {
 
 /**
  * [[Defense]] 3: its Military power, else 1 in a Star; its Plus Defense adds, a Supporter's too: its whole
- * Defense is its one Ability, see [[Defense]] 5
+ * Defense is its one Ability, see [[Defense]] 4
  */
 export function defenseOf(state: State, e: CombatEntry, combat: Combat | null = state.combat): number {
   const c = card(state, e.card);
   const abilities = abilitiesInUse(state, e.card, e.end ?? c.end, 'direct');
   // in a [[Siege]] the Defender's cards lose their Plus Defense
   const siege = combat?.variant === 'Siege' && e.side === combat.defender;
-  const base = militaryPower(state, e, abilities) || (locate(state, e.card).zone === 'hand' ? 0 : 1);
-  return base + (siege ? 0 : plusOf(abilities, 'defense'));
+  // its `+Nm` and `+Nd` added, with neither 1 in a Star, see [[Defense]] 3
+  const power = militaryPower(state, e, abilities) + (siege ? 0 : plusOf(abilities, 'defense'));
+  return power || (locate(state, e.card).zone === 'hand' ? 0 : 1);
 }
 
 /** The Combat power of an entry: what it adds to its side, its Boost too, see [[Combat]] 8 */

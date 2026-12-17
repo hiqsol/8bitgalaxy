@@ -36,9 +36,9 @@ scope: meta
 	   [[End]] only, both [[End]]s have the same [[Class]]: a
 	   [[Depleted]] [[Structure]] keeps the [[Technology]] but gives
 	   no [[Power]]; a [[Military]] [[Weak]] [[End]] defends with 1
-	   less than its [[Strong]] [[End]], by a Secondary [[Plus]]
-	   [[Defense]]; a [[Hyperstructure]]'s Secondary is [[Energy]]
-	   instead
+	   less than its [[Strong]] [[End]], not below 1, by a Secondary
+	   [[Plus]] [[Defense]]; a [[Hyperstructure]]'s Secondary is
+	   [[Energy]] instead
 	3. [[Ship]] [[End]]s have equal [[Level]] + ExtraPrice, so
 	   [[Size]] doesn't change with rotation
 	4. [[Ship]] Primary is half the [[Strong]] [[Level]], [[Hero]]

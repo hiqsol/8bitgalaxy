@@ -549,8 +549,8 @@ const militaryPower = (e: End) =>
   );
 /* Defense 3: its Military power, else 1 in a Star; its Plus Defense adds */
 const defense = (e: End, where: 'hand' | 'field') =>
-  (militaryPower(e) || (where === 'hand' ? 0 : 1)) +
-  [...e.primary, ...e.secondary, ...e.tertiary].reduce((n, a) => n + (a.kind === 'plus' && a.what === 'defense' ? a.n : 0), 0);
+  militaryPower(e) + [...e.primary, ...e.secondary, ...e.tertiary].reduce((n, a) => n + (a.kind === 'plus' && a.what === 'defense' ? a.n : 0), 0) ||
+  (where === 'hand' ? 0 : 1);
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
 const lc = (e: { level: number; cls: Cls }) => `<span class="v ${e.cls}">${e.level}${e.cls.toUpperCase()}</span>`;
 const endChip = (e: End, mark: string, html: string | number | null) => `<span class="ev ${e.cls}"><i>${mark}</i>${html}</span>`;
@@ -738,7 +738,7 @@ function propTile(name: string, kind: string, c: DeckCard) {
     TertiaryAbility: () => ends2(c, (e) => tok(e.tertiary, e.cls) || 'none'),
     Trait: () => '<span class="ev">none printed</span>',
     Prerequisites: () => (c.prereq.length ? c.prereq.map((r) => `<span class="ev ${r.cls}">${lc(r)}</span>`).join('') : '<span class="ev">none</span>'),
-    Defense: () => ends2(c, (e) => defense(e, 'field')) + '<span class="fx">Military power, else 1 in a Star, Plus Defense adds</span>',
+    Defense: () => ends2(c, (e) => defense(e, 'field')) + '<span class="fx">Military power and Plus Defense, with neither 1 in a Star</span>',
     Capacity: () => ends2(c, (e) => derived.Capacity(c, e)) + formula('Capacity'),
     Range: () => ends2(c, (e) => derived.Range(c, e)) + formula('Range'),
     Price: () => `<span class="ev">card ${derived.Price(c, S)}</span>` + ends2(c, (e) => derived.Price(c, e)) + '<span class="fx">L + X</span>',

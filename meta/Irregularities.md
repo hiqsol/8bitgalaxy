@@ -83,7 +83,7 @@ The frame of [[PerformAction]]: a [[Starter]] from [[Hand]], a
 	   [[Supporter]] from [[Hand]] adds its [[Range]] to its
 	   [[Group]], [[Range#4]] (S:65)
 	2. **E** a defending [[Supporter]] adds its whole [[Defense]], the
-	   [[Plus]] included, [[Defense#5]]
+	   [[Plus]] included, [[Defense#4]]
 	3. **E** [[Exhaust]] gives a [[Supporter]] all its
 	   [[Ability|Abilities]], [[Exhaust#2]]
 	4. **E** a combined print is one [[Ability]], [[Ability#6]]
@@ -260,8 +260,8 @@ What a print means:
 
 1. **Combat power**: an attacker its [[Military power]], a defender
    its [[Defense]], [[Combat#8]]:
-	1. **E** both add their `+Nm`, a defender without one 1 in a
-	   [[Star]], [[Defense#3]]
+	1. **E** both add their `+Nm`, a defender its `+Nd` too, with
+	   neither 1 in a [[Star]], [[Defense#3]]
 	2. **E** a [[Hidden]] [[Card]] [[Boost]]s up to 1, [[Combat#6.2]]
 	3. **E** a tie goes to the [[Defender]], [[Combat#8.3]]
 2. **The Attacker selects the defending Direct participants**,

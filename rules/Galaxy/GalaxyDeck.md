@@ -22,7 +22,7 @@ aliases: [Galaxy card]
    effect, an [[Objective]] its task, a [[Monolith]] its [[Ability]],
    by name, see below; `3×` counts the copies
 ```text
-3× W2+1m/1+1m: +1m                   / +1m +1d
+3× W2+1m/1+1m: +1m                   / +1d
 3× W2+1c/1+1c: +1c                   / +1c
 3× W2+1p/1+1p: +1p                   / +1p
 3× W2+1s/1+1s: +1s                   / +1s
@@ -51,7 +51,7 @@ D2+0c/1+1c:    +2c Recall            / Recall
 D2+0p/1+1p:    +2p +1l               / +1l
 D2+0s/1+1s:    +2s Forecast          / Forecast
 
-2× W4+1m/3+1m: +3d                   / +2d                      << *2m
+2× W4+1m/3+1m: +4d                   / +3d                      << *2m
 2× W4+1c/3+1c: +1g                   / +1Power                  << *2c
 2× W4+1p/3+1p: +3l                   / +1l                      << *2p
 2× W4+1s/3+1s: +3r                   / +1r                      << *2s
@@ -71,7 +71,7 @@ O4+1s/3+1s:    Enlightenment         / (Enlightenment)      +2m << *2s
 D4+0p/3+1p:    +4p Salvage           / Salvage                  << *2p
 D4+0s/3+1s:    +4s Espionage         / Espionage                << *2s
 
-1× W6+1m/5+1m: Disrupt +4d           / (Disrupt) +3d            << *4m
+1× W6+1m/5+1m: Disrupt +5d           / (Disrupt) +4d            << *4m
 1× W6+1c/5+1c: +1Draw                / (+1Draw)                 << *4c
 1× W6+1p/5+1p: Teleport              / (Teleport)               << *4p
 1× W6+1s/5+1s: +1e                   / (+1e)                    << *4s

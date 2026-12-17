@@ -13,7 +13,7 @@ scope: core
 	3. [[TertiaryAbility]], printed, on a few [[Card]]s
 	4. [[Range]], by its [[Level]] and [[Type]], see [[Card]]
 	5. [[Capacity]], by its [[Level]] and [[Type]]
-	6. [[Defense]], in a [[Combat]] only, see [[Defense#5]]
+	6. [[Defense]], in a [[Combat]] only, see [[Defense#4]]
 4. A [[Direct participant]] gives all its **Abilities**, a
    [[Supporter]] one of them, see [[Support]]
 5. A [[Sector]] gives the **Abilities** of its [[Type]]

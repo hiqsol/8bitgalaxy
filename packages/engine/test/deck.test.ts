@@ -14,7 +14,7 @@ describe('parseDeck of the Worlds of the Galaxy deck', () => {
     const byId = Object.fromEntries(worlds.map((c) => [c.id, c]));
     expect(byId['World 4C'].strong.primary).toEqual([{ kind: 'plus', what: 'goods', n: 1 }]);
     expect(byId['World 4C'].weak.primary).toEqual([{ kind: 'plus', what: 'anypower', n: 1 }]);
-    expect(byId['World 4M'].strong.primary).toEqual([{ kind: 'plus', what: 'defense', n: 3 }]);
+    expect(byId['World 4M'].strong.primary).toEqual([{ kind: 'plus', what: 'defense', n: 4 }]);
     expect(byId['World 4S'].weak.primary).toEqual([{ kind: 'plus', what: 'range', n: 1 }]);
     expect(byId['World 6M'].weak.primary).toEqual([{ kind: 'spent', of: { kind: 'tech', tech: 'Disrupt' } }]);
     expect(byId['World 6C'].weak.primary).toEqual([{ kind: 'spent', of: { kind: 'plus', what: 'draw', n: 1 } }]);

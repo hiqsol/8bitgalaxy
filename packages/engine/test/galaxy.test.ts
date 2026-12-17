@@ -324,7 +324,7 @@ describe('a mercenary Weak End, see [[Plus]] 3.1', () => {
     expect(defends(reckoning, 'weak')).toBe(4);
   });
 
-  it('a Military Structure defends with its `+Nm`, its Weak End with 1 + its Plus Defense, 1 less; overlapped with 1', () => {
+  it('a Military Structure defends with its `+Nm`, its Weak End with its Plus Defense, 1 less; overlapped with 1', () => {
     const s = duel();
     const defends = (card: string, end: 'strong' | 'weak') => defenseOf(s, { card, side: 'p2', mode: 'direct', end, secret: false, boost: 0 }, null);
     const [w2, w6] = galaxyTop(s, ['World 2M', 'World 6M']);
@@ -333,9 +333,9 @@ describe('a mercenary Weak End, see [[Plus]] 3.1', () => {
     moveCard(s, w6, { zone: 'slot', star: '01', row: 'structures', index: 0 });
     expect([defends(base, 'strong'), defends(base, 'weak')]).toEqual([5, 4]);
     expect([defends(w6, 'strong'), defends(w6, 'weak')]).toEqual([5, 4]);
-    // a World 2M's Weak End defends with 1 more
-    expect([defends(w2, 'strong'), defends(w2, 'weak')]).toEqual([1, 2]);
-    // overlapped, a Structure loses its Secondary, the `+5m` and the `+3d`, see [[Slot]] 5
+    // a World 2M's `+1d` is no more than the 1 in a Star
+    expect([defends(w2, 'strong'), defends(w2, 'weak')]).toEqual([1, 1]);
+    // overlapped, a Structure loses its Secondary, the `+5m` and the `+4d`, see [[Slot]] 5
     toSlot(s, 'p2', 'Colony 4M', '12', 1);
     expect([defends(base, 'strong'), defends(base, 'weak')]).toEqual([1, 1]);
     // a Military Ship in Hand defends with its `+Nm`
