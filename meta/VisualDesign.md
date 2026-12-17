@@ -92,7 +92,7 @@ its shape:
 
 1. The symbol follows the number of a [[Power]] or a [[Plus]] of
    [[Power]], in the [[Class]] color: `+2` and a cog is `+2p`; a
-   [[Plus]] of no [[Class]], `+1range`, stays a word
+   [[Plus]] of no [[Class]], `+1Range`, stays a word
 2. The badge stays color only: the symbol is for the amounts, and for
    other places that name a [[Class]]
 3. The symbol is as high as the digits and stands on them: a symbol
@@ -126,7 +126,7 @@ A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
 1. One ink, the color of the text it follows, but the [[Power]] of any
    [[Class]]; a detail inside is a gap cut out to the card stock
 2. Set as a [[Class]] symbol: after the number, as high as the digits
-   and standing on them, `+2` and a crate is `+2goods`
+   and standing on them, `+2` and a crate is `+2Goods`
 3. The legacy skin prints the word, the badge skin the icon
 4. [[Control]], [[Disputed]], [[Hidden]] and [[Damaged]] are for the
    screen: on the table a [[Card]] shows its state by [[Side]] and

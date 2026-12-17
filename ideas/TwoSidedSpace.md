@@ -185,7 +185,7 @@ could have got a second face, left out:
 2. **Charting a Void**: a route passing a [[Void]] with
    [[Navigation]] flips it to a plain [[Sector]], the scientist opens
    the lane for the fleet behind; a [[Manage]] closes it again, a
-   [[Manage]] for defence; left out for now, it opens the [[Void]]s
+   [[Manage]] for defense; left out for now, it opens the [[Void]]s
    that keep the home [[Star]]s apart, a later layer
 3. **[[BlackHole|Black hole]]s only as dark [[Quasar]]s**: 3 more
    [[Quasar]]s and no wall at the start; left out, the [[Field]] wants
@@ -217,7 +217,7 @@ later lists:
 1. **Slipstream**: the first [[Move]] passing counts it 0; the
    [[Sector]] a fleet rides once, `Stream2r`
 2. **Beacon**: a [[Plus]] of [[Range]], a [[Move]] started beside it
-   gets +1 [[Range]], `Space2r+1range`
+   gets +1 [[Range]], `Space2r+1r`
 3. **Derelict**: a [[Plus]] of [[Draw]], an [[Action]] started beside
    it draws a [[Card]], `Space2r+1Draw`: salvage
 4. **Any Power**: a [[Plus]] of any [[Class]], `Space2r+1Power`, as

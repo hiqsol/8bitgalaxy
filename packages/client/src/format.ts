@@ -41,7 +41,8 @@ const TECH_SHORT: Record<string, string> = {
 
 export function abilityText(a: Ability, short = false): string {
   if (a.kind === 'spent') return `(${abilityText(a.of, short)})`;
-  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}${a.klass?.toLowerCase() ?? ''}` : a.what === 'anypower' ? `+${a.n} ${short ? 'pow' : 'power'}` : `+${a.n} ${short ? a.what.slice(0, 3) : a.what}`;
+  // a Plus by its letter when short, by its word capitalized else: `+1d`, `+1Defense`, see [[Deck]] 2.2
+  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}${a.klass?.toLowerCase() ?? ''}` : `+${a.n}${(short && PLUS_LETTERS[a.what]) || PLUS_WORDS[a.what]}`;
   const name = short ? (TECH_SHORT[a.tech] ?? a.tech.slice(0, 4)) : a.tech;
   return isPlayable(a) ? name : `(${name})`;
 }
@@ -86,7 +87,7 @@ export const cardTitle = (card: Card | undefined): string => (card ? fullName(ca
 
 export const defOf = (card: Card) => cardDef(card.def);
 
-/** Card face words are whole and lowercase but a few kept short, a Plus or a Minus Technology prints its sign */
+/** Card face words of a Technology are whole and lowercase but a few kept short, a Plus or a Minus Technology prints its sign */
 const TECH_WORDS: Record<string, string> = {
   Navigation: 'navi',
   Megacademy: 'megacad',
@@ -100,23 +101,26 @@ const TECH_WORDS: Record<string, string> = {
 /** A Technology by the name its End prints: Explore on a Military End is Recon, see [[Deck]] Notes 9 */
 export const printedTech = (tech: string, klass?: Klass) => (tech === 'Explore' && klass === 'M' ? 'Recon' : tech);
 
+/** A [[Plus]] by its word, capitalized as a whole word is, a letter stays lowercase: `+2Defense`, `+1d`, see [[Deck]] 2.2 */
 const PLUS_WORDS: Record<Exclude<PlusKind, 'power'>, string> = {
-  anypower: 'power',
-  defense: 'defence',
-  capacity: 'capacity',
-  range: 'range',
-  energy: 'energy',
-  goods: 'goods',
-  draw: 'draw',
-  restore: 'restore',
+  anypower: 'Power',
+  defense: 'Defense',
+  capacity: 'Capacity',
+  range: 'Range',
+  energy: 'Energy',
+  goods: 'Goods',
+  draw: 'Draw',
+  restore: 'Restore',
 };
-/** a Plus of no Class prints in black, the Powers keep their Class color: `+2defence` is Military, `+1power` of any Class black */
+/** A [[Plus]] by its letter, as the Deck prints it: `+1d` */
+const PLUS_LETTERS: Partial<Record<PlusKind, string>> = { defense: 'd', capacity: 'l', range: 'r', energy: 'e', goods: 'g' };
+/** a Plus of no Class prints in black, the Powers keep their Class color: `+2Defense` is Military, `+1Power` of any Class black */
 const CLASSLESS = new Set<PlusKind>(['energy', 'goods', 'range', 'capacity', 'anypower']);
 export const isClassless = (a: Ability) => a.kind === 'plus' && CLASSLESS.has(a.what);
 /** The Class a Power names when not its End's, see [[Plus]] 3.1 */
 export const powerClass = (a: Ability): Klass | undefined => (a.kind === 'spent' ? powerClass(a.of) : a.kind === 'plus' ? a.klass : undefined);
 
-/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1range`, `academy` */
+/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1Range`, `academy` */
 export function cardWord(a: Ability, klass?: Klass): string {
   // a spent one prints what it would give, grey, see isSpent
   if (a.kind === 'spent') return cardWord(a.of, klass);
@@ -140,7 +144,7 @@ export function splitWord(a: Ability, klass?: Klass): [string, string] | undefin
   return words.length === 2 ? [words[0].toLowerCase(), words[1].toLowerCase()] : undefined;
 }
 
-/** The icon the badge skin prints after the number of a Plus in place of its word: `+2` and a crate is `+2goods` */
+/** The icon the badge skin prints after the number of a Plus in place of its word: `+2` and a crate is `+2Goods` */
 const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
   energy: 'energy',
   goods: 'goods',
@@ -166,5 +170,5 @@ export function plusIcon(a: Ability): { number: string; word: string; icon: Icon
   return icon && { number: `+${a.n}`, word: PLUS_WORDS[a.what as Exclude<PlusKind, 'power'>], icon };
 }
 
-/** A word longer than 6 letters prints smaller, 6 letters wide: `+1energy` at 3/4 of the font */
+/** A word longer than 6 letters prints smaller, 6 letters wide: `+1Energy` at 3/4 of the font */
 export const wordScale = (word: string) => Math.min(1, 6 / Math.max(word.length, 1));

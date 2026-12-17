@@ -36,7 +36,7 @@ scope: meta
 	4. Combat power in a Combat, see Combat#6.2
 2. A participant boosts one ability: a direct participant gives all,
    it chooses one; a supporter boosts the one it gives
-3. A printed Plus counts toward the amount: Range 2 with `+1 range`
+3. A printed Plus counts toward the amount: Range 2 with `+1r`
    boosts up to 3
 4. A Hidden participant gives 1 Range and 1 Capacity, it boosts one
    of them by up to 1; in a Combat it boosts up to 1
