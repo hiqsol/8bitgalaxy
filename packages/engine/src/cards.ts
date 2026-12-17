@@ -195,6 +195,6 @@ export function printsTech(def: CardDef, tech: string): boolean {
 /** Short label of an ability for logs and UI */
 export function abilityLabel(a: Ability, klass?: Klass): string {
   if (a.kind === 'spent') return `(${abilityLabel(a.of, klass)})`;
-  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}${a.klass ?? klass ?? ''}` : a.what === 'anypower' ? `+${a.n}power` : `+${a.n} ${a.what}`;
+  if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}${a.klass ?? klass ?? ''}` : a.what === 'anypower' ? `+${a.n}Power` : `+${a.n} ${a.what}`;
   return isPlayable(a) ? a.tech : `(${a.tech})`;
 }

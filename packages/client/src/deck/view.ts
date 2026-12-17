@@ -534,7 +534,7 @@ const handledBy = (c: { typeName: string }) =>
     const h = A.handles[k];
     return h.any || (h.role && roleOf(c) === h.role) || (h.origin && originsOf(c).includes(h.origin));
   });
-/* Military power of an End: its own Power on a Military End, a printed `+Nm` and a `+1power` on any */
+/* Military power of an End: its own Power on a Military End, a printed `+Nm` and a `+1Power` on any */
 const militaryPower = (e: End) =>
   [...e.primary, ...e.secondary, ...e.tertiary].reduce(
     (n, a) => n + (a.kind !== 'plus' ? 0 : a.what === 'anypower' || (a.what === 'power' && (a.klass === 'M' || (!a.klass && e.cls === 'm'))) ? a.n : 0),

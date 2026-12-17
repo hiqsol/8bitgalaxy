@@ -11,7 +11,7 @@ export const CARD_TYPES: CardType[] = ['Ship', 'Hero', 'Base', 'Colony'];
 /** A [[Resource]] a [[Deposit]] gives */
 export type Resource = 'energy' | 'goods';
 
-/** `power` adds to its End's Class, `anypower` to the Action's Class whatever it is: `+1power` */
+/** `power` adds to its End's Class, `anypower` to the Action's Class whatever it is: `+1Power` */
 export type PlusKind = 'power' | 'anypower' | 'defense' | 'capacity' | 'range' | 'energy' | 'goods' | 'draw' | 'restore';
 
 /** An [[Ability]] that gives: a [[Plus]], a printed [[Power]] too, or a [[Technology]] */

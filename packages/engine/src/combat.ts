@@ -328,7 +328,7 @@ function abilitiesFor(state: State, e: CombatEntry) {
   return abilitiesInUse(state, e.card, e.end ?? card(state, e.card).end, e.mode, e.use);
 }
 
-/** [[Military power]] of abilities on an End: its own power on a Military End, a printed `+Nm` and a `+1power` on any */
+/** [[Military power]] of abilities on an End: its own power on a Military End, a printed `+Nm` and a `+1Power` on any */
 function militaryPower(state: State, e: CombatEntry, abilities: ReturnType<typeof abilitiesInUse>): number {
   const c = card(state, e.card);
   return (endOf(c, e.end ?? c.end).klass === 'M' ? powerOf(abilities) : 0) + (otherPowerOf(abilities).M ?? 0) + plusOf(abilities, 'anypower');

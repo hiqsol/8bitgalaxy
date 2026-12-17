@@ -220,7 +220,7 @@ later lists:
    gets +1 [[Range]], `Space2r+1range`
 3. **Derelict**: a [[Plus]] of [[Draw]], an [[Action]] started beside
    it draws a [[Card]], `Space2r+1Draw`: salvage
-4. **Any Power**: a [[Plus]] of any [[Class]], `Space2r+1power`, as
+4. **Any Power**: a [[Plus]] of any [[Class]], `Space2r+1Power`, as
    [[World]] 4C gives, rarer than one [[Class]]
 5. **[[Relic]]** two-sided at last: `Relic1r` → `Space1r`, its
    [[Event]] the use; [[Manage]] can't restore it, the [[Event]] is

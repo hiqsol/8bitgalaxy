@@ -207,9 +207,9 @@ export function givesFor(state: State, uid: string, end: EndName, use: SupportUs
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech').map((a) => (a as { tech: string }).tech);
-  // `+1power` gives to any Class: `1power`
+  // `+1Power` gives to any Class: `1Power`
   const any = plusOf(c.abilities, 'anypower');
-  return [...techs, amounts(n), any ? `${any}power` : ''].filter(Boolean).join('+');
+  return [...techs, amounts(n), any ? `${any}Power` : ''].filter(Boolean).join('+');
 }
 
 /** The boost items of a `:gives` text apart from the rest: `1s+e1s` gives `1s` and a Power boost */

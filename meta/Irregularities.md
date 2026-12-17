@@ -206,7 +206,7 @@ know.
 	   [[GalaxyDeck#Notes#7]]
 7. **Galaxy prints** a [[Plus]] by its letter as the [[Deck]] does,
    [[Deck#2.2]], yet:
-	1. **E** `+1power` is a [[Plus]] of any [[Class]], [[GalaxyDeck]]
+	1. **E** `+1Power` is a [[Plus]] of any [[Class]], [[GalaxyDeck]]
 	   [[World]]s 3, and the `+Nm` of an [[Event]]'s or an
 	   [[Objective]]'s [[Weak]] [[End]] is of another [[Class]] than
 	   its [[End]] but on a [[Military]] one, [[GalaxyDeck#6]],

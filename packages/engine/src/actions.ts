@@ -321,9 +321,9 @@ function givesOf(decl: ActionDecl, c: Contribution, klass: Klass | null): { text
   const d = plusOf(c.abilities, 'defense');
   if (d) n.d = d;
   const techs = c.abilities.filter((a) => a.kind === 'tech' && isPlayable(a)).map((a) => (a as { tech: string }).tech);
-  // `+1power` gives to the Action's Class: `1power`, it counts in the total of that Class
+  // `+1Power` gives to the Action's Class: `1Power`, it counts in the total of that Class
   const any = plusOf(c.abilities, 'anypower');
-  const text = [...techs, amounts(n), any ? `${any}power` : ''].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, klass ?? c.klass)) : '');
+  const text = [...techs, amounts(n), any ? `${any}Power` : ''].filter(Boolean).join('+') + (c.boost ? boostNote(c.boost.tokens, boostLetter(c.boost.to, klass ?? c.klass)) : '');
   if (any && klass) n[klass.toLowerCase()] = (n[klass.toLowerCase()] ?? 0) + any;
   if (c.boost) {
     const k = boostLetter(c.boost.to, klass ?? c.klass);

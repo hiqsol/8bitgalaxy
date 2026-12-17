@@ -146,7 +146,7 @@ export function actionClass(state: State, player: PlayerId, decl: ActionDecl, x:
 export interface Gives {
   card: string;
   klass: Klass;
-  /** the Power it provides, by Class: its End's, another a Plus names, `+1power` to any, see [[Plus]] 3.1 */
+  /** the Power it provides, by Class: its End's, another a Plus names, `+1Power` to any, see [[Plus]] 3.1 */
   power: Partial<Record<Klass, number>>;
   anypower: number;
   range: number;

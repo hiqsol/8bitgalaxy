@@ -23,13 +23,11 @@ const TYPES: Record<string, CardType> = {
 export const GALAXY_NAMES: Record<string, string> = { W: 'World', A: 'Ancient', E: 'Event', O: 'Objective', D: 'Derelict', M: 'Monolith' };
 /** The letter of a Galaxy card by its id, none for a Deck card */
 export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) => id.startsWith(`${GALAXY_NAMES[l]} `));
-/** [[Plus]] letters besides a Class letter: power of that Class */
-const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw' };
-/** [[Plus]] words a card prints whole, every other Plus by its letter, see [[Deck]] 2.2: `+1Draw`, `+1power` is a Power of any Class, see [[GalaxyDeck]] Worlds 3 */
-const PLUS_WORDS: Record<string, PlusKind> = {
-  draw: 'draw',
-  power: 'anypower',
-};
+/**
+ * [[Plus]] letters besides a Class letter, power of that Class, and the capitalized words a card prints whole, see [[Deck]] 2.2:
+ * `+1Draw`, `+1Power` is a Power of any Class, see [[GalaxyDeck]] Worlds 3
+ */
+const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw', Power: 'anypower' };
 const SCOPES: TechScope[] = ['core', 'duel', 'advanced', 'events', 'objectives', 'politics'];
 /** a value still to design, prints nothing yet */
 const TBD = 'TBD';
@@ -60,9 +58,7 @@ export function parseAbility(token: string, klass: Klass, aliases: Aliases = {})
   }
   // a Power is a Plus, see [[Deck]] 2.2
   if (/^\d+[mcps]$/.test(token)) throw new Error(`a Power is printed as a Plus: +${token}`);
-  const word = token.match(/^\+(\d+)([A-Za-z]{2,})$/);
-  if (word && PLUS_WORDS[word[2].toLowerCase()]) return [{ kind: 'plus', what: PLUS_WORDS[word[2].toLowerCase()], n: Number(word[1]) }];
-  const plus = token.match(/^\+(\d+)([a-z])$/);
+  const plus = token.match(/^\+(\d+)([a-z]|[A-Z][a-z]+)$/);
   if (plus) {
     const n = Number(plus[1]);
     if (PLUS_KINDS[plus[2]]) return [{ kind: 'plus', what: PLUS_KINDS[plus[2]], n }];
@@ -129,8 +125,8 @@ export function parseDeck(md: string, aliases: Aliases = {}): CardDef[] {
   });
 }
 
-/** [[Plus]] letters of a non-Class Plus, the inverse of PLUS_KINDS and PLUS_WORDS: `+1d`, `+1power` */
-const PLUS_LETTERS: Partial<Record<PlusKind, string>> = { defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', anypower: 'power' };
+/** [[Plus]] letters of a non-Class Plus, the inverse of PLUS_KINDS: `+1d`, `+1Power` */
+const PLUS_LETTERS: Partial<Record<PlusKind, string>> = { defense: 'd', range: 'r', capacity: 'l', energy: 'e', goods: 'g', draw: 'Draw', anypower: 'Power' };
 
 /** One printed item, the inverse of parseAbility: `+1m`, `+1d`, a Technology by its name */
 export function printAbility(a: Ability, klass: Klass): string {

@@ -10,7 +10,7 @@ describe('parseDeck of the Worlds of the Galaxy deck', () => {
     expect(worlds.reduce((n, c) => n + (c.copies ?? 1), 0)).toBe(24);
     expect(worlds.every((c) => c.type === 'Colony' && c.id.startsWith('World '))).toBe(true);
   });
-  it('reads a spent Plus in brackets, the whole Plus words, `+1power` of any Class', () => {
+  it('reads a spent Plus in brackets, the whole Plus words, `+1Power` of any Class', () => {
     const byId = Object.fromEntries(worlds.map((c) => [c.id, c]));
     expect(byId['World 4C'].strong.primary).toEqual([{ kind: 'plus', what: 'goods', n: 1 }]);
     expect(byId['World 4C'].weak.primary).toEqual([{ kind: 'plus', what: 'anypower', n: 1 }]);

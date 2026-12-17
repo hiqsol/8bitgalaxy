@@ -2169,7 +2169,7 @@ describe('Worlds are Colonies, see [[World]]', () => {
     expect(s.worldDiscard).toEqual(['World 2C']);
   });
 
-  it('a `+1power` gives to an Action of any Class', () => {
+  it('a `+1Power` gives to an Action of any Class', () => {
     const s = duel();
     moveCard(s, uid(s, 'p1', 'Colony 2C'), { zone: 'factory', player: 'p1', pile: 3 });
     placeWorld(s, '21', 'World 4C');
@@ -2178,7 +2178,7 @@ describe('Worlds are Colonies, see [[World]]', () => {
     put(s, 'p1', 'Ship 2M', { zone: 'factory', player: 'p1', pile: 0 });
     const starter = toHand(s, 'p1', 'Ship 1P');
     const after = ok(s, 'p1', action({ kind: 'create', starter, source: '21', destination: '21', participants: [{ card: uid(s, 'p1', 'Base 2P') }, { card: w }], create: { piles: [0] } }));
-    expect(after.log.at(-1)!.lines![0]).toContain('W3c@w:1power] = 3p');
+    expect(after.log.at(-1)!.lines![0]).toContain('W3c@w:1Power] = 3p');
   });
 });
 

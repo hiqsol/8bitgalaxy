@@ -16,7 +16,8 @@ aliases: [Crown, Starting cards]
 	2. Then what each [[End]] gives, apart by `/`: [[PrimaryAbility]],
 	   then [[SecondaryAbility]], then [[TertiaryAbility]], apart by
 	   spaces; a [[Plus]] always with its sign, [[Power]] `+2m`,
-	   `+1d` [[Defense]], `+1r` [[Range]], `+1l` [[Capacity]],
+	   `+1d` [[Defense]], `+1r` [[Range]], `+1l` [[Capacity]], one
+	   with no letter by its word capitalized, `+1Draw`,
 	   [[Technology]] by name, a combined [[Ability]] joined by `+`,
 	   a spent [[Ability]] in brackets: printed grey, it gives
 	   nothing, `(PlusHero)`, `(+1Draw)`, `-` an [[End]] that gives

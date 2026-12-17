@@ -64,7 +64,7 @@ D2+0p/1+1p:    +2p +1l               / +1l
 D2+0s/1+1s:    +2s Forecast          / Forecast
 
 2× W4+1m/3+1m: +3d                   / +1d                      << *2m
-2× W4+1c/3+1c: +1g                   / +1power                  << *2c
+2× W4+1c/3+1c: +1g                   / +1Power                  << *2c
 2× W4+1p/3+1p: +3l                   / +1l                      << *2p
 2× W4+1s/3+1s: +3r                   / +1r                      << *2s
 A4+1m/3+1s:    +3m Jamming           / +3s Navigation           << *2m *1s
@@ -121,7 +121,7 @@ Each [[World]] is a [[Colony]] made as the [[Deck]]'s
 2. One [[Ability]], the Primary of its [[Strong]] [[End]], printed on
    the [[Weak]] [[End]] too, spent in brackets where it gives nothing
 3. [[World]] 4M defends with its [[Defense]] [[Plus]], +3 or +1 by its
-   [[End]], and `+1power` is a [[Power]] [[Plus]] of any [[Class]]: it
+   [[End]], and `+1Power` is a [[Power]] [[Plus]] of any [[Class]]: it
    adds to an [[Action]] of any [[Class]] and to a [[Combat]]
 
 ### Events
