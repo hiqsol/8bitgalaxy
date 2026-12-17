@@ -7,17 +7,21 @@ scope: meta
 
 Every place where the rules of `rules/` leave a uniform mechanic: an
 exception a page states, one that follows from the rules without being
-called one, a pattern of the [[Deck]] or the [[GalaxyDeck]] broken by
-a [[Card]], and two rules that disagree. Found by a reading of all
+called one, a [[Card]] off a pattern of the [[Deck]] or the
+[[GalaxyDeck]], and two rules that disagree. Found by a reading of all
 pages, 2026-12-15, for the elegance lens of [[DesignTheory]]: each
 item costs a player memory. Open items of the [[Backlog]] are cited,
 not repeated.
+
+A **P** item is a value to know, not a fault: the patterns are where
+the values start, not formulae, [[Deck#Notes#1]]; playtest tunes a
+[[Card]] off its pattern, and its item only records it.
 
 Each item starts with its kind:
 
 1. **E** - explicit: a page names the exception
 2. **I** - implicit: it follows from the rules, no page calls it one
-3. **P** - pattern: a [[Card]] or a [[Tile]] breaks the pattern its
+3. **P** - pattern: a [[Card]] or a [[Tile]] is off the pattern its
    list states or follows
 4. **C** - conflict or gap: two rules disagree, or a rule cites what
    doesn't exist
@@ -126,8 +130,9 @@ The frame of [[PerformAction]]: a [[Starter]] from [[Hand]], a
 
 ## Card patterns
 
-The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
-[[Card]]s or [[Type]]s break them.
+The [[Deck]] states its patterns in [[Deck#Notes#1]], where the
+values start; these [[Card]]s or [[Type]]s are off them, values to
+know.
 
 1. **Price** is the [[Strong]] [[Level]] + 1, [[Deck#Notes#1.6]],
    except:
@@ -140,17 +145,20 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 	   `+0/+1`; a [[Hyperstructure]] `+0/+0`; the [[Galaxy]]'s
 	   [[Event]]s `+1/+2` as [[Ship]]s, [[Derelict]]s `+0/+1` as
 	   [[Tool]]s
-2. **Prerequisites**: each [[End]]'s [[Level]] − 2 of its [[Class]],
-   the [[Strong]] [[End]]'s alone where both share a [[Class]],
-   [[GalaxyDeck#3]]. Four [[Card]]s break it:
-	1. **P** [[Ship]] 8M `<< *4c *4s *6m`, by the rule `*6m *5s`: it
-	   follows the **Crown** rule of [[Deck#Notes#1.5]], [[Level]] 6
-	   of its [[Class]] and 4 of two others
+2. **Prerequisites** start as each [[End]]'s [[Level]] − 2 of its
+   [[Class]], the [[Strong]] [[End]]'s alone where both share a
+   [[Class]]. These are off it:
+	1. **P** [[Ship]] 8M `<< *4c *4s *6m`, by the pattern `*6m *5s`:
+	   it follows the **Crown** pattern of [[Deck#Notes#1.5]],
+	   [[Level]] 6 of its [[Class]] and 4 of two others
 	2. **P** the other **Crowns** don't follow [[Deck#Notes#1.5]]:
 	   [[Base]] 8C `*6c *5s`, [[Hyperstructure]] 8P `*6p *5s`,
-	   [[Hero]] 8S `*6s *5m`, two pairs; by [[GalaxyDeck#3]] the
+	   [[Hero]] 8S `*6s *5m`, two pairs; by the pattern the
 	   [[Base]] and the [[Hyperstructure]] would need `*6c`, `*6p`
-	3. **P** [[Base]] 6S `*4s *4p`, by the rule `*4s`
+	3. **P** [[Base]] 6S `*4s *4p`, by the pattern `*4s`
+	4. **P** a [[Galaxy]] [[Event]] 4/3, 6/5 or 8/7: both [[End]]s of
+	   one [[Class]], yet a pair of another, `*6c *5m`,
+	   [[GalaxyDeck#3]]
 3. **Actor Ends**, [[Deck#Notes#1.1]]: Primary [[Power]], Secondary
    `+1` or a [[Technology]]:
 	1. **P** the [[Weak]] [[End]] of a [[Ship]] 2/1 or 4/3 gives two
@@ -199,10 +207,11 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 7. **Galaxy prints** a [[Plus]] by its letter as the [[Deck]] does,
    [[Deck#2.2]], yet:
 	1. **E** `+1power` is a [[Plus]] of any [[Class]], [[GalaxyDeck]]
-	   [[World]]s 3, and the `+1m` of an [[Event]]'s or an
+	   [[World]]s 3, and the `+Nm` of an [[Event]]'s or an
 	   [[Objective]]'s [[Weak]] [[End]] is of another [[Class]] than
-	   its [[End]], [[Plus#3.1]]: every other [[Power]] [[Plus]] is of
-	   its [[End]]'s [[Class]]
+	   its [[End]] but on a [[Military]] one, [[GalaxyDeck#6]],
+	   [[Plus#3.1]]: every other [[Power]] [[Plus]] is of its
+	   [[End]]'s [[Class]]
 	2. **P** a [[World]] 2/1 gives its [[Ability]] on both [[End]]s, a
 	   [[World]] 4/3 a weaker one on the [[Weak]] [[End]], a [[World]]
 	   6/5 nothing there
@@ -333,10 +342,9 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 
 1. **Combat power**: an attacker its [[Military power]], a defender
    its [[Defense]], [[Combat#8]]:
-	1. **E** [[Defense]] is the [[Level]] for a [[Military]] [[Card]],
-	   1 for another in a [[Star]], 0 for another from [[Hand]],
-	   [[Defense#3]]; the attack of a non-[[Military]] [[Card]] is 0
-	   without a printed `+1m`, [[Combat#Notes#3]]
+	1. **E** an attacker adds its `+Nm`, a defender its [[Level]] if
+	   [[Military]], else its `+Nm`, else 1 in a [[Star]],
+	   [[Defense#3]]
 	2. **E** a [[Hidden]] [[Card]] [[Boost]]s up to 1, [[Combat#6.2]]
 	3. **E** a tie goes to the [[Defender]], [[Combat#8.3]]
 	4. **C** [[Siege#3]]: [[Depleted]] [[Structure]]s defend with 0;
@@ -618,23 +626,17 @@ The [[Deck]] states its patterns in [[Deck#Notes#1]]; these
 ## Candidates to unify
 
 The irregularities that cost most memory for least play, to weigh one
-by one:
+by one. A [[Card]] off its pattern is none of them: playtest tunes its
+values, [[Deck#Notes#1]], so the **P** items of the [[Card]] patterns
+stay as they are:
 
-1. **The Prerequisites of the Crowns and of Base 6S**: one rule,
-   [[GalaxyDeck#3]] or [[Deck#Notes#1.5]], for all four **Crowns**
-2. **Base 6S and 8C** without [[Power]], **Base 4P** without a
-   [[Technology]]: print by the pattern or state the exception in
-   [[Deck#Notes#1.7]]
-3. **The Hero 6/5 and 8/7** break the Queen pattern: keep a lower
-   [[Technology]] as a [[TertiaryAbility|Tertiary]] or drop the
-   pattern's claim
-4. **Route blockers**: one scope for all, every route or moving
+1. **Route blockers**: one scope for all, every route or moving
    [[Card]]s only; a [[BlackHole|Black hole]] alone lets some routes
    through
-5. **The Class of Move**, the **Science hub**, the [[Megacademy]]'s
+2. **The Class of Move**, the **Science hub**, the [[Megacademy]]'s
    [[Academy]] defense, [[Siege]] on a [[Depleted]] [[Military]]
-   [[Base]], the [[Hub]] as a [[Participants|Participant]]: gaps to
-   settle in the [[Backlog]]
-6. **Agenda and Event in the Card table**: the [[Galaxy]]'s
+   [[Base]], the [[Hub]] as a [[Participants|Participant]]:
+   gaps to settle in the [[Backlog]]
+3. **Agenda and Event in the Card table**: the [[Galaxy]]'s
    [[Objective]] stands on the [[Field]], the [[Event]] is a
    [[Ship]]; the table and [[Agenda#2]] lag (P:69)

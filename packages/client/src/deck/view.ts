@@ -471,7 +471,7 @@ function renderSpace() {
 function showGalaxyDetail(c: GalaxyCard) {
   dialog().innerHTML = `<button class="close" aria-label="close">×</button>
     <h3>${esc(c.name)}${c.copies > 1 ? ` <span class="tag">${c.copies}×</span>` : ''}</h3>
-    <div class="sub">${esc(c.type)} · <span class="v ${c.cls}">${CLASS_NAMES[c.cls]} ${c.level}</span>${c.defense ? ` · Defense ${c.defense}, its Level` : ''} · ${esc(c.source)}</div>
+    <div class="sub">${esc(c.type)} · <span class="v ${c.cls}">${CLASS_NAMES[c.cls]} ${c.level}</span>${c.defense ? ` · Defense ${c.defense}` : ''} · ${esc(c.source)}</div>
     <p>${esc(c.text[0].toUpperCase() + c.text.slice(1))}</p>`;
   dialog().showModal();
 }
@@ -534,8 +534,14 @@ const handledBy = (c: { typeName: string }) =>
     const h = A.handles[k];
     return h.any || (h.role && roleOf(c) === h.role) || (h.origin && originsOf(c).includes(h.origin));
   });
-/* Defense 3: a Military Card its Level, another 1 in a Star, 0 from Hand */
-const defense = (e: End, where: 'hand' | 'field') => (e.cls === 'm' ? e.level : where === 'hand' ? 0 : 1);
+/* Military power of an End: its own Power on a Military End, a printed `+Nm` and a `+1power` on any */
+const militaryPower = (e: End) =>
+  [...e.primary, ...e.secondary, ...e.tertiary].reduce(
+    (n, a) => n + (a.kind !== 'plus' ? 0 : a.what === 'anypower' || (a.what === 'power' && (a.klass === 'M' || (!a.klass && e.cls === 'm'))) ? a.n : 0),
+    0,
+  );
+/* Defense 3: its Level if Military, else its Military power, else 1 in a Star */
+const defense = (e: End, where: 'hand' | 'field') => (e.cls === 'm' ? e.level : militaryPower(e) || (where === 'hand' ? 0 : 1));
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
 const lc = (e: { level: number; cls: Cls }) => `<span class="v ${e.cls}">${e.level}${e.cls.toUpperCase()}</span>`;
 const endChip = (e: End, mark: string, html: string | number | null) => `<span class="ev ${e.cls}"><i>${mark}</i>${html}</span>`;
@@ -707,7 +713,7 @@ function propTile(name: string, kind: string, c: DeckCard) {
   const type = c.typeName;
   const formula = (n: string) => `<span class="fx">${esc(type)}: ${esc(typeCell(c, n))}</span>`;
   const DERIVED_FROM: Record<string, string> = {
-    Defense: 'Class, Level', Capacity: 'Level, Type', Range: 'Level, Type', Price: 'Level, ExtraPrice',
+    Defense: 'Class, Level, Military power', Capacity: 'Level, Type', Range: 'Level, Type', Price: 'Level, ExtraPrice',
     Size: 'Level, ExtraPrice, Type', Role: 'Type', Origin: 'Type',
   };
   const value = ({
@@ -723,7 +729,7 @@ function propTile(name: string, kind: string, c: DeckCard) {
     TertiaryAbility: () => ends2(c, (e) => tok(e.tertiary, e.cls) || 'none'),
     Trait: () => '<span class="ev">none printed</span>',
     Prerequisites: () => (c.prereq.length ? c.prereq.map((r) => `<span class="ev ${r.cls}">${lc(r)}</span>`).join('') : '<span class="ev">none</span>'),
-    Defense: () => ends2(c, (e) => (e.cls === 'm' ? `${e.level}, its Level` : '1 in a Star, 0 from Hand')),
+    Defense: () => ends2(c, (e) => defense(e, 'field')) + '<span class="fx">Level if Military, else Military power, else 1 in a Star</span>',
     Capacity: () => ends2(c, (e) => derived.Capacity(c, e)) + formula('Capacity'),
     Range: () => ends2(c, (e) => derived.Range(c, e)) + formula('Range'),
     Price: () => `<span class="ev">card ${derived.Price(c, S)}</span>` + ends2(c, (e) => derived.Price(c, e)) + '<span class="fx">L + X</span>',
@@ -788,7 +794,7 @@ function stateRows(c: DeckCard): [string, string, Record<string, Cell>][] {
     ['Size', 'as Cargo', { ...both((e) => derived.Size(c, e), 'Card'), hidden: no('never Cargo', 'Hidden 3.4'), damaged: v(`${derived.Size(c, W)}: its Weak End's`, 'Damaged 8, Size 3'), home: no('—') }],
     ['Defense', '', {
       ...both((e) => defense(e, 'field'), 'Defense 3'), hidden: no('as face up, revealed in Combat', 'Hidden 4.1'), damaged: no('none: 1 Military power destroys it', 'Damaged 7'),
-      home: unit ? v(`${defense(S, 'hand')} / ${defense(W, 'hand')}: only Military defends from Hand`, 'Defense 3.3, Notes 2') : no('—'),
+      home: unit ? v(`${defense(S, 'hand')} / ${defense(W, 'hand')}: no 1 out of a Star`, 'Defense 3') : no('—'),
     }],
     ['Control', 'it gives in a Star', { strong: v(control, 'ControlledBy 2'), weak: v(control, 'ControlledBy 2'), hidden: v(`${control}, by its Role`, 'Hidden 3.1'), damaged: no('none', 'ControlledBy 2'), home: no('—') }],
     ['Active', 'for its Faction', { strong: v('yes'), weak: v('yes'), hidden: v('yes'), damaged: no('no', 'ActiveFor 2.1'), home: v(unit ? 'yes, in Hand or History' : 'only in History', 'ActiveFor 2.3') }],

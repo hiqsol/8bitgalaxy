@@ -69,11 +69,9 @@ tags: [topic/combat, topic/damage]
    the result isn't predetermined
 2. [[Direct participant]]s hold ground like chess pieces: survivors
    stay or move in
-3. Both sides can add any [[Card]]s, but a non-[[Military]] [[Card]]
-   has no [[Military power]] but a printed one, `+1m`: else it
-   attacks with 0 and can't [[Boost]]; it defends with 1 in a
-   [[Star]], 0 from [[Hand]], and its [[Plus]] [[Defense]],
-   `+1d`, and boosts up to that, see [[Defense]]. It joins an
+3. Both sides can add any [[Card]]s: a [[Card]] attacks with its
+   `+Nm`, see [[Plus#3.1]], without one with 0, and defends with its
+   [[Defense]]; it [[Boost]]s up to that. It joins an
    [[Attack]] for its [[Technology|Technologies]], [[Range]] and
    [[Capacity]], or to move in, and falls with its side
 4. Every [[Card]] added is a bet: a [[Card]] with **Combat power** 0

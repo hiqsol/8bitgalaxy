@@ -14,18 +14,24 @@ aliases: [Galaxy card]
    is a letter: `A` [[Ancient]], `E` [[Event]], `O` [[Objective]],
    `D` [[Derelict]], `M` [[Monolith]], `W` [[World]]
 3. One shuffle: a [[Card]] of any [[Level]] may come first, its
-   [[Prerequisites]] pace it, see [[Galaxy#7.2]]; they are a [[Deck]]
-   [[Card]]'s: none at [[Level]] 2, from [[Level]] 4 each [[End]]'s
-   [[Level]] − 2 of its [[Class]], the [[Strong]] [[End]]'s alone
-   where both share a [[Class]]
-4. An [[Objective]] prints a task, see below: at **Check** of own
-   [[Turn]] a [[Faction]] that fulfills it claims the [[Objective]]
-   face up on the [[Field]], into own [[History]], and adds its
-   [[Strong]] [[Level]] to own [[VictoryPoints]]; one claim a [[Turn]]
+   [[Prerequisites]] pace it, see [[Galaxy#7.2]]; they start as a
+   [[Deck]] [[Card]]'s, see [[Deck#Notes#1]]: none at [[Level]] 2,
+   from [[Level]] 4 the [[Strong]] [[Level]] − 2 of its [[Class]], an
+   [[Ancient]]'s and an [[Event]]'s one less of another [[Class]]
+   too
+4. An [[Objective]] prints a task on its [[Strong]] [[End]], see
+   below: at **Check** of own [[Turn]] a [[Faction]] that fulfills it
+   claims the [[Objective]] face up on the [[Field]], [[Strong]]
+   [[End]] up, into own [[History]], and adds its [[Strong]]
+   [[Level]] to own [[VictoryPoints]]; one claim a [[Turn]]
 5. A line is the [[Card]] as in the [[Deck]]: an [[Event]] prints its
    effect, an [[Objective]] its task, a [[Monolith]] its [[Ability]],
-   by name, see below; a `-` [[Weak]] [[End]] prints nothing; `3×`
-   counts the copies
+   by name, see below; `3×` counts the copies
+6. An [[Event]]'s or an [[Objective]]'s [[Weak]] [[End]] is of its
+   [[Strong]] [[End]]'s [[Class]] and prints its name spent, in
+   brackets, and `+Nm`, N half its [[Strong]] [[Level]] to start:
+   [[Military power]] on an [[End]] of any [[Class]], see
+   [[Plus#3.1]], that it attacks with, see [[Combat#Notes#3]]
 
 ```text
 3× W2+1m/1+1m: +1m                   / +1m
@@ -57,52 +63,52 @@ D2+0c/1+1c:    +2c Recall            / Recall
 D2+0p/1+1p:    +2p +1l               / +1l
 D2+0s/1+1s:    +2s Forecast          / Forecast
 
-2× W4+1m/3+1m: +3d                   / +1d                << *2m
-2× W4+1c/3+1c: +1g                   / +1power            << *2c
-2× W4+1p/3+1p: +3l                   / +1l                << *2p
-2× W4+1s/3+1s: +3r                   / +1r                << *2s
-A4+1m/3+1s:    +3m Jamming           / +3s Navigation     << *2m *1s
-A4+1m/3+1c:    +3m Occupation        / +3c Recover        << *2m *1c
-A4+1m/3+1p:    +3m Raid              / +3p Logistics      << *2m *1p
-A4+1m/3+1s:    +3m Cloak             / +3s Forecast       << *2m *1s
-A4+1m/3+1c:    +3m Defection         / +3c Mentor         << *2m *1c
-E4+1m/3+2c:    AncientInvasion       / -                  << *2m *1c
-E4+1c/3+2m:    PeaceTreaty           / -                  << *2c *1m
-E4+1c/3+2p:    Renaissance           / -                  << *2c *1p
-E4+1p/3+2s:    Boom                  / -                  << *2p *1s
-E4+1s/3+2m:    Collapse              / -                  << *2s *1m
-O4+1c/3+1c:    Dominion              / Dominion           << *2c
-O4+1p/3+1p:    HeavyIndustry         / HeavyIndustry      << *2p
-O4+1s/3+1s:    Enlightenment         / Enlightenment      << *2s
-D4+0p/3+1p:    +4p Salvage           / Salvage            << *2p
-D4+0s/3+1s:    +4s Espionage         / Espionage          << *2s
+2× W4+1m/3+1m: +3d                   / +1d                      << *2m
+2× W4+1c/3+1c: +1g                   / +1power                  << *2c
+2× W4+1p/3+1p: +3l                   / +1l                      << *2p
+2× W4+1s/3+1s: +3r                   / +1r                      << *2s
+A4+1m/3+1s:    +3m Jamming           / +3s Navigation           << *2m *1s
+A4+1m/3+1c:    +3m Occupation        / +3c Recover              << *2m *1c
+A4+1m/3+1p:    +3m Raid              / +3p Logistics            << *2m *1p
+A4+1m/3+1s:    +3m Cloak             / +3s Forecast             << *2m *1s
+A4+1m/3+1c:    +3m Defection         / +3c Mentor               << *2m *1c
+E4+1m/3+2m:    AncientInvasion       / (AncientInvasion)    +2m << *2m *1c
+E4+1c/3+2c:    PeaceTreaty           / (PeaceTreaty)        +2m << *2c *1m
+E4+1c/3+2c:    Renaissance           / (Renaissance)        +2m << *2c *1p
+E4+1p/3+2p:    Boom                  / (Boom)               +2m << *2p *1s
+E4+1s/3+2s:    Collapse              / (Collapse)           +2m << *2s *1m
+O4+1c/3+1c:    Dominion              / (Dominion)           +2m << *2c
+O4+1p/3+1p:    HeavyIndustry         / (HeavyIndustry)      +2m << *2p
+O4+1s/3+1s:    Enlightenment         / (Enlightenment)      +2m << *2s
+D4+0p/3+1p:    +4p Salvage           / Salvage                  << *2p
+D4+0s/3+1s:    +4s Espionage         / Espionage                << *2s
 
-1× W6+1m/5+1m: Disrupt               / (Disrupt)          << *4m
-1× W6+1c/5+1c: +1Draw                / (+1Draw)           << *4c
-1× W6+1p/5+1p: Teleport              / (Teleport)         << *4p
-1× W6+1s/5+1s: +1e                   / (+1e)              << *4s
-A6+1m/5+1p:    +4m Ambush+Jamming    / +4p Teleport       << *4m *3p
-A6+1m/5+1s:    +4m Siege+Tactics     / +4s Jump           << *4m *3s
-A6+1m/5+1c:    +4m Decapitation      / +4c Heritage       << *4m *3c
-E6+1m/5+2s:    AncientCrusade        / -                  << *4m *3s
-E6+1c/5+2p:    GoldenAge             / -                  << *4c *3p
-E6+1p/5+2c:    Bounty                / -                  << *4p *3c
-E6+1s/5+2m:    Supernova             / -                  << *4s *3m
-E6+1s/5+2c:    Blackout              / -                  << *4s *3c
-O6+1c/5+1c:    Empire                / Empire             << *4c
-O6+1p/5+1p:    Wonder                / Wonder             << *4p
-M6+0m/5+0m:    Citadel               / Citadel            << *4m
-M6+0c/5+0c:    Senate                / Senate             << *4c
-M6+0p/5+0p:    DysonSphere           / DysonSphere        << *4p
-M6+0s/5+0s:    WarpGate              / WarpGate           << *4s
+1× W6+1m/5+1m: Disrupt               / (Disrupt)                << *4m
+1× W6+1c/5+1c: +1Draw                / (+1Draw)                 << *4c
+1× W6+1p/5+1p: Teleport              / (Teleport)               << *4p
+1× W6+1s/5+1s: +1e                   / (+1e)                    << *4s
+A6+1m/5+1p:    +4m Ambush+Jamming    / +4p Teleport             << *4m *3p
+A6+1m/5+1s:    +4m Siege+Tactics     / +4s Jump                 << *4m *3s
+A6+1m/5+1c:    +4m Decapitation      / +4c Heritage             << *4m *3c
+E6+1m/5+2m:    AncientCrusade        / (AncientCrusade)     +3m << *4m *3s
+E6+1c/5+2c:    GoldenAge             / (GoldenAge)          +3m << *4c *3p
+E6+1p/5+2p:    Bounty                / (Bounty)             +3m << *4p *3c
+E6+1s/5+2s:    Supernova             / (Supernova)          +3m << *4s *3m
+E6+1s/5+2s:    Blackout              / (Blackout)           +3m << *4s *3c
+O6+1c/5+1c:    Empire                / (Empire)             +3m << *4c
+O6+1p/5+1p:    Wonder                / (Wonder)             +3m << *4p
+M6+0m/5+0m:    Citadel               / Citadel                  << *4m
+M6+0c/5+0c:    Senate                / Senate                   << *4c
+M6+0p/5+0p:    DysonSphere           / DysonSphere              << *4p
+M6+0s/5+0s:    WarpGate              / WarpGate                 << *4s
 
-A8+1m/7+1p:    +5m Raid+Cloak        / +5p StellarForge   << *6m *5p
-A8+1m/7+1s:    +5m NovaBomb          / +5s UnifiedTheory  << *6m *5s
+A8+1m/7+1p:    +5m Raid+Cloak        / +5p StellarForge         << *6m *5p
+A8+1m/7+1s:    +5m NovaBomb          / +5s UnifiedTheory        << *6m *5s
 
-E8+1m/7+2c:    Reckoning             / -                  << *6m *5c
-E8+1c/7+2m:    Council               / -                  << *6c *5m
-E8+1p/7+2m:    Monuments             / -                  << *6p *5m
-E8+1s/7+2m:    Darkness              / -                  << *6s *5m
+E8+1m/7+2m:    Reckoning             / (Reckoning)          +4m << *6m *5c
+E8+1c/7+2c:    Council               / (Council)            +4m << *6c *5m
+E8+1p/7+2p:    Monuments             / (Monuments)          +4m << *6p *5m
+E8+1s/7+2s:    Darkness              / (Darkness)           +4m << *6s *5m
 ```
 
 ### Worlds
@@ -226,9 +232,7 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
 	   [[Hyperstructure]] is a player's
 3. The rarity of high [[Level]]s and the [[Prerequisites]] pace the
    one shuffle, 2 [[Ancient]]s of [[Level]] 8 in 56; the four
-   [[Event]]s of [[Level]] 8 are the clock, see [[Event#9]], each
-   guarded by a [[Military]] [[End]]: **Reckoning** its [[Strong]]
-   one, the others a `7+2m` [[Weak]] one
+   [[Event]]s of [[Level]] 8 are the clock, see [[Event#9]]
 4. Catch-up, see [[Event#Notes#1]]: windfalls give more to the fewest
    [[VictoryPoints]], threats aim at the most
 5. An [[Objective]]'s task checks the table as it is, see
@@ -248,4 +252,11 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
 9. [[Energy]] is above [[Power]]: an [[Energy]] [[Token]] [[Boost]]s
    an [[Action]] of any [[Class]] anywhere and stays between [[Turn]]s
 10. `+1Draw` is the [[Draw]] [[Plus]], see [[DeckBuilding]]
-11. Open: [[Backlog]] P:69
+11. Weapon or [[Technology]], see 6: a won [[Event]] or [[Objective]]
+    fights for its holder on its [[Weak]] [[End]], or waits for its
+    moment on its [[Strong]] [[End]]; happened or claimed it is gone,
+    a mercenary it stays in the deck and fights again. No dead loot:
+    an [[Objective]] out of reach or an [[Event]] that helps the
+    rivals still fights. The [[Weak]] [[End]] keeps the [[Class]]
+    color, so either [[End]] up tells whose [[Technology]] it is
+12. Open: [[Backlog]] P:69

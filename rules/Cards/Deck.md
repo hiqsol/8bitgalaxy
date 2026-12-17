@@ -98,7 +98,11 @@ T2+0s/1+1s:    +2s                   / -
 
 #### Notes
 
-1. Patterns:
+1. Patterns are where the values start, not formulae: a
+   [[Card]]'s [[Class]]es, [[Level]]s, [[Ability|Abilities]] and
+   [[Prerequisites]] aren't bound to each other, playtest tunes each
+   [[Card]] on its own, see [[Playtest]]; a [[Card]] off its pattern
+   is a value to know, not a fault to fix:
 	1. [[Actor]]s: Primary is [[Power]], Secondary is `+1` or
 	   [[Technology]], a [[Technology]] on both [[End]]s from
 	   [[Level]] 6, [[End]]s have different [[Class]]es

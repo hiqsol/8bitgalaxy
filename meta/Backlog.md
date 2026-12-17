@@ -310,10 +310,9 @@ hold.
 	- b) A [[Megacademy]] or a [[MegaYard]] takes 7 and both [[Hub]]s
 	  in one [[Turn]], it took 5 at one: do the [[Hub]]s come too
 	  late?
-	- c) The [[Base]]s 6/5 and 8/7 give +5 and +7 [[Power]] by the
-	  pattern and [[Enhance]] reaches them for 4 and 5: too strong?
-	  The [[Culture]] [[Crown]] [[Heritage]] gets cheaper for
-	  [[Singularity]]
+	- c) [[Enhance]] reaches the [[Base]]s 6/5 and 8/7 for 4 and 5:
+	  the [[Base]] 6M prints +5m, too strong? The [[Culture]]
+	  [[Crown]] [[Heritage]] gets cheaper for [[Singularity]]
 	- d) No [[Military]] [[Hyperstructure]] is left: wanted?
 
 - [ ] **I:120. Hidden Tool decoys**, Settled 3, untested: a

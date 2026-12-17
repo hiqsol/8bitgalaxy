@@ -32,7 +32,12 @@ defines the `scope` and `status` values.
    `TechnologyModifiers/Ambush`, `Cards/Ship`, `Properties/Range`,
    `States/Damaged`, `Resources/MilitaryPower`, `Types/Social`,
    `Home/Hand`, `Field/Asteroids`
-8. After editing run `mise run link`, then `mise run lint`;
+8. IMPORTANT: a [[Card]]'s [[Class]]es, [[Level]]s,
+   [[Ability|Abilities]] and [[Prerequisites]] aren't bound by
+   formulae: the patterns of [[Deck#Notes#1]] are where values start,
+   playtest tunes each [[Card]] on its own; never derive a value from
+   a pattern or set a [[Card]] back to it, record it
+9. After editing run `mise run link`, then `mise run lint`;
    `mise run fix` wraps pages; move or rename a page with `uwiki mv`;
    lint, hooks and their files: `.config/devkit/AGENTS.md`
 

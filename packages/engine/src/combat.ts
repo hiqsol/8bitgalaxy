@@ -328,25 +328,30 @@ function abilitiesFor(state: State, e: CombatEntry) {
   return abilitiesInUse(state, e.card, e.end ?? card(state, e.card).end, e.mode, e.use);
 }
 
-/** [[AttackPower]] of an entry: power of its Military abilities in use, a `+1power` of any End too */
-export function attackOf(state: State, e: CombatEntry): number {
+/** [[Military power]] of abilities on an End: its own power on a Military End, a printed `+Nm` and a `+1power` on any */
+function militaryPower(state: State, e: CombatEntry, abilities: ReturnType<typeof abilitiesInUse>): number {
   const c = card(state, e.card);
-  const abilities = abilitiesFor(state, e);
   return (endOf(c, e.end ?? c.end).klass === 'M' ? powerOf(abilities) : 0) + (otherPowerOf(abilities).M ?? 0) + plusOf(abilities, 'anypower');
 }
 
+/** [[AttackPower]] of an entry: the Military power of its abilities in use */
+export function attackOf(state: State, e: CombatEntry): number {
+  return militaryPower(state, e, abilitiesFor(state, e));
+}
+
 /**
- * [[Defense]] 3: the current Level of a Military card, 1 of another card in a Star, 0 from Hand; its Plus
- * Defense adds, a Supporter's too: its whole Defense is its one Ability, see [[Defense]] 5
+ * [[Defense]] 3: its Level if Military, else its Military power, else 1 in a Star; its Plus Defense adds, a
+ * Supporter's too: its whole Defense is its one Ability, see [[Defense]] 5
  */
 export function defenseOf(state: State, e: CombatEntry, combat: Combat | null = state.combat): number {
   const c = card(state, e.card);
   const end = endOf(c, e.end ?? c.end);
+  const abilities = abilitiesInUse(state, e.card, e.end ?? c.end, 'direct');
   // in a [[Siege]] the Defender's cards lose their Plus Defense, a Depleted Structure defends with 0
   const siege = combat?.variant === 'Siege' && e.side === combat.defender;
   if (siege && isStructure(c) && c.end === 'weak' && onField(locate(state, e.card))) return 0;
-  const base = end.klass === 'M' ? end.level : locate(state, e.card).zone === 'hand' ? 0 : 1;
-  return base + (siege ? 0 : plusOf(abilitiesInUse(state, e.card, e.end ?? c.end, 'direct'), 'defense'));
+  const base = end.klass === 'M' ? end.level : militaryPower(state, e, abilities) || (locate(state, e.card).zone === 'hand' ? 0 : 1);
+  return base + (siege ? 0 : plusOf(abilities, 'defense'));
 }
 
 /** The Combat power of an entry: what it adds to its side, its Boost too, see [[Combat]] 8 */

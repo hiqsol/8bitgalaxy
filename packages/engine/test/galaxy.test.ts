@@ -1,6 +1,6 @@
 // The [[Galaxy]] of the rules: its Home, the conquest, the wakes, Events and Objectives, see [[GalaxyDeck]].
 import { describe, expect, it } from 'vitest';
-import { combatChoice, controller, galaxyPlaces, isWild, locate, viewFor, type ActionDecl, type State } from '../src';
+import { combatChoice, controller, defenseOf, galaxyPlaces, isWild, locate, moveCard, viewFor, type ActionDecl, type State } from '../src';
 
 const combatChoiceOf = (s: State) => combatChoice(s)!.cards;
 import { destroy } from '../src/combat';
@@ -193,6 +193,38 @@ describe('Events and Objectives, see [[Event]] 8, [[GalaxyDeck]] 4', () => {
     expect(victoryPoints(s, 'p1')).toBe(before + 2);
   });
 
+  it('an Objective is claimed only Strong End up: a Manage Rotates it as any Card, a rival one with Hijack', () => {
+    let s = duel();
+    revealBetween(s, '21', [1]);
+    const [industry] = galaxyTop(s, ['Objective 2P Industry']);
+    s.homes.galaxy.reserve.pop();
+    s.stars['12'].structures[0] = industry;
+    s.cards[industry].end = 'weak';
+    toSlot(s, 'p1', 'Base 2C', '21');
+    toSlot(s, 'p1', 'Base 2P', '21');
+    toSlot(s, 'p1', 'Base 2S', '21');
+    expect(fulfills(s, 'p1', industry)).toBe(true);
+    const rotate = { kind: 'manage' as const, starter: toHand(s, 'p1', 'Ship 1P'), source: '21', destination: '12', manage: [{ op: 'rotate' as const, card: industry }] };
+    expect(err(s, 'p1', action(rotate))).toMatch(/manage a card you control, a rival one with Hijack/);
+    toSlot(s, 'p1', 'Ship 4M', '12');
+    expect(controller(s, '12')).toBe('p1');
+    s = ok(s, 'p1', action(rotate));
+    expect(s.cards[industry].end).toBe('strong');
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(locate(s, industry)).toEqual({ zone: 'history', player: 'p1' });
+  });
+
+  it('an Objective Weak End up is not claimed', () => {
+    let s = duel();
+    const [industry] = galaxyTop(s, ['Objective 2P Industry']);
+    s.homes.galaxy.reserve.pop();
+    s.stars['12'].structures[0] = industry;
+    s.cards[industry].end = 'weak';
+    toSlot(s, 'p1', 'Base 2C', '21');
+    s = ok(s, 'p1', { type: 'endTurn' });
+    expect(locate(s, industry)).toMatchObject({ zone: 'slot', star: '12' });
+  });
+
   it('Beachhead: a Star it controls holds a World, its own Homeworld not one', () => {
     const s = duel();
     const [beachhead, world] = galaxyTop(s, ['Objective 2M Beachhead', 'World 2C']);
@@ -275,5 +307,20 @@ describe('a Galaxy wreck, see [[Galaxy]] Notes 2', () => {
     expect(destroy(s, ancient, 'p1')).toBe('GalaxyScrap');
     expect(locate(s, ancient)).toEqual({ zone: 'factory', player: 'galaxy', pile: 0 });
     expect(s.cards[ancient].owner).toBe('galaxy');
+  });
+});
+
+describe('a mercenary Weak End, see [[GalaxyDeck]] 6', () => {
+  it('defends with its printed `+Nm`, a Military End with its Level, see [[Defense]] 3', () => {
+    const s = duel();
+    const [comet, council, reckoning] = galaxyTop(s, ['Event 2P Comet', 'Event 8C Council', 'Event 8M Reckoning']);
+    const defends = (card: string, end: 'strong' | 'weak') => defenseOf(s, { card, side: 'p2', mode: 'direct', end, secret: false, boost: 0 }, null);
+    moveCard(s, comet, { zone: 'hand', player: 'p2' });
+    expect(defends(comet, 'weak')).toBe(1);
+    expect(defends(comet, 'strong')).toBe(0);
+    moveCard(s, council, { zone: 'hand', player: 'p2' });
+    expect(defends(council, 'weak')).toBe(4);
+    moveCard(s, reckoning, { zone: 'hand', player: 'p2' });
+    expect(defends(reckoning, 'weak')).toBe(7);
   });
 });

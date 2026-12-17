@@ -185,10 +185,10 @@ export function resolveEvent(state: State, player: PlayerId, name: string): Two[
 
 // --- Objectives
 
-/** The [[Objective]]s face up on the Field, the highest first */
+/** The [[Objective]]s face up on the Field, Strong End up, the highest first */
 export function objectivesOnField(state: State): string[] {
   return Object.values(state.cards)
-    .filter((c) => galaxyKind(c.def) === 'O' && c.face === 'front' && onField(locate(state, c.uid)))
+    .filter((c) => galaxyKind(c.def) === 'O' && c.face === 'front' && c.end === 'strong' && onField(locate(state, c.uid)))
     .sort((a, b) => endOf(b, 'strong').level - endOf(a, 'strong').level)
     .map((c) => c.uid);
 }
