@@ -87,15 +87,15 @@ export const cardTitle = (card: Card | undefined): string => (card ? fullName(ca
 
 export const defOf = (card: Card) => cardDef(card.def);
 
-/** Card face words of a Technology are whole and lowercase but a few kept short, a Plus or a Minus Technology prints its sign */
+/** Card face words of a Technology are whole and capitalized as a Plus word is but a few kept short, a Plus or a Minus Technology prints its sign */
 const TECH_WORDS: Record<string, string> = {
-  Navigation: 'navi',
-  Megacademy: 'megacad',
-  DysonCollector: 'dyson',
-  PlusFactory: '+factory',
-  PlusLaboratory: '+laboratory',
-  MinusRequirement: '-requirement',
-  PlusHero: '+hero',
+  Navigation: 'Navi',
+  Megacademy: 'Megacad',
+  DysonCollector: 'Dyson',
+  PlusFactory: '+Factory',
+  PlusLaboratory: '+Laboratory',
+  MinusRequirement: '-Requirement',
+  PlusHero: '+Hero',
 };
 
 /** A Technology by the name its End prints: Explore on a Military End is Recon, see [[Deck]] Notes 9 */
@@ -120,20 +120,20 @@ export const isClassless = (a: Ability) => a.kind === 'plus' && CLASSLESS.has(a.
 /** The Class a Power names when not its End's, see [[Plus]] 3.1 */
 export const powerClass = (a: Ability): Klass | undefined => (a.kind === 'spent' ? powerClass(a.of) : a.kind === 'plus' ? a.klass : undefined);
 
-/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1Range`, `academy` */
+/** One Ability as printed on an End of `klass`: `2+1`, `+1`, `+1Range`, `Academy` */
 export function cardWord(a: Ability, klass?: Klass): string {
   // a spent one prints what it would give, grey, see isSpent
   if (a.kind === 'spent') return cardWord(a.of, klass);
   if (a.kind === 'plus') return a.what === 'power' ? `+${a.n}` : `+${a.n}${PLUS_WORDS[a.what]}`;
   const tech = printedTech(a.tech, klass);
-  return TECH_WORDS[tech] ?? tech.toLowerCase();
+  return TECH_WORDS[tech] ?? tech;
 }
 
 /** a name longer than this prints in two lines if it is two words, see splitWord */
 const SPLIT_FROM = 9;
 /**
- * A long Technology name of two words in two lines, `ancient` over `outbreak`: the words of its CamelCase,
- * lowercase as cardWord prints them; undefined for a short or a one-word name, a Plus and a kept-short word
+ * A long Technology name of two words in two lines, `Ancient` over `Outbreak`: the words of its CamelCase,
+ * capitalized as cardWord prints them; undefined for a short or a one-word name, a Plus and a kept-short word
  */
 export function splitWord(a: Ability, klass?: Klass): [string, string] | undefined {
   if (a.kind === 'spent') return splitWord(a.of, klass);
@@ -141,7 +141,7 @@ export function splitWord(a: Ability, klass?: Klass): [string, string] | undefin
   const tech = printedTech(a.tech, klass);
   if (TECH_WORDS[tech] || tech.length < SPLIT_FROM) return undefined;
   const words = tech.split(/(?<=[a-z])(?=[A-Z])/);
-  return words.length === 2 ? [words[0].toLowerCase(), words[1].toLowerCase()] : undefined;
+  return words.length === 2 ? [words[0], words[1]] : undefined;
 }
 
 /** The icon the badge skin prints after the number of a Plus in place of its word: `+2` and a crate is `+2Goods` */
@@ -157,7 +157,7 @@ const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
 };
 /** A Technology printed as a plus and an icon, spent too: `+` and the Hero is PlusHero, see [[PlusHero]] 1 */
 const TECH_ICONS: Record<string, { number: string; word: string; icon: IconName }> = {
-  PlusHero: { number: '+', word: 'hero', icon: 'hero' },
+  PlusHero: { number: '+', word: 'Hero', icon: 'hero' },
 };
 /** A spent Ability, printed grey: it gives nothing, see [[PlusHero]] 4 */
 export const isSpent = (a: Ability) => a.kind === 'spent';

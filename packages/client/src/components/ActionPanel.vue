@@ -220,7 +220,7 @@ const endOf = (r: RowView): EndName | undefined => (r.hand ? handEnd(r.uid) : un
 function uses(r: RowView) {
   return USES.map((use) => ({ use, text: useText(view.value, r.uid, endOf(r), use) }))
     .filter((o) => !o.text.startsWith('no '))
-    .map((o) => ({ use: o.use, label: (o.use === 'primary' || o.use === 'secondary' || o.use === 'tertiary') && !/^[+\d]/.test(o.text) ? o.text.toLowerCase() : o.use, title: o.text }));
+    .map((o) => ({ use: o.use, label: (o.use === 'primary' || o.use === 'secondary' || o.use === 'tertiary') && !/^[+\d]/.test(o.text) ? o.text : o.use, title: o.text }));
 }
 
 function setUse(r: RowView, use: SupportUse) {
