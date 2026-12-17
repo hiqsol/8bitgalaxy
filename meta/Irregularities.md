@@ -215,7 +215,13 @@ know.
 	2. **P** a [[World]] 2/1 gives its [[Ability]] on both [[End]]s, a
 	   [[World]] 4/3 a weaker one on the [[Weak]] [[End]], a [[World]]
 	   6/5 nothing there
-	3. **C** the catalog of [[Technology]] lists [[Recall]] and
+	3. **P** a [[Military]] [[World]] adds a [[Plus]] [[Defense]],
+	   its [[Weak]] [[End]] defends with 1 less than its [[Strong]]
+	   [[End]], [[GalaxyDeck]] [[World]]s 3, but a [[World]] 2M's
+	   with 1 more, and a [[Base]] 2M's [[Weak]] [[End]] as its
+	   [[Strong]] [[End]]: 1 is the floor in a [[Star]],
+	   [[Defense#3]]
+	4. **C** the catalog of [[Technology]] lists [[Recall]] and
 	   [[Forecast]] at [[Level]] 1 on a [[Tool]], the [[Derelict]]s
 	   print them at 2; the catalog names Player, not [[Galaxy]], for
 	   most of the [[Technology|Technologies]] only the [[Galaxy]]
@@ -342,14 +348,10 @@ know.
 
 1. **Combat power**: an attacker its [[Military power]], a defender
    its [[Defense]], [[Combat#8]]:
-	1. **E** an attacker adds its `+Nm`, a defender its [[Level]] if
-	   [[Military]], else its `+Nm`, else 1 in a [[Star]],
-	   [[Defense#3]]
+	1. **E** both add their `+Nm`, a defender without one 1 in a
+	   [[Star]], [[Defense#3]]
 	2. **E** a [[Hidden]] [[Card]] [[Boost]]s up to 1, [[Combat#6.2]]
 	3. **E** a tie goes to the [[Defender]], [[Combat#8.3]]
-	4. **C** [[Siege#3]]: [[Depleted]] [[Structure]]s defend with 0;
-	   [[Siege#Notes#2]]: [[Military]] [[Card]]s still defend with
-	   their [[Level]]. A [[Depleted]] [[Military]] [[Base]] is both
 2. **The Attacker selects the defending Direct participants**,
    [[Combat#2.2]], with other sources:
 	1. **E** at an [[Academy]] from the [[Defender]]'s [[Discard]],
@@ -634,8 +636,7 @@ stay as they are:
    [[Card]]s only; a [[BlackHole|Black hole]] alone lets some routes
    through
 2. **The Class of Move**, the **Science hub**, the [[Megacademy]]'s
-   [[Academy]] defense, [[Siege]] on a [[Depleted]] [[Military]]
-   [[Base]], the [[Hub]] as a [[Participants|Participant]]:
+   [[Academy]] defense, the [[Hub]] as a [[Participants|Participant]]:
    gaps to settle in the [[Backlog]]
 3. **Agenda and Event in the Card table**: the [[Galaxy]]'s
    [[Objective]] stands on the [[Field]], the [[Event]] is a

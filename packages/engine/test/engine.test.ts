@@ -2011,16 +2011,15 @@ describe('World Abilities, see [[World]] 6', () => {
     const w = world(s, '12', 'World 4M');
     const ship = toSlot(s, 'p1', 'Ship 2M', '21');
     const starter = toHand(s, 'p1', 'Ship 1M');
-    const hero = toHand(s, 'p1', 'Hero 2M');
-    let after = ok(s, 'p1', action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }, { card: hero, use: 'primary', end: 'strong' }] }));
+    let after = ok(s, 'p1', action({ kind: 'attack', starter, source: '21', destination: '12', participants: [{ card: ship }] }));
     expect(after.combat!.entries.some((e) => e.card === w && e.side === 'p2')).toBe(true);
     expect(after.log.at(-1)!.text).toMatch(/-> S12\[B.S2s@u1 \+ W4m@w\]/);
     after = ok(after, 'p2', { type: 'combatPass' });
     after = ok(after, 'p1', { type: 'combatPass' });
-    // the Science Ship 1 and the Military World its Level 4 + 3 Defense, see [[Defense]] 3; twice the 4m: a Rout
-    expect(after.combat!.result).toMatchObject({ winner: 'p2', attack: 4, defense: 8, rout: true, loss: 0 });
+    // the Science Ship 1 and the Military World 1 + 3 Defense, see [[Defense]] 3; twice the 2m and more: a Rout
+    expect(after.combat!.result).toMatchObject({ winner: 'p2', attack: 2, defense: 5, rout: true, loss: 0 });
     after = ok(after, 'p2', { type: 'combatDestroy', cards: [] });
-    expect(after.log.at(-1)!.text).toBe('Total: 4m against 8d, B wins, Advantage 4, Rout');
+    expect(after.log.at(-1)!.text).toBe('Total: 2m against 5d, B wins, Advantage 3, Rout');
     // a Rout costs the winner nothing: the World stays face up in its Star
     expect(after.cards[w].face).toBe('front');
     expect(after.cards[ship].face).toBe('damaged');

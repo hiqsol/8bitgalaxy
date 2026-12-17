@@ -311,7 +311,7 @@ describe('a Galaxy wreck, see [[Galaxy]] Notes 2', () => {
 });
 
 describe('a mercenary Weak End, see [[GalaxyDeck]] 6', () => {
-  it('defends with its printed `+Nm`, a Military End with its Level, see [[Defense]] 3', () => {
+  it('defends with its printed `+Nm` as it attacks, see [[Defense]] 3', () => {
     const s = duel();
     const [comet, council, reckoning] = galaxyTop(s, ['Event 2P Comet', 'Event 8C Council', 'Event 8M Reckoning']);
     const defends = (card: string, end: 'strong' | 'weak') => defenseOf(s, { card, side: 'p2', mode: 'direct', end, secret: false, boost: 0 }, null);
@@ -321,6 +321,24 @@ describe('a mercenary Weak End, see [[GalaxyDeck]] 6', () => {
     moveCard(s, council, { zone: 'hand', player: 'p2' });
     expect(defends(council, 'weak')).toBe(4);
     moveCard(s, reckoning, { zone: 'hand', player: 'p2' });
-    expect(defends(reckoning, 'weak')).toBe(7);
+    expect(defends(reckoning, 'weak')).toBe(4);
+  });
+
+  it('a Military Structure defends with its `+Nm`, its Weak End with 1 + its Plus Defense, 1 less; overlapped with 1', () => {
+    const s = duel();
+    const defends = (card: string, end: 'strong' | 'weak') => defenseOf(s, { card, side: 'p2', mode: 'direct', end, secret: false, boost: 0 }, null);
+    const [w2, w6] = galaxyTop(s, ['World 2M', 'World 6M']);
+    const base = toSlot(s, 'p2', 'Base 6M', '12', 0);
+    moveCard(s, w2, { zone: 'slot', star: '21', row: 'structures', index: 0 });
+    moveCard(s, w6, { zone: 'slot', star: '01', row: 'structures', index: 0 });
+    expect([defends(base, 'strong'), defends(base, 'weak')]).toEqual([5, 4]);
+    expect([defends(w6, 'strong'), defends(w6, 'weak')]).toEqual([5, 4]);
+    // a World 2M's Weak End defends with 1 more, see [[GalaxyDeck]] Worlds 3
+    expect([defends(w2, 'strong'), defends(w2, 'weak')]).toEqual([1, 2]);
+    // overlapped, a Structure loses its Secondary, the `+5m` and the `+3d`, see [[Slot]] 5
+    toSlot(s, 'p2', 'Colony 4M', '12', 1);
+    expect([defends(base, 'strong'), defends(base, 'weak')]).toEqual([1, 1]);
+    // a Military Ship in Hand defends with its `+Nm`
+    expect(defends(toHand(s, 'p2', 'Ship 4M'), 'strong')).toBe(2);
   });
 });

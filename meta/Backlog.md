@@ -39,8 +39,10 @@ Reopen one only with evidence from a played game, not from a review.
 10. **Combat order**: the [[Attacker]] selects the first
     [[Defender]]s, then rounds of any number of [[Card]]s; P:28 and
     S:70 rejected, see [[Combat]]
-11. **Defense**: a [[Military]] [[Card]] defends with its [[Level]]
-    (P:62, S:69), see [[Defense]]
+11. **Defense**: a [[Card]] attacks and defends with its
+    [[Military power]], a [[Military]] [[Weak]] [[End]] with a
+    [[Plus]] [[Defense]] too; the [[Level]] of P:62, S:69 reversed by
+    the designer, even forces tie (I:75f), see [[Defense]]
 12. **Academy defenders** stay in `duel` (S:25b, I:76c), any number
     of them (I:112): a pass draws a new [[Hand]], see Settled 38, see
     [[Academy]]
@@ -284,10 +286,6 @@ hold.
   `objectives` or drop it?
 - [ ] **I:75a. Actions per Turn.** [[GameBalance]] expects about 5
   [[Action]]s per [[Turn]], 2-3 is likelier.
-- [ ] **I:75f. Plus Defense on a Military card.** The [[World]] 4M
-  adds +3 or +2 [[Defense]] to its [[Level]], see [[Defense]]: it
-  defends with 7 or 5 alone, the strongest defender of the
-  [[Duel]]: revise the values?
 - [ ] **I:19. Crossroads deck**: the 6/5 and 8/7 [[Card]]s of the
   [[Deck]], applied untested, see [[Studies]]; play it in Act II,
   Industrialist against Warlord:
@@ -399,6 +397,7 @@ clear; the full text is in git. RG, PR and F numbers are of
 Items settled, rejected or done that pages still cite, kept here
 by their numbers so the refs to them resolve.
 
+- [x] **I:75f. Plus Defense on a Military card**, Settled 11.
 - [x] **I:76. Academy attack details.**
 - [x] **I:77. Hyperstructure count and build.**
 - [x] **I:78. Production path.**

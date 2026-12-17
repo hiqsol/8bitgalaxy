@@ -158,19 +158,19 @@ describe('Attacks of Technologies and Boarding, see [[Siege]], [[Raid]], [[Decap
   const attack = (s: State, a: Partial<ActionDecl>) =>
     action({ kind: 'attack', starter: toHand(s, 'p1', 'Ship 1M'), source: '21', destination: '12', participants: [], ...a });
 
-  it('Siege: the Defender loses its Plus Defense, a Depleted Structure defends with 0', () => {
+  it('Siege: the Defender loses its Plus Defense, a Depleted Military Colony its Weak End one', () => {
     const s = front();
     const world = conquer(s, '12', 'World 4M');
     toSlot(s, 'p2', 'Ship 2S', '12');
-    const base = toSlot(s, 'p2', 'Base 2C', '12');
-    s.cards[base].end = 'weak';
+    const colony = toSlot(s, 'p2', 'Colony 4M', '12');
+    s.cards[colony].end = 'weak';
     const ship = toSlot(s, 'p1', 'Ship 6M', '21');
     const plain = ok(s, 'p1', attack(s, { participants: [{ card: ship }] }));
     const sieged = ok(s, 'p1', attack(s, { participants: [{ card: ship }], variant: 'Siege' }));
     expect(sieged.log.at(-1)!.text).toMatch(/^Attack with Siege: /);
     const total = (x: State) => combatTotals(x, x.combat!).defense;
-    // the World loses its +3, the Depleted Base its 1
-    expect(total(plain) - total(sieged)).toBe(4);
+    // the World loses its +3, the Depleted Colony its +2: each defends with 1
+    expect(total(plain) - total(sieged)).toBe(5);
     expect(err(s, 'p1', attack(s, { participants: [{ card: toSlot(s, 'p1', 'Ship 2M', '21') }], variant: 'Siege' }))).toMatch(/Siege needs a participant with Siege/);
     expect(world).toBeTruthy();
   });

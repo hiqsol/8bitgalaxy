@@ -452,7 +452,7 @@ The [[Technology]] plays of the [[Deck]], each by its page:
    the moves, [[Boarding]] its copy taken, `Boarding: S4p@Lab3 ->
    Discard`, in the `Outcome`
 2. Then a line per addition or pass, in [[Combat]] order, numbered by
-   its [[Combat round]]: `7.2.1 B adds: S2m@Hand:2d`,
+   its [[Combat round]]: `7.2.1 B adds: S4m@Hand:2d`,
    `7.2.1 A passes`
 3. A [[Card]] from [[Hand]] joins face up; only a [[Hidden]] [[Card]]
    on the [[Field]] joins [[Hidden]], see [[Stealth]]:
@@ -481,7 +481,7 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 	4. The [[Ancient]]s pass, so a line of the [[Attacker]] is a
 	   whole [[Combat round]]
 8. Example, A's lines, B's [[Card]]s take the mark `B.`: B's
-   [[Hand]] [[Card]] defends with its [[Level]] 2, the [[Production]]
+   [[Hand]] [[Card]] defends with its `+2m`, the [[Production]]
    [[Ship]] with 1, see [[Defense]]; A wins 4 to 3, loses 3 − 1 and
    Damages its `H2m`, B's [[Card]] from [[Hand]] goes [[Damaged]]
    into the target
@@ -489,13 +489,13 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 ```text
 7.2 A Attack: S00[S1m@u1 + H2m@u2] -> B.S1p@S01u2 << 2r
     S2m@Hand:1m + S00[S1m@u1:1r1m + H2m@u2:2r2m] = 3r4m
-7.2.1 B adds: S2m@Hand:2d
+7.2.1 B adds: S4m@Hand:2d
 7.2.1 A passes
 7.2.2 B passes
 7.2.2 A passes
 7.2.3 A damages: H2m
 7.2.3 A Total: 4m against 3d, A wins, Advantage 1
-      Outcome: B.S1p,H2m Damaged, B.S2m Damaged -> S01u3
+      Outcome: B.S1p,H2m Damaged, B.S4m Damaged -> S01u3
       S1m -> S01u1; S2m->Discard
 ```
 

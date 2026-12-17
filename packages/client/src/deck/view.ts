@@ -540,8 +540,10 @@ const militaryPower = (e: End) =>
     (n, a) => n + (a.kind !== 'plus' ? 0 : a.what === 'anypower' || (a.what === 'power' && (a.klass === 'M' || (!a.klass && e.cls === 'm'))) ? a.n : 0),
     0,
   );
-/* Defense 3: its Level if Military, else its Military power, else 1 in a Star */
-const defense = (e: End, where: 'hand' | 'field') => (e.cls === 'm' ? e.level : militaryPower(e) || (where === 'hand' ? 0 : 1));
+/* Defense 3: its Military power, else 1 in a Star; its Plus Defense adds */
+const defense = (e: End, where: 'hand' | 'field') =>
+  (militaryPower(e) || (where === 'hand' ? 0 : 1)) +
+  [...e.primary, ...e.secondary, ...e.tertiary].reduce((n, a) => n + (a.kind === 'plus' && a.what === 'defense' ? a.n : 0), 0);
 const signed = (n: number) => (n > 0 ? '+' : '') + n;
 const lc = (e: { level: number; cls: Cls }) => `<span class="v ${e.cls}">${e.level}${e.cls.toUpperCase()}</span>`;
 const endChip = (e: End, mark: string, html: string | number | null) => `<span class="ev ${e.cls}"><i>${mark}</i>${html}</span>`;
@@ -713,7 +715,7 @@ function propTile(name: string, kind: string, c: DeckCard) {
   const type = c.typeName;
   const formula = (n: string) => `<span class="fx">${esc(type)}: ${esc(typeCell(c, n))}</span>`;
   const DERIVED_FROM: Record<string, string> = {
-    Defense: 'Class, Level, Military power', Capacity: 'Level, Type', Range: 'Level, Type', Price: 'Level, ExtraPrice',
+    Defense: 'Military power, Plus Defense', Capacity: 'Level, Type', Range: 'Level, Type', Price: 'Level, ExtraPrice',
     Size: 'Level, ExtraPrice, Type', Role: 'Type', Origin: 'Type',
   };
   const value = ({
@@ -729,7 +731,7 @@ function propTile(name: string, kind: string, c: DeckCard) {
     TertiaryAbility: () => ends2(c, (e) => tok(e.tertiary, e.cls) || 'none'),
     Trait: () => '<span class="ev">none printed</span>',
     Prerequisites: () => (c.prereq.length ? c.prereq.map((r) => `<span class="ev ${r.cls}">${lc(r)}</span>`).join('') : '<span class="ev">none</span>'),
-    Defense: () => ends2(c, (e) => defense(e, 'field')) + '<span class="fx">Level if Military, else Military power, else 1 in a Star</span>',
+    Defense: () => ends2(c, (e) => defense(e, 'field')) + '<span class="fx">Military power, else 1 in a Star, Plus Defense adds</span>',
     Capacity: () => ends2(c, (e) => derived.Capacity(c, e)) + formula('Capacity'),
     Range: () => ends2(c, (e) => derived.Range(c, e)) + formula('Range'),
     Price: () => `<span class="ev">card ${derived.Price(c, S)}</span>` + ends2(c, (e) => derived.Price(c, e)) + '<span class="fx">L + X</span>',

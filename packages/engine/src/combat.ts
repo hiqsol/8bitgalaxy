@@ -340,17 +340,15 @@ export function attackOf(state: State, e: CombatEntry): number {
 }
 
 /**
- * [[Defense]] 3: its Level if Military, else its Military power, else 1 in a Star; its Plus Defense adds, a
- * Supporter's too: its whole Defense is its one Ability, see [[Defense]] 5
+ * [[Defense]] 3: its Military power, else 1 in a Star; its Plus Defense adds, a Supporter's too: its whole
+ * Defense is its one Ability, see [[Defense]] 5
  */
 export function defenseOf(state: State, e: CombatEntry, combat: Combat | null = state.combat): number {
   const c = card(state, e.card);
-  const end = endOf(c, e.end ?? c.end);
   const abilities = abilitiesInUse(state, e.card, e.end ?? c.end, 'direct');
-  // in a [[Siege]] the Defender's cards lose their Plus Defense, a Depleted Structure defends with 0
+  // in a [[Siege]] the Defender's cards lose their Plus Defense
   const siege = combat?.variant === 'Siege' && e.side === combat.defender;
-  if (siege && isStructure(c) && c.end === 'weak' && onField(locate(state, e.card))) return 0;
-  const base = end.klass === 'M' ? end.level : militaryPower(state, e, abilities) || (locate(state, e.card).zone === 'hand' ? 0 : 1);
+  const base = militaryPower(state, e, abilities) || (locate(state, e.card).zone === 'hand' ? 0 : 1);
   return base + (siege ? 0 : plusOf(abilities, 'defense'));
 }
 
