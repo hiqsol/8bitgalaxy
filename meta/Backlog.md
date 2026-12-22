@@ -268,11 +268,6 @@ hold.
   **Settlers** [[Event]] of [[GalaxyDeck]] moves a [[Factory]] top,
   mostly a [[Colony]] or a [[Base]], into [[Discard]], then into
   [[Hand]], which [[Structure#2.2]] forbids; decide with P:69.
-
-## Watch in playtest
-
-- [ ] **P:121. Openings**, applied untested, see [[Opening]]: each
-  player stacks its [[Factory]] and [[Laboratory]] in secret instead
 - [ ] **I:129. The Class of Move**: [[Move#1]] names no [[Class]],
   harmless while it costs no [[Power]], open for a [[Plus]] of a
   [[Sector]], see [[Sector#8]]. To fix: name one, or any as
@@ -286,6 +281,11 @@ hold.
 - [ ] **I:132. Envoy for better**: a [[TechnologyModifier]] changes a
   rule "for better", [[TechnologyModifier#1]], [[Envoy]] takes
   [[Control]] away. To fix: widen [[TechnologyModifier#1]].
+
+## Watch in playtest
+
+- [ ] **P:121. Openings**, applied untested, see [[Opening]]: each
+  player stacks its [[Factory]] and [[Laboratory]] in secret instead
   of a random deal. a) Is **Warp Wake** the fastest tech, does it
   reach [[Singularity]] before I:116's 40 [[Turn]]s? b) Do the
   [[Laboratory]] moves still matter, see [[Laboratory#4]]? c) Does one
