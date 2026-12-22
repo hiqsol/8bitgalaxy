@@ -268,6 +268,19 @@ hold.
 
 - [ ] **P:121. Openings**, applied untested, see [[Opening]]: each
   player stacks its [[Factory]] and [[Laboratory]] in secret instead
+- [ ] **I:129. The Class of Move**: [[Move#1]] names no [[Class]],
+  harmless while it costs no [[Power]], open for a [[Plus]] of a
+  [[Sector]], see [[Sector#8]]. To fix: name one, or any as
+  [[Manage]].
+- [ ] **I:130. Is a Hub a Participant**: no by [[Research#4]], yes by
+  [[PlusHero#3]], as if yes by [[Upgrade#5.2]]. To fix: one answer in
+  [[Hub]].
+- [ ] **I:131. The Megacademy's Academy defense**: a [[Megacademy]] is
+  "a full **Social hub**", not an [[Academy]]: whether [[Academy#2]]
+  reaches its piles is unsaid.
+- [ ] **I:132. Envoy for better**: a [[TechnologyModifier]] changes a
+  rule "for better", [[TechnologyModifier#1]], [[Envoy]] takes
+  [[Control]] away. To fix: widen [[TechnologyModifier#1]].
   of a random deal. a) Is **Warp Wake** the fastest tech, does it
   reach [[Singularity]] before I:116's 40 [[Turn]]s? b) Do the
   [[Laboratory]] moves still matter, see [[Laboratory#4]]? c) Does one
