@@ -12,8 +12,8 @@ scope: meta
 3. [meta/](meta/Backlog.md) - the [[Backlog]], reviews and playtest
    procedure
 4. [ideas/](ideas/README.md) - ideas out of the rules
-5. [lore/](lore/LoreVariants.md) - [[LoreVariants|Lore variants]] and
-   their stories
+5. [lore/](lore/Warpwake.md) - [[Warpwake]], the world of the lore,
+   and its stories
 6. [games/](games/README.md) - [[games|Played games]] and the playtest
    report
 7. [[Docs]] - how the docs are kept: frontmatter, scopes, statuses

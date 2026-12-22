@@ -202,6 +202,11 @@ Reopen one only with evidence from a played game, not from a review.
     the [[Hand]] to its player's piles, from the [[Field]] to its
     color's; the leader check by control (I:125), see [[Galaxy]],
     [[Studies]]
+56. **One terminology**: the lore calls a thing by its rule name, no
+    glossary and no second name; the form of the game isn't told, so
+    it isn't renamed either; a new word only for what the rules don't
+    name, e.g. the Wake; [[Warpwake]] the only world, Assay and
+    Overtone deleted, see [[LoreRequirements]]
 
 ## Next step
 
