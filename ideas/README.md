@@ -6,6 +6,8 @@ scope: idea
 # Ideas
 
 **Ideas** out of the rules, kept for later, nothing here is a rule.
+See [[LivingGalaxy]] for eight ways to open [[World]]s and wake the
+[[Ancient]]s.
 
 1. [[Archive]] - a [[Science]] [[Hub]] for any [[Laboratory]]
    [[Card]], the [[Research hub]] of the old [[Homeworld]]
