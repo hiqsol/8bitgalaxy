@@ -18,15 +18,15 @@ run = '{{vars.open}} build/8bitgalaxy.html'
 
 [tasks.deckview]
 description = "the Deck gallery, a page of the client: served with live reload and opened"
-run = "npm run dev -w @8bitgalaxy/client -- --open /deck.html"
+run = "npm run dev -w @8bitgalaxy/client -- --open /deck"
 
 [tasks.serve]
 description = "the rules page, rebuilt on every change and reloaded in the browser"
 run = "uwiki serve . --open"
 
-# the game at /, the rules at /docs.html, the Deck gallery at /deck.html, online play through /colyseus
+# the game at /, the rules at /docs.html, the Deck gallery at /deck, online play through /colyseus
 [tasks.site]
-description = "the site in dist/: game, docs.html, deck.html"
+description = "the site in dist/: the game with the Deck gallery, docs.html"
 run = [
   "npm run cards -w @8bitgalaxy/engine",
   "rm -rf dist",
@@ -35,7 +35,7 @@ run = [
 ]
 
 [tasks.html]
-description = "the rules as one page: dist/docs.html; the Deck gallery dist/deck.html comes with the client build"
+description = "the rules as one page: dist/docs.html"
 run = "uwiki build . -o dist/docs.html"
 
 [tasks.stats]

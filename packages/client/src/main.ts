@@ -1,8 +1,6 @@
-import { createApp } from 'vue';
-import App from './App.vue';
-// after the App: the page styles come after the components' own
-import './pp/pp.css';
-import { resumeSession } from './session';
+// One page, the server gives it at any address: the Deck gallery at /deck, the game at any other;
+// each loads only its own code and styles
+if (/^\/deck\/?$/.test(location.pathname)) import('./deck/main');
+else import('./game');
 
-resumeSession();
-createApp(App).mount('#app');
+export {};

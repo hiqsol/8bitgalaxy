@@ -1,8 +1,8 @@
 // The Deck viewer's data. Every card and Tile comes from the engine, which reads the decks of the rules into
-// deck.json: the cards, the Worlds, the Galaxy deck, the Space bag and the Voids a new Duel lays, the Event and
-// Hyperstructure examples. The rules pages, read at build time, give only the text the engine doesn't hold: the
-// Technology catalog, the rules of a Space Type and the Anatomy.
-import { type Ability, allCardDefs, bagTile, type CardDef, createGame, deckLine, galaxyDeckDefs, galaxyDefs, galaxyLetter, type Klass, LETTER, printedOf, scenario, type SpaceType, spacePlus, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
+// deck.json: the cards, the Worlds, the Galaxy deck, the Space bag and the Voids a new Duel lays. The rules
+// pages, read at build time, give only the text the engine doesn't hold: the Technology catalog, the rules of a
+// Space Type and the Anatomy.
+import { type Ability, allCardDefs, bagTile, type CardDef, createGame, deckLine, galaxyDeckDefs, galaxyLetter, type Klass, LETTER, printedOf, scenario, type SpaceType, spacePlus, spaceSpec, strongTile, type Tile as SpaceTile, weakFace, worldDefs } from '@8bitgalaxy/engine';
 import { printedTech } from '../format';
 import { SPACE_LOOK } from '../spaceLook';
 
@@ -23,14 +23,6 @@ const folder = (dir: string): Record<string, string> =>
       .filter(([p]) => p.startsWith(`${RULES}${dir}/`))
       .map(([p, md]) => [p.slice(RULES.length + dir.length + 1, -3), md]),
   );
-
-export const SOURCES = {
-  Deck: 'engine deck.json, of rules/Cards/Deck.md',
-  Galaxy: 'engine deck.json, of rules/Galaxy/GalaxyDeck.md',
-  Examples: 'engine deck.json, of rules/Duel.md, rules/Galaxy/Event.md, rules/Galaxy/Galaxy.md',
-  Space: 'engine deck.json, of rules/Field/SpaceBag.md, and setup',
-  Anatomy: 'rules/Cards/Card.md, rules/Properties, rules/States',
-};
 
 export type Cls = 'm' | 'c' | 'p' | 's';
 export const CLASSES: Cls[] = ['m', 'c', 'p', 's'];
@@ -186,7 +178,7 @@ function catalog(): Record<string, Tech> {
   return techs;
 }
 
-/* ---------- the Galaxy's cards and the Space tiles ---------- */
+/* ---------- the Galaxy's texts and the Space tiles ---------- */
 
 /** The numbered items after the line matching `start` up to the line matching `stop`, each joined to one line */
 function items(text: string, start: RegExp, stop = /^\S/): string[] {
@@ -202,25 +194,6 @@ function items(text: string, start: RegExp, stop = /^\S/): string[] {
     else if (stop.test(line)) break;
   }
   return out;
-}
-
-export interface GalaxyCard {
-  key: string;
-  name: string;
-  type: string;
-  cls: Cls;
-  level: number;
-  defense?: number;
-  text: string;
-  copies: number;
-  source: string;
-}
-/** The Galaxy's cards the rules give by example, from the engine: the Event examples */
-function galaxy(): GalaxyCard[] {
-  const examples = galaxyDefs().map((g) => ({
-    name: g.name, type: g.type, cls: g.klass.toLowerCase() as Cls, level: g.level, text: plain(g.text), copies: 1, source: g.source.split('/').pop()!.slice(0, -3),
-  }));
-  return examples.map((c, i) => ({ ...c, key: `g${i}` }));
 }
 
 /** The key of an Event's name, as printed or as written: `AncientProduction`, `Ancient production` */
@@ -431,7 +404,6 @@ export const D = {
   /** the Galaxy deck: its list and the Worlds, one shuffle, see GalaxyDeck */
   galaxyDeck: indexed(deck([...galaxyDeckDefs(), ...worldDefs()])),
   events: events(),
-  galaxy: galaxy(),
   space: space(),
   techs,
   images: images(),

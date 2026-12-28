@@ -1,17 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deck Gallery</title>
-<link rel="icon" href="/favicon.ico">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
-</head>
-<body>
 <header>
   <h1>Deck Gallery</h1>
-  <span class="sub" id="meta"></span>
   <nav class="tabs" id="tabs" aria-label="Decks"></nav>
 </header>
 <div class="filters" id="filters">
@@ -53,11 +41,6 @@
   <p class="hint" id="hint-tech"></p>
   <div class="scroll"><table class="tech" id="tech"></table></div>
 </section>
-<section id="v-galaxy" hidden>
-  <h2>Galaxy examples</h2>
-  <p class="hint">The Galaxy cards the Duel plays and the rules give by example, in the Galaxy tint, one Level each: the Ancient deck of Duel 8 it deals, the Event examples of Event and the Hyperstructure examples of Galaxy 6, not played yet. The Galaxy deck of GalaxyDeck is the Galaxy tab. Click a card for details.</p>
-  <div class="scroll"><table class="grid" id="galaxy"></table></div>
-</section>
 <section id="v-space" hidden>
   <h2>Sector tiles</h2>
   <p class="hint">The Sector tiles of the Duel as the engine lays them, the list of SpaceBag: the 8 Nebulae a new game lays around 11 on their Weak face, Voids at the start, Duel 6.1, the rest in the Space bag, one Tile on each Hidden Sector. Rows are Types, columns the Length. Every Tile is framed with its Weak face under it, its Length hollow, its spent Plus grey; a Belt or a Nebula 1 shorter there, its matter taken. A tile lies as on a Star's side, its point in the Star's corner: it reads from the flat end on the left, its Length once and large, then a two-way arrow, the way a Group crosses it; a Black hole a cross there and no arrow, and a Pulsar a card on its arrow, the card a Group passing it loses. Right by the arrow the Price by its coin and what the Type does in icons, then the Type's picture toward the point; its name in Notation under it. Black with a dashed edge and arrow: a route passes it only with Navigation. Click a tile for its Type's rules.</p>
@@ -97,7 +80,3 @@
   <div style="height:40px"></div>
 </main>
 <dialog id="detail"></dialog>
-
-<script type="module" src="/src/deck/main.ts"></script>
-</body>
-</html>

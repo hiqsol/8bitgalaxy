@@ -1,5 +1,5 @@
 // The Deck viewer's tabs: the Human and the Alien Deck (one list, two looks), the Galaxy deck of GalaxyDeck, its
-// Worlds too, the Galaxy's cards given by example, the Sector tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
+// Worlds too, the Sector tiles of Duel and the Anatomy of a card. A deck tab: cards table (rows Types,
 // columns Levels), Level x Class balance, Prerequisites graph and Technology table, all filtered together:
 // search, Class, Type, Technology kind and scope, a Technology or a LevelClass by click.
 import { type Ability, cardText, isSocialType, isStructureType, type Klass, type SpaceType } from '@8bitgalaxy/engine';
@@ -10,8 +10,8 @@ import { printedTech } from '../format';
 import { keyOf } from '../keys';
 import { faceHtml, type FaceOptions } from './face';
 import {
-  CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, eventKey, type GalaxyCard, KLASS, notation, plain,
-  type Rules, SOURCES, type Tech, type Tile, TYPE_NAMES, unitOf,
+  CLASS_NAMES, CLASSES, type Cls, D, type DeckCard, type End, eventKey, KLASS, notation, plain,
+  type Rules, type Tech, type Tile, TYPE_NAMES, unitOf,
 } from './rules';
 
 const UNITS: Record<string, string> = {
@@ -22,22 +22,20 @@ const TYPES = ['S', 'H', 'B', 'C', 'HS', 'T', 'A', 'E', 'O', 'D', 'M', 'W'];
 const KINDS = ['Action', 'Modifier', 'Immediate', 'Hub', 'None'];
 const SCOPES = [...new Set(Object.values(D.techs).map((t) => t.scope))];
 const ALL_LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-type DeckName = 'Human' | 'Alien' | 'Galaxy' | 'Examples' | 'Sector' | 'Anatomy';
+type DeckName = 'Human' | 'Alien' | 'Galaxy' | 'Sector' | 'Anatomy';
 interface Deck {
   cards?: DeckCard[];
   race?: string;
-  source: string;
   /** every Class has as many Ends at each Level as any other, Deck 5 */
   balanced?: boolean;
 }
 /* the tabs: the Human and the Alien Deck are one list in two looks, the Galaxy deck in the Galaxy tint */
 const DECKS: Record<DeckName, Deck> = {
-  Human: { cards: D.cards, race: 'Human', source: SOURCES.Deck, balanced: true },
-  Alien: { cards: D.cards, race: 'Alien', source: SOURCES.Deck, balanced: true },
-  Galaxy: { cards: D.galaxyDeck, race: 'Galaxy', source: SOURCES.Galaxy },
-  Examples: { source: SOURCES.Examples },
-  Sector: { source: SOURCES.Space },
-  Anatomy: { source: SOURCES.Anatomy },
+  Human: { cards: D.cards, race: 'Human', balanced: true },
+  Alien: { cards: D.cards, race: 'Alien', balanced: true },
+  Galaxy: { cards: D.galaxyDeck, race: 'Galaxy' },
+  Sector: {},
+  Anatomy: {},
 };
 const HINTS: Partial<Record<DeckName, string>> = {
   Human: 'Rows are Types, columns the Level of the Strong End. Cards are drawn as the pp look of the game draws them, the Human Deck on white: Level, ExtraPrice and Prerequisites at the top left, Primary and Secondary at the right, the Weak End upside down. Click a card for details; hover a Technology to highlight every card that carries it.',
@@ -47,7 +45,6 @@ const HINTS: Partial<Record<DeckName, string>> = {
 let cards: DeckCard[] = [];
 let byKey: Record<string, DeckCard> = {};
 let LEVELS: number[] = [];
-const galaxyCards = D.galaxy;
 const spaceTiles = D.space.tiles;
 const $ = (id: string) => document.getElementById(id)!;
 const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
@@ -85,7 +82,7 @@ function load() {
   } catch {
     /* no storage: the defaults */
   }
-  /* a tab by link: deck.html#Anatomy, a card's anatomy: deck.html#Anatomy/d:B4C */
+  /* a tab by link: /deck#Anatomy, a card's anatomy: /deck#Anatomy/d:B4C */
   const [tab, card] = decodeURIComponent(location.hash.slice(1)).split('/');
   if (tab in DECKS) F.deck = tab as DeckName;
   if (card) F.ana = card;
@@ -144,7 +141,6 @@ function tok(list: Ability[], cls: Cls) {
 }
 /* a Tool parks in a Unit Slot, see Tool#Notes#2 */
 const UNIT_TYPES = new Set(['S', 'H', 'T']);
-const KLASS_CSS: Record<Cls, string> = { m: 'Attack', c: 'Colonization', p: 'Production', s: 'Science' };
 
 function cardHtml(c: DeckCard) {
   return faceHtml(c.def, {
@@ -367,7 +363,6 @@ const TAB_COUNTS: Record<DeckName, () => string> = {
   Human: () => `${copies(D.cards)} cards`,
   Alien: () => `${copies(D.cards)} cards`,
   Galaxy: () => `${copies(D.galaxyDeck)} cards`,
-  Examples: () => `${copies(galaxyCards)} cards`,
   Sector: () => `${copies(spaceTiles)} tiles`,
   Anatomy: () => `${Object.keys(A.properties).length} Properties`,
 };
@@ -376,7 +371,7 @@ function renderTabs() {
     .map((k) => `<button class="tab${F.deck === k ? ' on' : ''}" data-deck="${k}">${k}<small>${TAB_COUNTS[k]()}</small></button>`)
     .join('');
 }
-/* a tab of cards with Ends uses the filters and the analysis, the Galaxy and Space tabs draw their own */
+/* a tab of cards with Ends uses the filters and the analysis, the Sector and Anatomy tabs draw their own */
 function setDeck(deck: DeckName) {
   const was = DECKS[F.deck].cards;
   F.deck = deck;
@@ -388,10 +383,8 @@ function setDeck(deck: DeckName) {
   }
   $('v-deck').hidden = !d.cards;
   $('filters').hidden = !d.cards;
-  $('v-galaxy').hidden = deck !== 'Examples';
   $('v-space').hidden = deck !== 'Sector';
   $('v-anatomy').hidden = deck !== 'Anatomy';
-  $('meta').textContent = `${d.source} · ${TAB_COUNTS[deck]()} · ${Object.keys(D.techs).length} Technologies`;
   if (d.cards) {
     cards = d.cards;
     byKey = Object.fromEntries(cards.map((c) => [c.key, c]));
@@ -409,34 +402,6 @@ function setDeck(deck: DeckName) {
   }
   update();
   if (deck === 'Anatomy') renderAnatomy();
-}
-
-/* Galaxy cards: one Level and no Ends to draw, a name, the Type image and the rule text on the legacy card
-   in the Galaxy tint; every Card has a Class and a Level, see Card#4 */
-function galaxyCardHtml(c: GalaxyCard) {
-  const image = D.images[c.type];
-  const size = c.text.length > 95 ? 18 : 21;
-  /* the longest word fits the card */
-  const longest = Math.max(...c.name.split(' ').map((w) => w.length));
-  const nameSize = Math.min(26, Math.floor((250 - 74) / longest));
-  const text = c.text[0].toUpperCase() + c.text.slice(1);
-  const k = KLASS_CSS[c.cls];
-  return `<div class="Card Galaxy gcard Unit" data-gkey="${c.key}" title="${esc(`${c.name}, ${CLASS_NAMES[c.cls]} ${c.level}: ${text}`)}">
-    <div class="gname ${k}" style="font-size:${nameSize}px">${esc(c.name)}</div>
-    ${image ? `<div class="gimg ${k}">${image.svg}</div>` : ''}
-    ${c.defense ? `<div class="gdef ${k}">${c.defense}<small>def</small></div>` : ''}
-    <div class="gtext" style="font-size:${size}px">${esc(text)}</div>
-    ${c.copies > 1 ? `<span class="copies">${c.copies}×</span>` : ''}</div>`;
-}
-function renderGalaxy() {
-  const rows = [['Event', 'Event', 'Event examples']];
-  let h = '<tbody>';
-  for (const [type, name, from] of rows) {
-    const cs = galaxyCards.filter((c) => c.type === type).sort((a, b) => a.level - b.level || CLASSES.indexOf(a.cls) - CLASSES.indexOf(b.cls));
-    h += `<tr><th>${esc(rowName(name))}<small>${copies(cs)} cards</small><small>${esc(from)}</small></th>
-      <td><div class="cell" style="grid-template-columns:repeat(${Math.min(cs.length, 6)}, max-content)">${cs.map(galaxyCardHtml).join('')}</div></td></tr>`;
-  }
-  $('galaxy').innerHTML = h + '</tbody>';
 }
 
 /* Sector tiles: rows Types, columns Lengths, a Black hole has none; a tile lies across its cell as printed, see spaceLook.ts */
@@ -473,13 +438,6 @@ function renderSpace() {
   $('space').innerHTML = h + '</tbody>';
 }
 
-function showGalaxyDetail(c: GalaxyCard) {
-  dialog().innerHTML = `<button class="close" aria-label="close">×</button>
-    <h3>${esc(c.name)}${c.copies > 1 ? ` <span class="tag">${c.copies}×</span>` : ''}</h3>
-    <div class="sub">${esc(c.type)} · <span class="v ${c.cls}">${CLASS_NAMES[c.cls]} ${c.level}</span>${c.defense ? ` · Defense ${c.defense}` : ''} · ${esc(c.source)}</div>
-    <p>${esc(c.text[0].toUpperCase() + c.text.slice(1))}</p>`;
-  dialog().showModal();
-}
 function showSpaceDetail(t: Tile) {
   const rules = D.space.rules[t.type] || [];
   dialog().innerHTML = `<button class="close" aria-label="close">×</button>
@@ -975,8 +933,6 @@ document.addEventListener('click', (e) => {
   }
   const tab = data(e, '[data-deck]');
   if (tab) return setDeck(tab.dataset.deck as DeckName);
-  const gcard = data(e, '[data-gkey]');
-  if (gcard) return showGalaxyDetail(galaxyCards.find((c) => c.key === gcard.dataset.gkey)!);
   const tile = data(e, '[data-skey]');
   if (tile) return showSpaceDetail(spaceTiles.find((t) => t.key === tile.dataset.skey)!);
   const clear = data(e, '[data-clear]');
@@ -1095,7 +1051,6 @@ function renderLegend() {
 }
 renderLegend();
 load();
-renderGalaxy();
 renderSpace();
 renderFlow();
 renderRelative();

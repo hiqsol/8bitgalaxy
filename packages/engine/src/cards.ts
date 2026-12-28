@@ -2,7 +2,7 @@
 import deck from './data/deck.json';
 import { galaxyLetter, textKey } from './deck/parse';
 import { HOME_WORLD } from './scenario';
-import type { Ability, Card, CardDef, CardText, CardType, EndDef, EndName, GalaxyCardDef, Klass, ScenarioId, TechScope } from './types';
+import type { Ability, Card, CardDef, CardText, CardType, EndDef, EndName, Klass, ScenarioId, TechScope } from './types';
 
 /** Placeholders for cards a viewer doesn't know: only the Role is seen, see view.ts */
 export const UNKNOWN_UNIT = '?Unit';
@@ -70,9 +70,6 @@ export const galaxyCardDefs = (): CardDef[] => GALAXY_CARDS;
 
 /** The World definitions, one each */
 export const worldDefs = (): CardDef[] => deck.worlds as CardDef[];
-
-/** The Galaxy cards the rules give by example: the [[Event]]s */
-export const galaxyDefs = (): GalaxyCardDef[] => deck.events as GalaxyCardDef[];
 
 /**
  * What a card prints under its Strong End, by the name of its first Technology: an [[Event]]'s effect, an

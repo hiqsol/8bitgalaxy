@@ -31,7 +31,7 @@
 body { margin: 0; background: var(--bg); color: var(--ink);
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
 header, main { padding: 0 16px; max-width: 2000px; margin: 0 auto; }
-header { padding-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+header { padding-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
 h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 17px; margin: 28px 0 8px; }
 .sub { color: var(--muted); font-size: 13px; }
@@ -39,7 +39,7 @@ h2 { font-size: 17px; margin: 28px 0 8px; }
 code, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12px; }
 
 /* tabs: the decks */
-.tabs { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; margin-top: 10px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .tab { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border: 1px solid var(--line);
   border-radius: 8px 8px 0 0; border-bottom-width: 3px; background: var(--panel); color: var(--muted); cursor: pointer; }
 .tab:hover { color: var(--ink); }
@@ -49,7 +49,7 @@ code, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; fon
 
 /* filter bar */
 .filters { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); margin-top: 12px; padding: 10px 16px; }
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; }
 .frow { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; max-width: 2000px; margin: 0 auto; }
 .frow + .frow { margin-top: 6px; }
 .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -110,18 +110,6 @@ table { border-collapse: collapse; }
 .legendbox .amt svg { width: 24px; height: 24px; }
 .legendbox .sym .ln { fill: none; stroke: var(--bt); stroke-linecap: round; stroke-linejoin: round; }
 .cell .Card { position: relative; zoom: .5; cursor: pointer; transition: opacity .15s, box-shadow .15s; }
-.gcard .gname { position: absolute; top: 14px; left: 62px; right: 12px; text-align: center; font-size: 26px; line-height: 1.15; }
-.gcard .gimg { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); }
-.gcard .gimg svg { display: block; width: 110px; height: 110px; opacity: .45; }
-.gcard .gtext { position: absolute; left: 16px; right: 16px; bottom: 16px; color: #222;
-  font: 21px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif; }
-.gcard.Structure .gname { white-space: nowrap; }
-.gcard.Structure .gimg { left: 22px; top: 70px; transform: none; }
-.gcard.Structure .gimg svg { width: 100px; height: 100px; }
-.gcard.Structure .gtext { left: 136px; top: 64px; bottom: auto; }
-.gcard .gdef { position: absolute; left: 50%; top: 90px; transform: translateX(-50%); font-size: 64px; line-height: 1; white-space: nowrap; text-align: center; }
-.gcard .gdef small { display: block; font-size: 24px; margin-top: 10px; }
-.Card.gcard .copies { bottom: auto; top: 200px; transform: none; }
 
 /* a Space tile as printed, lying across its cell as on a Star's side: its Notation and copies under it */
 .tiles { display: flex; flex-direction: column; gap: 8px; }
