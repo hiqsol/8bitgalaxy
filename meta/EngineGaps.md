@@ -49,17 +49,16 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
    [[Tool]] takes off face up as [[Cargo]], never [[Hidden]] of
    [[Size]] 9, so the engine makes no [[Hidden]] [[Tool]]
 10. **The [[Galaxy]]**: the engine plays the [[Galaxy]] of the
-    rules, its [[Home]] in `homes.galaxy`, with these readings and
-    gaps; a saved game without that [[Home]] plays the old conquest,
-    a deck of [[World]]s and one of [[Ancient]]s
+    rules, its [[Home]] in `homes.galaxy`, the [[Scenario]] in
+    `scenario`: `duel` or `galaxy`, with these readings and gaps
 	1. The rival places each drawn [[Card]], a move a [[Card]], but
 	   only face up: no [[Hidden]] **Galaxy** [[Card]] yet; the
 	   **Galaxy** adds nothing to a [[Combat]], always passes and
 	   never [[Intercept]]s; the engine Damages its [[Card]]s when it
 	   wins
-	2. The gate of [[Galaxy#7.2]] counts the face-up [[Card]]s on the
+	2. The gate of [[Galaxy#5]] counts the face-up [[Card]]s on the
 	   [[Field]] and every player's [[Discard]] and [[History]]: no
-	   player shows from [[Hand]] or [[Reserve]], and the [[Attacker]]
+	   player shows from [[Hand]] or [[Reserve]], and the explorer
 	   never leaves a [[World]] unmet, [[Wild#Notes#3]]
 	3. No wake at a [[Sector]] a [[Jump]] reveals, only at an
 	   [[Explore]]
@@ -70,7 +69,9 @@ the [[Deck]], see [[Duel#10]]; `PLAYED_ADVANCED` in
 	   **Supernova** and **Reckoning** say they are not played yet
 	5. No [[Monolith]] [[Ability]] and no [[Derelict]] recruit,
 	   [[Derelict#3]]: their [[Card]]s are blank but their [[Level]]s
-	6. Recovered, a rival [[Actor]] goes into the player's [[Discard]]
+	6. No [[Relic]] is in the [[Space bag]] of the
+	   [[GalaxyDuel|Galaxy Duel]], [[GalaxyDuel#2.2]]
+	7. Recovered, a rival [[Actor]] goes into the player's [[Discard]]
 	   as a mercenary, its color kept for [[Destroy]] and
 	   [[Takeoff]]; a **Galaxy** [[Structure]] stays the
 	   **Galaxy**'s, serving the [[Star]]'s controller

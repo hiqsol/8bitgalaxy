@@ -28,7 +28,7 @@ tests you, it tries to kill you. Your job is to stay in control.
 1. **Play your hand** — every card either deploys a hero or ship to
    your stars, or starts an [[Action]]: explore, trade, research,
    attack, build…
-2. **Galaxy wakes** — explore or conquer, and your rival plays the
+2. **Galaxy wakes** — open a road or a world, and your rival plays the
    [[Galaxy]] against you: ancients, events, derelicts
 3. **Draw a new hand** — and keep it ready to defend on rivals'
    [[Turn]]s

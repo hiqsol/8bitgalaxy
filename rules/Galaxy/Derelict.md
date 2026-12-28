@@ -1,6 +1,6 @@
 ---
 status: issues
-scope: duel
+scope: galaxy
 tags: [topic/economy]
 ---
 

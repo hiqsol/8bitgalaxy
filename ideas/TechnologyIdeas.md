@@ -41,7 +41,7 @@ marker: a token, a rotated or flipped [[Card]], or its own [[Card]].
 12. **War Economy**: [[Production power]] pays
     [[Military]] [[Action]]s started in its [[Star]]
 13. **Outpost**: [[Create]] a [[Structure]] into a [[Wild]] [[Star]]
-    without a conquest: it gives [[Control]], the [[Star]] stays
+    with no [[World]] opened: it gives [[Control]], the [[Star]] stays
     [[Wild]]
 14. **Fortification**: own [[Structure]]s in its [[Star]] defend with
     their [[Level]], not 1

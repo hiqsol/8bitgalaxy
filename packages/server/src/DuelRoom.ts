@@ -1,5 +1,5 @@
 // One duel: the room holds the full game, every player gets only their view.
-import { apply, createGame, type Move, type Opening, type PlayerId, resolveOpening, type State, viewFor } from '@8bitgalaxy/engine';
+import { apply, createGame, type Move, type Opening, type PlayerId, resolveOpening, scenario, type ScenarioId, type State, viewFor } from '@8bitgalaxy/engine';
 import { type Client, Room } from 'colyseus';
 
 interface Seat {
@@ -19,8 +19,12 @@ export class DuelRoom extends Room {
   maxClients = 2;
   private game: State | null = null;
   private seats: Seat[] = [];
+  /** the [[Scenario]] the creator of the room chose, the Duel by default */
+  private scenario?: ScenarioId;
 
-  onCreate() {
+  onCreate(options: { scenario?: ScenarioId } = {}) {
+    if (options.scenario && !scenario.SCENARIOS.some((s) => s.id === options.scenario)) throw new Error(`no Scenario ${options.scenario}`);
+    this.scenario = options.scenario;
     this.onMessage('move', (client: Client, move: Move) => this.move(client, move));
   }
 
@@ -38,7 +42,7 @@ export class DuelRoom extends Room {
       // one seat asked to move first, else the engine picks at random
       const asked = this.seats.filter((s) => s.first);
       const first = asked.length === 1 ? asked[0].player : undefined;
-      this.game = createGame({ players: this.seats.map((s) => ({ name: s.name, opening: s.opening })), first });
+      this.game = createGame({ scenario: this.scenario, players: this.seats.map((s) => ({ name: s.name, opening: s.opening })), first });
       void this.lock();
     }
     this.sendViews();

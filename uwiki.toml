@@ -33,7 +33,7 @@ mentions-every = true
 # bin/checkdocs keeps them the same
 [schema]
 _required = ["scope", "status"]
-scope = ["core", "duel", "advanced", "events", "objectives", "politics", "meta", "playtest", "idea", "lore"]
+scope = ["core", "duel", "galaxy", "advanced", "events", "objectives", "politics", "meta", "playtest", "idea", "lore"]
 status = ["stub", "draft", "issues", "polish", "stable", "living"]
 aliases = "list"
 tags = ["tech/action", "tech/modifier", "tech/immediate", "tech/hub",

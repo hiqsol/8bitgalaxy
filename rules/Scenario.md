@@ -13,7 +13,10 @@ scope: core
 	   the start, e.g. [[Void]]s
 	4. The [[Space bag]] and how a [[Hidden]] [[Sector]] draws from
 	   it, see [[Sector]]
-	5. [[Galaxy Reserve]] composition, see [[Galaxy#9]]
+	5. The [[Galaxy]]: [[Galaxy Reserve]] composition and its rules,
+	   see [[Galaxy#6]]
 	6. Starting [[Home]] piles
 3. **Scenarios**:
-	1. [[Duel]]
+	1. [[Duel]]: only [[World]]s to open
+	2. [[GalaxyDuel|Galaxy Duel]]: the [[Duel]] in a [[Galaxy]] that
+	   wakes

@@ -5,20 +5,18 @@ tags: [tech/action, class/culture, on/colony, topic/capture]
 ---
 
 1. **Contact** is [[Culture]] [[TechnologyAction]]
-2. **Contact** conquers a [[Wild]] [[Star]] without [[Combat]]: the
-   rival draws no guards
+2. **Contact** opens a [[World]] in a [[Wild]] [[Star]], see
+   [[World#4]]
 3. **Direction**: [[Source]] [[Star]] to the [[Wild]] [[Star]]
-4. The [[World]] is drawn as for an [[Attack]], see [[Galaxy#6.1]]
-5. **Cost**: twice the [[Price]] of the drawn [[World]], learned after
-   the draw: the player [[Commit]]s more [[Card]]s or stops, see
-   [[PerformAction]]
-6. **Outcome**: the [[World]] goes into the [[Star]], it is not
-   [[Wild]] any more
+4. **Cost**: the [[Price]] of the [[World]]'s [[End]] chosen, see
+   [[World#4.2]]
+5. **Outcome**: the [[World]] is in the [[Star]], it is not [[Wild]]
+   any more; the [[Galaxy]] doesn't wake
 
 #### Notes
 
-1. A peaceful conquest: [[Culture]] reaches the [[World]]s without a
-   [[Military]] [[Actor]]
-2. A failed **Contact** puts the [[World]] to the
-   [[Galaxy Discard]]
-3. Twice the [[Price]] is a first guess, playtests set it
+1. A peaceful opening: [[Culture]] reaches the [[World]]s and no guest
+   comes, see [[GalaxyDuel#3.1]]
+2. The same [[Cost]] as an [[Explore]] of the [[Star]]: the
+   [[Technology]] and the [[Culture]] it takes are the price of the
+   quiet, playtests tell

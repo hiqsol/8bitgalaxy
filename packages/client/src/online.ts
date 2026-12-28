@@ -1,6 +1,6 @@
 // Online play through the Colyseus server: the server holds the game,
 // this client gets its own view after every move.
-import type { Move, Opening, View } from '@8bitgalaxy/engine';
+import type { Move, Opening, ScenarioId, View } from '@8bitgalaxy/engine';
 import { Client, type Room } from '@colyseus/sdk';
 
 export interface Online {
@@ -31,8 +31,8 @@ export function reconnectRoom(): string {
   return sessionStorage.getItem(TOKEN)?.split(':')[0] ?? '';
 }
 
-/** Reconnects to the room by the saved token, else joins it or creates one with the Opening; `rejoin` only reconnects */
-export async function connectOnline(name: string, roomId: string | undefined, on: OnlineHandlers, rejoin = false, opening?: Opening): Promise<Online> {
+/** Reconnects to the room by the saved token, else joins it or creates one of the Scenario, with the Opening; `rejoin` only reconnects */
+export async function connectOnline(name: string, roomId: string | undefined, on: OnlineHandlers, rejoin = false, opening?: Opening, scenario?: ScenarioId): Promise<Online> {
   const client = new Client(serverUrl());
   let room: Room | null = null;
   const saved = sessionStorage.getItem(TOKEN);
@@ -49,7 +49,7 @@ export async function connectOnline(name: string, roomId: string | undefined, on
     throw new Error('the game is gone');
   }
   try {
-    room ??= roomId ? await client.joinById(roomId, { name, opening }) : await client.create('duel', { name, opening });
+    room ??= roomId ? await client.joinById(roomId, { name, opening }) : await client.create('duel', { name, opening, scenario });
   } catch (e) {
     on.status('');
     on.error(`can't join: ${(e as Error).message}`);

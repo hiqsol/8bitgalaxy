@@ -34,10 +34,10 @@ The rules that branch with no [[Card]] to tell the branch, the
 most memory first. Each is decided one by one: unify, or keep and
 delete the item.
 
-1. **Cost**: the [[Price]], half of it, half and +1, twice; the
+1. **Cost**: the [[Price]], half of it, half and +1; the
    [[Level]], per [[Card]] or of a [[Star]]; 1 per [[Card]]; none;
    some learned after the start, against [[PerformAction#Notes#2]].
-   See [[Upgrade]], [[Recover#4]], [[Contact#5]], [[Recycle]],
+   See [[Upgrade]], [[Recover#4]], [[World#4.2]], [[Recycle]],
    [[NovaBomb]], [[Manage]], [[Explore#7]]
 2. **The Class of an Action**: the [[BasicAction]]'s page, the
    [[Hub]]'s, the [[End]]'s, any for [[Manage]] and [[Landing]], a

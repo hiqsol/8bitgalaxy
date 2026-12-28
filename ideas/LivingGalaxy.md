@@ -10,8 +10,9 @@ scope: idea
 
 A design proposal for the table. Start with [[#First playtest]], or
 compare [[#Eight ways to open a World]]. All variants, card effects
-and quantities here are experiments. The current conquest is
-[[Galaxy#6]], the peaceful way is [[Contact]].
+and quantities here are experiments. What the rules took from it:
+[[Explore]] opens a [[World]], [[World#4]], and wakes the [[Galaxy]]
+by its [[End]], [[GalaxyDuel#3]]; the peaceful way is [[Contact]].
 
 ## What an expedition discovers
 
@@ -80,7 +81,7 @@ No dice, counters or new tokens.
 | Complete a [[Hyperstructure]], optional | 1 | A [[Stronghold]] | A [[Wild]] [[Star]] |
 
 1. The rival shows and resolves one card at a time. Use the shared
-   [[Prerequisites]] of [[Galaxy#7.2]] except for unbuilt plans. Unmet
+   [[Prerequisites]] of [[Galaxy#5]] except for unbuilt plans. Unmet
    cards and cards with no legal place go to [[Galaxy Discard]]
    without replacement.
 2. Use the first legal destination. The rival breaks ties. Ordinary

@@ -1,7 +1,7 @@
 ---
 status: draft
 scope: core
-aliases: [Galaxy Reserve, Galaxy Discard, Galaxy Star, Stronghold, Campaign, Dangerous, Resourceful]
+aliases: [Galaxy Reserve, Galaxy Discard, Campaign, Dangerous, Resourceful]
 tags: [topic/capture]
 ---
 
@@ -15,43 +15,18 @@ tags: [topic/capture]
 	1. **Galaxy Reserve**: its [[Reserve]], every **Galaxy** [[Card]]
 	   at the start
 	2. **Galaxy Discard**: its [[Discard]]
-	3. [[GalaxyScrap]]: its [[Factory]], the [[Event]]s that happened
-	   too
+	3. [[GalaxyScrap]]: its [[Factory]]
 4. The **rival** plays the **Galaxy**: the next player in [[Turn]]
-   order after the one whose [[Turn]] it is draws and places the
-   **Galaxy** [[Card]]s, commands them in a [[Combat]] and is their
-   player for [[Hidden#2]]
-5. The **Galaxy** moves only when a player draws from the **Galaxy
-   Reserve** and plays what it draws, see 7; the rival draws when the
-   **Galaxy** **wakes**:
-	1. A conquest of a [[Wild]] [[Star]], see 6
-	2. A revealed [[Sector]]: one [[Card]]
-	3. An [[Attack]] on a **Stronghold**, not a conquest: one
-	   [[Card]]
-6. A conquest is an [[Attack]] on a [[Wild]] [[Star]]:
-	1. The [[Attacker]] draws **Galaxy** [[Card]]s until a [[World]]
-	   that is met, see 7.2, the others go to the **Galaxy Discard**
-	2. It chooses the [[World]]'s [[End]] and lays the [[World]]
-	   beside the [[Star]]
-	3. The rival draws as many [[Card]]s as that [[End]]'s [[Level]]
-	   and plays them, see 7: the [[Star]] is still [[Wild]]
-	4. The [[World]] goes into the [[World slot]] with that [[End]]
-	   up, then the [[Combat]] follows, the **Galaxy** the
-	   [[Defender]]
-7. Placing and showing:
-	1. The rival puts each drawn [[Card]], [[Hidden]] or face up, on
-	   the [[End]] it chooses, as [[Takeoff#3]], into a free [[Slot]]
-	   of its [[Role]] in a **Galaxy Star**, a [[World]] into an
-	   empty [[World slot]]; a [[Card]] with no place goes to the
-	   **Galaxy Discard**
-	2. A **Galaxy** [[Card]] first shown, face up on the [[Field]] or
-	   revealed, needs its [[Prerequisites]] met by all
-	   [[Faction]]s together: every face-up [[Card]] on the [[Field]]
-	   and those the players show, see [[TechLevel#2.2]]; unmet, it
-	   goes to the **Galaxy Discard**
-8. A **Galaxy Star** is a [[Wild]] [[Star]] or a **Stronghold**, a
-   [[Star]] [[ControlledBy]] the **Galaxy**
-9. The [[Scenario]] composes the **Galaxy Reserve**, for example:
+   order after the one whose [[Turn]] it is commands the **Galaxy**
+   [[Card]]s in a [[Combat]] and is their player for [[Hidden#2]]
+5. A **Galaxy** [[Card]] first shown, face up on the [[Field]] or
+   revealed, needs its [[Prerequisites]] met by all [[Faction]]s
+   together: every face-up [[Card]] on the [[Field]] and those the
+   players show, see [[TechLevel#2.2]]; unmet, it goes to the **Galaxy
+   Discard**
+6. The [[Scenario]] is a whole galaxy, a deck and its rules: it
+   composes the **Galaxy Reserve** and sets what else the **Galaxy**
+   does, for example:
 	1. **Dangerous**: hostile [[Ancient]]s and disasters, for a
 	   cooperative or solo game against the **Galaxy**
 	2. **Resourceful**: helpful [[Derelict]]s, [[Tool]]s and positive
@@ -60,28 +35,17 @@ tags: [topic/capture]
 
 #### Notes
 
-1. The **Galaxy** is neutral but active: it helps, tests and
-   threatens, so one rule set serves co-op, solo and duels; it
-   starts no [[Action]], its [[Event]]s attack for the player that
-   shows them
+1. By these rules alone the **Galaxy** is only [[World]]s to open, see
+   [[World#4]], as the [[Duel]] plays it; it does more where its
+   [[Scenario]] says so, as the [[GalaxyDuel|Galaxy Duel]]
 2. A [[Faction]] by every rule, so the rest comes for free: an
    [[Ancient]] or an [[Event]] in a [[Star]] gives the **Galaxy**
    [[Control]], [[ControlledBy#3]], beaten it is a wreck,
    [[Damaged]], [[Recover]]ed it joins the player's deck as a
    mercenary; a [[Hidden]] one shows a [[Unit]] [[Back]],
    [[Hidden#3.1]]
-3. **Wakes**, not [[Turn]]s: exploring and conquering wake the
-   frontier, a game with no [[Explore]] and no [[Attack]] pays
-   nothing
-4. The rival places where it hurts: the guards of a conquest may go
-   into another **Stronghold** on the [[Attacker]]'s route, a
-   [[Sector]]'s wake where the explorer is heading
-5. The [[World]] goes in last, 6.4: in first it would make the
-   [[Star]] no **Galaxy Star**, its own guards shut out
-6. The gate of 7.2 counts the whole galaxy, the **Galaxy**'s face-up
+3. The gate of 5 counts the whole galaxy, the **Galaxy**'s face-up
    [[Card]]s too: a high [[Card]] comes only when someone has grown,
    and the leader's growth opens it for everyone. Checked once, when
    first shown: a [[Hidden]] [[Card]] unmet is a bluff that goes at
    its reveal, before the count of a [[Combat]], [[Combat#8]]
-7. A lost conquest leaves its [[World]]: the [[Star]] is a
-   **Stronghold** to retake

@@ -215,14 +215,10 @@ export function jammedFor(state: State, player: PlayerId): Set<string> {
   return out;
 }
 
-/**
- * [[Wild]]: no card in the World slot, see [[Wild]] 2; a game without the [[Galaxy]]'s Home plays the old reading,
- * no Structure in the Star either, see [[EngineGaps]] 10
- */
-export const isWild = (state: State, star: string): boolean =>
-  !state.stars[star].world && (!!state.homes[GALAXY] || state.stars[star].structures.every((u) => u === null));
+/** [[Wild]]: no card in the World slot, see [[Wild]] 2 */
+export const isWild = (state: State, star: string): boolean => !state.stars[star].world;
 
-/** A **Galaxy Star**: a [[Wild]] Star or a **Stronghold**, a Star the Galaxy controls, see [[Galaxy]] 8 */
+/** A **Galaxy Star**: a [[Wild]] Star or a **Stronghold**, a Star the Galaxy controls, see [[GalaxyDuel]] 5 */
 export const isGalaxyStar = (state: State, star: string): boolean => isWild(state, star) || controller(state, star) === GALAXY;
 
 export const opponentOf = (state: State, player: PlayerId): PlayerId =>

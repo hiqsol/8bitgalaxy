@@ -1,9 +1,9 @@
 // The rules the engine plays beyond the first duel's core: Hyperstructures, the PlusHero and the `advanced`
 // Technologies printed on the Deck, see [[Duel]] 10.
 import { describe, expect, it } from 'vitest';
-import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, spaceSpec, tileFrom, viewFor, type ActionDecl, type State } from '../src';
+import { combatTotals, controller, deposits, distance, jammedFor, locate, offeredActions, restorable, spaceSpec, tileFrom, viewFor, type ActionDecl, type ScenarioId, type State } from '../src';
 import { hyperstructures } from '../src/goal';
-import { action, clearHands, conquer, energy, err, galaxyTop, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
+import { action, clearHands, giveWorld, energy, err, galaxyTop, game, ok, put, revealBetween, toHand, toSlot, uid } from './helpers';
 
 function duel(): State {
   const s = game();
@@ -145,7 +145,7 @@ describe('advanced Technologies of the Deck, see [[Duel]] 10', () => {
 
   it('Envoy: a face-up card with Envoy gives no Control', () => {
     const s = duel();
-    conquer(s, '12');
+    giveWorld(s, '12');
     const envoy = toSlot(s, 'p1', 'Hero 6C', '12');
     expect(controller(s, '12')).toBeNull();
     s.cards[envoy].end = 'weak'; // Defection, no Envoy
@@ -164,7 +164,7 @@ describe('Attacks of Technologies and Boarding, see [[Siege]], [[Raid]], [[Decap
 
   it('Siege: the Defender loses its Plus Defense, a Depleted Military Colony its Weak End one', () => {
     const s = front();
-    const world = conquer(s, '12', 'World 4M');
+    const world = giveWorld(s, '12', 'World 4M');
     toSlot(s, 'p2', 'Ship 2S', '12');
     const colony = toSlot(s, 'p2', 'Colony 4M', '12');
     s.cards[colony].end = 'weak';
@@ -299,7 +299,7 @@ describe('Barrier and Defection, see [[Barrier]], [[Defection]]', () => {
   it('Defection: a rival Damaged Hero in a controlled Star goes home, the own copy joins the Discard', () => {
     let s = duel();
     revealBetween(s, '21', [1]);
-    conquer(s, '12');
+    giveWorld(s, '12');
     const rival = toSlot(s, 'p2', 'Hero 4M', '12');
     s.cards[rival].face = 'damaged';
     toSlot(s, 'p1', 'Ship 2M', '12');
@@ -357,33 +357,35 @@ describe('Intercept, see [[Intercept]]', () => {
 });
 
 describe('Contact, see [[Contact]]', () => {
-  const declared = () => {
-    let s = duel();
-    revealBetween(s, '21', [1]);
+  function declared(scenario?: ScenarioId) {
+    let s = game(1, scenario);
+    clearHands(s);
     galaxyTop(s, ['World 2M']);
-    s.homes.p1.energy = 1;
+    revealBetween(s, '21', [1]);
     const colony = toSlot(s, 'p1', 'Colony 4C', '21'); // Contact, +4c
     // a Ship from Hand gives the Range 2 to S12
     const scout = { card: toHand(s, 'p1', 'Ship 2C'), use: 'range' as const, end: 'strong' as const };
-    s = ok(s, 'p1', action({ kind: 'contact', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: colony }, scout], starterBoost: energy(1) }));
+    s = ok(s, 'p1', action({ kind: 'contact', starter: toHand(s, 'p1', 'Ship 1C'), source: '21', destination: '12', participants: [{ card: colony }, scout] }));
     return { s, colony };
-  };
+  }
 
-  it('draws the World, its Cost twice the Price comes after, then the World goes into the Star with no Combat', () => {
-    const { s: waiting } = declared();
-    expect(waiting.pending).toMatchObject({ kind: 'world', player: 'p1' });
-    expect(waiting.cards[(waiting.pending as { world: string }).world].def).toBe('World 2M');
-    expect(err(waiting, 'p1', { type: 'endTurn' })).toMatch(/pay the Contact or stop/);
-    const s = ok(waiting, 'p1', { type: 'contact', go: true });
-    expect(s.stars['12'].world).toBeTruthy();
-    expect(s.cards[s.stars['12'].world!].def).toBe('World 2M');
-    expect(s.log.at(-1)!.text).toBe('Contact: S12 => W2m@S12w << 2r6c');
-    expect(s.combat).toBeNull();
+  it('draws the World, the Price of the End chosen is its Cost, and wakes no guest in a Galaxy Duel either', () => {
+    for (const scenario of ['duel', 'galaxy'] as const) {
+      const { s: waiting } = declared(scenario);
+      expect(waiting.pending).toMatchObject({ kind: 'world', player: 'p1' });
+      expect(waiting.cards[(waiting.pending as { world: string }).world].def).toBe('World 2M');
+      expect(err(waiting, 'p1', { type: 'endTurn' })).toMatch(/choose the End of the World or stop/);
+      const s = ok(waiting, 'p1', { type: 'openWorld', end: 'strong' });
+      expect(s.cards[s.stars['12'].world!].def).toBe('World 2M');
+      expect(s.log.at(-1)!.text).toBe('Contact: S12 => W2m@S12w << 2r3c');
+      expect(s.combat).toBeNull();
+      expect(s.pending).toBeNull();
+    }
   });
 
   it('a stop sends the World to the Galaxy Discard, the participants Deplete', () => {
     const { s: waiting, colony } = declared();
-    const s = ok(waiting, 'p1', { type: 'contact', go: false });
+    const s = ok(waiting, 'p1', { type: 'openWorld' });
     expect(s.stars['12'].world).toBeNull();
     expect(s.homes.galaxy.discard.map((u) => s.cards[u].def)).toEqual(['World 2M']);
     expect(s.cards[colony].end).toBe('weak');

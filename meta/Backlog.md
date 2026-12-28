@@ -6,7 +6,8 @@ scope: meta
 # Backlog
 
 Open items of the rules, aimed at a **minimal playable duel**: 2
-players with the [[Galaxy]], playable with an AI from the notes alone.
+players opening [[World]]s, see [[Duel]], playable with an AI from the
+notes alone.
 Items keep their review numbers: issues `I:<n>`, proposals `P:<n>`,
 simplifications `S:<n>`, see [[Docs]]. [[Diagnostic]] tests them,
 [[Guidance]] holds the designer's answers, [[Studies]] the evidence.
@@ -95,9 +96,8 @@ Reopen one only with evidence from a played game, not from a review.
 33. **Duel Space bag**: 52 [[Tile]]s, their number and [[Price]] by
     [[Type]] and [[Length]], the [[Length]]s roughly halving (P:35b,
     P:35c), see [[SpaceBag]]
-34. **Conquest**: the [[Galaxy]] wakes, the rival draws as many
-    guards as the [[Level]] of the [[World]]'s [[End]] (S:60, Settled
-    55), see [[Galaxy#6]]
+34. **Conquest** by [[Attack]] left the rules (S:60, Settled 57): a
+    [[World]] is opened, see [[World#4]]
 35. **Destroy**: a player [[Card]], a [[Tool]] too, to the top of a
     [[Factory]] pile, any other back to its supply, a [[Galaxy]]
     [[Card]] to the [[Galaxy Discard]] (S:59b, Settled 40), see
@@ -118,17 +118,16 @@ Reopen one only with evidence from a played game, not from a review.
     leader, see [[PaxGalactica|Pax Galactica]]; keeping [[Card]]s in
     [[Hand]] at a pass rejected: that is [[Standby]]'s job, and nobody
     discards at will, see [[Discard]]
-39. **Conquest beside a rival**: in a [[Wild]] [[Star]] with rival
-    [[Card]]s the [[Attacker]] chooses whom it attacks, the rival or
-    the [[Galaxy]], they never defend together (I:113), see
-    [[Wild#3]]
+39. **One Defender**: where the rival and the [[Galaxy]] both have
+    [[Card]]s in a [[Star]] the [[Attacker]] chooses whom it attacks,
+    they never defend together (I:113), see [[Combat#2.2]]
 40. **Worlds are Colonies**: a [[World]] is a [[Colony]] of the
     [[Galaxy]], [[Damaged]], moved and [[Upgrade]]d like any; the
     [[World slot]] holds one [[Colony]], entered or left only by a
     [[Move]] with [[Range]] 1, and keeps it from a [[Destroy]]; a
     [[Star]] is [[Wild]] only with no [[Card]] in its [[World slot]];
-    every [[World]] that goes away, unmet, [[Destroy]]ed or
-    [[Upgrade]]d, goes to the [[Galaxy Discard]]; a [[Recover]]ed
+    an unmet [[World]] goes to the [[Galaxy Discard]], a [[Destroy]]ed
+    or [[Upgrade]]d one to the [[GalaxyScrap]]; a [[Recover]]ed
     [[World]] stays the [[Galaxy]]'s, see [[Star#4]], [[GalaxyDeck]]
 41. **Homeworld is the Academy**: the home [[Star]] starts with the
     [[Academy]] in the [[World slot]] and the [[Shipyard]], 5
@@ -193,20 +192,31 @@ Reopen one only with evidence from a played game, not from a review.
     [[TwoSidedSpace]]
 55. **The Galaxy a Faction that wakes** (I:89, P:68, P:69a, c, d,
     e): it follows every rule of a [[Faction]], played by the rival
-    at a conquest, a revealed [[Sector]] and an [[Attack]] on a
-    [[Stronghold]]; its [[Card]]s made as [[Deck]] [[Card]]s, one
+    at an opened [[World]], a revealed [[Sector]] and an [[Attack]] on
+    a [[Stronghold]]; its [[Card]]s made as [[Deck]] [[Card]]s, one
     [[Galaxy Reserve]] with the [[World]]s, shown only when all
     [[Faction]]s together meet them; an [[Event]] a [[Ship]] that
     happens only shown from a [[Hand]], a [[Level]] 8 one the clock;
     a [[Recover]]ed [[Actor]] into the [[Discard]], a [[Unit]] from
     the [[Hand]] to its player's piles, from the [[Field]] to its
     color's; the leader check by control (I:125), see [[Galaxy]],
-    [[Studies]]
+    [[GalaxyDuel]], [[Studies]]
 56. **One terminology**: the lore calls a thing by its rule name, no
     glossary and no second name; the form of the game isn't told, so
     it isn't renamed either; a new word only for what the rules don't
     name, e.g. the Wake; [[Warpwake]] the only world, Assay and
     Overtone deleted, see [[LoreRequirements]]
+57. **Two scenarios, two galaxies**: a [[Scenario]] is a whole galaxy,
+    a deck and its rules, see [[Galaxy#6]]. In the [[Duel]] the
+    players only open [[World]]s, its [[Galaxy Reserve]] holds nothing
+    else and nothing wakes; the [[GalaxyDuel|Galaxy Duel]] adds the
+    whole [[GalaxyDeck]], the wakes and the [[Relic]]s, scope
+    `galaxy`. An [[Explore]] of a [[Wild]] [[Star]] opens its
+    [[World]], see [[World#4]], then the rival plays as many
+    [[Galaxy]] [[Card]]s as the [[Level]] of the [[End]] chosen;
+    [[Contact]] opens one and wakes nobody; no [[Attack]] conquers, a
+    [[Combat]] is for the rival and the [[Galaxy]]'s guests. More
+    galaxies later
 
 ## Next step
 
@@ -293,7 +303,25 @@ hold.
 - [ ] **I:114. The homes never meet** (F:6): [[Void]]s around S11, all
   [[Sector]]s [[Hidden]], an exploring [[Unit]] leaves its [[Star]];
   one rival [[Combat]] in 119 [[Turn]]s; kept
-  as is for now.
+  as is for now. The [[Duel]] has no guards to fight any more: watch
+  that [[Military]] has a job there before the rivals meet, P:123b.
+- [ ] **P:123. Opening Worlds**, applied untested, Settled 57:
+	- a) Anyone in [[Range]] opens a [[World]], a rival standing there
+	  gets it: should the explorer control the [[Star]]?
+	- b) [[Duel]]: when does the first [[Combat]] come, is a
+	  [[Military]] deck worth playing?
+	- c) [[Duel]]: no [[Event]] clock, see [[Event#9]]: does it end,
+	  see I:116? [[KardashevAscension|Kardashev Ascension]] needs a
+	  captured [[Hyperstructure]] there
+	- d) [[GalaxyDuel|Galaxy Duel]]: as many guests as the [[Level]]
+	  of the [[End]], up to 6: too many beside 1 for a [[Sector]]?
+	  [[LivingGalaxy]] has 1 for the [[Weak]] [[End]] and 2 for the
+	  [[Strong]] one
+	- e) The [[Weak]] [[End]] opened cheap, then the free
+	  [[Restore]]: does anyone pay for the [[Strong]] one?
+	- f) [[Contact]] at the [[Price]] of an [[Explore]] with no
+	  guests: too good in a [[GalaxyDuel|Galaxy Duel]], no better in
+	  the [[Duel]]?
 - [ ] **I:116. No achievement in 40 Turns** (F:9): [[Singularity]] 3
   of 4 [[Crown]]s, [[KardashevAscension|Kardashev Ascension]] 4 of 7;
   play again as is, I:114 kept and I:115 left.

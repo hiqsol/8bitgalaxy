@@ -20,7 +20,6 @@ import { randomInt, shuffle } from './rng';
 import { achievements, revealForCount, victoryPoints } from './goal';
 import { START } from './scenario';
 import { claimObjective } from './events';
-import { hasGalaxy } from './galaxy';
 import { show, showFor } from './tech';
 import { type EndName, KLASSES, type Klass, type PlayerId, type State, type TakeoffCargo, type Tokens, type Winner } from './types';
 
@@ -183,7 +182,7 @@ export function endTurn(state: State, player: PlayerId, restore?: string): void 
     record(state, player, lit(`Check: ${markOf(state, player)} has no leader and is over`));
   } else if (!state.twilight) checkAchievements(state, player);
   // an Objective fulfilled is claimed at Check, one a Turn, see [[GalaxyDeck]] 4
-  if (leader && hasGalaxy(state)) {
+  if (leader) {
     const claimed = claimObjective(state, player);
     if (claimed) record(state, player, lit(claimed));
   }

@@ -48,7 +48,7 @@ Close to the current name, *8-bit Galaxy*.
 ## The game's own pieces
 
 - **Woken Worlds** ✓, a woken [[World]] is a mechanic of the
-  [[Galaxy]], see [[Galaxy#5]]
+  [[Galaxy]], see [[GalaxyDuel#3]]
 - *Sleeping Worlds* ✓, *Wakeworlds* ✓
 - *Ancients Stir* ✓, *Ancients Awake* ✓, *Ancientwake* ✓,
   *Wake of Ancients* ✓

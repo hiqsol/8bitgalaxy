@@ -16,5 +16,4 @@ aliases: [Kardashev Ascension]
    galactic civilization
 2. Seven wonders nods to 7 Wonders, see [[ComparisonReview]]
 3. A [[Faction]] has 6 [[Hyperstructure]]s of its own: the seventh is
-   a rival's one in a [[Star]] it controls, see [[ControlledBy#4]],
-   or one of the [[Galaxy]]'s
+   another one in a [[Star]] it controls, see [[ControlledBy#4]]

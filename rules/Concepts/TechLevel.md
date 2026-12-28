@@ -34,7 +34,8 @@ tags: [topic/build]
 2. An [[ActiveFor|Active]] rival [[Card]] counts too: a [[Structure]]
    captured in a controlled [[Star]], see [[ControlledBy#4]], as a
    stolen
-   [[Card]] in [[History]] does: a conquest raises the **Tech level**
+   [[Card]] in [[History]] does: taking a [[Star]] raises the
+   **Tech level**
 3. Showing tells the rivals: a player may keep a [[Hand]] [[Card]]
    unknown and leave unmet what it would meet, e.g. a [[World]], see
    [[Wild]]

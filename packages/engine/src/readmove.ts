@@ -6,9 +6,10 @@ import { card, controller, locate, onField, starTechs } from './board';
 import { createHubTech, hubTech, isActor, isUnknown, typeOf } from './cards';
 import { apply } from './engine';
 import { EVENT_NAMES } from './events';
-import { amounts, cardName, knows, playerOfMark } from './notation';
+import { amounts, cardName, GALAXY_MARK, knows, playerOfMark } from './notation';
 import { contribution, plusOf } from './pool';
 import { NotationError, parseLine, type Term, type Tok } from './read';
+import { GALAXY } from './scenario';
 import type { ActionDecl, ActionKind, Boost, EndName, ManageOp, Move, Participant, PlayerId, ResearchMove, State, SupportUse, Tokens } from './types';
 
 /** Plays a move starts with, the move words without a play */
@@ -401,7 +402,7 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
   if (plain === 'Concede') return { type: 'concede' };
   if (plain === 'passes') return { type: 'combatPass' };
   if (plain === 'retreats') return { type: 'combatRetreat' };
-  // the rival places a drawn Galaxy card: `Galaxy: A2m -> S12u1`, `W2c -> S12w`, `A4m -> GalaxyDiscard`, see [[Galaxy]] 7.1
+  // the rival places a drawn Galaxy card: `Galaxy: A2m -> S12u1`, `W2c -> S12w`, `A4m -> GalaxyDiscard`, see [[GalaxyDuel]] 4
   const pend = state.pending;
   if (pend?.kind === 'galaxy' && pend.player === player && plain.startsWith('Galaxy:')) {
     const m = /^Galaxy: (\S+) -> (?:S((?:[+-]?\d){2})(?:[us]\d+|w)|GalaxyDiscard)$/.exec(plain);
@@ -429,21 +430,16 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     throw new NotationError('Explore: the Tile laid of the 2 drawn, `Explore: S12o3 => Space2r`, or `=> none`');
   }
 
-  // a Contact that learned its Cost: `Contact: S12 => W4c@S12w`, or it stops: `=> none`, see [[Contact]] 5
-  if (state.pending?.kind === 'world' && state.pending.player === player && name === 'Contact') {
+  // the World drawn is laid with the End it is named by, `Explore: S12 => W3c@S12w`, or the Action stops: `=> none`, see [[World]] 4.2
+  if (state.pending?.kind === 'world' && state.pending.player === player && (name === 'Contact' || name === 'Explore')) {
     const out = cs[0]?.lists[1]?.[0];
-    const go = !(out?.t === 'word' && out.text === 'none');
     const committed = more.length ? committedMore(state, player, text) : undefined;
-    return { type: 'contact', go, ...(committed ? { action: committed } : {}) };
-  }
-
-  // a conquest that drew its World: the End chosen is the one the World is named by in the Star, `W3c@S12w`, see [[Galaxy]] 6.2
-  if (state.pending?.kind === 'conquest' && state.pending.player === player && name === 'Attack') {
-    const def = card(state, state.pending.world).def;
-    const star = state.pending.decl.destination;
-    const weak = cardName(def, 'weak');
-    const end = plain.includes(`${weak}@w`) || plain.includes(`${weak}@S${star}w`) ? 'weak' : 'strong';
-    return { type: 'conquest', end };
+    const go = { ...(committed ? { action: committed } : {}) };
+    if (out?.t === 'word' && out.text === 'none') return { type: 'openWorld', ...go };
+    const { def } = card(state, state.pending.world);
+    const end = (['strong', 'weak'] as const).find((e) => out?.t === 'card' && cardName(def, e) === out.name);
+    if (!end) throw new NotationError(`${name}: the World drawn by the End chosen, \`${name}: S12 => ${cardName(def)}@S12w\`, or \`=> none\``);
+    return { type: 'openWorld', end, ...go };
   }
 
   if (name === 'Takeoff') {
@@ -579,9 +575,11 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
         if (at?.t === 'place' && /o\d+$/.test(at.place)) decl.quasar = tileOf(state, at.place);
       }
     }
-    // `-> S01[A1,A3]`: the Ancients defend, a conquest, see [[Wild]] 3
-    const ancient = (t: Term) => t.t === 'card' && /^A(\d+|\?)$/.test(t.name);
-    if (kind === 'attack' && (main.lists[1] ?? []).some((t) => ancient(t) || (t.t === 'group' && t.items.some(ancient)))) decl.conquest = true;
+    // `-> S12[G.A2m@u1]`: the Galaxy defends, where the rival has cards too, see [[Combat]] 2.2
+    if (kind === 'attack') {
+      const marks = (main.lists[1] ?? []).flatMap((t) => (t.t === 'group' ? t.items : [t])).flatMap((t) => (t.t === 'card' && t.owner ? [t.owner] : []));
+      if (marks.length && marks.every((m) => m === GALAXY_MARK)) decl.defender = GALAXY;
+    }
     // `Attack with Siege:`, `Attack with Raid on Structures:`, `Attack with Decapitation: ... -> S12[H4m@u1]`
     const variant = kind === 'attack' ? (['Siege', 'Raid', 'Decapitation'] as const).find((w) => words.includes(w)) : undefined;
     if (variant) {
@@ -595,6 +593,11 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const t = main.lists[0][0];
     if (t.t === 'place' || t.t === 'tile') {
       const real = tileOf(state, t.t === 'place' ? t.place : t.tile);
+      // `Explore: S12 => W4c@S12w`: a Wild Star, its World, see [[World]] 4
+      if (state.stars[real]) {
+        decl.target = { kind: 'star', star: real };
+        return withStars(sources(state, player, parts), [real]);
+      }
       // the Tile laid of the 2 drawn, `none` for a failed Explore, see [[SpaceBag]] 3
       const laid = main.lists[1]?.[0];
       const lay = laid?.t === 'spec' ? laid.text : laid?.t === 'word' && laid.text === 'none' ? 'none' : undefined;

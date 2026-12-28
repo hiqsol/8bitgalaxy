@@ -12,6 +12,7 @@ tags: [tech/action, class/military, class/science, on/ship, on/hero, on/colony, 
 3. **Explore** reveals one target:
 	1. [[Hidden]] [[Sector]]
 	2. [[Hidden]] [[Card]]
+	3. [[Wild]] [[Star]]: opens its [[World]], see [[World#4]]
 4. **Direction**: [[Star]] to the target
 5. **Requirements**:
 	1. [[Hidden]] [[Sector]] borders the [[Source]] [[Star]], with no
@@ -19,7 +20,10 @@ tags: [tech/action, class/military, class/science, on/ship, on/hero, on/colony, 
 	   the [[Hidden]] [[Sector]] itself takes no [[Range]]
 	2. [[Hidden]] [[Card]] is in the [[Source]] [[Star]] or in a
 	   [[Star]] reachable within [[Range]]
-6. **Cost**: the target's [[Price]]
+	3. [[Wild]] [[Star]] is the [[Source]] or reachable within
+	   [[Range]]
+6. **Cost**: the target's [[Price]], of a [[World]] that of its
+   [[End]] chosen
 7. The [[Cost]] is not shown: the player [[Declare]]s the [[Action]],
    then learns the [[Cost]], and [[Commit]]s more [[Card]]s or stops,
    see [[PerformAction]]
@@ -45,3 +49,5 @@ tags: [tech/action, class/military, class/science, on/ship, on/hero, on/colony, 
    [[Academy]]
 5. The [[Hidden]] [[Sector]] takes no [[Range]] by 5.1: its [[Length]]
    is unknown until the [[Tile]] is laid
+6. The road and the planets are two **Explores**: a [[Sector]] opens
+   the way, a [[Wild]] [[Star]] what is worth going there for

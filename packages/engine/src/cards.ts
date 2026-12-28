@@ -2,7 +2,7 @@
 import deck from './data/deck.json';
 import { galaxyLetter, textKey } from './deck/parse';
 import { HOME_WORLD } from './scenario';
-import type { Ability, Card, CardDef, CardText, CardType, EndDef, EndName, GalaxyCardDef, Klass, TechScope } from './types';
+import type { Ability, Card, CardDef, CardText, CardType, EndDef, EndName, GalaxyCardDef, Klass, ScenarioId, TechScope } from './types';
 
 /** Placeholders for cards a viewer doesn't know: only the Role is seen, see view.ts */
 export const UNKNOWN_UNIT = '?Unit';
@@ -59,13 +59,15 @@ export const galaxyName = (def: string): string | undefined => {
 /** the [[Deck]] cards */
 export const allCardDefs = (): CardDef[] => Object.values(DEFS).filter((d) => !isUnknown(d.id) && !isGalaxyDef(d));
 
-/** The cards of the [[Galaxy Reserve]] at the start, one per copy: the 80 of the [[GalaxyDeck]], see [[Galaxy]] 3.1 */
-export const galaxyReserveDefs = (): CardDef[] => [...worldDeckDefs(), ...GALAXY_CARDS];
+/**
+ * The cards of the [[Galaxy Reserve]] at the start, one per copy: the Worlds of the [[GalaxyDeck]] in a [[Duel]], all 80
+ * in a [[GalaxyDuel|Galaxy Duel]], see [[Duel]], [[GalaxyDuel]] 2.1
+ */
+export const galaxyReserveDefs = (scenario: ScenarioId): CardDef[] => (scenario === 'galaxy' ? [...worldDeckDefs(), ...GALAXY_CARDS] : worldDeckDefs());
 
 /** The Galaxy cards with ids of their own, one each, Worlds aside */
 export const galaxyCardDefs = (): CardDef[] => GALAXY_CARDS;
 
-/** the World deck cards of [[EngineGaps]] 10, the Worlds of [[GalaxyDeck]], one per copy */
 /** The World definitions, one each */
 export const worldDefs = (): CardDef[] => deck.worlds as CardDef[];
 
@@ -84,6 +86,7 @@ export function cardText(def: CardDef): CardText | undefined {
 /** The [[GalaxyDeck|Galaxy deck]] but its [[World]]s, one each: Ancients, Events, Objectives, Derelicts, Monoliths; not played yet */
 export const galaxyDeckDefs = (): CardDef[] => deck.galaxyDeck as CardDef[];
 
+/** The Worlds of the [[GalaxyDeck]], one per copy */
 export const worldDeckDefs = (): CardDef[] => (deck.worlds as CardDef[]).flatMap((d) => Array<CardDef>(d.copies ?? 1).fill(d));
 
 export const isActorType = (type: CardType) => type === 'Ship' || type === 'Hero';

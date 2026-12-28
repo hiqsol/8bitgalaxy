@@ -80,8 +80,9 @@ scope: playtest
 		1. A pile of a row adds its number: `Fac2`, `Lab1`
 		2. A pile of another player adds the player and a dot:
 		   `B.Hand`
-	2. [[Deck]]s beside the [[Field]] are words: `WorldDeck`,
-	   `AncientDeck`, `AncientDiscard`
+	2. The [[Galaxy]]'s piles are words: `GalaxyReserve`,
+	   `GalaxyDiscard`, `GalaxyScrap`; games played before it write
+	   `WorldDeck`, `WorldDiscard`, `AncientDeck`, `AncientDiscard`
 	3. `S1c:1c` - [[Ship]]-1c gives 1c: the `:` of a [[Card]] takes no
 	   space, the `:` of a label takes one: `Total: 6m`,
 	   `Explore: S00o3`
@@ -283,6 +284,26 @@ to the [[Destination]], see [[Goods#3]]:
     S2s,S3m->Discard, C2s=>C1s
 ```
 
+[[Explore]] of a [[Wild]] [[Star]]: the [[World]] with the [[End]]
+chosen up, the [[Card]]s drawn before it on the `World` line; in a
+[[GalaxyDuel|Galaxy Duel]] the [[Card]]s it wakes, each placed by the
+rival on a line of its own:
+```text
+3.2 A Explore: S12 => W2c@S12w << 2r3m
+    Hand[H2m:Explore + S1m:1m] + S2m@S21u1:Retreat+2r1m+e1m = 2r3m
+    World: A6m->GalaxyDiscard, W2c
+    Galaxy: draws 2
+    H2m,S1m,S2m->Discard
+3.3 B Galaxy: A2m -> S12u1
+3.4 B Galaxy: E2c -> GalaxyDiscard
+```
+
+1. The [[World]] stands `W1c@S12w` when its [[Weak]] [[End]] is chosen
+2. A stop writes `Explore: S12 => none, W2c->GalaxyDiscard`, none met
+   `Explore: S12 => none` with the line
+   `World: W6s->GalaxyDiscard, none met`; a [[Contact]] writes the
+   same under its own name
+
 [[Research]], the [[Colony]] [[Boost]]s it with [[Energy]] from
 [[Hand]], a participant is shown too:
 ```text
@@ -300,10 +321,9 @@ to the [[Destination]], see [[Goods#3]]:
 ```
 
 [[Upgrade]] of a [[World]] into an own [[Colony]] one [[Level]] up, in
-another [[Star]], the [[World]] goes to the [[World]] discard, see
-[[EngineGaps#10]]:
+another [[Star]], the [[World]] goes to the [[GalaxyScrap]]:
 ```text
-5.2 A Upgrade with Grow at Academy: W2c@S12w => C3c, W2c->WorldDiscard << 2r2c
+5.2 A Upgrade with Grow at Academy: W2c@S12w => C3c, W2c->GalaxyScrap << 2r2c
     Hand[H1c:Grow + S2m:2r] + C2c@S21w:Academy+2c = 2r2c; H1c,S2m->Discard, C2c=>C1c
 ```
 
@@ -425,7 +445,7 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 16.5 A Explore with Recon: B.C2c@S00w => Hand[B.S2c] << 2r3m
 16.6 A Barrier: S21o1 Space1r => Hidden << 1s
 16.7 A Defection: B.H4m@S12u1 Damaged -> B.Fac1, H4m@Lab2 -> Discard << 2r4m
-16.8 A Contact: S12 => W2m@S12w << 2r6c
+16.8 A Contact: S12 => W2m@S12w << 2r3c
 16.9 A PlusPile: B6s@S21s1 -> Lab6
 ```
 
@@ -433,7 +453,7 @@ The [[Technology]] plays of the [[Deck]], each by its page:
    one names its [[Star]] only, the [[Card]] stays in its
    [[Factory]] pile, the [[Industrial]] one puts it into its [[Slot]]
 2. A [[Contact]] that stops writes `Contact: S12 => none,
-   W2m->WorldDiscard`, the [[World]] line after the [[Participants]]
+   W2m->GalaxyDiscard`, the `World` line after the [[Participants]]
 3. An [[Intercept]] after the [[Action]] that brought the rival
    [[Card]]s in: `Intercept: S12[S4m@u2]`, then a [[Combat]] where
    its player attacks, or `Intercept: none`
@@ -468,18 +488,15 @@ The [[Technology]] plays of the [[Deck]], each by its page:
 6. Then `Outcome`, as for any play: [[Damaged]] [[Card]]s, a
    [[Supporter]] from [[Hand]] `Damaged -> S01u3` into the target,
    Destroyed ones, moves into the [[Destination]], [[Deplete]]
-7. [[Ancient]]s come face up before the first round, the
-   [[Destination]] names them by their [[Defense]]: `-> S01[A1,A3]`,
-   they go `A1,A3->AncientDiscard`
-	1. The drawn [[World]] follows the [[Participants]] line, the
-	   unmet ones first: `World: W4m->WorldDiscard, W2c`; none met
-	   ends the [[Attack]] with no [[Combat]]:
-	   `World: W6s->WorldDiscard, none met`
-	2. `Shown:` the [[Card]]s that meet its [[Prerequisites]]
-	3. A won conquest puts it `W2c -> S01w`, a lost one
-	   `W2c->WorldDiscard`
-	4. The [[Ancient]]s pass, so a line of the [[Attacker]] is a
-	   whole [[Combat round]]
+7. The [[Galaxy]]'s [[Card]]s take the mark `G.`, a [[World]] none:
+   `-> S12[G.A2m@u1 + W2c@w]`
+	1. Named alone they tell the [[Defender]] where a rival has
+	   [[Card]]s too, see [[Combat#2.2]]
+	2. An [[Attack]] on a **Stronghold** waits for the [[Card]] it
+	   wakes: `Galaxy: A2m -> S12u2` comes first, see
+	   [[GalaxyDuel#3.3]]
+	3. The **Galaxy** passes, so a line of the [[Attacker]] is a whole
+	   [[Combat round]]
 8. Example, A's lines, B's [[Card]]s take the mark `B.`: B's
    [[Hand]] [[Card]] defends with its `+2m`, the [[Production]]
    [[Ship]] with 1, see [[Defense]]; A wins 4 to 3, loses 3 − 1 and
@@ -499,15 +516,16 @@ The [[Technology]] plays of the [[Deck]], each by its page:
       S1m -> S01u1; S2m->Discard
 ```
 
-9. Example against [[Ancient]]s, a **Rout**:
+9. Example against the [[Galaxy]], a **Stronghold**, a **Rout**:
 
 ```text
-9.3 A Attack: S00[H1m@u3 + S1s@u4] -> S01[A1,A1,A1] << 2r
+9.3 B Galaxy: A2m -> GalaxyDiscard
+9.4 A Attack: S00[H1m@u3 + S1s@u4] -> S01[G.A2m@u1] << 2r
     Hand[S2m:1m+e1m + S1m:1m+e1m] + S00[H1m@u3:1r2m + S1s@u4:1r] = 2r6m
-    World: W6s->WorldDiscard, W2c
-9.3.1 A passes
-9.3.2 A Total: 6m against 3d, A wins, Advantage 3, Rout
-      H1m -> S01u1, S1s -> S01u2; W2c -> S01w, A1,A1,A1->AncientDiscard, S2m,S1m->Discard
+9.4.1 A passes
+9.4.2 A Total: 6m against 2d, A wins, Advantage 4, Rout
+      Outcome: G.A2m Damaged
+      H1m -> S01u2, S1s -> S01u3; S2m,S1m->Discard
 ```
 
 ## Game

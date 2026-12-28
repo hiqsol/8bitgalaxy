@@ -356,10 +356,10 @@ seen the ruins that prove it.
 ### What doesn't fit
 
 1. **They are not always there.** Nobody can say when they come. The
-   [[Galaxy]] stirs when somebody conquers a [[Wild]] [[Star]], opens
-   an unknown [[Sector]] or attacks a [[Stronghold]]. It may answer at
-   another [[Star]], against somebody who did nothing. But a peaceful
-   [[Contact]] meets no guards.
+   [[Galaxy]] stirs when an expedition opens a [[World]] or an unknown
+   [[Sector]], or when somebody attacks a [[Stronghold]]. It may
+   answer at another [[Star]], against somebody who did nothing. But a
+   peaceful [[Contact]] wakes nobody.
 2. **A better [[World]] is guarded better.** If they only wanted
    to kill, why would they care what the [[World]] is worth?
 3. **They change sides.** A beaten [[Ancient]] that somebody
@@ -431,8 +431,8 @@ and then the Night comes for a very long time.
 3. **Why they didn't all come out at the First Second**: the lake was
    full again, but its currents run in new beds. An old bubble lies on
    an old road that leads nowhere any more.
-4. **What frees them**: a new road, a conquest, an attack on a
-   [[Stronghold]]. These move currents that were still, and an old
+4. **What frees them**: a new road, an opened [[World]], an attack on
+   a [[Stronghold]]. These move currents that were still, and an old
    road fills again for a moment.
 5. **Why somewhere else**: the bubble goes on along its own old road
    and comes out at the end of it. So an explorer wakes them and a
@@ -495,7 +495,7 @@ rule page stays the source of truth.
 | 8 | The living come from an [[Academy]] and the made from a [[Shipyard]]. Nobody is born great: the [[Academy]] raises the living only from the first [[Level]]. A [[Hyperstructure]] is both living and made, so it is raised and built. What is destroyed can be built again. A [[Faction]] is measured by its living works. |
 | 9 | A [[Faction]] acts across the [[Star]]s only through its [[Hero]]es. With no living [[Hero]] it falls, even if it has [[Star]]s: its people live on, but nobody can act for all of them. |
 | 10 | A [[Faction]] is not its [[Homeworld]]. But it needs some [[Star]] that takes its [[Ship]]s and its orders, a [[Disputed]] one is enough. With none it falls, even if its [[Hero]]es live. |
-| 11 | The [[Galaxy]] wakes against conquest, at an opened [[Sector]] and when its [[Stronghold]] is attacked. A better [[World]] is guarded better, and [[Contact]] meets no guards. What wakes fits what all [[Faction]]s have achieved together. The [[Ancient]]s are living [[Hero]]es: they are wounded, captured and hired like others. Why they do it, nobody knows. |
+| 11 | The [[Galaxy]] wakes when an expedition opens a [[World]] or a [[Sector]] and when its [[Stronghold]] is attacked. A better [[World]] is guarded better, and [[Contact]] wakes nobody. What wakes fits what all [[Faction]]s have achieved together. The [[Ancient]]s are living [[Hero]]es: they are wounded, captured and hired like others. Why they do it, nobody knows. |
 | 12 | A [[Faction]] has four [[Class]]es and four [[Goal]]s, see [[#Four futures]]. [[PaxGalactica\|Pax Galactica]] ends the rivals at once. The other three each begin [[Twilight]], in which every other [[Faction]] has one last answer. |
 
 ## Four futures
@@ -596,7 +596,7 @@ to become plots. A story shows the situation, never the rule.
    as the loser.
 5. **Permission to pass**: [[Pinning]] closes a road, and its owner
    may open it for one fleet and not for another.
-6. **The rich [[World]]**: whoever attacks a [[Wild]] [[Star]] may
+6. **The rich [[World]]**: whoever opens a [[Wild]] [[Star]] may
    hide what it knows, pass by a [[World]] beyond its reach and look
    for another ([[Wild#Notes#3]]), while the rival hopes for a richer
    one with more guards.

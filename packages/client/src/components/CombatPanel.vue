@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { combatChoice, powerOfEntry } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
-import { cardName, ENDS, endText, USES, useText } from '../format';
+import { ENDS, endText, USES, useText } from '../format';
 import { game } from '../session';
 import { cubes, ENERGY, takeCube, tintOf, tokensOn } from '../cubes';
 import { act, combatAdd, immediatesOf, ui, useImmediate, where } from '../ui';
@@ -14,14 +14,12 @@ import CubePile from './CubePile.vue';
 // and the footer with the status and the green button, see [[Combat]]
 const view = computed(() => game.view!);
 const combat = computed(() => view.value.combat!);
-// the Galaxy defends a conquest and a Stronghold, see [[Galaxy]] 6
+// the Galaxy's cards may defend too, see [[GalaxyDuel]] Notes 5
 const name = (p: string) => view.value.players.find((x) => x.id === p)?.name ?? 'the Galaxy';
 const myMove = computed(() => combat.value.toAct === game.seat);
 const fromHand = computed(() => where(ui.combat.card)?.zone === 'hand');
 /** Immediate actions the picked card can be shown for instead of being added */
 const immediates = computed(() => (ui.combat.card && myMove.value ? immediatesOf([ui.combat.card], () => ui.combat.end) : []));
-
-const worldName = computed(() => (combat.value.conquest ? cardName({ uid: '', def: combat.value.conquest.world, owner: 'galaxy', end: 'strong', face: 'front' }) : ''));
 
 /** the winner's choice after the Combat, see [[Combat]] 9.2, 10, 12: `ui.saved` holds the cards picked */
 const choice = computed(() => combatChoice(view.value));
@@ -83,10 +81,6 @@ async function choose(cards = [...ui.saved]) {
           <CardHeader :uid="e.card" bare />
           <span class="how">{{ howText(e) }}</span>
         </div>
-        <template v-if="combat.conquest && side === combat.defender">
-          <div v-for="(level, i) in combat.conquest.ancients" :key="i" class="entry ancient" title="an Ancient defends with its Level"><b>{{ level }}</b> Ancient</div>
-          <div class="how" title="a win puts it into the Star, a loss to the World discard">for {{ worldName }}</div>
-        </template>
       </div>
     </div>
 
@@ -155,8 +149,6 @@ async function choose(cards = [...ui.saved]) {
 .side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .side .stitle { padding: 0 0 2px; }
 .entry { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 3px 5px; border-radius: 6px; background: var(--row-b); }
-.entry.ancient { flex-direction: row; align-items: baseline; gap: 5px; font-family: var(--head); font-size: 15px; }
-.entry.ancient b { font-size: 21px; }
 .how { font-size: 12.5px; color: var(--dim); }
 .boost { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 26px; margin: 0 5px; padding: 2px 6px; border: 1px dashed var(--ctl-line); border-radius: 6px; color: var(--dim); font-size: 13px; }
 .bpile { cursor: pointer; font-size: 20px; }

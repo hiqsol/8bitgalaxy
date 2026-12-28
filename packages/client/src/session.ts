@@ -1,10 +1,12 @@
 // A game session: hot-seat on this device, or online through the server.
 // Components read `game.view` and call `send(move)`, the same for both.
-import { actingPlayer, apply, createGame, type GameRecord, isGameRecord, type Move, type Opening, type PlayerId, type RecordedMove, type Replay, replay as replayOf, type State, type View, viewFor } from '@8bitgalaxy/engine';
+import { actingPlayer, apply, createGame, type GameRecord, isCurrent, isGameRecord, type Move, type Opening, type PlayerId, type RecordedMove, type Replay, replay as replayOf, type ScenarioId, type State, VERSION, type View, viewFor } from '@8bitgalaxy/engine';
 import { markRaw, reactive } from 'vue';
 import { connectOnline, type Online, reconnectRoom } from './online';
 
 const SAVE = '8bitgalaxy.local';
+/** a saved game of other rules: no game goes on from it */
+const OTHER_VERSION = 'a game saved by another version of the engine, it plays no more';
 /** this tab plays the saved local game: a reload resumes it, Leave forgets it */
 const PLAYING = '8bitgalaxy.playing';
 
@@ -49,9 +51,9 @@ function save(): void {
 }
 
 /** A hot-seat game; a broken Opening is shown as the error, no game starts */
-export function startLocal(names: [string, string], openHands: boolean, seed = Date.now(), openings: (Opening | undefined)[] = []): void {
+export function startLocal(names: [string, string], openHands: boolean, seed = Date.now(), openings: (Opening | undefined)[] = [], scenario?: ScenarioId): void {
   try {
-    local = createGame({ seed, players: names.map((name, i) => ({ name, opening: openings[i] })) });
+    local = createGame({ seed, scenario, players: names.map((name, i) => ({ name, opening: openings[i] })) });
   } catch (e) {
     game.error = (e as Error).message;
     return;
@@ -77,9 +79,10 @@ function openLocal(openHands: boolean): void {
   }
 }
 
+/** This browser holds a hot-seat game this engine plays */
 export function savedLocal(): boolean {
   try {
-    return !!localStorage.getItem(SAVE);
+    return isCurrent(JSON.parse(localStorage.getItem(SAVE) ?? '{}').state);
   } catch {
     return false;
   }
@@ -94,7 +97,7 @@ export function resumeLocal(): void {
 
 /** The hot-seat game as a file: the state, and the start with the moves since, for a replay */
 function record(): GameRecord {
-  return { game: '8bitgalaxy', version: 1, state: local!, start: history?.start ?? local!, moves: history?.moves ?? [] };
+  return { game: '8bitgalaxy', version: VERSION, state: local!, start: history?.start ?? local!, moves: history?.moves ?? [] };
 }
 
 export function exportLocal(): string {
@@ -110,15 +113,24 @@ export function downloadLocal(): void {
   a.click();
 }
 
-/** A saved game: a record with its moves, or a bare state of an older Export, its moves from here on */
+/** A saved game: a record with its moves, or a bare state, its moves from here on */
 export function importLocal(json: string): void {
-  const data = JSON.parse(json);
+  let data: unknown;
+  try {
+    data = JSON.parse(json);
+  } catch (e) {
+    game.error = `not a saved game: ${(e as Error).message}`;
+    return;
+  }
   if (isGameRecord(data)) {
     local = data.state;
     history = { start: data.start, moves: [...data.moves] };
-  } else {
+  } else if (isCurrent(data)) {
     local = data;
     history = { start: data, moves: [] };
+  } else {
+    game.error = OTHER_VERSION;
+    return;
   }
   openLocal(game.openHands);
 }
@@ -169,7 +181,7 @@ export function cancelCover(): void {
 }
 
 /** Joins or creates a room; the Opening goes with the join, the server keeps it from the rival, see [[Opening]] 2 */
-export async function startOnline(name: string, roomId?: string, rejoin = false, opening?: Opening): Promise<void> {
+export async function startOnline(name: string, roomId?: string, rejoin = false, opening?: Opening, scenario?: ScenarioId): Promise<void> {
   game.error = '';
   game.status = 'connecting...';
   online = await connectOnline(name, roomId, {
@@ -181,7 +193,7 @@ export async function startOnline(name: string, roomId?: string, rejoin = false,
     error: (error) => (game.error = error),
     status: (status) => (game.status = status),
     room: (id) => (game.roomId = id),
-  }, rejoin, opening);
+  }, rejoin, opening, scenario);
 }
 
 /** After a reload: back to the game this tab was playing, the local one or the online room */
@@ -245,14 +257,19 @@ export function startReplay(json: string): void {
     return;
   }
   const saved = data as { state?: State; start?: State; moves?: RecordedMove[] } & Partial<View>;
+  const states = [saved.state, saved.start, saved.players ? data : undefined].filter((x) => !!x);
+  if (states.some((x) => !isCurrent(x))) {
+    game.error = OTHER_VERSION;
+    return;
+  }
   let record: GameRecord | undefined;
   let view: View | undefined;
   if (isGameRecord(data)) record = data;
   // the hot-seat save of this browser: the state with its start and moves
-  else if (saved.state?.players && saved.start) record = { game: '8bitgalaxy', version: 1, state: saved.state, start: saved.start, moves: saved.moves ?? [] };
-  else if (saved.state?.players) record = { game: '8bitgalaxy', version: 1, state: saved.state, start: saved.state, moves: [] };
+  else if (saved.state?.players && saved.start) record = { game: '8bitgalaxy', version: VERSION, state: saved.state, start: saved.start, moves: saved.moves ?? [] };
+  else if (saved.state?.players) record = { game: '8bitgalaxy', version: VERSION, state: saved.state, start: saved.state, moves: [] };
   else if (saved.players && saved.log && 'viewer' in saved) view = data as View;
-  else if (saved.players && saved.log) record = { game: '8bitgalaxy', version: 1, state: data as State, start: data as State, moves: [] };
+  else if (saved.players && saved.log) record = { game: '8bitgalaxy', version: VERSION, state: data as State, start: data as State, moves: [] };
   if (!record && !view) {
     game.error = 'not a saved game of 8-bit Galaxy';
     return;
@@ -281,7 +298,7 @@ export function startReplay(json: string): void {
 /** The hot-seat save of this browser has moves to replay */
 export function replayableLocal(): boolean {
   try {
-    return !!JSON.parse(localStorage.getItem(SAVE) ?? '{}').start;
+    return isCurrent(JSON.parse(localStorage.getItem(SAVE) ?? '{}').start);
   } catch {
     return false;
   }

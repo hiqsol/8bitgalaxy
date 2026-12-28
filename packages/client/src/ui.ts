@@ -29,6 +29,7 @@ import {
   typeOf,
   type View,
   isUnknown,
+  isWild,
   type Klass,
   landingRefusal,
   prepareAction,
@@ -332,16 +333,16 @@ export async function useImmediate(x: Immediate): Promise<void> {
 export const mustDiscard = () => view().pending?.player === seat();
 
 /**
- * The seat's declared Action learned its Cost and goes on: an Explore waits for its Tile, see [[Explore]] 7, a
- * [[Contact]] for the World drawn to be paid; the seat commits more and picks
+ * The seat's declared Action learned its Cost and goes on: an Explore waits for its Tile, see [[Explore]] 7, an
+ * Explore of a Star or a [[Contact]] for the End of the World drawn; the seat commits more and picks
  */
 export const exploring = (): boolean => {
   const p = game.view?.pending;
   return (p?.kind === 'tile' || p?.kind === 'world') && p.player === game.seat;
 };
 
-/** The seat's Contact waits: the World drawn tells its Cost, see [[Contact]] 5 */
-export const contacting = (): boolean => exploring() && game.view?.pending?.kind === 'world';
+/** The seat's Action that opens a [[World]] waits: its End chosen tells the Cost, see [[World]] 4.2 */
+export const opening = (): boolean => exploring() && game.view?.pending?.kind === 'world';
 
 /** The declared Action the pick goes on with */
 const declared = () => {
@@ -358,9 +359,11 @@ export const committed = (uid: string): boolean => {
 /** The draft of the declared Explore, as the engine holds it: the Tiles drawn show in the action panel */
 function resumeExplore(): void {
   const decl = declared()!;
+  const p = game.view!.pending;
   reset();
   ui.mode = 'action';
   ui.draft = JSON.parse(JSON.stringify(decl));
+  if (p?.kind === 'world') ui.draft!.open = { world: p.world, end: 'strong' };
   ui.pick = 'participant';
 }
 
@@ -369,10 +372,10 @@ watch(exploring, (on) => {
   if (on && !(ui.mode === 'action' && ui.draft?.kind === declared()?.kind)) resumeExplore();
 });
 
-/** Pay the Contact or stop: the World goes to the World discard, the participants Deplete, see [[Contact]] */
-export async function contactGo(go: boolean): Promise<void> {
+/** Open the World with the End picked, none stops: it goes to the Galaxy Discard, the participants Deplete, see [[World]] 4.2 */
+export async function openGo(end?: EndName): Promise<void> {
   const action = ui.draft && JSON.parse(JSON.stringify(ui.draft));
-  if (action && (await fadeThen(() => act({ type: 'contact', go, action })))) reset();
+  if (action && (await fadeThen(() => act({ type: 'openWorld', ...(end ? { end } : {}), action })))) reset();
 }
 
 /** Lay the picked Tile, `none` stops: the Explore fails, its participants Deplete, see [[SpaceBag]] 3 */
@@ -822,6 +825,7 @@ export function clickTile(id: string): void {
   if (d.kind === 'explore') {
     const tile = v.spaces[id];
     if (tile && !tile.revealed) d.target = { kind: 'tile', id };
+    else if (v.stars[id] && isWild(v, id)) d.target = { kind: 'star', star: id };
   }
   if (ui.pick === 'destination') ui.pick = 'participant';
 }
@@ -995,7 +999,7 @@ export function actionError(): string | null {
   if (!ui.draft) return 'no action';
   const action = JSON.parse(JSON.stringify(ui.draft));
   if (!exploring()) return validate(view(), seat(), { type: 'action', action });
-  if (contacting()) return validate(view(), seat(), { type: 'contact', go: true, action });
+  if (opening()) return ui.draft.open?.end ? validate(view(), seat(), { type: 'openWorld', end: ui.draft.open.end, action }) : 'pick the End of the World, or stop';
   const lay = laid();
   return lay ? validate(view(), seat(), { type: 'pickTile', lay, action }) : 'pick a Tile drawn, or stop';
 }
@@ -1139,14 +1143,14 @@ export function onKey(e: KeyboardEvent): void {
 }
 
 export async function submitAction(): Promise<void> {
-  if (contacting()) return contactGo(true);
+  if (opening()) return ui.draft?.open?.end && openGo(ui.draft.open.end);
   if (exploring()) {
     const lay = laid();
     if (lay) await pickTile(lay);
     return;
   }
   const action = ui.draft && JSON.parse(JSON.stringify(ui.draft));
-  // an Explore of a Hidden Space goes on: the Tiles drawn show, see [[Explore]] 7
+  // an Explore of a Hidden Space or a Star goes on: the Tiles or the World drawn show, see [[Explore]] 7
   if (action && (await fadeThen(() => act({ type: 'action', action })))) {
     if (exploring()) resumeExplore();
     else reset();

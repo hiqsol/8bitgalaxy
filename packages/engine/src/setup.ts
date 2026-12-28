@@ -4,12 +4,12 @@ import { check } from './errors';
 import { lit, record } from './record';
 import { buildSpaces } from './field';
 import { randomInt, shuffle } from './rng';
-import { FIELD_ROWS, HOME_STARS, OPENINGS, SPACE_BAG, SPACE_START, STAR_SLOTS, START, START_SPACES } from './scenario';
+import { FIELD_ROWS, HOME_STARS, OPENINGS, SCENARIOS, SPACE_BAG, SPACE_START, STAR_SLOTS, START, START_SPACES } from './scenario';
 import { cardName, playerMarks, spaceSpec } from './notation';
 import { drawCards } from './turn';
 import { setupGalaxy } from './galaxy';
 import { bagTile, setFace, weakFace } from './face';
-import { type Card, type Home, type Opening, type OpeningDef, type PlayerId, type Space, type State } from './types';
+import { type Card, type Home, type Opening, type OpeningDef, type PlayerId, type ScenarioId, type Space, type State } from './types';
 
 export interface GameOptions {
   seed?: number;
@@ -18,14 +18,18 @@ export interface GameOptions {
    * the [[Opening]], else the random deal
    */
   players: { name: string; mark?: string; opening?: Opening }[];
+  /** the [[Scenario]], the [[Duel]] by default */
+  scenario?: ScenarioId;
   /** the player who moves first, else a random one */
   first?: PlayerId;
 }
 
 export function createGame(options: GameOptions): State {
   if (options.players.length !== 2) throw new Error('the first duel is for 2 players');
+  check(!options.scenario || SCENARIOS.some((x) => x.id === options.scenario), `no Scenario ${options.scenario}`);
   const state: State = {
-    version: 1,
+    version: 2,
+    scenario: options.scenario ?? 'duel',
     rng: (options.seed ?? Date.now()) | 0,
     players: options.players.map((p, i) => ({ id: `p${i + 1}`, name: p.name, mark: p.mark ?? playerMarks(options.players.map((x) => x.name))[i], faction: i === 0 ? 'Human' : 'Alien', over: false })),
     cards: {},
@@ -46,7 +50,7 @@ export function createGame(options: GameOptions): State {
   const openings = options.players.map((p) => resolveOpening(p.opening));
   for (const [i, p] of state.players.entries()) setupHome(state, p.id, HOME_STARS[i], openings[i]);
   for (const [i, p] of state.players.entries()) recordOpening(state, p.id, openings[i]);
-  // the Galaxy's Home: every Galaxy card in the Galaxy Reserve, see [[Galaxy]] 3
+  // the Galaxy's Home: the Galaxy Reserve of the Scenario, see [[Galaxy]] 3, 6
   setupGalaxy(state);
 
   // P27 f: the first player is random and draws a smaller Hand

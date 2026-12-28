@@ -24,7 +24,10 @@ export type GivenAbility =
 export type Ability = GivenAbility | { kind: 'spent'; of: GivenAbility };
 
 /** `scope` of a [[Technology]] page */
-export type TechScope = 'core' | 'duel' | 'advanced' | 'events' | 'objectives' | 'politics';
+export type TechScope = 'core' | 'duel' | 'galaxy' | 'advanced' | 'events' | 'objectives' | 'politics';
+
+/** A [[Scenario]]: a galaxy, its deck and its rules, see [[Galaxy]] 6: the [[Duel]] or the [[GalaxyDuel|Galaxy Duel]] */
+export type ScenarioId = 'duel' | 'galaxy';
 
 /** One [[End]] of a card as printed */
 export interface EndDef {
@@ -115,7 +118,7 @@ export interface Star {
   /** [[IPS]] slots from the highest, null is free */
   units: (string | null)[];
   structures: (string | null)[];
-  /** the Colony in the [[World slot]], see [[Star]] 4; null when it is empty, the Star is [[Wild]] only with no Structure at all */
+  /** the Colony in the [[World slot]], see [[Star]] 4; null when it is empty, the Star is [[Wild]] */
   world: string | null;
   /** [[Goods]] in the Star, within its [[Star Capacity]]; absent in older saves */
   goods?: number;
@@ -277,8 +280,8 @@ export type ManageOp =
 /** Where [[Teleport]] sends a landed Unit: Hand, the top of the Reserve, Discard or a free Unit Slot of a Star active for the player */
 export type TeleportTo = { zone: 'hand' | 'reserve' | 'discard' } | { zone: 'slot'; star: string; index?: number };
 
-/** A Hidden Space, `lay` the Tile picked of the 2 drawn by its spec, `none` for a failed Explore; without it the game waits for the pick, see [[SpaceBag]] 3 */
-export type ExploreTarget = { kind: 'tile'; id: string; lay?: string } | { kind: 'card'; card: string; reveal: boolean };
+/** A [[Wild]] Star, opened, see [[World]] 4; a Hidden card; a Hidden Space, `lay` the Tile picked of the 2 drawn by its spec, `none` for a failed Explore; without it the game waits for the pick, see [[SpaceBag]] 3 */
+export type ExploreTarget = { kind: 'tile'; id: string; lay?: string } | { kind: 'card'; card: string; reveal: boolean } | { kind: 'star'; star: string };
 
 /** An [[Attack]] a [[TechnologyAction]] gives */
 export type AttackVariant = 'Siege' | 'Raid' | 'Decapitation';
@@ -336,8 +339,8 @@ export interface ActionDecl {
   research?: ResearchMove & { then?: ResearchMove[] };
   /** create: Factory piles to take the top card from, in order; with Settle the Factory pile the Ship goes to, the first by default */
   create?: { piles: number[]; settler?: string; settlerTo?: number };
-  /** attack: a conquest of a [[Wild]] Star the Defender has cards in, not an Attack on them, see [[Wild]] 3 */
-  conquest?: boolean;
+  /** attack: whose cards it fights where both the rival and the [[Galaxy]] have some, the rival's by default */
+  defender?: PlayerId;
   /** attack: an Attack by a [[TechnologyAction]], [[Siege]], [[Raid]] or [[Decapitation]], a participant gives it */
   variant?: AttackVariant;
   /** attack with Decapitation: the rival face-up Hero, the only defending direct participant */
@@ -355,10 +358,8 @@ export interface ActionDecl {
   manage?: ManageOp[];
   /** plusPile: the own card that goes Home as a new pile of the row, see [[PlusPile]] */
   plusPile?: { card: string; zone: 'factory' | 'laboratory' };
-  /** attack, a conquest: the End the drawn World is laid with, chosen once it is drawn, see [[Galaxy]] 6.2 */
-  worldEnd?: EndName;
-  /** contact: the World drawn and whether the player pays for it, set when the Cost is known, see [[Contact]] 5 */
-  contact?: { world: string; go: boolean };
+  /** explore of a Star, contact: the World drawn and the End the player pays for, none when it stops, see [[World]] 4 */
+  open?: { world: string; end?: EndName };
   /** defection: the rival Damaged Hero the own copy replaces, see [[Defection]] */
   defection?: { card: string };
   /** landing: own Units of the Destination that go to Discard, see [[Landing]] */
@@ -404,8 +405,6 @@ export interface Combat {
   result?: { winner: PlayerId; attack: number; defense: number; advantage: number; rout: boolean; loss: number };
   /** the winner's own cards it Damages, chosen or all its loss takes */
   damage?: string[];
-  /** a conquest of a [[Wild]] Star: the drawn World's card definition, the Levels of the [[Ancient]]s that defend it; the Defender is the Galaxy */
-  conquest?: { world: string; ancients: number[] };
   /** the Attack a Technology gives, see [[Siege]], [[Raid]], [[Decapitation]] */
   variant?: AttackVariant;
   /** what a won [[Raid]] takes */
@@ -458,12 +457,10 @@ export type Move =
   | { type: 'combatRetreat' }
   /** the Tile laid of the 2 drawn; `action` the Explore with more committed, the declared cards and boosts stay, see [[Explore]] 7 */
   | { type: 'pickTile'; lay: string; action?: ActionDecl }
-  /** a conquest that drew its [[World]]: the End it is laid with, see [[Galaxy]] 6.2 */
-  | { type: 'conquest'; end: EndName }
-  /** the rival places a drawn Galaxy card with an End into a Galaxy Star, none to the Galaxy Discard, see [[Galaxy]] 7.1 */
+  /** the [[World]] drawn is laid with the End paid for, none stops; `action` the Action with more committed, see [[World]] 4.2 */
+  | { type: 'openWorld'; end?: EndName; action?: ActionDecl }
+  /** the rival places a drawn Galaxy card with an End into a Galaxy Star, none to the Galaxy Discard, see [[GalaxyDuel]] 4 */
   | { type: 'galaxy'; card: string; end: EndName; star?: string }
-  /** a [[Contact]] that learned its Cost: `go` pays it, else it fails; `action` the Contact with more committed */
-  | { type: 'contact'; go: boolean; action?: ActionDecl }
   /** cancel the rival's [[Immediate]] with a card that gives [[Counterintelligence]], none lets it take effect */
   | { type: 'counter'; card?: string; end?: EndName }
   /** [[Intercept]] the cards selected of those that came in, none lets them stay */
@@ -524,29 +521,17 @@ export type Pending =
       offer: Tile[];
     }
   | {
-      /** a [[Contact]] waits: the World drawn tells its Cost, the player commits more or stops, see [[Contact]] 5 */
+      /** an Action that opens a [[World]] drew it: the player chooses its End, whose Price is the Cost, or stops, see [[World]] 4.2 */
       kind: 'world';
-      player: PlayerId;
-      decl: ActionDecl;
-      /** the World's card definition */
-      world: string;
-      /** the cards shown for its Prerequisites: `C2s@S21s1:*2s` */
-      shown: string;
-      /** the Worlds drawn before it that the Tech level doesn't meet */
-      unmet: string[];
-    }
-  | {
-      /** a conquest drew its [[World]], laid beside the Star: the Attacker chooses its End, see [[Galaxy]] 6.2 */
-      kind: 'conquest';
       player: PlayerId;
       decl: ActionDecl;
       /** the World, a card of the Galaxy's Home beside the Star */
       world: string;
-      /** the Galaxy cards drawn before it that went to the Galaxy Discard */
+      /** the Galaxy cards drawn before it that went to the Galaxy Discard, as written */
       unmet: string[];
     }
   | {
-      /** the Galaxy woke: the rival places the cards drawn, one move a card, see [[Galaxy]] 7.1 */
+      /** the Galaxy woke: the rival places the cards drawn, one move a card, see [[GalaxyDuel]] 4 */
       kind: 'galaxy';
       player: PlayerId;
       /** the player whose play woke it */
@@ -555,10 +540,10 @@ export type Pending =
       cards: string[];
       /** the Stars the wake is near, offered first */
       near: string[];
-      /** an Attack that goes on once they are placed: a conquest with its World and the End chosen, or on a Stronghold */
+      /** the Star just opened: a Galaxy Star for these cards, see [[GalaxyDuel]] 5.3 */
+      open?: string;
+      /** the Attack on a Stronghold that goes on once they are placed, see [[GalaxyDuel]] 3.3 */
       decl?: ActionDecl;
-      world?: string;
-      unmet?: string[];
     }
   | {
       /** the rival of an [[Immediate]] may cancel it with [[Counterintelligence]] before it takes effect */
@@ -584,7 +569,9 @@ export type Pending =
     };
 
 export interface State {
-  version: 1;
+  version: 2;
+  /** what the [[Galaxy Reserve]] holds and whether the Galaxy wakes */
+  scenario: ScenarioId;
   /** seeded RNG state, see rng.ts */
   rng: number;
   players: PlayerState[];
@@ -602,15 +589,9 @@ export interface State {
     halves?: { card: string; star: string }[];
   };
   combat: Combat | null;
-  /** the World deck of [[EngineGaps]] 10, the Worlds of [[GalaxyDeck]], face down, top last, card definitions: a World is a card only in its Star; absent in older saves and until the first conquest draws */
-  worldDeck?: string[];
-  /** the World discard, face up, top last: every World that goes away, shuffled into a new World deck when a draw runs it out, see [[EngineGaps]] 10 */
-  worldDiscard?: string[];
-  /** the Ancient deck and discard of [[EngineGaps]] 10: the Levels, top last; absent as the World deck is */
-  ancients?: { deck: number[]; discard: number[] };
   /**
-   * the state of the [[Galaxy]] beyond its Home, `homes.galaxy`: a game without that Home plays the old conquest of
-   * [[EngineGaps]] 10; `monuments` once **Monuments** happened, `claimed` the Turn a Faction claimed an [[Objective]]
+   * the state of the [[Galaxy]] beyond its Home, `homes.galaxy`: `monuments` once **Monuments** happened,
+   * `claimed` the Turn a Faction claimed an [[Objective]]
    */
   galaxy?: { monuments?: boolean; claimed?: Record<PlayerId, number> };
   /** the game waits for this choice, absent in older saves */

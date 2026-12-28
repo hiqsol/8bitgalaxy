@@ -1,7 +1,7 @@
 // First duel [[Scenario]]: field, Star Slots and [[Setup]].
 // Values the docs don't set yet are marked ASSUMPTION, change them here.
 import deck from './data/deck.json';
-import type { BagRow, CardDef, OpeningDef, StarDef } from './types';
+import type { BagRow, CardDef, OpeningDef, ScenarioId, StarDef } from './types';
 
 export type { BagRow };
 
@@ -41,11 +41,17 @@ export const STAR_SLOTS: Record<string, StarDef> = {
   '21': { units: 5, structures: 5 },
 };
 
+/** The [[Scenario]]s the engine plays, by the names of their pages: the first one is the default */
+export const SCENARIOS: { id: ScenarioId; name: string; about: string }[] = [
+  { id: 'duel', name: 'Duel', about: 'Worlds to open, a Galaxy that sleeps' },
+  { id: 'galaxy', name: 'Galaxy Duel', about: 'the whole Galaxy deck: its cards wake as you explore' },
+];
+
 /** The non-player [[Faction]], see [[Galaxy]] 1 */
 export const GALAXY = 'galaxy';
 
 /**
- * The Homeworld of saves from before 2026-11-29: a World of the Galaxy, HW2s/1s: +1e / -. A new game
+ * The Homeworld of the games recorded before 2026-11-29: a World of the Galaxy, HW2s/1s: +1e / -. A game
  * puts the Faction's Academy into the World slot instead, see [[Setup]] 3
  */
 export const HOME_WORLD: CardDef = {
@@ -56,13 +62,6 @@ export const HOME_WORLD: CardDef = {
   prerequisites: [],
   culturePoints: 0,
 };
-
-/**
- * ASSUMPTION: the old [[Duel]]'s Ancient deck, 12 Ancients of Level 1, 2 and 3, four of each, as many as the World's
- * Price defend a conquest: the engine's stand-in for the guards the rival draws from the [[Galaxy Reserve]], see
- * [[EngineGaps]] 10
- */
-export const ANCIENTS: number[] = [1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3];
 
 /** **Starting cards** of [[Deck]]: Ships 1/0, one per Class */
 export const STARTING_CARDS = ['Ship 1M', 'Ship 1C', 'Ship 1P', 'Ship 1S'];

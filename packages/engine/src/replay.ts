@@ -11,13 +11,20 @@ export interface RecordedMove {
 /** A saved game: the state now, and the state it started from with the moves since, for a replay */
 export interface GameRecord {
   game: '8bitgalaxy';
-  version: 1;
+  version: 2;
   state: State;
   start: State;
   moves: RecordedMove[];
 }
 
-export const isGameRecord = (x: unknown): x is GameRecord => !!x && typeof x === 'object' && (x as GameRecord).game === '8bitgalaxy' && !!(x as GameRecord).start;
+/** The version of a State and its record the engine plays; games of another one are not supported */
+export const VERSION = 2;
+
+/** Is it a State of this version */
+export const isCurrent = (x: unknown): x is State => !!x && typeof x === 'object' && (x as State).version === VERSION;
+
+export const isGameRecord = (x: unknown): x is GameRecord =>
+  !!x && typeof x === 'object' && (x as GameRecord).game === '8bitgalaxy' && isCurrent((x as GameRecord).start) && isCurrent((x as GameRecord).state);
 
 /** A step of a replay: the position after a move, the first one the start */
 export interface Step {

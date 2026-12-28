@@ -4,8 +4,7 @@ scope: duel
 ---
 
 1. **Duel** is the first [[Scenario]], the minimal playable game
-2. 2 players, competitive, each the rival that plays the [[Galaxy]]
-   for the other, see [[Galaxy#4]]
+2. 2 players, competitive
 3. One player is the Human [[Faction]], the other the Alien
    [[Faction]], each with its own copy of the [[Deck]], see
    [[Setup]]
@@ -22,12 +21,14 @@ scope: duel
 	   **Weak** face, [[Void]]s `Void1r(+1e)`, taken out of the
 	   [[Space bag]], see [[SpaceBag#7]];
 	   the other 52 [[Sector]]s are [[Hidden]]
-	2. The [[Space bag]] holds their 52 [[Tile]]s and 4 [[Relic]]s,
-	   see [[SpaceBag]];
-	   their [[Type]] pages are played, `advanced` ones too
+	2. The [[Space bag]] holds their 52 [[Tile]]s, see
+	   [[SpaceBag]]; their [[Type]] pages are played, `advanced`
+	   ones too
 7. [[Home]] [[Star]]s: the [[Academy]] in the [[World slot]] is the
    [[Homeworld]], see [[Setup]]. Other [[Star]]s are [[Wild]]
-8. [[Galaxy Reserve]]: the 80 [[Card]]s of [[GalaxyDeck]], shuffled
+8. [[Galaxy Reserve]]: only the 24 [[World]]s of the [[GalaxyDeck]],
+   shuffled; an [[Explore]] opens them in the [[Wild]] [[Star]]s, see
+   [[World#4]]
 9. [[Galaxy Discard]] and [[GalaxyScrap|Galaxy Scrap]]: empty, beside
    the [[Galaxy Reserve]]
 10. A [[Technology]] printed on a [[Deck]] [[Card]] is played by its
@@ -59,12 +60,14 @@ scope: duel
    between them
 3. The `duel` scope is what this game adds to the `core` rules: this
    setup, the [[Deck]] and its [[Technology|Technologies]], see
-   [[Technology]], the [[GalaxyDeck]]
+   [[Technology]], the [[World]]s
 4. No [[Energy]] [[Deposit]] at the start: a [[Faction]] starts with 5
    [[Energy]], see [[Setup]], an [[Extract]] takes more from a
    [[World]] or a [[Hyperstructure]], see [[Deposit]], or from a
    [[Void]] around `11` restored to its [[Nebula]]
 5. Human and Alien are like white and black in chess: two young
    civilizations with the same [[Card]]s, only the color and design of
-   the [[Faction]] tell the decks apart. The [[Galaxy]] guards the
-   [[Wild]] [[Star]]s, see [[Lore]]
+   the [[Faction]] tell the decks apart
+6. The galaxy sleeps here: nobody guards a [[World]], the only
+   opposition is the rival; the [[GalaxyDuel|Galaxy Duel]] is the
+   same game in a galaxy that wakes

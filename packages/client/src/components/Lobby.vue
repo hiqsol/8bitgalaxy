@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { scenario as scenarios, type ScenarioId } from '@8bitgalaxy/engine';
+import { computed, ref, watch } from 'vue';
 import { loadChoice, toOpening } from '../opening';
 import { game, importLocal, replayableLocal, replayLocal, resumeLocal, savedLocal, startLocal, startOnline, startReplay } from '../session';
 import OpeningPicker from './OpeningPicker.vue';
@@ -10,6 +11,10 @@ const roomParam = params.get('room') ?? '';
 const seed = params.get('seed') ? Number(params.get('seed')) : undefined;
 
 const names = ref<[string, string]>(['Ann', 'Bob']);
+/** the [[Scenario]] of a new game, hot-seat or online, kept for the next one */
+const stored = localStorage.getItem('8bitgalaxy.scenario');
+const scenario = ref<ScenarioId>(scenarios.SCENARIOS.find((s) => s.id === stored)?.id ?? scenarios.SCENARIOS[0].id);
+watch(scenario, (id) => localStorage.setItem('8bitgalaxy.scenario', id));
 const openHands = ref(false);
 const onlineName = ref(localStorage.getItem('8bitgalaxy.name') ?? '');
 const roomId = ref(roomParam);
@@ -20,13 +25,13 @@ const openings = ref([loadChoice('p1'), loadChoice('p2')]);
 const onlineOpening = ref(loadChoice('online'));
 
 function hotSeat() {
-  startLocal(names.value, openHands.value, seed, openings.value.map(toOpening));
+  startLocal(names.value, openHands.value, seed, openings.value.map(toOpening), scenario.value);
 }
 
 function online(create: boolean) {
   const name = onlineName.value.trim() || 'Player';
   localStorage.setItem('8bitgalaxy.name', name);
-  void startOnline(name, create ? undefined : roomId.value.trim(), false, toOpening(onlineOpening.value)).catch(() => undefined);
+  void startOnline(name, create ? undefined : roomId.value.trim(), false, toOpening(onlineOpening.value), scenario.value).catch(() => undefined);
 }
 
 const inviteLink = computed(() => `${location.origin}${location.pathname}?room=${game.roomId}`);
@@ -50,12 +55,15 @@ async function replayFile(e: Event) {
   <div class="lobby">
     <header class="intro">
       <h1>8-bit Galaxy</h1>
-      <p>First duel: 2 players, core rules, see rules/. The rules engine checks every move, the Table mode handles the rest.</p>
+      <p>A duel of 2 players, see rules/. The rules engine checks every move, the Table mode handles the rest.</p>
       <p>
         Looks: <a href="/legacy/">legacy</a> prototype, <a href="/pp/">pixel perfect</a> legacy look,
         <a href="/">new</a> look, see adr/0002-appearance.md
       </p>
     </header>
+    <div class="scenarios" title="the galaxy a new game is played in; who joins online plays the creator's">
+      <label v-for="s in scenarios.SCENARIOS" :key="s.id" class="choice"><input v-model="scenario" type="radio" :value="s.id" /> <b>{{ s.name }}</b>: {{ s.about }}</label>
+    </div>
     <div class="cards">
       <section class="glass">
         <div class="head">
@@ -147,6 +155,9 @@ async function replayFile(e: Event) {
 .intro h1 { margin: 0 0 6px; font-family: var(--head); font-weight: 800; font-size: 34px; letter-spacing: 0.01em; }
 .intro p { margin: 0 0 4px; color: var(--dim); }
 .intro a { color: #86abff; }
+.scenarios { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; }
+.scenarios b { color: var(--fg); }
+.scenarios input { accent-color: #1fae50; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; align-items: start; margin-top: 16px; }
 
 /* a panel: dark glass with a lit top edge */

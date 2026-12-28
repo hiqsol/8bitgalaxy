@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readsAsWritten } from './helpers';
-import { ACTIONS, apply, combatChoice, spaceSpec, createGame, entryLines, locate, readsBack, viewFor, type ActionKind, type Move, type State, type SupportUse } from '../src';
+import { readsAsWritten, toHand } from './helpers';
+import { ACTIONS, apply, cardDef, combatChoice, controller, isWild, printsTech, spaceSpec, createGame, entryLines, locate, readsBack, viewFor, type ActionKind, type Move, type ScenarioId, type State, type SupportUse } from '../src';
 
 /** Tiny deterministic RNG for the fuzzer itself */
 function rng(seed: number) {
@@ -16,7 +16,7 @@ const USES: SupportUse[] = ['primary', 'secondary', 'range', 'capacity'];
 function randomMove(s: State, r: () => number): { player: string; move: Move } {
   const pick = <T>(xs: T[]): T => xs[Math.floor(r() * xs.length)];
   if (s.pending?.kind === 'tile') return { player: s.pending.player, move: { type: 'pickTile', lay: r() < 0.2 ? 'none' : spaceSpec(pick(s.pending.offer)) } };
-  if (s.pending?.kind === 'conquest') return { player: s.pending.player, move: { type: 'conquest', end: pick(['strong', 'weak']) } };
+  if (s.pending?.kind === 'world') return { player: s.pending.player, move: r() < 0.3 ? { type: 'openWorld' } : { type: 'openWorld', end: pick(['strong', 'weak']) } };
   if (s.pending?.kind === 'galaxy') return { player: s.pending.player, move: { type: 'galaxy', card: s.pending.cards[0], end: pick(['strong', 'weak']), ...(r() < 0.8 ? { star: pick(Object.keys(s.stars)) } : {}) } };
   if (s.pending) {
     const player = s.pending.player;
@@ -43,7 +43,18 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
   if (roll < 0.15 || !home.hand.length) return { player, move: { type: 'endTurn' } };
   if (roll < 0.2) return { player, move: shown(player) };
   if (roll < 0.35) return { player, move: { type: 'takeoff', card: pick(home.hand), star: pick(stars), end: pick(['strong', 'weak']) } };
-  const kind = pick(Object.keys(ACTIONS) as ActionKind[]);
+  // an Explore of a Wild Star with a card that prints it, the rest of the Hand its Range and Power: legal now and then
+  const scouts = home.hand.filter((uid) => printsTech(cardDef(s.cards[uid].def), 'Explore'));
+  const wild = stars.filter((x) => isWild(s, x));
+  if (scouts.length && wild.length && roll < 0.55) {
+    const starter = pick(scouts);
+    const destination = pick(wild);
+    const participants = home.hand.filter((uid) => uid !== starter).map((card) => ({ card, use: pick(['range', 'primary'] as const), end: 'strong' as const }));
+    const source = Object.keys(s.stars).find((x) => controller(s, x) === player) ?? destination;
+    return { player, move: { type: 'action', action: { kind: 'explore', starter, starterEnd: 'strong', starterUse: pick(['primary', 'secondary']), source, destination, participants, target: { kind: 'star', star: destination } } } };
+  }
+  const kind = r() < 0.2 ? 'explore' : pick(Object.keys(ACTIONS) as ActionKind[]);
+  const held = stars.filter((x) => controller(s, x) === player);
   const boost = () => (r() < 0.2 ? { boost: { to: pick(['power', 'range', 'capacity'] as const), tokens: [r() < 0.5 ? { n: 1 } : { n: 1, goods: pick(stars) }] } } : {});
   const participants = [...field.filter(() => r() < 0.5).map((c) => ({ card: c.uid, use: pick(USES), ...boost() }))];
   const supporters = home.hand.filter(() => r() < 0.4).map((card) => ({ card, use: pick(USES), end: pick(['strong', 'weak'] as const) }));
@@ -57,10 +68,10 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
         starter: pick(home.hand),
         starterEnd: pick(['strong', 'weak']),
         starterUse: pick(USES),
-        source: pick(stars),
+        source: held.length && r() < 0.8 ? pick(held) : pick(stars),
         destination,
         participants: [...participants, ...supporters.filter((p) => p.card !== home.hand[0])],
-        target: { kind: 'tile', id: destination },
+        target: s.stars[destination] ? { kind: 'star', star: destination } : { kind: 'tile', id: destination },
         research: { pile: Math.floor(r() * 4) },
         create: { piles: [Math.floor(r() * 4)] },
         cargo: field.filter(() => r() < 0.2).map((c) => c.uid),
@@ -71,11 +82,18 @@ function randomMove(s: State, r: () => number): { player: string; move: Move } {
   };
 }
 
-describe('fuzz', () => {
+/** The fuzz of one Scenario, each in a file of its own: vitest runs the files in parallel */
+export const fuzz = (scenario: ScenarioId) => describe(`fuzz, ${scenario}`, () => {
   it('random moves never crash the engine and keep every card in one place', () => {
+    let opened = 0;
     for (let seed = 1; seed <= 12; seed++) {
       const r = rng(seed);
-      let s = createGame({ seed, players: [{ name: 'A' }, { name: 'B' }] });
+      let s = createGame({ seed, scenario, players: [{ name: 'A' }, { name: 'B' }] });
+      // half the games start with every Sector revealed and strong explorers in Hand: the Wild Stars come in reach
+      if (seed % 2) {
+        for (const sp of Object.values(s.spaces)) sp.revealed = true;
+        for (const p of ['p1', 'p2']) for (const def of ['Ship 4S', 'Hero 4S', 'Hero 4M', 'Ship 4M']) toHand(s, p, def);
+      }
       let applied = 0;
       let failures = 0;
       for (let i = 0; i < 600 && !s.winner; i++) {
@@ -100,6 +118,7 @@ describe('fuzz', () => {
       }
       if (process.env.FUZZ_LOG) console.log(seed, applied, s.turn.number, JSON.stringify(s.winner), s.log.slice(-3).map((l) => l.text));
       expect(applied).toBeGreaterThan(10);
+      if (s.log.some((e) => /^(Explore|Contact): .* => W/.test(e.text))) opened++;
       // every record reads back to the same text, as the player and as the rival see it
       for (const v of [s, viewFor(s, 'p1'), viewFor(s, 'p2')]) {
         for (const e of v.log) {
@@ -108,5 +127,7 @@ describe('fuzz', () => {
         }
       }
     }
+    if (process.env.FUZZ_LOG) console.log(`${scenario}: opened a World in ${opened} games`);
+    expect(opened, 'games that opened a World').toBeGreaterThan(0);
   }, 30_000);
 });

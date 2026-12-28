@@ -1,4 +1,4 @@
-// The [[Galaxy]]: its Home of piles, its draws, the rival's placing, the gate of [[Galaxy]] 7.2, the wakes.
+// The [[Galaxy]]: its Home of piles, its draws, the rival's placing, the gate of [[Galaxy]] 5, the wakes of the [[GalaxyDuel|Galaxy Duel]].
 import { performAction } from './actions';
 import { card, freeSlot, isGalaxyStar, moveCard, opponentOf, rowFor } from './board';
 import { cardDef, endOf, galaxyKind, galaxyReserveDefs, isWorld } from './cards';
@@ -8,19 +8,16 @@ import { lit, record } from './record';
 import { shuffle } from './rng';
 import { GALAXY } from './scenario';
 import { together } from './tech';
-import type { ActionDecl, EndName, Home, PlayerId, State } from './types';
-
-/** A game with the Galaxy's Home plays the Galaxy of the rules; an older save plays the old conquest, see [[EngineGaps]] 10 */
-export const hasGalaxy = (state: State): boolean => !!state.homes[GALAXY];
+import type { EndName, Home, PlayerId, State } from './types';
 
 export const galaxyHome = (state: State): Home => state.homes[GALAXY];
 
 /**
- * The Galaxy's Home, see [[Galaxy]] 3: every Galaxy card in the Galaxy Reserve, shuffled on a stream of its own so the
+ * The Galaxy's Home, see [[Galaxy]] 3: the cards of the Scenario in the Galaxy Reserve, shuffled on a stream of its own so the
  * Faction decks deal as before; its Hand is the place beside a Star, its one Factory pile the [[GalaxyScrap]]
  */
 export function setupGalaxy(state: State): void {
-  const defs = galaxyReserveDefs();
+  const defs = galaxyReserveDefs(state.scenario);
   const stream = { rng: (state.rng ^ 0x6a09e667) | 0 } as State;
   const numbers = shuffle(
     stream,
@@ -48,7 +45,7 @@ function drawOne(state: State): string | null {
   return home.reserve.pop()!;
 }
 
-/** Up to n cards of the Galaxy Reserve, see [[Galaxy]] 5 */
+/** Up to n cards of the Galaxy Reserve, see [[GalaxyDuel]] 3 */
 export function drawGalaxy(state: State, n: number): string[] {
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
@@ -61,13 +58,13 @@ export function drawGalaxy(state: State, n: number): string[] {
   return out;
 }
 
-/** A Galaxy card first shown meets the gate: all Factions together meet its [[Prerequisites]], see [[Galaxy]] 7.2 */
+/** A Galaxy card first shown meets the gate: all Factions together meet its [[Prerequisites]], see [[Galaxy]] 5 */
 export const gateMet = (state: State, uid: string): boolean => together(state, cardDef(card(state, uid).def).prerequisites);
 
 const toDiscard = (state: State, uid: string) => moveCard(state, uid, { zone: 'discard', player: GALAXY });
 
 /**
- * A conquest draws until a [[World]] that is met, see [[Galaxy]] 6.1: the others lie aside and go to the Galaxy Discard
+ * An Action that opens a [[World]] draws until one that is met, see [[World]] 4.1: the others lie aside and go to the Galaxy Discard
  * when the draw ends, so a draw sees each card once; none met when the Reserve and the Discard run out
  */
 export function drawWorld(state: State): { world: string | null; unmet: string[] } {
@@ -91,28 +88,27 @@ export function drawWorld(state: State): { world: string | null; unmet: string[]
 }
 
 /**
- * The rival plays the drawn cards, see [[Galaxy]] 7.1: the game waits for it, a move a card, see `place`. `by` is the
- * player whose play woke the Galaxy, `decl` an Attack that goes on once they are placed; `near` the Stars named first.
+ * The rival plays the drawn cards, see [[GalaxyDuel]] 4: the game waits for it, a move a card, see `place`. `by` is the
+ * player whose play woke the Galaxy, `open` the Star it just opened; `near` the Stars named first.
  * No card drawn, nothing waits
  */
-export function askRival(state: State, cards: string[], near: string[], by: PlayerId, more: { decl?: ActionDecl; world?: string; unmet?: string[] } = {}): void {
+export function askRival(state: State, cards: string[], near: string[], by: PlayerId, open?: string): void {
   if (!cards.length) return;
-  state.pending = { kind: 'galaxy', player: rivalOf(state), by, cards, near, ...more };
+  state.pending = { kind: 'galaxy', player: rivalOf(state), by, cards, near, ...(open ? { open } : {}) };
 }
 
 /** The line of a draw for the rival to play: `Galaxy: draws 2` */
 export const drawsLine = (n: number): string => (n ? `Galaxy: draws ${n}` : 'Galaxy: none to draw');
 
-/** The Galaxy Stars a drawn card may go into with an End: a free Slot of its Role, a World an empty World slot; none unmet, see [[Galaxy]] 7 */
+/** The Galaxy Stars a drawn card may go into with an End: a free Slot of its Role, a World an empty World slot; none unmet, see [[GalaxyDuel]] 4, 5 */
 export function galaxyPlaces(state: State, uid: string): string[] {
   if (!gateMet(state, uid)) return [];
   const c = card(state, uid);
   const world = isWorld(cardDef(c.def));
-  // the World slot of a conquest is its World's, see [[Galaxy]] 6.4
-  const p = state.pending;
-  const conquered = p?.kind === 'galaxy' && p.world ? p.decl?.destination : undefined;
-  const fits = (s: string) => (world ? !state.stars[s].world && !state.stars[s].home && s !== conquered : freeSlot(state.stars[s], rowFor(c)) >= 0);
-  return Object.keys(state.stars).filter((s) => isGalaxyStar(state, s) && fits(s));
+  // the Star just opened takes the cards its World woke
+  const open = state.pending?.kind === 'galaxy' ? state.pending.open : undefined;
+  const fits = (s: string) => (world ? !state.stars[s].world && !state.stars[s].home : freeSlot(state.stars[s], rowFor(c)) >= 0);
+  return Object.keys(state.stars).filter((s) => (s === open || isGalaxyStar(state, s)) && fits(s));
 }
 
 /** The note of a placing: `A2m -> S12u1`, `W2c -> S12w`, `A4m -> GalaxyDiscard` */
@@ -127,7 +123,7 @@ export function galaxyNote(state: State, uid: string, end: EndName, star?: strin
 
 /**
  * The rival places one drawn card face up on the End it chooses into a Galaxy Star, or, none given, to the Galaxy
- * Discard, see [[Galaxy]] 7.1. ASSUMPTION: face up, the engine plays no Hidden Galaxy card yet, see [[EngineGaps]] 10.
+ * Discard, see [[GalaxyDuel]] 4. ASSUMPTION: face up, the engine plays no Hidden Galaxy card yet, see [[EngineGaps]] 10.
  * When the last one is placed an Attack that waits goes on: `Galaxy: A2m -> S12u1`
  */
 export function place(state: State, player: PlayerId, uid: string, end: EndName, star?: string): void {
@@ -138,7 +134,7 @@ export function place(state: State, player: PlayerId, uid: string, end: EndName,
   const c = card(state, uid);
   if (star) {
     check(!!state.stars[star], `no Star ${star}`);
-    check(gateMet(state, uid), `${cardName(c.def, end)} is unmet, see Galaxy#7.2: it goes to the Galaxy Discard`);
+    check(gateMet(state, uid), `${cardName(c.def, end)} is unmet, see Galaxy#5: it goes to the Galaxy Discard`);
     check(galaxyPlaces(state, uid).includes(star), `S${star} is no Galaxy Star with room for ${cardName(c.def, end)}`);
     c.end = end;
     c.face = 'front';
@@ -148,22 +144,25 @@ export function place(state: State, player: PlayerId, uid: string, end: EndName,
   record(state, player, lit(`Galaxy: ${galaxyNote(state, uid, end, star)}`));
   p.cards = p.cards.filter((u) => u !== uid);
   if (p.cards.length) return;
-  // the last one placed: the Attack it guards goes on, it reads this pending
+  // the last one placed: the Attack on the Stronghold goes on, it reads this pending
   if (p.decl) {
     performAction(state, p.by, p.decl);
     if (state.pending === p) state.pending = null;
   } else state.pending = null;
 }
 
-/** The Galaxy **wakes**: the rival draws n cards to play near the Stars given, see [[Galaxy]] 5; the line `Galaxy: draws 1` */
-export function wake(state: State, n: number, near: string[], by: PlayerId): string | null {
-  if (!hasGalaxy(state)) return null;
+/**
+ * The Galaxy **wakes**: the rival draws n cards to play near the Stars given, `open` the one just opened, see
+ * [[GalaxyDuel]] 3; the line `Galaxy: draws 1`, none in a [[Duel]], where it sleeps
+ */
+export function wake(state: State, n: number, near: string[], by: PlayerId, open?: string): string | null {
+  if (state.scenario !== 'galaxy') return null;
   const drawn = drawGalaxy(state, n);
-  askRival(state, drawn, near, by);
+  askRival(state, drawn, near, by, open);
   return drawsLine(drawn.length);
 }
 
-/** The World of a conquest with the End chosen goes into the World slot, see [[Galaxy]] 6.4 */
+/** An opened World goes into the World slot with the End chosen up, see [[World]] 4.3 */
 export function layWorld(state: State, uid: string, star: string, end: EndName): void {
   const c = card(state, uid);
   c.end = end;
@@ -171,8 +170,18 @@ export function layWorld(state: State, uid: string, star: string, end: EndName):
   moveCard(state, uid, { zone: 'world', star });
 }
 
-/** The guards of a conquest: as many as the Level of the World's End, see [[Galaxy]] 6.3 */
-export const guardsOf = (state: State, uid: string, end: EndName): number => endOf(card(state, uid), end).level;
+/** A Destroyed or upgraded Galaxy card leaves the Field for the [[GalaxyScrap]], face up: the pile as written */
+export function toScrap(state: State, uid: string): string {
+  const c = card(state, uid);
+  c.face = 'front';
+  c.end = 'strong';
+  delete c.known;
+  moveCard(state, uid, { zone: 'factory', player: GALAXY, pile: 0 });
+  return 'GalaxyScrap';
+}
+
+/** The cards an opened World wakes: as many as the Level of its End, see [[GalaxyDuel]] 3.1 */
+export const guestsOf = (state: State, uid: string, end: EndName): number => endOf(card(state, uid), end).level;
 
 /** An [[Event]] card: a Galaxy Ship that names what happens */
 export const isEvent = (def: string) => galaxyKind(def) === 'E';

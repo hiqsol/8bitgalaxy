@@ -1,4 +1,4 @@
-// What a player may see: rival Hand, Reserve order, hidden tiles and cards, the World and Ancient decks are redacted.
+// What a player may see: rival Hand, Reserve order, hidden tiles and cards are redacted.
 import { isUnit } from './cards';
 import { UNKNOWN_STRUCTURE, UNKNOWN_UNIT } from './cards';
 import { setFace } from './face';
@@ -31,7 +31,7 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
     home.reserve = home.reserve.map((uid) => (drop(uid), placeholder(player, true)));
     // Hand cards in a Combat stay in Hand until it resolves, they joined face up
     const open = new Set(v.combat?.entries.map((e) => e.card));
-    // the Galaxy's Hand lies face up beside a Star: the World of a conquest, see [[Galaxy]] 6.2
+    // the Galaxy's Hand lies face up beside a Star: the World drawn, the cards of a wake, see [[World]] 4
     if (player !== viewer && player !== GALAXY) home.hand = home.hand.map((uid) => (open.has(uid) ? uid : (drop(uid), placeholder(player, true))));
   }
   for (const star of Object.values(v.stars)) {
@@ -53,9 +53,6 @@ export function viewFor(state: State, viewer: PlayerId | null): View {
   }
   // only the explorer sees the Tiles drawn, see [[SpaceBag]] 3
   if (v.pending?.kind === 'tile' && v.pending.player !== viewer) v.pending.offer = [];
-  // the World and Ancient decks lie face down: only how many are left is seen, see [[EngineGaps]] 10
-  if (v.worldDeck) v.worldDeck = v.worldDeck.map(() => '?World');
-  if (v.ancients) v.ancients.deck = v.ancients.deck.map(() => 0);
   // a record shows the others what they see of it: `Draw: 5 Units`
   for (const e of v.log) {
     if (!e.seen) continue;

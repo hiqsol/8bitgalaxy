@@ -58,7 +58,7 @@ const EVENTS: Record<string, Resolver> = {
   AncientOutbreak: (state, player) => {
     const stars = Object.keys(state.stars).filter((s) => fieldCardsIn(state, s).some((c) => c.owner === GALAXY && galaxyKind(c.def) === 'A' && c.face !== 'damaged'));
     if (!stars.length) return [lit('no Star with an Ancient')];
-    // the rival places them, the game waits, see [[Galaxy]] 7.1
+    // the rival places them, the game waits, see [[GalaxyDuel]] 4
     const drawn = drawGalaxy(state, stars.length);
     askRival(state, drawn, stars, player);
     return [lit(drawsLine(drawn.length))];

@@ -1,6 +1,6 @@
 ---
 status: draft
-scope: core
+scope: galaxy
 aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
 ---
 
@@ -46,7 +46,7 @@ aliases: [Ancient Outbreak, Ancient Invasion, Ancient production, Peace Treaty]
    needs it; a beaten **Event** never goes off
 5. The clock of 9 takes three steps: beat its guard, [[Recover]] its
    wreck, draw and show it, its gate passed at its reveal, see
-   [[Galaxy#7.2]]; the end never comes by mistake, and the one behind
+   [[Galaxy#5]]; the end never comes by mistake, and the one behind
    may keep a clock in its deck
 
 ### Event Examples
@@ -58,7 +58,8 @@ Each example names its [[Class]] and [[Level]], see rules 5 and 7:
    unexplored [[Sector]] around it
 2. **Ancient Outbreak** - [[Military]] 2: the resolving player draws
    one [[Card]] from the [[Galaxy Reserve]] for each [[Star]] with an
-   [[Ancient]] in it and plays it as the rival does, see [[Galaxy#7]]
+   [[Ancient]] in it and plays it as the rival does, see
+   [[GalaxyDuel#4]]
 3. **Ancient Invasion** - [[Military]] 4: every [[Ancient]] on the
    [[Field]], not [[Damaged]], attacks a bordering [[Star]] with
    player [[Card]]s where it can, the resolving player commanding

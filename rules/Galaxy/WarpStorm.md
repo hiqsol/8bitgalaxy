@@ -1,6 +1,6 @@
 ---
 status: draft
-scope: duel
+scope: galaxy
 tags: [topic/movement]
 ---
 

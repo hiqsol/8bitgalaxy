@@ -31,7 +31,8 @@ scope: core
 
 1. [[Explore]]: 2ms 4m - [[Action]] - [[Ship]], [[Hero]], [[Colony]] -
    Player - duel -[[Hidden]]: reveals a [[Hidden]] [[Sector]] or a
-   [[Hidden]] [[Card]], the [[Cost]] shows only after the start
+   [[Hidden]] [[Card]] or opens a [[World]], the [[Cost]] shows only
+   after the start
 2. [[Retreat]]: 2m - [[Immediate]] - [[Ship]] - Player - duel
    escapes a [[Combat]], loses it as by a Rout, the winner takes no
    damage, own [[Participants]] only [[Deplete]], a [[Defender]]'s
@@ -123,8 +124,7 @@ scope: core
     Replaces a rival [[Colony]] in a [[Star]] [[ControlledBy]] own
     [[Faction]] with an own one
 34. [[Contact]]: 4c - [[Action]] - [[Colony]] - Player - advanced
-    Conquers a [[Wild]] [[Star]] with no guards, for twice the
-    [[World]]'s [[Price]]
+    Opens a [[World]] in a [[Wild]] [[Star]] and wakes no [[Galaxy]]
 35. [[Emulate]]: 6c - Modifier - [[Hero]] - Player - advanced Uses a
     **Technology** printed on the top [[Card]] of a rival's
     [[Discard]]
@@ -192,7 +192,7 @@ scope: core
 58. [[Standby]]: 4s - Modifier - [[Base]] - Player - advanced
     One unused [[Card]] stays in [[Hand]] at [[Draw]]
 59. [[Xenoarchaeology]]: 4s - Modifier - [[Colony]] - [[Galaxy]] -
-    advanced A conquest picks its [[World]] among the top 3 of the
+    advanced Opens the [[World]] picked among the top 3 of the
     [[Galaxy Reserve]]
 60. [[Espionage]]: 6s - Modifier - [[Tool]] - Player - advanced Use a
     rival's **Technology** in the same [[Star]], paying its [[Cost]]

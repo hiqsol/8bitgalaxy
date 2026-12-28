@@ -96,7 +96,7 @@ every [[Tile]] two-sided, went into the rules, see [[Sector#9]] and
 ## F. The Galaxy holds the tile
 
 1. **Lair**: the [[Back]] is a [[Sector]] held by [[Ancient]]s, a
-   pirate nest; when the [[Galaxy]] wakes, see [[Galaxy#5]], a
+   pirate nest; when the [[Galaxy]] wakes, see [[GalaxyDuel#3]], a
    [[Sector]] flips to it, passing it means a [[Combat]], clearing it
    flips it back with a reward
 2. **Seeded space**: at setup each player drafts [[Sector]] [[Tile]]s

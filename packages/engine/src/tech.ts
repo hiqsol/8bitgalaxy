@@ -94,7 +94,7 @@ export function show(state: State, player: PlayerId, shown: Shown[]): string {
 }
 
 /**
- * All [[Faction]]s together meet the Needs, the gate of a Galaxy card, see [[Galaxy]] 7.2: every face-up card on the
+ * All [[Faction]]s together meet the Needs, the gate of a Galaxy card, see [[Galaxy]] 5: every face-up card on the
  * Field by its End up and the cards the players show. ASSUMPTION: the players show what all see already, their Discard
  * and History, never Hand or Reserve, so the gate asks nobody
  */

@@ -1,6 +1,6 @@
 ---
 status: draft
-scope: core
+scope: galaxy
 tags: [topic/hidden]
 ---
 
@@ -8,7 +8,7 @@ tags: [topic/hidden]
 2. A **Relic** [[Tile]] is not laid: its explorer pays its [[Price]],
    draws [[Card]]s from the [[Galaxy Reserve]], one for each 2 of
    its [[Price]], and plays them as the rival does, see
-   [[Galaxy#7]]
+   [[GalaxyDuel#4]]
 3. Then the [[Tile]] goes back into the [[Space bag]] and the
    [[Sector]] stays [[Hidden]]
 

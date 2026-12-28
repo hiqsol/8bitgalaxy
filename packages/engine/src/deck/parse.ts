@@ -28,7 +28,7 @@ export const galaxyLetter = (id: string) => Object.keys(GALAXY_NAMES).find((l) =
  * `+1Draw`, `+1Power` is a Power of any Class, see [[Plus]] 3.1
  */
 const PLUS_KINDS: Record<string, PlusKind> = { d: 'defense', r: 'range', l: 'capacity', e: 'energy', g: 'goods', Draw: 'draw', Power: 'anypower' };
-const SCOPES: TechScope[] = ['core', 'duel', 'advanced', 'events', 'objectives', 'politics'];
+const SCOPES: TechScope[] = ['core', 'duel', 'galaxy', 'advanced', 'events', 'objectives', 'politics'];
 /** a value still to design, prints nothing yet */
 const TBD = 'TBD';
 

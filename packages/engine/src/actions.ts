@@ -23,13 +23,9 @@ import {
   starTechs,
 } from './board';
 import { boostLetter, boostNote, builds, checkTokens, goodsAt, spendTokens, starCapacity, tokensOf } from './boost';
-import { actsAsActor, capacityOf, cardDef, carries, costOf, createHubTech, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
+import { actsAsActor, capacityOf, carries, costOf, createHubTech, defOf, endOf, printedOf, HANDLES, hubTech, isActor, isHero, isPlayable, isSocialType, isStructure, isTool, isUnit, sizeOf, techsOf, typeOf } from './cards';
 import { damage, destroy, startCombat } from './combat';
-import { discardWorld, drawWorld, placeWorld, toDiscard } from './conquest';
-import { drawWorld as galaxyDrawWorld, hasGalaxy, layWorld, wake } from './galaxy';
-
-/** Where a World that goes away goes: the Galaxy Discard, a game without the Galaxy the World discard, see [[EngineGaps]] 10 */
-const discardPile = (state: State) => (hasGalaxy(state) ? 'GalaxyDiscard' : 'WorldDiscard');
+import { drawWorld, guestsOf, layWorld, toScrap, wake } from './galaxy';
 import { before, offerIntercept } from './intercept';
 import { check, PowerError } from './errors';
 import { canWeaken, restoreFace, setFace, strongTile, weaken } from './face';
@@ -129,12 +125,19 @@ export function prepareAction(state: State, player: PlayerId, decl: ActionDecl):
   check(ACTIONS[decl.kind], `unknown action ${decl.kind}`);
   const source = state.stars[decl.source];
   check(source, 'the source must be a Star');
-  check(controller(state, decl.source) === player, 'the source must be a Star you control');
+  // an Attack goes on after the rival placed the cards it woke, whatever they did to its Source, see [[GalaxyDuel]] 3.3
+  check(resumes(state, decl) || controller(state, decl.source) === player, 'the source must be a Star you control');
   check(state.stars[decl.destination] || state.spaces[decl.destination], 'unknown destination');
   const pool = buildPool(state, player, decl);
   checkTokens(state, player, pool.spend, payingStars(decl));
   return pool;
 }
+
+/** The declared Attack that waited for the Galaxy cards it woke, see galaxy.ts `place` */
+export const resumes = (state: State, decl: ActionDecl): boolean => state.pending?.kind === 'galaxy' && state.pending.decl === decl;
+
+/** An Action that opens a [[World]]: a [[Contact]], an [[Explore]] of a [[Wild]] Star, see [[World]] 4 */
+const opens = (decl: ActionDecl): boolean => decl.kind === 'contact' || (decl.kind === 'explore' && decl.target?.kind === 'star');
 
 /** Goods pay at the Source or the Destination, the Attacker's at its Source, see [[Goods]] 5 */
 export const payingStars = (decl: ActionDecl): string[] => (decl.kind === 'attack' ? [decl.source] : [...new Set([decl.source, decl.destination, ...(decl.to ? [decl.to] : [])])]);
@@ -144,8 +147,8 @@ export const payingStars = (decl: ActionDecl): string[] => (decl.kind === 'attac
  * Power and unlimited Range, the first Power it asks for; null before the draft tells the cost
  */
 export function actionNeed(state: State, player: PlayerId, decl: ActionDecl): { klass: Klass; cost: number } | null {
-  // the Cost of an Explore of a Hidden Space comes with the Tile picked, see [[Explore]] 7
-  if (decl.kind === 'attack' || (decl.target?.kind === 'tile' && !decl.target.lay)) return null;
+  // the Cost of an Explore of a Hidden Space comes with the Tile picked, of a World with its End, see [[Explore]] 7
+  if (decl.kind === 'attack' || (decl.target?.kind === 'tile' && !decl.target.lay) || (opens(decl) && !decl.open?.end)) return null;
   const copy = structuredClone(state);
   try {
     const pool = prepareAction(copy, player, decl);
@@ -168,9 +171,9 @@ export interface Resolved {
   shown?: string;
   /** [[Energy]] taken from a [[Deposit]]: it comes after the Action, see [[Energy]] 3 */
   energy?: number;
-  /** the Worlds a [[Contact]] drew: `World: W2m->WorldDiscard, W4c` */
+  /** the Galaxy cards drawn for a [[World]]: `World: W6m->GalaxyDiscard, W4c` */
   worldLine?: string;
-  /** the Galaxy woke and the rival played: `Galaxy: A2m -> S12u1`, see [[Galaxy]] 5 */
+  /** the Galaxy woke: `Galaxy: draws 1`, see [[GalaxyDuel]] 3 */
   galaxyLine?: string;
   /** the Spaces whose Strong face the Action used: they flip to the Weak one, see [[Sector]] */
   used?: string[];
@@ -180,14 +183,9 @@ export function performAction(state: State, player: PlayerId, decl: ActionDecl):
   const pool = prepareAction(state, player, decl);
   // the Participants as they are before the play changes them
   const parts = participantsNote(state, player, decl, pool);
-  if (decl.kind === 'attack') {
-    // a conquest with no World met starts no Combat: the Attack fails, its participants Deplete
-    const none = startCombat(state, player, decl, pool, parts);
-    if (none) record(state, player, none.first, playLines(parts, finishAction(state, player, decl, pool, new Set()), none.world), { klass: pool.klass });
-    return;
-  }
-  // a Contact draws the World, its Cost comes with it, the game waits for the player, see [[Contact]] 5
-  if (decl.kind === 'contact' && !decl.contact) return declareContact(state, player, decl, pool, parts);
+  if (decl.kind === 'attack') return startCombat(state, player, decl, pool, parts);
+  // a World is drawn, its Cost comes with the End chosen, the game waits for the player, see [[World]] 4
+  if (opens(decl) && !decl.open) return drawToOpen(state, player, decl, pool, parts);
   // an Explore of a Hidden Space draws 2 Tiles, the game waits for the pick, see [[SpaceBag]] 3
   if (decl.target?.kind === 'tile' && decl.kind === 'explore' && !decl.target.lay) {
     exploreRange(state, player, decl, pool);
@@ -251,7 +249,7 @@ const RESOLVERS: Record<Exclude<ActionDecl['kind'], 'attack'>, Resolver> = {
   landing: resolveLanding,
   barrier: resolveBarrier,
   defection: resolveDefection,
-  contact: resolveContact,
+  contact: resolveOpen,
   plusPile: resolvePlusPile,
 };
 
@@ -661,6 +659,7 @@ function wormhole(state: State, route: Route | null): string[] {
 
 export function exploreCost(state: State, decl: ActionDecl): number {
   const t = decl.target!;
+  if (t.kind === 'star') return decl.open?.end ? priceOfWorld(state, decl.open.world, decl.open.end) : 0;
   if (t.kind === 'card') return costOf(defOf(card(state, t.card)));
   return state.spaces[t.id].cost;
 }
@@ -669,6 +668,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(hasTech(pool, 'Explore'), 'Explore needs a participant with Explore');
   const t = decl.target;
   check(t, 'select what to explore');
+  if (t.kind === 'star') return resolveOpen(state, player, decl, pool);
   const rules = routeRules(state, player, pool, false);
   let range = 0;
   if (t.kind === 'tile') {
@@ -697,7 +697,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
     const space = state.spaces[t.id];
     space.revealed = true;
     backToBag(state, t.id, []);
-    // a revealed Sector wakes the Galaxy: one card, near the Sector, see [[Galaxy]] 5.2
+    // a revealed Sector wakes the Galaxy: one card, near the Sector, see [[GalaxyDuel]] 3.2
     const galaxyLine = wake(state, 1, space.sides.map((sd) => sd.star), player) ?? undefined;
     return { keep: new Set(), outcome: lit(`${tileFrom(state, t.id, decl.source)} => ${tileSpec(state, t.id)}`), req, galaxyLine };
   }
@@ -789,7 +789,7 @@ export function pickTile(state: State, player: PlayerId, lay: string, more?: Act
   const decl = { ...(more ?? p.decl), target: { ...(p.decl.target as Extract<ExploreTarget, { kind: 'tile' }>), lay } };
   check(lay === 'none' || p.offer.some((x) => spaceSpec(x) === lay), `lay one of the Tiles drawn: ${p.offer.map(spaceSpec).join(' or ')}, or none`);
   performAction(state, player, decl);
-  // a wake of the Galaxy may wait now, see [[Galaxy]] 5.2
+  // a wake of the Galaxy may wait now, see [[GalaxyDuel]] 3.2
   if (state.pending === p) state.pending = null;
 }
 
@@ -872,7 +872,7 @@ function resolveResearch(state: State, player: PlayerId, decl: ActionDecl, pool:
 /** A Structure is created only into a Star that is not Wild, see [[Wild]] 4, [[ActiveFor]] own Faction, see [[Create]] 6.2 */
 function requireStructureStar(state: State, player: PlayerId, star: string): void {
   check(state.stars[star], 'a Structure is created in a Star');
-  check(!isWild(state, star), `${star} is Wild: conquer it before creating a Structure there`);
+  check(!isWild(state, star), `${star} is Wild: open its World before creating a Structure there`);
   check(isStarActiveFor(state, star, player), `${star} is not active for you: control or dispute it to create a Structure there`);
 }
 
@@ -1064,13 +1064,13 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const before = noteAt(state, old.uid, player);
   remove(state, fresh.uid);
   if (world) {
-    // an upgraded World goes to the Galaxy Scrap by its color, see [[Destroy]] Notes 2; without the Galaxy to the World discard
+    // an upgraded World goes to the Galaxy Scrap by its color, see [[Destroy]] Notes 2
     const bare = bareNote(state, old.uid, player);
-    discardWorld(state, old.uid);
+    const scrap = toScrap(state, old.uid);
     place(state, fresh.uid, oldLoc);
     fresh.face = 'front';
     fresh.end = 'strong';
-    const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bare}->${hasGalaxy(state) ? 'GalaxyScrap' : 'WorldDiscard'}`);
+    const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bare}->${scrap}`);
     return { keep: new Set(), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, diff)), label: ` at ${hub}` };
   }
   remove(state, old.uid);
@@ -1105,22 +1105,15 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const req = withRange(state, pool, decl, rules, buildReq(pool, endOf(target).level));
   const before = noteAt(state, uid, player);
   target.face = 'front';
-  // with the Galaxy a rival or Galaxy Actor goes into the player's Discard, a mercenary of its color, see [[Recover]] 2.1, 5
-  if (hasGalaxy(state) && target.owner !== player && isActor(target)) {
+  // a rival or Galaxy Actor goes into the player's Discard, a mercenary of its color, see [[Recover]] 2.1, 5
+  if (target.owner !== player && isActor(target)) {
     target.color = target.color ?? target.owner;
     target.owner = player;
     moveCard(state, uid, { zone: 'discard', player });
     return { keep: new Set(), outcome: lit(`${before} -> Discard`), req, label: ` at ${hub}` };
   }
-  // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[EngineGaps]] 10;
-  // a Galaxy card stays the Galaxy's, see [[ControlledBy]] 4
-  if (target.owner !== player && target.owner !== GALAXY) {
-    target.owner = player;
-    if (isActor(target)) {
-      moveCard(state, uid, { zone: 'history', player });
-      return { keep: new Set(), outcome: lit(`${before} -> History`), req, label: ` at ${hub}` };
-    }
-  }
+  // a rival Structure becomes the player's and serves in its Slot; a Galaxy card stays the Galaxy's, see [[ControlledBy]] 4
+  if (target.owner !== GALAXY) target.owner = player;
   return { keep: new Set(), outcome: lit(`${before} => ${bareNote(state, uid, player)}`), req, label: ` at ${hub}` };
 }
 
@@ -1512,73 +1505,78 @@ function resolveDefection(state: State, player: PlayerId, decl: ActionDecl, pool
   return { keep: new Set(), outcome: lit(`${before} -> ${to}, ${from} -> ${placeNote(state, locate(state, copy!), player)}`), req };
 }
 
-// --- Contact
+// --- Opening a World: Explore of a Wild Star, Contact
 
-/**
- * [[Contact]] declared: a Wild Star in Range, no Ancients come; the World is drawn as for a conquest, see [[EngineGaps]] 10.
- * None met fails the Contact at once, else the game waits: the player learns the Cost, twice the World's Price
- */
-function declareContact(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {
-  check(hasTech(pool, 'Contact'), 'Contact needs a participant with Contact');
+/** The Cost to open a [[World]]: the [[Price]] of the End chosen, see [[World]] 4.2 */
+export const priceOfWorld = (state: State, uid: string, end: EndName): number => sizeOf({ ...card(state, uid), face: 'front' }, end);
+
+/** The Technology that opens, the [[Wild]] Star, its Range: the Range the play needs */
+function openRange(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): RouteRules {
+  const name = ACTIONS[decl.kind];
+  check(hasTech(pool, name), `${name} needs a participant with ${name}`);
   const star = state.stars[decl.destination];
-  check(star && isWild(state, star.id), 'Contact goes to a Wild Star');
+  check(star && isWild(state, star.id), `${name} opens a World in a Wild Star`);
+  check(decl.target?.kind !== 'star' || decl.target.star === star.id, `direct the ${name} to the Star it opens`);
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, star.id, rules);
-  // with the Galaxy the World is a card of the Galaxy Reserve, drawn as for a conquest, see [[Contact]] 4
-  const draw = hasGalaxy(state) ? { ...galaxyDrawWorld(state), shown: [] } : drawWorld(state, player);
-  const under = hasGalaxy(state) ? draw.unmet : draw.unmet.map((def) => cardName(def));
-  if (draw.world) {
-    const shown = draw.shown.length ? show(state, player, draw.shown) : '';
-    state.pending = { kind: 'world', player, decl, world: draw.world, shown, unmet: under };
+  // cards from Hand alone act at the Source, with no Range they reach no other Star
+  const there = pool.contributions.some((c) => c.from === star.id);
+  check(decl.source === star.id || there || pool.groups.length, `nobody reaches ${star.id}: no participant gives Range`);
+  return rules;
+}
+
+/**
+ * An Action that opens a [[World]] is declared: Galaxy cards are drawn until a World that is met, see [[World]] 4.1. None
+ * met fails the Action at once, else the game waits: the player chooses its End, whose Price is the Cost, or stops
+ */
+function drawToOpen(state: State, player: PlayerId, decl: ActionDecl, pool: Pool, parts: Two): void {
+  openRange(state, player, decl, pool);
+  const { world, unmet } = drawWorld(state);
+  if (world) {
+    state.pending = { kind: 'world', player, decl, world, unmet };
     return;
   }
   state.turn.played++;
   const deplete = finishAction(state, player, decl, pool, new Set());
-  record(state, player, lit(`Contact: S${star.id} => none`), playLines(parts, deplete, lit(`World: ${[...under.map((n) => `${n}->${discardPile(state)}`), 'none met'].join(', ')}`)), { klass: pool.klass });
+  record(state, player, lit(`${ACTIONS[decl.kind]}: S${decl.destination} => none`), playLines(parts, deplete, lit(`World: ${[...discarded(unmet), 'none met'].join(', ')}`)), { klass: pool.klass });
 }
 
-/** The player that learned the Cost of its [[Contact]] pays it, or stops: the World goes to the World discard */
-export function contact(state: State, player: PlayerId, go: boolean, more?: ActionDecl): void {
+/** The cards drawn before the World: `W6m,A6m->GalaxyDiscard` */
+const discarded = (unmet: string[]): string[] => (unmet.length ? [`${unmet.join(',')}->GalaxyDiscard`] : []);
+
+/** The player chooses the End of the World drawn and pays its Price, committing more first, or stops, see [[World]] 4.2 */
+export function openWorld(state: State, player: PlayerId, end?: EndName, more?: ActionDecl): void {
   const p = state.pending;
-  check(p?.kind === 'world' && p.player === player, 'no Contact waits');
+  check(p?.kind === 'world' && p.player === player, 'no World waits to be opened');
+  check(end === undefined || end === 'strong' || end === 'weak', 'choose the Strong or the Weak End');
   if (more) checkCommitted(p.decl, more);
-  const decl = { ...(more ?? p.decl), contact: { world: p.world, go } };
-  performAction(state, player, decl);
+  performAction(state, player, { ...(more ?? p.decl), open: { world: p.world, ...(end ? { end } : {}) } });
+  // the guests an Explore woke wait for the rival now, see [[GalaxyDuel]] 3.1
   if (state.pending === p) state.pending = null;
 }
 
-/** The Attacker of a conquest chooses the End of the World drawn: the guards come, the Combat starts, see [[Galaxy]] 6.2-6.4 */
-export function conquer(state: State, player: PlayerId, end: EndName): void {
+/** [[World]] 4.3: the Cost paid, the World goes into the Star with that End up; stopped, it goes to the Galaxy Discard */
+function resolveOpen(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
   const p = state.pending;
-  check(p?.kind === 'conquest' && p.player === player, 'no conquest waits');
-  check(end === 'strong' || end === 'weak', 'choose the Strong or the Weak End');
-  performAction(state, player, { ...p.decl, worldEnd: end });
-  // the guards drawn wait for the rival to place them, see [[Galaxy]] 6.3
-  if (state.pending === p) state.pending = null;
-}
-
-/** [[Contact]] 5-6: twice the World's Price in Culture, the World goes into the Star; stopped, it goes to the World discard */
-function resolveContact(state: State, player: PlayerId, decl: ActionDecl, pool: Pool): Resolved {
-  const { world, go } = decl.contact!;
-  const galaxy = hasGalaxy(state);
-  // with the Galaxy the World is a card beside the Star, else a card definition of the World deck
-  const def = galaxy ? card(state, world).def : world;
-  const p = state.pending?.kind === 'world' ? state.pending : null;
-  const lines = [...(p?.unmet ?? []).map((n) => `${n}->${discardPile(state)}`), cardName(def)];
-  const shown = p?.shown || undefined;
-  if (!go) {
-    if (galaxy) moveCard(state, world, { zone: 'discard', player: GALAXY });
-    else toDiscard(state, [world]);
-    return { keep: new Set(), outcome: lit(`S${decl.destination} => none, ${cardName(def)}->${discardPile(state)}`), shown, worldLine: lines.join(', ') };
+  // the World and the End come only by the player's choice, never with a declaration
+  check(decl.open && p?.kind === 'world' && p.world === decl.open.world, 'the World is drawn first');
+  const { world, end } = decl.open;
+  const star = decl.destination;
+  const name = cardName(card(state, world).def, end);
+  const worldLine = [...discarded(p.unmet), name].join(', ');
+  if (!end) {
+    moveCard(state, world, { zone: 'discard', player: GALAXY });
+    return { keep: new Set(), outcome: lit(`S${star} => none, ${name}->GalaxyDiscard`), worldLine };
   }
-  const cost = 2 * costOf(cardDef(def));
+  const rules = openRange(state, player, decl, pool);
+  const cost = priceOfWorld(state, world, end);
   const k = pool.klass!;
-  requirePower(pool, k, cost, 'Contact');
-  const rules = routeRules(state, player, pool, false);
+  requirePower(pool, k, cost, ACTIONS[decl.kind]);
   const req = withRange(state, pool, decl, rules, `${cost}${k.toLowerCase()}`);
-  if (galaxy) layWorld(state, world, decl.destination, 'strong');
-  else placeWorld(state, decl.destination, world);
-  return { keep: new Set(), outcome: lit(`S${decl.destination} => ${cardName(def)}@S${decl.destination}w`), req, shown, worldLine: lines.join(', ') };
+  layWorld(state, world, star, end);
+  // an Explore wakes as many guests as the Level of the End, a Contact none, see [[GalaxyDuel]] 3.1, [[Contact]] 5
+  const galaxyLine = decl.kind === 'explore' ? (wake(state, guestsOf(state, world, end), [star], player, star) ?? undefined) : undefined;
+  return { keep: new Set(), outcome: lit(`S${star} => ${name}@S${star}w`), req, worldLine, galaxyLine };
 }
 
 // --- Plus Pile

@@ -88,7 +88,7 @@ function starClass(star: Star) {
   };
 }
 
-/** A Star is an open tile: its label is home, or wild with no Structure, see [[Wild]] */
+/** A Star is an open tile: its label is home, or wild with no World, see [[Wild]] */
 const label = (star: Star) => (star.home ? 'home' : isWild(view.value, star.id) ? 'wild' : '');
 /** the label stays between the Space tiles */
 const labelSize = (star: Star) => ({ fontSize: `${Math.min(36, 420 / label(star).length)}px` });

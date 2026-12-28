@@ -1,11 +1,12 @@
 import { expect } from 'vitest';
-import { apply, createGame, entryLines, galaxyPlaces, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type State } from '../src';
+import { apply, createGame, entryLines, galaxyPlaces, moveCard, readMove, type ActionDecl, type Boost, type Location, type Move, type PlayerId, type ScenarioId, type State } from '../src';
 import { setFace } from '../src/face';
 import { spaceAt } from '../src/field';
 import { GALAXY } from '../src/scenario';
 
-export function game(seed = 1): State {
-  const s = createGame({ seed, players: [{ name: 'Ann' }, { name: 'Bob' }] });
+/** A [[Duel]], or a [[GalaxyDuel|Galaxy Duel]] with the whole Galaxy deck */
+export function game(seed = 1, scenario?: ScenarioId): State {
+  const s = createGame({ seed, scenario, players: [{ name: 'Ann' }, { name: 'Bob' }] });
   s.turn.player = 'p1';
   plainSpaces(s);
   return s;
@@ -42,8 +43,8 @@ export function toSlot(state: State, player: PlayerId, def: string, star: string
   return id;
 }
 
-/** Give a [[Wild]] Star a World of the Galaxy, as a test setup without a conquest */
-export function conquer(state: State, star: string, def = 'World 2P'): string {
+/** Give a [[Wild]] Star a World of the Galaxy, as a test setup without an Action that opens it */
+export function giveWorld(state: State, star: string, def = 'World 2P'): string {
   const id = `w${star}`;
   state.cards[id] = { uid: id, def, owner: GALAXY, end: 'strong', face: 'front' };
   state.stars[star].world = id;
@@ -97,7 +98,7 @@ export function ok(state: State, player: PlayerId, move: Move): State {
 }
 
 /** Moves a player writes in [[Notation]]: the first line of the record, an Action with its Participants line */
-const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'conquest', 'galaxy', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'contact', 'counter', 'combatDamage', 'combatDestroy']);
+const WRITTEN = new Set<Move['type']>(['takeoff', 'action', 'openWorld', 'galaxy', 'combatAdd', 'combatPass', 'combatRetreat', 'immediate', 'discard', 'reveal', 'pickTile', 'intercept', 'counter', 'combatDamage', 'combatDestroy']);
 
 /** The record of a move, read back as a move, plays the same record, see [[Notation]] Reading */
 export function readsAsWritten(before: State, player: PlayerId, move: Move, after: State): void {
@@ -105,7 +106,7 @@ export function readsAsWritten(before: State, player: PlayerId, move: Move, afte
   const fresh = after.log.slice(before.log.length);
   const own = fresh.find((e) => e.player === player);
   if (!own) return;
-  const text = [own.text, ...((move.type === 'action' || ((move.type === 'pickTile' || move.type === 'contact') && move.action)) && own.lines ? [own.lines[0]] : [])].join('\n');
+  const text = [own.text, ...((move.type === 'action' || ((move.type === 'pickTile' || move.type === 'openWorld') && move.action)) && own.lines ? [own.lines[0]] : [])].join('\n');
   let read: Move;
   try {
     read = readMove(before, player, text);

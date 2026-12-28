@@ -2,7 +2,7 @@ export * from './types';
 export { apply, validate, type Result } from './engine';
 export { createGame, namedOpening, openingCards, openingHeroes, resolveOpening, type GameOptions } from './setup';
 export { viewFor, type View } from './view';
-export { ACTIONS, HANDLES, actionNeed, actionRoute, type Route, canSettle, deposits, energyDeposits, extractGain, extractResource, exploreCost, landingRefusal, offeredActions, payingStars, prepareAction, recycleGoods, recycleLevel, recycleRefusal } from './actions';
+export { ACTIONS, HANDLES, actionNeed, actionRoute, type Route, canSettle, deposits, energyDeposits, priceOfWorld, extractGain, extractResource, exploreCost, landingRefusal, offeredActions, payingStars, prepareAction, recycleGoods, recycleLevel, recycleRefusal } from './actions';
 export { boostRoom, buildPool, contribution, type Contribution, isFieldStarter, type Pool, spaceOffers } from './pool';
 export { actingPlayer, counters, discardable, IMMEDIATE, immediateTechs } from './immediate';
 export * from './board';
@@ -18,7 +18,7 @@ export { actionClass, boostLimit, goodsAt, type Spend, starCapacity } from './bo
 export { hasLeader, PATH_NAMES, restorable, topLevels } from './turn';
 export { achievements, galacticDiaspora, hyperstructures, KARDASHEV, kardashevAscension, victoryPoints, type Achievement } from './goal';
 export { RuleError } from './errors';
-export { galaxyPlaces, hasGalaxy, rivalOf } from './galaxy';
+export { galaxyPlaces, guestsOf, rivalOf } from './galaxy';
 export * as scenario from './scenario';
 export { deckLine, deckLines, GALAXY_NAMES, galaxyLetter, parseAliases, parseDeck, printAbility, TECH_FOLDERS } from './deck/parse';
-export { isGameRecord, replay, type GameRecord, type RecordedMove, type Replay, type Step } from './replay';
+export { isCurrent, isGameRecord, replay, VERSION, type GameRecord, type RecordedMove, type Replay, type Step } from './replay';

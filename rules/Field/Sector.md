@@ -26,7 +26,6 @@ tags: [topic/movement]
 	2. The other **Sector** [[Tile]]s are in the [[Space bag]]
 	3. Revealing a [[Hidden]] **Sector** lays a [[Tile]] drawn at
 	   random from the **Space bag**, the [[Scenario]] sets how
-	4. A revealed **Sector** wakes the [[Galaxy]], see [[Galaxy#5]]
 5. [[Card]]s can't stop in a **Sector**, and a route can't pass a
    [[Hidden]] one, see [[Distance]]
 6. **Sectors** have multiple [[Property|Properties]]:
@@ -46,7 +45,6 @@ tags: [topic/movement]
 	7. [[Void]]
 	8. [[BlackHole|Black hole]]
 	9. [[Supernova]]
-	10. [[Relic]]
 8. A **Sector** with a [[Plus]] of [[Power]], plain or a [[Void]],
    `Space1r+1p`, `Void1r+1m`: an [[Action]] of that [[Class]] started
    in a [[Star]] bordering it gets that [[Power]], see [[Plus]]:

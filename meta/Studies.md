@@ -103,18 +103,19 @@ GalaxyVariants, GalaxyMixes and GalaxyQuestions: six behaviours
 compared, then five rounds of variants, 56 answers of the designer
 ticked in a questionnaire, every part scrutinized against the rules as
 they stand, for fewer rules, less complexity and fewer exceptions.
-Applied: [[Galaxy]], [[GalaxyDeck]], [[Event]], [[Ancient]],
-[[World]], [[Wild]], [[Relic]], [[Duel]]; the engine lags, see
-[[EngineGaps]] 10.
+Applied, then a [[Scenario]] of its own, the
+[[GalaxyDuel|Galaxy Duel]], [[Backlog#Settled]] 57: [[Galaxy]],
+[[GalaxyDeck]], [[Event]], [[Ancient]], [[World]], [[Wild]],
+[[Relic]], [[Duel]]; the engine lags, see [[EngineGaps]] 10.
 
 1. **A full [[Faction]]**: every rule of a [[Faction]], so the rest
    comes for free: [[Control]], [[Combat]], wrecks, [[Recover]], the
    [[TechLevel|Tech level]]; the one exception is [[World#5]], or
-   every conquered [[Star]] would be [[Disputed]] with its own planets
-2. **Wakes, not [[Turn]]s**: the rival plays it at a conquest, a
-   revealed [[Sector]] and an [[Attack]] on a [[Stronghold]]; a
-   **Bring** and a **Step** every [[Turn]], the fourth round, cost
-   eleven rules and a [[Turn]]'s time
+   every opened [[Star]] would be [[Disputed]] with its own planets
+2. **Wakes, not [[Turn]]s**: the rival plays it at an opened
+   [[World]], a revealed [[Sector]] and an [[Attack]] on a
+   [[Stronghold]]; a **Bring** and a **Step** every [[Turn]], the
+   fourth round, cost eleven rules and a [[Turn]]'s time
 3. **One place**: a [[Galaxy]] [[Card]] goes into a [[Galaxy Star]],
    [[Wild]] or a [[Stronghold]]; the cursed planets and the bordering
    limit of a wake went
@@ -130,7 +131,7 @@ Applied: [[Galaxy]], [[GalaxyDeck]], [[Event]], [[Ancient]],
 6. **The piles by place**: a [[Recover]]ed [[Actor]] into the
    [[Discard]], a [[Unit]] from a [[Hand]] to its player's piles,
    from the [[Field]] to its color's, the leader check by control
-7. **Not proven**: no game has conquered a [[Star]] yet; the risks
+7. **Not proven**: no game has opened a [[World]] yet; the risks
    are the rival's load, a clock that waits, [[Recover]] the
    bottleneck, the [[Galaxy]]'s own face-up guards opening its gates
 
@@ -142,13 +143,13 @@ exceptions, 2026-12-09: the changes that keep play applied in
 full text there, answered and applied:
 
 1. **The gate checked once**, when a [[Galaxy]] [[Card]] is first
-   shown, [[Galaxy#7.2]]; the clock of [[Event#Notes#5]] three steps
+   shown, [[Galaxy#5]]; the clock of [[Event#Notes#5]] three steps
 2. **[[Prerequisites]] as a [[Deck]] [[Card]]'s**, by [[Level]] and
    [[Type]], [[GalaxyDeck#3]]; an [[Ancient]] gated too
 3. **What counts** as written, the answer 54
 4. **One rival** plays a wake and is the player of the [[Hidden]]
    [[Card]]s it plays, [[Galaxy#4]]
-5. **No fallback** of the conquest, [[Galaxy#6.1]]
+5. **No fallback** when no [[World]] is met, [[World#4.1]]
 6. **The [[GalaxyScrap|Galaxy Scrap]] the [[Galaxy]]'s [[Factory]]**:
    a happened [[Event]] and a [[Destroy]]ed [[Galaxy]] [[Card]] there
 7. **An [[Objective]] a task to fulfill**, [[GalaxyDeck#4]]: the claim

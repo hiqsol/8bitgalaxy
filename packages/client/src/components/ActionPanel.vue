@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { actionNeed, activeCardsIn, buildPool, neighbours, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, opponentOf, prepareAction, printedOf, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, activeCardsIn, buildPool, neighbours, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, guestsOf, HANDLES, createHubTech, isUnknown, type Klass, onField, opponentOf, prepareAction, priceOfWorld, printedOf, scenario, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
 import { game } from '../session';
-import { actionError, committed, contactGo, contacting, draftOffers, draftRoute, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, toggleSpace, toggleWaypoint, ui, waypoints, where } from '../ui';
+import { actionError, committed, openGo, opening, draftOffers, draftRoute, exploring, handEnd, isRemote, laid, pickPile, pickTile, reset, setLanded, setSettler, submitAction, toggleSpace, toggleWaypoint, ui, waypoints, where } from '../ui';
 import { spaceTile } from '../spaceLook';
 import { ACTION_HINTS, ACTION_KINDS } from './actions';
 import CardHeader from './CardHeader.vue';
@@ -32,20 +32,21 @@ const pool = computed(() => {
   return null;
 });
 const need = computed(() => actionNeed(view.value, seat.value, plain()));
-/** An Attack on a Wild Star with rival cards: the rival or a conquest, see [[Wild]] 3 */
-const choosesConquest = computed(() => {
+/** An Attack on a Star where both the rival and the Galaxy have cards: whom it fights, see [[Combat]] 2.2 */
+const choosesDefender = computed(() => {
   const star = view.value.stars[d.value.destination];
-  if (d.value.kind !== 'attack' || !star || !isWild(view.value, star.id)) return false;
-  return activeCardsIn(view.value, star.id, opponentOf(view.value, seat.value)).length > 0;
+  if (d.value.kind !== 'attack' || !star) return false;
+  const guests = activeCardsIn(view.value, star.id, scenario.GALAXY).filter((c) => c.uid !== star.world);
+  return guests.length > 0 && activeCardsIn(view.value, star.id, opponentOf(view.value, seat.value)).length > 0;
 });
-// a conquest picked for another Destination goes
-watch(choosesConquest, (on) => {
-  if (!on && ui.draft) delete ui.draft.conquest;
+// the Defender picked at another Destination goes
+watch(choosesDefender, (on) => {
+  if (!on && ui.draft) delete ui.draft.defender;
 });
 /** The Attacks the participants' Technologies give: [[Siege]], [[Raid]], [[Decapitation]] */
 const VARIANTS = ['Siege', 'Raid', 'Decapitation'] as const;
 type Variant = (typeof VARIANTS)[number];
-const variants = computed(() => (d.value.kind === 'attack' && !d.value.conquest ? VARIANTS.filter((v) => pool.value?.techs.has(v)) : []));
+const variants = computed(() => (d.value.kind === 'attack' && d.value.defender !== scenario.GALAXY ? VARIANTS.filter((v) => pool.value?.techs.has(v)) : []));
 /** the rival face-up Heroes of the Destination a Decapitation strikes */
 const heroes = computed(() => {
   const star = view.value.stars[d.value.destination];
@@ -151,11 +152,17 @@ const offer = computed(() => {
     return { spec: spaceSpec(t), cost: t.cost, svg: spaceTile(t) };
   });
 });
-/** The World a declared Contact drew, its Cost twice its Price */
-const drawnWorld = computed(() => {
+/** The World drawn, on each End: its Price is the Cost, its Level the Galaxy cards an Explore wakes, see [[World]] 4, [[GalaxyDuel]] 3.1 */
+const worldEnds = computed(() => {
   const p = view.value.pending;
-  return contacting() && p?.kind === 'world' ? { def: p.world, name: p.world, cost: 2 * costOf(cardDef(p.world)) } : null;
+  if (!opening() || p?.kind !== 'world') return [];
+  const wakes = view.value.scenario === 'galaxy' && d.value.kind === 'explore';
+  return (['strong', 'weak'] as const).map((end) => ({ uid: p.world, end, cost: priceOfWorld(view.value, p.world, end), guests: wakes ? guestsOf(view.value, p.world, end) : 0 }));
 });
+const unmet = computed(() => (view.value.pending?.kind === 'world' ? view.value.pending.unmet : []));
+function pickEnd(uid: string, end: EndName) {
+  d.value.open = { world: uid, end };
+}
 function layTile(spec: string) {
   if (d.value.target?.kind === 'tile') d.value.target.lay = d.value.target.lay === spec ? undefined : spec;
 }
@@ -315,8 +322,9 @@ const estimate = computed<{ klass: Klass | null; cost: number } | null>(() => {
     const first = defOfCard(builds.value[0].uid);
     return { klass: first ? hubClass(first.type) : null, cost: builds.value.reduce((n, b) => n + b.cost!, 0) };
   }
-  // a Contact costs twice the Price of the World drawn, see [[Contact]] 5
-  if (drawnWorld.value) return { klass: pool.value?.klass ?? null, cost: drawnWorld.value.cost };
+  // the Price of the End chosen is the Cost to open a World, see [[World]] 4.2
+  const world = worldEnds.value.find((w) => w.end === d.value.open?.end);
+  if (world) return { klass: pool.value?.klass ?? null, cost: world.cost };
   // the Price of the Tile picked is the Cost, see [[SpaceBag]] 3
   const tile = offer.value.find((t) => t.spec === laid());
   if (tile) return { klass: pool.value?.klass ?? null, cost: tile.cost };
@@ -371,7 +379,8 @@ const SECTIONS: Partial<Record<string, string>> = {
   move: 'Cargo',
   explore: 'Target',
   drawn: 'Tiles drawn',
-  contact: 'World drawn',
+  world: 'World drawn',
+  contact: 'World',
   research: 'Laboratory',
   create: 'Factory builds',
   upgrade: 'Upgrade',
@@ -425,10 +434,10 @@ function setTeleported(e: Event) {
       <button v-if="!exploring()" class="close" title="Esc" aria-label="cancel" @click="reset">✕</button>
     </div>
 
-    <div v-if="choosesConquest" class="choice" title="a Wild Star: attack the rival's cards there, or conquer it against the Galaxy">
+    <div v-if="choosesDefender" class="choice" title="both the rival and the Galaxy have cards there: the Attack fights one of them">
       attack
-      <label><input type="radio" :checked="!d.conquest" @change="d.conquest = undefined" /> the rival</label>
-      <label><input type="radio" :checked="!!d.conquest" @change="d.conquest = true" /> the Galaxy</label>
+      <label><input type="radio" :checked="!d.defender" @change="d.defender = undefined" /> the rival</label>
+      <label><input type="radio" :checked="!!d.defender" @change="d.defender = scenario.GALAXY" /> the Galaxy</label>
     </div>
 
     <div v-if="variants.length" class="choice" title="an Attack a participant's Technology gives: Siege, Raid or Decapitation">
@@ -472,7 +481,7 @@ function setTeleported(e: Event) {
       </div>
       <div class="hint">
         <template v-if="!d.starter">click an Actor in your Hand or a Field card with Starter</template>
-        <template v-else-if="exploring()">the Cost is known: add cards and boosts, {{ d.kind === 'explore' ? 'pick a Tile to lay' : 'then pay or stop' }}</template>
+        <template v-else-if="exploring()">the Cost is known: add cards and boosts, {{ opening() ? 'pick the End of the World, or stop' : 'pick a Tile to lay' }}</template>
         <template v-else>click your cards on the Field or in Hand to add them; shift-click a Hand card to turn it</template>
       </div>
     </div>
@@ -530,7 +539,7 @@ function setTeleported(e: Event) {
     </div>
 
     <div v-if="SECTIONS[d.kind]" class="section">
-      <div class="stitle">{{ SECTIONS[exploring() && d.kind === 'explore' ? 'drawn' : d.kind] }}</div>
+      <div class="stitle">{{ SECTIONS[opening() ? 'world' : exploring() ? 'drawn' : d.kind] }}</div>
 
       <template v-if="d.kind === 'move'">
         <div v-for="uid in d.cargo ?? []" :key="uid" class="srow">
@@ -550,7 +559,19 @@ function setTeleported(e: Event) {
         </div>
       </template>
 
-      <template v-if="d.kind === 'explore' && exploring()">
+      <template v-if="opening()">
+        <div v-for="w in worldEnds" :key="w.end" class="srow world">
+          <button :class="{ on: d.open?.end === w.end }" :title="`open the World with its ${w.end === 'strong' ? 'Strong' : 'Weak'} End up`" @click="pickEnd(w.uid, w.end)">{{ w.end }}</button>
+          <CardHeader :uid="w.uid" :end="w.end" bare />
+          <span class="cost kc" :title="w.cost > collected ? 'costs more than the Power collected' : 'its Price'"><small>cost</small>{{ w.cost }}<ClassSymbol v-if="klass" :klass="klass" /></span>
+          <span v-if="w.guests" class="muted" title="the Galaxy wakes: the rival places as many cards">{{ w.guests }} guest{{ w.guests === 1 ? '' : 's' }}</span>
+        </div>
+        <div v-if="unmet.length" class="hint">{{ unmet.join(', ') }} unmet or no World: to the Galaxy Discard</div>
+        <div class="field-row">
+          <button title="open none: the World goes to the Galaxy Discard, the participants Deplete" @click="openGo()">Stop</button>
+        </div>
+      </template>
+      <template v-else-if="d.kind === 'explore' && exploring()">
         <div class="tops">
           <button
             v-for="t in offer"
@@ -570,14 +591,7 @@ function setTeleported(e: Event) {
         </div>
       </template>
       <template v-else-if="d.kind === 'contact'">
-        <div v-if="drawnWorld" class="field-row">
-          <b :title="drawnWorld.def">{{ drawnWorld.name }}</b>
-          <span class="muted">costs {{ drawnWorld.cost }}, twice its Price</span>
-        </div>
-        <div v-if="drawnWorld" class="field-row">
-          <button title="the Contact fails: the World goes to the World discard, the participants Deplete" @click="contactGo(false)">Stop</button>
-        </div>
-        <div v-else class="muted">the World is drawn when the Contact is declared, its Cost comes with it</div>
+        <div class="muted">the World is drawn when the Contact is declared, its Cost comes with it</div>
       </template>
       <template v-else-if="d.kind === 'explore'">
         <div class="field-row">
@@ -587,7 +601,8 @@ function setTeleported(e: Event) {
             <CardHeader :uid="d.target.card" bare />
             <label><input v-model="d.target.reveal" type="checkbox" /> reveal to all</label>
           </template>
-          <span v-else class="muted">or click a hidden tile</span>
+          <span v-else-if="d.target?.kind === 'star'">the World of {{ note(d.target.star) }}</span>
+          <span v-else class="muted">or click a hidden tile or a Wild Star</span>
         </div>
       </template>
 
@@ -763,7 +778,7 @@ function setTeleported(e: Event) {
         <span v-for="s in spends" :key="s.o" class="spend">spends <CubePile :n="s.n" :tint="tintOf(s.o)" /> {{ s.text }}</span>
         <span v-if="status" class="why"><span class="bad">✗</span> {{ status }}</span>
       </span>
-      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">{{ exploring() ? (d.kind === 'explore' ? 'Lay' : 'Pay') : 'Perform' }} ⏎</button>
+      <button class="perform" :disabled="!!error" title="Enter" @click="submitAction">{{ opening() ? 'Open' : exploring() ? 'Lay' : 'Perform' }} ⏎</button>
     </div>
   </div>
 </template>
@@ -786,4 +801,7 @@ function setTeleported(e: Event) {
 .tsvg :deep(svg) { display: block; width: 150px; height: 47px; filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.5)); }
 .top.drawn code { font-size: 11px; color: var(--dim); }
 .tcap { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--head); font-weight: 800; font-size: 17px; }
+/* a World drawn on an End: the End, the card, its Cost, the guests it wakes */
+.srow.world { grid-template-columns: 62px 120px 1fr 62px; }
+.srow.world .muted { white-space: nowrap; }
 </style>

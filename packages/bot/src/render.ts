@@ -27,7 +27,8 @@ import {
   spaceSpec,
   tileNote,
   type View,
-  worldDeckDefs,
+  priceOfWorld,
+  guestsOf,
 } from '@8bitgalaxy/engine';
 
 const abilities = (list: Ability[], klass: Klass) =>
@@ -51,8 +52,9 @@ const MOVES = `## Moves: one per line, an Action with its Participants line afte
   Takeoff: S2m -> S21u1          a Hand card, S1s/2m for its Weak End, \`S2m Hidden\` with Stealth, \`, T1p -> S21u2\` as Cargo
   Move: S21[S2m@u1 + T1p@u2] -> S12     a card of the first line not in the Participants is Cargo;
       \`Move: S12[S4s@u1 + W2p@w] -> S12[S4s@u1 + W2p@s1]\` a Colony leaves or enters (\`@w\`) the World slot as Cargo with Range 1
-  Attack: S2m@S21u1 -> B.S2s@S12u1 | Attack: S2m@S21u1 -> S12     a Wild Star is conquered, \`-> S12[A?]\` conquers one with rival cards
-  Explore: S12o3 | Explore: S12 | Explore: B.Hidden Unit@S12u1 => ?
+  Attack: S2m@S21u1 -> B.S2s@S12u1 | Attack: S2m@S21u1 -> S12     the rival's cards there, or the Galaxy's; \`-> S12[G.A2m@u1]\` the Galaxy's where both have some
+  Explore: S12o3 | Explore: S12     a Wild Star: its World is drawn, then you choose its End and pay or stop | Explore: B.Hidden Unit@S12u1 => ?
+  Contact: S12     the same in Culture power, it wakes no Galaxy card
   Research: S4m@Lab1 -> Fac1 | -> Lab3
   Create: H2c@Fac2 -> Discard | C2m@Fac4 -> S21s2 | Create with Settle: C2m@Fac4 -> S12s1
   Upgrade: C2s@S21s2 => C4s | Recover: S2m@S21u1 Damaged => S2m
@@ -63,7 +65,7 @@ const MOVES = `## Moves: one per line, an Action with its Participants line afte
   the winner: damages: S2m,H2m (own cards of Combat power at least its loss) | destroys: B.S2s (the loser's, in a Rout or for room) | damages: none
   Disrupt: S4m@Hand | Draw: W6c@S12w (its +1Draw) | Discard: S2m@Hand | Reveal: S2m@S21u1
   a World \`W2p@S21w\` is a Colony of the Galaxy: in a Star you control it takes part, Depletes, defends, is Damaged and upgraded
-      like your Structure; in the World slot it is never Destroyed; a Star is Wild only with no Structure, the World slot empty
+      like your Structure; in the World slot it is never Destroyed; a Star is Wild while its World slot is empty
   End | Restore: B1p@S21s5 (End restoring it) | Undo | Redo | Concede`;
 
 export function render(v: View): string {
@@ -87,6 +89,7 @@ export function render(v: View): string {
 
   const homeOf = (p: PlayerId) => Object.values(v.stars).find((s) => s.home === p)?.id;
   const who = (p: PlayerId) => `${mark(p)} (${v.players.find((x) => x.id === p)!.name})`;
+  out.push(`Scenario: ${scenario.SCENARIOS.find((s) => s.id === v.scenario)?.name}${v.scenario === 'galaxy' ? ': the Galaxy wakes at a World opened by Explore, a revealed Sector, an Attack on a Stronghold' : ': the Galaxy sleeps, its Worlds are opened by Explore or Contact'}`);
   out.push(`# Turn ${v.turn.number}, ${mark(v.turn.player)} to play, ${v.turn.played} played; I am ${who(me)} home S${homeOf(me)}, the rival ${who(rival)} home S${homeOf(rival)}`);
   out.push(`Energy: ${mark(me)} ${v.homes[me].energy}, ${mark(rival)} ${v.homes[rival].energy}`);
   if (v.winner) out.push(`GAME OVER: ${v.winner.players.map(mark).join(', ')} by ${v.winner.path}`);
@@ -103,9 +106,8 @@ export function render(v: View): string {
     );
   }
   const galaxy = v.homes[scenario.GALAXY];
-  // the Galaxy's piles, see [[Galaxy]] 3; a game without them plays the old World and Ancient decks
-  if (galaxy) out.push(`Galaxy Reserve: ${galaxy.reserve.length} cards, Galaxy Discard: ${galaxy.discard.map((u) => cardName(v.cards[u].def)).join(',') || 'none'}, Galaxy Scrap: ${galaxy.factory[0].cards.map((u) => cardName(v.cards[u].def)).join(',') || 'none'}`);
-  else out.push(`World deck: ${v.worldDeck?.length ?? worldDeckDefs().length} cards, World discard: ${v.worldDiscard?.map((d) => cardName(d)).join(',') || 'none'}, Ancient deck: ${v.ancients?.deck.length ?? 12}, Ancient discard: ${v.ancients?.discard.join(',') || 'none'}`);
+  // the Galaxy's piles, see [[Galaxy]] 3
+  out.push(`Galaxy Reserve: ${galaxy.reserve.length} cards, Galaxy Discard: ${galaxy.discard.map((u) => cardName(v.cards[u].def)).join(',') || 'none'}, Galaxy Scrap: ${galaxy.factory[0].cards.map((u) => cardName(v.cards[u].def)).join(',') || 'none'}`);
   const spaces = Object.values(v.spaces);
   const sides = (sp: (typeof spaces)[number]) => sp.sides.map((x) => `S${x.star}`).join('-');
   const revealed = spaces.filter((sp) => sp.revealed && sp.type !== 'void');
@@ -154,17 +156,17 @@ export function render(v: View): string {
       out.push('', `## Pending: ${mark(p.player)} explores and picks the Tile to lay, nothing else goes on until then`);
       if (p.player === me) out.push(`  Drawn: ${p.offer.map((x) => `${spaceSpec(x)} Price ${x.cost}`).join(', ')}`, '  Move: Explore: <the Sector> => <a Tile drawn> | => none (the Explore fails)');
     } else if (p.kind === 'world') {
-      // a Contact learned its Cost: twice the World's Price, see [[Contact]] 5
-      const world = cardName(v.cards[p.world]?.def ?? p.world);
-      out.push('', `## Pending: ${mark(p.player)} contacts S${p.decl.destination}, ${world} drawn, it pays or stops, nothing else goes on until then`);
-      if (p.player === me) out.push(`  Move: Contact: S${p.decl.destination} => ${world}@S${p.decl.destination}w (pays twice its Price) | Contact: S${p.decl.destination} => none`);
-    } else if (p.kind === 'conquest') {
-      // a conquest drew its World: the Attacker chooses the End, as many guards as its Level come, see [[Galaxy]] 6.2
-      const def = v.cards[p.world].def;
-      out.push('', `## Pending: ${mark(p.player)} conquers S${p.decl.destination}, ${cardName(def)} drawn, it chooses the End to lay it with, nothing else goes on until then`);
-      if (p.player === me) out.push(`  Move: Attack: S${p.decl.destination} -> ${cardName(def, 'strong')}@S${p.decl.destination}w (Strong End, more guards) | Attack: S${p.decl.destination} -> ${cardName(def, 'weak')}@S${p.decl.destination}w (Weak End)`);
+      // the World drawn: the Price of the End chosen is the Cost, see [[World]] 4.2
+      const { def } = v.cards[p.world];
+      const [name, star] = [p.decl.kind === 'contact' ? 'Contact' : 'Explore', `S${p.decl.destination}`];
+      out.push('', `## Pending: ${mark(p.player)} opens ${star} by ${name}, ${cardName(def)} drawn, it chooses the End and pays, or stops, nothing else goes on until then`);
+      if (p.player === me) {
+        const wakes = v.scenario === 'galaxy' && p.decl.kind === 'explore';
+        const ends = (['strong', 'weak'] as const).map((end) => `${name}: ${star} => ${cardName(def, end)}@${star}w (costs ${priceOfWorld(v, p.world, end)}${wakes ? `, wakes ${guestsOf(v, p.world, end)}` : ''})`);
+        out.push(`  Move, a Participants line after it commits more: ${[...ends, `${name}: ${star} => none`].join(' | ')}`);
+      }
     } else if (p.kind === 'galaxy') {
-      // the Galaxy woke: the rival places each card drawn into a Galaxy Star or the Galaxy Discard, see [[Galaxy]] 7.1
+      // the Galaxy woke: the rival places each card drawn into a Galaxy Star or the Galaxy Discard, see [[GalaxyDuel]] 4
       out.push('', `## Pending: the Galaxy woke, ${mark(p.player)} plays it and places the cards drawn, one move a card, nothing else goes on until then`);
       if (p.player === me) {
         const places = (uid: string) => galaxyPlaces(v, uid).map((s) => `S${s}`).join(',') || 'none, unmet or no room';
@@ -190,8 +192,6 @@ export function render(v: View): string {
       const loc = locate(v, e.card);
       out.push(`  ${mark(e.side)} ${e.mode}${e.use ? ` ${e.use}` : ''}${e.secret ? ' Hidden' : ''}${e.boost ? ` +${e.boost}e` : ''}: ${at(e.card, placeNote(v, loc, me))}`);
     }
-    // a conquest: the Ancients defend the drawn World, they add nothing and always pass, see [[Ancient]]
-    if (c.conquest) out.push(`  G Ancients ${c.conquest.ancients.map((l) => `A${l}`).join(',')} defend ${cardName(c.conquest.world)}: a win puts it into S${c.target}`);
     if (c.result) out.push(`  Total: ${c.result.attack}m against ${c.result.defense}d, ${mark(c.result.winner)} wins, Advantage ${c.result.advantage}${c.result.rout ? ', Rout' : ''}`);
     if (c.phase === 'damage') out.push(`  ${mark(c.toAct)} damages own cards of Combat power ${c.result!.loss} at least`);
     if (c.phase === 'destroy') out.push(`  ${mark(c.toAct)} destroys ${c.result!.rout ? "any of the loser's cards, none too" : "the loser's cards Damaged in the target that make room for its cards"}`);

@@ -4,7 +4,9 @@ scope: duel
 aliases: [Galaxy card]
 ---
 
-1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]
+1. **Galaxy deck** lists the [[Card]]s of the [[Galaxy Reserve]]: the
+   [[GalaxyDuel|Galaxy Duel]] plays them all, the [[Duel]] only the
+   [[World]]s
 2. A **Galaxy card** is made as a [[Deck]] [[Card]] of its [[Type]],
    see [[Galaxy#2]]: two [[End]]s with [[Level]], [[ExtraPrice]] and
    [[Class]], its [[Ability|Abilities]] and [[Prerequisites]], written
@@ -12,7 +14,7 @@ aliases: [Galaxy card]
    is a letter: `A` [[Ancient]], `E` [[Event]], `O` [[Objective]],
    `D` [[Derelict]], `M` [[Monolith]], `W` [[World]]
 3. One shuffle: a [[Card]] of any [[Level]] may come first, its
-   [[Prerequisites]] pace it, see [[Galaxy#7.2]]
+   [[Prerequisites]] pace it, see [[Galaxy#5]]
 4. An [[Objective]] prints a task on its [[Strong]] [[End]], see
    below: at **Check** of own [[Turn]] a [[Faction]] that fulfills it
    claims the [[Objective]] face up on the [[Field]], [[Strong]]
@@ -223,11 +225,11 @@ Each [[Monolith]] names its [[Class]] and [[Level]] and its
 7. No [[World]] and no [[Monolith]] reaches [[Level]] 8, the
    [[Level]] of the [[Crown]]s: a captured one never gives a
    [[Faction]] [[Singularity]]
-8. A better [[World]] is rarer, costs more and draws more guards, the
-   [[Level]] of its [[End]] chosen, see [[Galaxy#6.3]]; a conquest
-   draws until a [[World]] that is met, see [[Galaxy#6.1]]: early
-   conquests find the weak [[World]]s, the strong ones wait for the
-   galaxy to grow
+8. A better [[World]] is rarer and costs more, in the
+   [[GalaxyDuel|Galaxy Duel]] it draws more guests too, see
+   [[GalaxyDuel#3.1]]; an [[Explore]] draws until a [[World]] that is
+   met, see [[World#4.1]]: the first find the weak [[World]]s, the
+   strong ones wait for the galaxy to grow
 9. [[Energy]] is above [[Power]]: an [[Energy]] [[Token]] [[Boost]]s
    an [[Action]] of any [[Class]] anywhere and stays between [[Turn]]s
 10. `+1Draw` is the [[Draw]] [[Plus]], see [[DeckBuilding]]
