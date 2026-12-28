@@ -10,6 +10,29 @@ truth, and the lore follows them. But the lore tells the world, not
 the rules: a story that explains a rule turns into a calculation, and
 a calculation is uncomfortable to read.
 
+## The core
+
+1. **The far future, long after the discovery**: Warp is as old and as
+   ordinary as sailing. The first bubble is history, a legend and a
+   mystery, never the start of the plot
+2. **Many peoples** fight over one galaxy. Human and Alien of the
+   [[Duel]] are two [[Faction]]s of many
+3. **Exploration, economy and war** are the subjects, as in the game:
+   a plot stands on at least one of them, a big one on all three. The
+   economy is [[Goods]], [[Energy]], hands and [[Warp orbit]]s, **not
+   money**: the game has none, and a plot never turns on it, see
+   [[Warpwake#Energy and Goods]]
+4. **The [[Ancient]]s hang over everybody**: menacing and not
+   understood. That they want to exterminate all newcomers is the
+   first impression, and the facts that don't fit it come later, see
+   [[Warpwake#The Ancients]]
+5. **An [[Ancient]] in service is a character**, captured or come by
+   its own will: with a trade, a want, a joke and a lie, see
+   [[Warpwake#In service]]
+6. **The world makes the rules**: a law of the game should look like a
+   law of nature. If a good story needs another law, it is proposed as
+   a change of the rules, not slipped in
+
 ## Two layers
 
 1. **The world bible**: [[Warpwake]], a short reference for authors.
@@ -27,25 +50,48 @@ the [[Card]]s.
 
 ## Style
 
-The lore is an **oral history of the Age**. The Age is over, and
-someone collects the testimonies of those who lived through it: a
-pilot, a teacher of an [[Academy]] taken by the enemy, an
-archaeologist, a general who lost. Each story is a few voices, and
-the voices disagree. Models: *World War Z* by Max Brooks and the
-*Voices of Utopia* of Svetlana Alexievich.
+1. **The reader always knows what is going on**: who is here, what
+   they want, what stops them. A mystery is a clear question with no
+   answer, never an unclear page
+2. **Explain before it matters**: a law of the world is shown working
+   once before the plot depends on it
+3. **People with a job**: a pilot, a miner, a teacher of a captured
+   [[Academy]], a surveyor. They act from what they know and want
+4. **No side is the evil one**: peoples differ by bodies and history,
+   not by virtue, and each argues inside itself
+5. **No cliches**: no chosen child, no wise [[Ancient]] who tests us,
+   no last-minute sacrifice that solves everything, no speech that
+   ends a war
 
-1. **Nonlinear by nature**: witnesses remember differently and out of
-   order, so a story has several threads without effort.
-2. **No calculations**: a witness remembers what happened, not why it
-   cost what it did.
-3. **The mystery stays**: no witness knows the whole truth about the
-   [[Ancient]]s, the reader puts it together from fragments.
-4. **Epigraphs**: a chapter may open with a quote from an in-world
+Models: Neal Stephenson, Andy Weir, the Strugatsky brothers, Robert
+Heinlein.
+
+See [[AstraLoreEvaluation]] for ideas to take.
+
+### Oral history
+
+A short story may be a testimony: the Age is over, and someone
+collects the memories of those who lived through it. The voices
+disagree. Models: *World War Z* by Max Brooks and the *Voices of
+Utopia* of Svetlana Alexievich.
+
+1. **No calculations**: a witness remembers what happened, not why it
+   cost what it did
+2. **Nobody knows the whole truth** about the [[Ancient]]s, the reader
+   puts it together from fragments
+3. **Epigraphs**: any chapter may open with a quote from an in-world
    document, as in *Dune*. The quote is a voice of the world, not a
-   rule.
+   rule
 
-[[CensusOfTheDead|Census of the Dead]] is the first story outline in
-this style.
+### The novel
+
+A novel follows living characters in the order of events. It shows how
+things are built and work, with the numbers of physics and engineering
+where they are interesting, see [[Warpwake#Physics]]. It still holds
+no numbers of the game.
+
+[[CensusOfTheDead|Census of the Dead]] is the first story outline, in
+the form of an oral history.
 
 ## A story
 
@@ -53,7 +99,9 @@ this style.
    impossible by the rules.
 2. **Need not show** any world truth. A story shows what its plot
    needs and leaves the rest.
-3. **Holds no numbers**: no costs, counts, levels or sums.
+3. **Holds no numbers of the game**: no costs, counts, levels or sums
+   of it. A distance in light years or tons of metal in a story is
+   fine.
 4. **Holds no procedures**: no step-by-step of an order, a battle or a
    build.
 5. **Uses the rule terms**: a [[Hero]] is a [[Hero]], a [[Base]] is
@@ -63,8 +111,8 @@ this style.
    not because it is renamed.
 6. **Lists no rules** behind its scenes. That list belongs in the
    bible, if anywhere.
-7. **Characters act from what they know and want**. A rule may shape
-   their world, but they never act to illustrate one.
+7. **Never illustrates a rule**: a rule may shape the characters'
+   world, but they never act to show one.
 
 ## World truths
 
@@ -78,9 +126,9 @@ and never rests on a number.
    [[Warp orbit]]s, and working there strains it further.
 	- rules: [[Star#3]], [[Slot#6]], [[Deplete]], [[Discard#3]],
 	  [[Slot#5]], [[Damaged#4]]
-	- follows: whoever works must give way; leaving is never free; a
+	- follows: work often costs a place; leaving is never free; a
 	  [[Damaged]] [[Card]] keeps its [[Warp orbit]] until it is
-	  destroyed or repaired
+	  destroyed, repaired or towed away
 2. **There is no stopping between [[Star]]s.** You arrive or you never
    left, and every [[Star]] on the way lengthens the road.
 	- rules: [[Sector#5]], [[Distance]]
@@ -94,7 +142,7 @@ and never rests on a number.
 	- rules: [[Sector#4]], [[Sector#Notes#1]], [[Explore]]
 	- follows: a [[Void]] can't be passed, a [[Belt]] is rich
 5. **Together you reach farther.** A [[Group]] reaches farther than
-   its fastest [[Ship]]. A [[Structure]] doesn't travel, and
+   its fastest [[Ship]]. A [[Structure]] doesn't travel by itself, and
    [[Military]] [[Actor]]s stop those who pass by, but not a remote
    help.
 	- rules: [[Range#3]], [[Range#4]], [[Pinning]]
@@ -118,19 +166,25 @@ and never rests on a number.
 9. **A [[Faction]] lives in its [[Hero]]es.** A [[Hero]] is a living
    being upgraded with Warp, as mighty as a great [[Ship]]. A
    [[Faction]] without a living [[Hero]] falls, and stands again when
-   one of its [[Hero]]es rises.
-	- rules: [[Hero]], [[PaxGalactica#3]], [[PaxGalactica#Notes#3]],
+   it has one and a [[Star]].
+	- rules: [[Hero]], [[PaxGalactica#3]], [[PaxGalactica#5]],
 	  [[Recover#Notes#2]]
-10. **A [[Faction]] is not its [[Homeworld]].** It lives while any
-    [[Star]] still takes its [[Ship]]s and its orders, a [[Disputed]]
-    one too.
+	- follows: a [[Hero]] repaired by a rival serves the rival for a
+	  time
+10. **A [[Faction]] is not its [[Homeworld]].** It lives while it has
+    a leader and any [[Star]] still takes its [[Ship]]s and its
+    orders, a [[Disputed]] one too.
 	- rules: [[PaxGalactica#Notes#4]], [[PaxGalactica#Notes#5]],
 	  [[PaxGalactica#Notes#7]], [[ActiveFor#3]]
-11. **The [[Ancient]]s guard the [[Wild]] [[Star]]s.** They rise
-    against those who come to take a [[World]], more of them for a
-    richer [[World]], and what is beaten of them comes back. Who they
-    are, nobody knows.
-	- rules: [[Ancient]], [[Wild]], [[Galaxy#6.1]], [[Contact]]
+11. **The [[Galaxy]] wakes, and the [[Ancient]]s with it.** It wakes
+    at a conquest of a [[Wild]] [[Star]], more for a richer [[World]],
+    at a revealed [[Sector]] and at an [[Attack]] on a [[Stronghold]].
+    A [[Contact]] meets no guards. Who the [[Ancient]]s are, nobody
+    knows.
+	- rules: [[Galaxy#5]], [[Galaxy#6]], [[Galaxy#7.2]], [[Ancient]],
+	  [[Contact]], [[Recover#5]]
+	- follows: what wakes fits what all [[Faction]]s achieved
+	  together; a beaten [[Ancient]] can be hired
 12. **There are four [[Goal]]s.** [[PaxGalactica|Pax Galactica]] ends
     the rivals. [[GalacticDiaspora|Galactic Diaspora]] lives
     everywhere without ruling, [[KardashevAscension|Kardashev
