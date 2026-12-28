@@ -7,7 +7,8 @@ scope: lore
 
 Codex Astra evaluated the lore on 2026-12-22, kept here as it was
 given. It speaks of the pages of that day: [[Warpwake]] and
-[[LoreRequirements]] have changed since then.
+[[LoreRequirements]] have changed since then, the story outline
+*Census of the Dead* is removed.
 
 ## Overall assessment
 
@@ -89,7 +90,7 @@ The current lore contains competing explanations.
 
 - [[Lore]] says the [[Ancient]]s want to exterminate newcomers.
 - [[Warpwake]] suggests they rise only against conquerors.
-- [[CensusOfTheDead|Census of the Dead]] treats the latter as a
+- *Census of the Dead* treats the latter as a
   discovery.
 
 The current rules make their behavior considerably more interesting.

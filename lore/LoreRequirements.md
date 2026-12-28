@@ -90,9 +90,6 @@ things are built and work, with the numbers of physics and engineering
 where they are interesting, see [[Warpwake#Physics]]. It still holds
 no numbers of the game.
 
-[[CensusOfTheDead|Census of the Dead]] is the first story outline, in
-the form of an oral history.
-
 ## A story
 
 1. **Must not contradict** a world truth. Nothing it shows may be
@@ -177,11 +174,11 @@ and never rests on a number.
 	- rules: [[PaxGalactica#Notes#4]], [[PaxGalactica#Notes#5]],
 	  [[PaxGalactica#Notes#7]], [[ActiveFor#3]]
 11. **The [[Galaxy]] wakes, and the [[Ancient]]s with it.** It wakes
-    at a conquest of a [[Wild]] [[Star]], more for a richer [[World]],
-    at a revealed [[Sector]] and at an [[Attack]] on a [[Stronghold]].
-    A [[Contact]] meets no guards. Who the [[Ancient]]s are, nobody
+    when an [[Explore]] opens a [[World]], more for a richer one, at a
+    revealed [[Sector]] and at an [[Attack]] on a [[Stronghold]]. A
+    [[Contact]] wakes nobody. Who the [[Ancient]]s are, nobody
     knows.
-	- rules: [[Galaxy#5]], [[Galaxy#6]], [[Galaxy#7.2]], [[Ancient]],
+	- rules: [[GalaxyDuel#3]], [[World#4]], [[Galaxy#5]], [[Ancient]],
 	  [[Contact]], [[Recover#5]]
 	- follows: what wakes fits what all [[Faction]]s achieved
 	  together; a beaten [[Ancient]] can be hired
