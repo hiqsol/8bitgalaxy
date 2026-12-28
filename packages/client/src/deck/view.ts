@@ -144,8 +144,7 @@ function tok(list: Ability[], cls: Cls) {
 }
 /* a Tool parks in a Unit Slot, see Tool#Notes#2 */
 const UNIT_TYPES = new Set(['S', 'H', 'T']);
-const KLASS_LEGACY: Record<Cls, string> = { m: 'Attack', c: 'Colonization', p: 'Production', s: 'Science' };
-const spec = (name: string, cls: string, html: string | number) => `<div class="Spec ${name}"><div class="Value ${cls}">${html}</div></div>`;
+const KLASS_CSS: Record<Cls, string> = { m: 'Attack', c: 'Colonization', p: 'Production', s: 'Science' };
 
 function cardHtml(c: DeckCard) {
   return faceHtml(c.def, {
@@ -417,13 +416,12 @@ function setDeck(deck: DeckName) {
 function galaxyCardHtml(c: GalaxyCard) {
   const image = D.images[c.type];
   const size = c.text.length > 95 ? 18 : 21;
-  /* the 8-bit font is 1em a letter: the longest word fits the card */
+  /* the longest word fits the card */
   const longest = Math.max(...c.name.split(' ').map((w) => w.length));
   const nameSize = Math.min(26, Math.floor((250 - 74) / longest));
   const text = c.text[0].toUpperCase() + c.text.slice(1);
-  const k = KLASS_LEGACY[c.cls];
+  const k = KLASS_CSS[c.cls];
   return `<div class="Card Galaxy gcard Unit" data-gkey="${c.key}" title="${esc(`${c.name}, ${CLASS_NAMES[c.cls]} ${c.level}: ${text}`)}">
-    <div class="Specs Normal">${spec('Level', k, c.level)}</div>
     <div class="gname ${k}" style="font-size:${nameSize}px">${esc(c.name)}</div>
     ${image ? `<div class="gimg ${k}">${image.svg}</div>` : ''}
     ${c.defense ? `<div class="gdef ${k}">${c.defense}<small>def</small></div>` : ''}
@@ -589,8 +587,8 @@ function frontCallouts(c: DeckCard): Callout[] {
   const W = c.weak;
   const sp = (n: string, k: string) => `.Specs.${n} .Spec.${k} .Value`;
   const end = (e: End, n: string, mark: string): (Callout | false | 0)[] => [
-    { id: 'lc' + mark, name: 'Level · Class', val: `${e.level} ${CLASS_NAMES[e.cls]}`, e, t: [sp(n, 'Level'), `.Specs.${n} .Badge-level`] },
-    e.extra !== 0 && { id: 'x' + mark, name: 'ExtraPrice', val: signed(e.extra), e, t: [sp(n, 'Extracost'), `.Specs.${n} .Badge-price`], text: true },
+    { id: 'lc' + mark, name: 'Level · Class', val: `${e.level} ${CLASS_NAMES[e.cls]}`, e, t: [`.Specs.${n} .Badge-level`] },
+    e.extra !== 0 && { id: 'x' + mark, name: 'ExtraPrice', val: signed(e.extra), e, t: [`.Specs.${n} .Badge-price`], text: true },
     e.primary.length && { id: 'pri' + mark, name: 'Primary Ability', val: tok(e.primary, e.cls), e, t: [sp(n, 'Power')], text: true },
     e.secondary.length && { id: 'sec' + mark, name: 'Secondary Ability', val: tok(e.secondary, e.cls), e, t: [sp(n, 'Cooperation')], text: true },
     e.tertiary.length && { id: 'ter' + mark, name: 'Tertiary Ability', val: tok(e.tertiary, e.cls), e, t: [`.Specs.${n} .Spec.Cooperation .Tertiary`], text: true },
@@ -599,7 +597,7 @@ function frontCallouts(c: DeckCard): Callout[] {
     ...end(S, 'Normal', 'S'),
     ...end(W, 'Alternative', 'W'),
     c.prereq.length && { id: 'req', name: 'Prerequisites', val: c.prereq.map(lc).join(' '), t: ['.Specs.Normal .Spec[class*="Require"] .Value'] },
-    { id: 'type', name: 'Type · image', val: `${c.typeName}${c.type === 'W' ? ' (World)' : ''}`, t: ['.Image svg', '.Specs.Normal .Badge-type'], side: 'L' as const },
+    { id: 'type', name: 'Type · image', val: `${c.typeName}${c.type === 'W' ? ' (World)' : ''}`, t: ['.Specs.Normal .Badge-type'], side: 'L' as const },
     { id: 'faction', name: 'Faction · color', val: c.type === 'W' ? 'none: Galaxy tint' : `${F.look} deck`, t: ['.Card'], side: 'R' as const, edge: true },
     { id: 'endS', name: 'Strong End · up', val: `${S.level}+${S.extra} ${CLASS_NAMES[S.cls]}`, e: S, t: ['.Card'], side: 'T' as const },
     { id: 'endW', name: 'Weak End · upside down', val: `${W.level}+${W.extra} ${CLASS_NAMES[W.cls]}`, e: W, t: ['.Card'], side: 'B' as const },
@@ -913,8 +911,6 @@ function layoutAnatomy() {
   layoutDia($('a-front').querySelector<HTMLElement>('.dia'), anaCallouts.front);
   layoutDia($('a-back').querySelector<HTMLElement>('.dia'), anaCallouts.back);
 }
-// a callout points at the Level box or the badge, whichever the card skin shows
-window.addEventListener('skin', () => layoutAnatomy());
 function chips(id: string, html: string, remove = '.chip') {
   $(id).querySelectorAll(remove).forEach((b) => b.remove());
   $(id).insertAdjacentHTML('beforeend', html);
@@ -1059,7 +1055,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/* the Legend: the Types and the Classes as the cards draw them, in both skins, the CSS shows the one in use */
+/* the Legend: the Types and the Classes as the cards draw them */
 const ORIGIN: Record<string, string> = { Hyperstructure: 'both', Event: 'none' };
 const originOf = (type: string) => ORIGIN[type] ?? (isSocialType(type === 'World' ? 'Colony' : (type as never)) ? 'social' : 'industrial');
 function badgeShape(type: string): string | null {
@@ -1078,24 +1074,24 @@ function renderLegend() {
     .map(([type, i]) => {
       const badge = badgeShape(type);
       return `<figure class="lg ${originOf(type)}" title="${esc(type)}">
-        <span class="ico sk-legacy" title="${esc(i.name)}">${i.svg}</span><span class="ico sk-badge${badge ? '' : ' img'}">${badge ?? i.svg}</span>
+        <span class="ico${badge ? '' : ' img'}">${badge ?? i.svg}</span>
         <figcaption>${esc(type)}</figcaption></figure>`;
     })
     .join('');
   const classes = CLASSES.map((k) => {
     const K = k.toUpperCase() as Klass;
     return `<figure class="lg k-${k}" title="${CLASS_NAMES[k]}">
-      <span class="sw sk-legacy">${K}</span><span class="sw sk-badge"></span><span class="ico sym sk-badge">${classSymbol(K)}</span>
+      <span class="sw"></span><span class="ico sym">${classSymbol(K)}</span>
       <figcaption>${CLASS_NAMES[k]}</figcaption></figure>`;
   }).join('');
-  // the amount and state icons, the badge skin's only: the legacy one prints the words
+  // the amount and state icons
   const icons = (Object.keys(AMOUNT_ICONS) as IconName[])
     .map((k) => `<figure class="lg" title="${AMOUNT_ICONS[k].name}"><span class="ico amt"><svg viewBox="0 0 60 60" aria-hidden="true">${iconMarkup(k, `legend-${k}`)}</svg></span>
       <figcaption>${AMOUNT_ICONS[k].name}</figcaption></figure>`)
     .join('');
   const authors = [...new Set(Object.values(D.images).map((i) => i.author))].join(', ');
-  $('legend').innerHTML = `<div class="lrow"><b>Type</b>${types}</div><div class="lrow"><b>Class</b>${classes}</div><div class="lrow sk-badge"><b>Icon</b>${icons}</div>
-    <div class="credits">Images: <a href="https://game-icons.net">game-icons.net</a> by ${authors}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the Hero of the badge skin: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>`;
+  $('legend').innerHTML = `<div class="lrow"><b>Type</b>${types}</div><div class="lrow"><b>Class</b>${classes}</div><div class="lrow"><b>Icon</b>${icons}</div>
+    <div class="credits">Images: <a href="https://game-icons.net">game-icons.net</a> by ${authors}, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; the Hero: <a href="https://fontawesome.com">Font Awesome Free</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div>`;
 }
 renderLegend();
 load();

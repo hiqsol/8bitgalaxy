@@ -1,16 +1,10 @@
 /* The Deck viewer: the cards in the legacy styles as the pp board loads them, then the page */
-@import '../../../../legacy/src/legacy/styles/cards.css';
-@import '../../../../legacy/src/legacy/styles/backs.css';
-@import '../../../../legacy/src/legacy/styles/specs.css';
-@import '../../../../legacy/src/legacy/styles/decks.css';
-@import '../tints.css';
+@import '../pp/styles/cards.css';
+@import '../pp/styles/backs.css';
+@import '../pp/styles/specs.css';
+@import '../pp/styles/decks.css';
 @import '../pp/card.css';
 @import '../skin/badge.css';
-
-/* the font of the legacy 8bitfont.css, on the Card: that file brings the whole board with it */
-.Card { font-family: "Press Start 2P", sans-serif; }
-.Spec { font-weight: bold; font-size: 40px; line-height: 54px; }
-.Level { font-size: 28px; line-height: 52px; font-weight: 100; }
 
 :root {
   --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #dcdad3; --chip: #ecebe5;
@@ -41,7 +35,6 @@ header { padding-top: 18px; display: flex; flex-wrap: wrap; gap: 4px 16px; align
 h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 17px; margin: 28px 0 8px; }
 .sub { color: var(--muted); font-size: 13px; }
-.skin { display: flex; gap: 4px; align-items: baseline; font-size: 13px; margin-left: auto; }
 .hint { color: var(--muted); font-size: 12px; margin: -4px 0 8px; }
 code, .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; font-size: 12px; }
 
@@ -87,7 +80,7 @@ table { border-collapse: collapse; }
 .grid td.empty { background: repeating-linear-gradient(45deg, transparent 0 6px, var(--chip) 6px 7px); }
 
 /* card: the legacy Card at half size as in its Show box; sizes below are in its board pixels */
-/* the Legend: each skin's Types and Classes, the other skin's hidden; colors as on a Human card, a tile of its white */
+/* the Legend: the Types and the Classes; colors as on a Human card, a tile of its white */
 .legendbox { display: grid; gap: 8px; margin: 0 0 6px; font-size: 12px; color: var(--muted); }
 .legendbox .lrow { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 .legendbox .lrow > b { width: 44px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
@@ -97,26 +90,20 @@ table { border-collapse: collapse; }
 .legendbox .ico svg { width: 26px; height: 26px; overflow: visible; }
 .legendbox .credits { font-size: 11px; }
 .legendbox a { color: inherit; }
-:root[data-skin="badge"] .legendbox .sk-legacy, :root:not([data-skin="badge"]) .legendbox .sk-badge { display: none; }
-/* legacy: the game-icons image in the pale tint of its Origin, specs.css; the Class the Level box color */
-.legendbox .sk-legacy svg, .legendbox .img svg { fill: currentColor; }
-.legendbox .industrial .sk-legacy { color: rgba(255, 235, 0, .6); }
-.legendbox .social .sk-legacy { color: rgba(0, 255, 0, .35); }
-.legendbox .both .sk-legacy { color: rgba(140, 50, 255, .4); }
+.legendbox .img svg { fill: currentColor; }
 .legendbox .none .ico { color: #555; }
-.legendbox .sw.sk-legacy { font: 16px "Press Start 2P", monospace; color: #000; background: #fff; box-shadow: inset 0 0 0 32px var(--lk); }
-.legendbox .k-m { --lk: rgba(255, 0, 0, .4); --bk: #ff6f69; --bt: #d3222a; }
-.legendbox .k-c { --lk: rgba(0, 255, 0, .6); --bk: #43cc77; --bt: #12873d; }
-.legendbox .k-p { --lk: rgba(255, 235, 0, .7); --bk: #ffc62e; --bt: #c96f00; }
-.legendbox .k-s { --lk: rgba(0, 0, 255, .4); --bk: #6e9bff; --bt: #1e4fc8; }
-/* badge: the Type shape in its Origin tone, its inner image darker, skin/badge.css; the Class color and symbol */
+.legendbox .k-m { --bk: #ff6f69; --bt: #d3222a; }
+.legendbox .k-c { --bk: #43cc77; --bt: #12873d; }
+.legendbox .k-p { --bk: #ffc62e; --bt: #c96f00; }
+.legendbox .k-s { --bk: #6e9bff; --bt: #1e4fc8; }
+/* the Type shape in its Origin tone, its inner image darker, skin/badge.css; the Class color and symbol */
 .legendbox .industrial { --tone: #ffe03d; --tone-2: #d9a400; }
 .legendbox .social { --tone: #86eb92; --tone-2: #22a83a; }
 .legendbox .both { --tone: #c9a3ff; --tone-2: #8046e8; }
-.legendbox .sk-badge .o { fill: var(--tone); }
-.legendbox .sk-badge .sh { fill: var(--tone-2); fill-rule: evenodd; }
-.legendbox .sk-badge .ln { fill: none; stroke: var(--tone-2); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
-.legendbox .sw.sk-badge { background: var(--bk); }
+.legendbox .ico .o { fill: var(--tone); }
+.legendbox .ico .sh { fill: var(--tone-2); fill-rule: evenodd; }
+.legendbox .ico .ln { fill: none; stroke: var(--tone-2); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; }
+.legendbox .sw { background: var(--bk); }
 .legendbox .sym svg { width: 22px; height: 22px; }
 .legendbox .sym path { fill: var(--bt); }
 .legendbox .amt { color: #111; }

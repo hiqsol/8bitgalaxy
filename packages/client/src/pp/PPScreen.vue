@@ -13,15 +13,13 @@ import { cardName } from '../format';
 import { spaceTile } from '../spaceLook';
 import { downloadLocal, game, importLocal, leave } from '../session';
 import ReplayPanel from '../components/ReplayPanel.vue';
-import { skin, toggleSkin } from '../skin/skin';
 import { act, endTurn, exploring, menu, onKey, reset, startManual, ui } from '../ui';
 import PPCard from './PPCard.vue';
 import PPField from './PPField.vue';
 import PPGalaxy from './PPGalaxy.vue';
 import PPHome from './PPHome.vue';
 
-// The legacy page as Game, Board and Scoreboard drawers make it, with the legacy canvas that
-// sets the page size and so the background scale. Panels are overlays, empty at rest.
+// The legacy page as Game, Board and Scoreboard drawers make it, panels are overlays, empty at rest.
 const view = computed(() => game.view!);
 const me = computed(() => game.seat!);
 const name = (p: string) => view.value.players.find((x) => x.id === p)!.name;
@@ -36,11 +34,11 @@ const shown = computed(() => {
 
 /**
  * a hovered Space tile as printed, large, when no card is shown: the face up on top, the other one under it, a Tile
- * with no Weak face only the one; the badge skin only, the legacy board has no such tile
+ * with no Weak face only the one
  */
 const shownTile = computed(() => {
   const sp = ui.inspectTile ? view.value.spaces[ui.inspectTile] : undefined;
-  if (shown.value || skin.value !== 'badge' || !sp?.revealed) return null;
+  if (shown.value || !sp?.revealed) return null;
   const strong = strongTile(sp);
   const weak = weakFace(strong);
   const other = sp.strong ? spaceTile(strong) : weak ? spaceTile({ ...weak, strong }) : null;
@@ -64,7 +62,6 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
 
 <template>
   <div class="pp" @click="ui.selected = []">
-    <canvas id="myCanvas" width="4100" height="3300" />
     <div id="Game" class="Game">
       <div id="Board" class="Board">
         <PPField />
@@ -96,7 +93,6 @@ const shareLink = computed(() => `${location.origin}${location.pathname}?room=${
         <label :class="{ 'pp-off': !!view.winner || replaying }" @click="!view.winner && !replaying && concede()">Concede</label>
         <label @click="leave">Leave</label>
         <label :class="{ 'pp-on': ui.help }" title="?" @click.stop="ui.help = !ui.help">Keys</label>
-        <label :class="{ 'pp-on': skin === 'badge' }" title="Card skin: legacy or badge, adr/0005-card-skin.md" @click.stop="toggleSkin">Skin</label>
         <div class="pp-status">
           Turn {{ view.turn.number }} <span :class="`pp-${view.players.find((p) => p.id === view.turn.player)?.faction.toLowerCase()}`">{{ name(view.turn.player) }}</span>
           <template v-if="local"><br />you see as {{ name(me) }}</template>

@@ -3,9 +3,8 @@ import type { PlayerId } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { act, clickPile, type PileZone, pickPile, pilePicked, ui } from '../ui';
-import { HOMES, homeLayout, M, px, type At } from './legacy';
-import { badgeLayout } from './badge';
-import { skin } from '../skin/skin';
+import { homeLayout } from './layout';
+import { HOME_DIRS, M, px, type At } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import { ENERGY } from '../cubes';
 import { grabPile } from '../drag';
@@ -21,17 +20,10 @@ const HAND_SLOTS = 3;
 
 const view = computed(() => game.view!);
 const home = computed(() => view.value.homes[props.player]);
-const legacy = computed(() => HOMES[view.value.players.findIndex((p) => p.id === props.player)]);
-/** the badge skin has a board of its own, pp/badge.ts, with titles over the piles */
-const badge = computed(() => skin.value === 'badge');
-const layout = computed(() =>
-  badge.value
-    ? badgeLayout(legacy.value.dir === 'TopToBottom', home.value.factory.length, home.value.laboratory.length, slots.value)
-    : { ...homeLayout(legacy.value.dir, home.value.factory.length, home.value.laboratory.length), titles: [] },
-);
+const dir = computed(() => HOME_DIRS[view.value.players.findIndex((p) => p.id === props.player)]);
+const layout = computed(() => homeLayout(dir.value === 'TopToBottom', home.value.factory.length, home.value.laboratory.length, slots.value));
 /** a box placed and as wide as the layout gives it: the Energy title and its cubes, centred */
 const boxed = (b: At & { w?: number }) => ({ ...px(b), ...(b.w ? { width: `${b.w * M}px` } : {}) });
-const homeAt = computed(() => (badge.value ? { x: 0, y: 0 } : legacy.value.at));
 /** what a title counts */
 const counts = computed(() => ({
   laboratory: home.value.laboratory.reduce((n, p) => n + p.cards.length, 0),
@@ -62,7 +54,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
 </script>
 
 <template>
-  <div class="Home" :data-player="player" :class="legacy.dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px(homeAt)">
+  <div class="Home" :data-player="player" :class="dir" :race="view.players.find((p) => p.id === player)?.faction" :style="px({ x: 0, y: 0 })">
     <div v-for="t in layout.titles" :key="t.of" class="pp-title" :class="{ 'pp-centred': t.w }" :style="boxed(t)">{{ t.text }} <b>{{ counts[t.of] }}</b></div>
     <div class="Counter" :class="layout.counter.dir" :style="boxed(layout.counter)" title="Energy">
       <!-- the arrows set the Energy by hand: shown in Table mode only -->
@@ -72,14 +64,14 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
       <b class="Plus" :class="{ 'pp-hidden': ui.mode !== 'manual' }" @click.stop="energy(1)">▶</b>
     </div>
     <div class="Slots" :class="layout.hand.dir" :style="px(layout.hand)" @click.stop="onPile('hand')">
-      <div class="Name"><div class="Value">Hand</div></div>
+      <div class="Name"><div class="Value" /></div>
       <div v-for="i in slots" :key="i" class="Slot droppable for-Hero for-Ship" :class="layout.hand.dir" :style="px(layout.handSlot(i - 1))">
         <PPCard v-if="home.hand[i - 1]" :uid="home.hand[i - 1]" />
       </div>
     </div>
     <PPPile name="Discard" :dir="layout.discard.dir" :at="layout.discard" :cards="home.discard" @click.stop="onPile('discard')" />
     <PPPile name="Reserve" :dir="layout.reserve.dir" :at="layout.reserve" :cards="home.reserve" @click.stop="onPile('reserve')" />
-    <div v-for="r in ROWS" :key="r.zone" class="Row" :class="legacy.dir" :style="px(layout[r.zone].at)">
+    <div v-for="r in ROWS" :key="r.zone" class="Row" :class="dir" :style="px(layout[r.zone].at)">
       <PPPile
         v-for="i in reversed(home[r.zone].length)"
         :key="i"

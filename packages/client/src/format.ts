@@ -2,13 +2,10 @@
 import {
   type Ability,
   type Card,
-  cardDef,
   cardName as noteName,
-  fullName,
   givesFor,
   locate,
   onField,
-  type EndDef,
   type EndName,
   isPlayable,
   isUnknown,
@@ -47,14 +44,6 @@ export function abilityText(a: Ability, short = false): string {
   return isPlayable(a) ? name : `(${name})`;
 }
 
-export const abilitiesText = (list: Ability[], short = false) => list.map((a) => abilityText(a, short)).join(', ') || '-';
-
-/** `2+1` as printed: Level and ExtraCost */
-export function levelText(e: EndDef): string {
-  if (!e.extraCost) return `${e.level}`;
-  return e.extraCost > 0 ? `${e.level}+${e.extraCost}` : `${e.level}${e.extraCost}`;
-}
-
 export const ENDS: EndName[] = ['strong', 'weak'];
 export const USES: SupportUse[] = ['primary', 'secondary', 'tertiary', 'range', 'capacity'];
 
@@ -81,11 +70,6 @@ export function cardName(card: Card | undefined): string {
   if (isUnknown(card.def)) return card.def === '?Unit' ? 'Hidden Unit' : 'Hidden Structure';
   return `${noteName(card.def, card.end)}${card.face === 'damaged' ? ' Damaged' : card.face === 'hidden' ? ' Hidden' : ''}`;
 }
-
-/** The full name of a card for a tooltip: `Ship-2m/1s` */
-export const cardTitle = (card: Card | undefined): string => (card ? fullName(card.def) : '');
-
-export const defOf = (card: Card) => cardDef(card.def);
 
 /** Card face words of a Technology are whole and capitalized as a Plus word is but a few kept short, a Plus or a Minus Technology prints its sign */
 const TECH_WORDS: Record<string, string> = {
@@ -144,7 +128,7 @@ export function splitWord(a: Ability, klass?: Klass): [string, string] | undefin
   return words.length === 2 ? [words[0], words[1]] : undefined;
 }
 
-/** The icon the badge skin prints after the number of a Plus in place of its word: `+2` and a crate is `+2Goods` */
+/** The icon printed after the number of a Plus in place of its word: `+2` and a crate is `+2Goods` */
 const PLUS_ICONS: Partial<Record<PlusKind, IconName>> = {
   energy: 'energy',
   goods: 'goods',
@@ -161,7 +145,7 @@ const TECH_ICONS: Record<string, { number: string; word: string; icon: IconName 
 };
 /** A spent Ability, printed grey: it gives nothing, see [[PlusHero]] 4 */
 export const isSpent = (a: Ability) => a.kind === 'spent';
-/** A Plus as the badge skin prints it: its number, and the icon that stands for its word, see [[Notation]] */
+/** A Plus as printed: its number, and the icon that stands for its word, see [[Notation]] */
 export function plusIcon(a: Ability): { number: string; word: string; icon: IconName } | undefined {
   if (a.kind === 'spent') return plusIcon(a.of);
   if (a.kind === 'tech') return TECH_ICONS[a.tech];
@@ -169,6 +153,3 @@ export function plusIcon(a: Ability): { number: string; word: string; icon: Icon
   const icon = PLUS_ICONS[a.what];
   return icon && { number: `+${a.n}`, word: PLUS_WORDS[a.what as Exclude<PlusKind, 'power'>], icon };
 }
-
-/** A word longer than 6 letters prints smaller, 6 letters wide: `+1Energy` at 3/4 of the font */
-export const wordScale = (word: string) => Math.min(1, 6 / Math.max(word.length, 1));

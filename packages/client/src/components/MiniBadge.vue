@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// A card by its def alone, no game needed, as the badge skin prints it: the Level on the Class
-// color, the Type shape in its Origin tone, the Strong End; the Opening editor's chip in the badge skin.
+// A card by its def alone, no game needed, as a card prints it: the Level on the Class
+// color, the Type shape in its Origin tone, the Strong End; the Opening editor's chip.
 import { cardDef, isSocialType } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { BADGE_H, BADGE_W, LEVEL_H, LEVEL_W, maskId, SHAPE_TRANSFORM, shapeOf } from '../skin/shapes';

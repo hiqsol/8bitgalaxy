@@ -5,7 +5,7 @@ import { CLASS_SYMBOLS, symbolBox } from '../skin/symbols';
 import { KLASS_NAMES } from '../format';
 
 // A Class symbol of skin/symbols.ts in currentColor: after a number it is as high as the digits and
-// stands on them, as the badge skin prints a Power; with `px` a set size, as in a corner.
+// stands on them, as a card prints a Power; with `px` a set size, as in a corner.
 const props = defineProps<{ klass: Klass; px?: number }>();
 
 const s = computed(() => CLASS_SYMBOLS[props.klass]);

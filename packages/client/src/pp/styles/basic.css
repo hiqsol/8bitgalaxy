@@ -1,0 +1,72 @@
+@import 'cards.css';
+@import 'backs.css';
+@import 'stars.css';
+@import 'space.css';
+@import 'specs.css';
+@import 'piles.css';
+@import 'slots.css';
+@import 'notes.css';
+@import 'tokens.css';
+@import 'decks.css';
+
+body {
+    color: #aaa;
+    background-image: url('$images/space0.jpg');
+    background-size: cover;
+}
+
+#Board {
+    zoom: 0.3;
+}
+
+.Human {
+    background-color: #ffb;
+}
+
+.Galaxy {
+    background-color: #cce;
+}
+
+
+div.Scoreboard {
+    position: absolute;
+    top: 550px;
+    left: 30px;
+    border: 1px solid black;
+    border-radius: 10px;
+}
+.Scoreboard label {
+    display: block;
+    border: 1px solid #aaa;
+    padding: 5px;
+    margin: 5px;
+    width: 90px;
+    font-size: 10px;
+    text-align:center;
+}
+.Scoreboard label:hover {
+    border-color: white;;
+    color: white;
+    background-color: rgba(0,0,0,0.2);
+}
+.Scoreboard input {
+    display:none;
+}
+
+#Show {
+    display: block;
+    z-index: 10;
+    position: fixed;
+    left: 30px;
+    bottom: 30px;
+    width: 1px;
+    height: 1px;
+}
+
+#Show .Card {
+    zoom: 0.5;
+}
+
+.Home {
+    position: absolute;
+}

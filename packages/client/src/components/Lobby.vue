@@ -50,16 +50,12 @@ async function replayFile(e: Event) {
 </script>
 
 <template>
-  <!-- in the look of the Action panel, components/ActionPanel.vue, whatever the skin: a panel a card,
+  <!-- in the look of the Action panel, components/ActionPanel.vue: a panel a card,
        the corner then the title, the sections, the main button green in the footer -->
   <div class="lobby">
     <header class="intro">
       <h1>8-bit Galaxy</h1>
       <p>A duel of 2 players, see rules/. The rules engine checks every move, the Table mode handles the rest.</p>
-      <p>
-        Looks: <a href="/legacy/">legacy</a> prototype, <a href="/pp/">pixel perfect</a> legacy look,
-        <a href="/">new</a> look, see adr/0002-appearance.md
-      </p>
     </header>
     <div class="scenarios" title="the galaxy a new game is played in; who joins online plays the creator's">
       <label v-for="s in scenarios.SCENARIOS" :key="s.id" class="choice"><input v-model="scenario" type="radio" :value="s.id" /> <b>{{ s.name }}</b>: {{ s.about }}</label>

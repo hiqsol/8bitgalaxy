@@ -33,7 +33,7 @@ npm install
 npm run dev      # client at http://localhost:5173
 npm run server   # game server at ws://localhost:2567, for online play
 npm test         # engine tests
-mise run site    # the site in dist/: game, pp/, docs.html
+mise run site    # the site in dist/: game, deck.html, docs.html
 ```
 
 - **Hot seat**: two players at one screen, the screen is covered
@@ -46,22 +46,14 @@ mise run site    # the site in dist/: game, pp/, docs.html
   playing; an `Export` keeps the start and every move since, an older
   one shows its last position and log only
 - `?seed=N` in the URL starts a reproducible hot-seat game
-- `VITE_LOOK=pp` builds the pixel perfect look, served at `/pp/`, see
-  [ADR 0002](adr/0002-appearance.md)
-- `?skin=badge` draws the cards of `/pp/` and `deck.html` with the
-  corner badge, `Skin` switches back, see
-  [ADR 0005](adr/0005-card-skin.md)
+- The look of the board is in [ADR 0002](adr/0002-appearance.md), of
+  the cards in [ADR 0005](adr/0005-card-skin.md)
 - `VITE_SERVER_URL` points the client to another server, a path
   like `/colyseus` is on the page host, as on the site
 
 ## Play
 
-The board has your [[Home]] along the bottom with your [[Laboratory]]
-and [[Factory]] on the right, the rival's along the top and on the
-left; card colors and borders tell the players apart, the [[Field]]
-turns so that your [[Home]] [[Star]] is at the bottom.
-
-The pixel perfect look at `/pp/` has the first player's [[Home]] at
+The board has the first player's [[Home]] at
 the bottom right, hover a card to see it in the Show box, hover a pile
 to fan it out, the panels show up at the top right when needed.
 

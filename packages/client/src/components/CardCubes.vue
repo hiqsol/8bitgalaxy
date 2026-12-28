@@ -3,8 +3,8 @@ import { computed } from 'vue';
 import { boostLetter, cubes, grabCard, tintOf, tokensOn } from '../cubes';
 import CubePile from './CubePile.vue';
 
-// The boost on a card: a pile for each origin, dragged off or clicked a cube goes back; the badge
-// skin shows each as its count and one chip, `+2▢`, in the second row under the Type badge.
+// The boost on a card: a pile for each origin, dragged off or clicked a cube goes back;
+// each shows as its count and one chip, `+2▢`, in the second row under the Type badge.
 const props = defineProps<{ uid: string }>();
 
 const piles = computed(() => tokensOn(props.uid));

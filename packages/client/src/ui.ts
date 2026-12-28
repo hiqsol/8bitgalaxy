@@ -43,7 +43,6 @@ import { ACTION_KINDS } from './components/actions';
 import { clickWithCube, cubes, drop, fadeThen, takes, takesMoved } from './cubes';
 import { cardName } from './format';
 import { keyOf } from './keys';
-import { PP } from './look';
 import { cancelCover, game, goReplay, passCover, playReplay, replay, replayTurn, send } from './session';
 
 /** What a click on the board picks while an action is drafted */
@@ -52,7 +51,7 @@ export type Pick = 'participant' | 'source' | 'destination' | 'cargo' | 'target'
 export const ui = reactive({
   /** card shown in the inspector */
   inspect: null as string | null,
-  /** the Space tile shown in the inspector, on a hover in the badge skin */
+  /** the Space tile shown in the inspector, on a hover */
   inspectTile: null as string | null,
   /** the card a hover on its note in the log lights on the board */
   logCard: null as string | null,
@@ -77,8 +76,8 @@ export const ui = reactive({
   handEnds: {} as Record<string, EndName>,
   /** the Structure to restore at the end of Turn, '' for the best */
   restore: '',
-  /** the Log is shown, by default in the new look, Ctrl-L toggles it */
-  log: !PP,
+  /** the Log is shown, Ctrl-L toggles it */
+  log: false,
   /** the key list is shown, ? toggles it */
   help: false,
   /** the actions a drop allows, when more than one: the player picks, see drag.ts */
@@ -1031,8 +1030,8 @@ export const KEYS: [string, string][] = [
   ['Esc', 'take back the move that passed the hot-seat cover; put back a cube a pile click took; cancel the action, Takeoff or Table mode; clear the selection'],
   ['1-9', 'run the action of the selection menu by its number'],
   // only the pixel perfect look shows a Hand card turned
-  ...(PP ? [['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'] as [string, string]] : []),
-  ...(PP ? [['Drag', 'a card or a pile top onto a pile, Slot, card, Star or Sector starts the action it shows, with the selected cards'] as [string, string]] : []),
+  ['Shift-click, R', 'turn the Hand card, R the one under the mouse, to its other End'],
+  ['Drag', 'a card or a pile top onto a pile, Slot, card, Star or Sector starts the action it shows, with the selected cards'],
   ['Tab, Shift-Tab', 'switch what a click picks in the action'],
   ['Backspace', 'take back the last participant, Cargo or Manage step'],
   ['Space', 'add the picked card in Combat; pass the hot-seat cover'],
@@ -1117,7 +1116,7 @@ function runKey(e: KeyboardEvent, v: View): boolean {
     case 'Backspace':
       return takeBack();
     case 'r':
-      return PP && !!ui.inspect && rotateHand(ui.inspect);
+      return !!ui.inspect && rotateHand(ui.inspect);
   }
   if (/^[1-9]$/.test(key) && (ui.choices.length || (ui.mode === 'idle' && ui.selected.length))) {
     const item = (ui.choices.length ? ui.choices : menu())[Number(key) - 1];
@@ -1156,5 +1155,3 @@ export async function submitAction(): Promise<void> {
     else reset();
   }
 }
-
-export const isUnitCard = (v: View, uid: string) => isActor(v.cards[uid]);

@@ -6,9 +6,8 @@ scope: meta
 # Visual Design
 
 How the game looks: the ideas and the requirements every look of the
-cards and the board must meet. The looks that implement them, the
-legacy one and the badge one, are in [ADR
-0005](../adr/0005-card-skin.md), with their measures, colors and
+cards and the board must meet. The look that implements them is in
+[ADR 0005](../adr/0005-card-skin.md), with its measures, colors and
 fonts.
 
 ## Ideas
@@ -127,7 +126,7 @@ A [[Plus]] of no [[Class]] and a few states read as an icon, the way a
    [[Class]]; a detail inside is a gap cut out to the card stock
 2. Set as a [[Class]] symbol: after the number, as high as the digits
    and standing on them, `+2` and a crate is `+2Goods`
-3. The legacy skin prints the word, the badge skin the icon
+3. A card prints the icon in place of the word
 4. [[Control]], [[Disputed]], [[Hidden]] and [[Damaged]] are for the
    screen: on the table a [[Card]] shows its state by [[Side]] and
    [[End]]
@@ -208,7 +207,7 @@ color, the marks large in white.
 
 ## Card anatomy
 
-What an [[End]] holds and where, without the measures: the skins in
+What an [[End]] holds and where, without the measures: the face in
 [ADR 0005](../adr/0005-card-skin.md) give them.
 
 1. **Corner badge**: an [[End]] starts with it at the card's corner

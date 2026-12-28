@@ -1,4 +1,4 @@
-// The Class symbols of the badge skin, see meta/VisualDesign.md, Icons for powers: a Power's number is
+// The Class symbols of the cards, see meta/VisualDesign.md, Icons for powers: a Power's number is
 // followed by its Class symbol, `+2` and a cog for Production. Drawn in a 60 x 60 box like the Type shapes.
 import type { Klass } from '@8bitgalaxy/engine';
 import { HERO_OUTLINE } from './shapes';

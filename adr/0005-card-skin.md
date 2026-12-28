@@ -3,7 +3,7 @@ status: draft
 scope: meta
 ---
 
-# ADR 0005: Card skin: the corner badge beside the legacy look
+# ADR 0005: Card face: the corner badge in place of the legacy look
 
 - Status: proposed
 - Date: 2026-11-28
@@ -18,25 +18,17 @@ scope: meta
   after it; in a pocket the Type image is under the next card
 - The new design joins Class + Level and Type + Extra price into one
   corner badge, see [Visual Design](../meta/VisualDesign.md), Card
-  anatomy, and Skins below: the Class color runs up to the Type shape,
+  anatomy, and Face below: the Class color runs up to the Type shape,
   the card's own color is the border between them, `L + X` is written
   over both
-- The legacy look is the reference, it must stay one switch away to
-  compare
+- The legacy card was the reference, one switch away to compare, till
+  the badge was accepted on 2026-12-28; git history has it
 
 ## Decision
 
-1. **Skin**: a skin is a CSS layer over the `PPFace` DOM; two skins:
-	1. `legacy`: the legacy CSS as is, the default
-	2. `badge`: the corner badge, see Skins below
-2. **Switch**: the attribute `data-skin` on `<html>`
-	1. Read at start from `?skin=`, then from `localStorage`, else
-	   `VITE_SKIN`, else `legacy`
-	2. A toggle sets it and stores it, no reload: `Skin` chips in the
-	   Deck gallery header, a `Skin` label on the PP Scoreboard
-	3. One page shows one skin; to compare, toggle, or open two tabs
-3. **DOM**: `PPFace` adds one element to each End, kept by both
-   skins:
+1. **One face**: the badge is the only card face, the `skin` switch
+   and the legacy face are deleted
+2. **DOM**: `PPFace` draws each End with
 	1. `.Badge`: an inline SVG of 106 × 60 legacy pixels with the
 	   Class color path `.Badge-klass`, the Type shape `.Badge-type`
 	   and its darker drawing `.Badge-shade` and `.Badge-lines`, then
@@ -47,13 +39,10 @@ scope: meta
 	   its id is unique in the page by a counter, the Deck gallery
 	   mounts a Vue app per card and `useId` repeats
 	3. `.Watermark`: the Type shape, large and faint, once per card
-	4. The legacy skin hides both, `display: none`; the badge skin
-	   hides `.Spec.Level`, `.Spec.Extracost` and `.Image`
-	5. The Card keeps its classes: the Type, `Unit`/`Structure`,
-	   `Social`/`Industrial`, the race; the badge skin adds
-	   nothing to it
-4. **Shapes**: one module `packages/client/src/skin/shapes.ts`, a
-   record by Type, a World apart, as the Type images in `legacy.ts`
+	4. The classes of the Card: the Type, `Unit`/`Structure`,
+	   `Social`/`Industrial`, the race
+3. **Shapes**: one module `packages/client/src/skin/shapes.ts`, a
+   record by Type, a World apart
 	1. `outline`: the SVG path in a 60 × 60 box, as high as the Class
 	   color, from x = 46
 	2. `klass`: the points of the Class color area left of the
@@ -61,73 +50,32 @@ scope: meta
 	3. `shade` and `lines`: the darker drawing, filled and stroked
 	4. The design canvas boards are the earlier drafts, `shapes.ts`
 	   is the reference
-5. **CSS**: one file `packages/client/src/skin/badge.css`
-	1. Every rule under `[data-skin="badge"] .Card`, so it can't leak
-	   into the legacy skin nor the board
-	2. Colors as custom properties: `--class-m`, `--class-c`,
-	   `--class-p`, `--class-s` and their text colors,
-	   `--origin-industrial`, `--origin-social`, `--origin-both`; the
-	   Alien values under `.Card.Alien`, the World under
-	   `.Card.Galaxy`; the card stock stays the legacy one, the player
-	   tints on the board
-	3. Positions in legacy pixels, a Unit 250 × 350: both skins share
-	   the card size, the pile, Slot and Hand offsets, the zoom
-	4. The font of the badge skin, Barlow Condensed from Google
-	   Fonts, as the legacy font comes: `skin.ts` adds its link the
-	   first time the badge skin is on
-	5. Text fits by CSS: `PPFace` gives each Primary and Secondary
-	   its width in letters, `--ems`, the badge skin sizes the narrow
-	   font by it, the legacy fit stays for the 8-bit font
-	6. Sizes as custom properties on `:root[data-skin="badge"]`: the
-	   font sizes, `--gap`, `--lxp-space`, the room of the text, to
-	   try in the browser
-	7. A long word prints whole, the legacy shrink of a word over 6
-	   letters is off; a Secondary of several words wraps,
+4. **CSS**: `packages/client/src/skin/badge.css`, over the legacy
+   styles in `pp/styles`
+	1. Every rule starts with `:root`, it lifts the rule over the
+	   legacy one
+	2. Colors as custom properties of the Card: the Classes, their
+	   text colors, the Origins; the Alien values under `.Card.Alien`,
+	   the World under `.Card.Galaxy`
+	3. Positions in legacy pixels, a Unit 250 × 350
+	4. Text fits by CSS: `PPFace` gives each Primary and Secondary
+	   its width in letters, `--ems`, the CSS sizes the narrow font
+	   by it
+	5. Sizes as custom properties on `:root`: the font sizes, `--gap`,
+	   `--lxp-space`, the room of the text, to try in the browser
+	6. A long word prints whole; a Secondary of several words wraps,
 	   `--ems-word` fits its longest word
-	8. A Power given as the Primary prints `+2`, as the Secondary:
-	   `PPFace` adds `.Badge-plus`, the legacy skin hides it, the
-	   legacy plusses only the Cooperation and the Extracost
-6. **Loading**: PP, the Deck gallery and `deck.css` import
-   `badge.css` beside the legacy styles, both skins are always
-   loaded, the switch is the attribute only
-7. **Cubes**: in the badge skin of the pp look `Cube.vue` draws a
-   smooth glass cube, see-through, its back edges showing, in place
-   of the 8-bit sprite; the same 12 × 13 box, so the piles keep
-   their layout; one size everywhere, `--cube`: a boost on a card
-   right after the badge, the Energy and the Goods piles
-8. **Untouched**: `legacy/src/legacy/styles` and `pp/card.css`; the
-   new look at `/` with `CardView.vue` is out of scope, it can take
-   the shapes later
-9. **Steps**, each one a commit with the gallery in both skins
-	1. `shapes.ts` and the `.Badge` DOM, hidden in both skins
-	2. The switch and its toggles
-	3. `badge.css`: the badge, the Primary and Secondary, the
-	   Prerequisites, then the Alien and World colors
-	4. The watermark
+	7. A Power given as the Primary prints `+2`, as the Secondary
 
-## Skins
+## Face
 
-The two implementations of [Visual Design](../meta/VisualDesign.md):
-its ideas and Card anatomy, in measures, colors and fonts.
-
-### Legacy
-
-The 8-bit look of the legacy prototype, the reference, see
-[ADR 0002](0002-appearance.md):
-
-1. The [[Type]] by a large pale image in the middle of the card
-2. The [[Class]] and the [[Level]] by a colored box in the corner,
-   the [[ExtraPrice]] by a small number after it
-3. In a [[Pocket]] the [[Type]] image is under the next card: the
-   top band shows the box and the words only
-4. The 8-bit font, a word over 6 letters shrinks to fit
-
-### Badge
+The implementation of [Visual Design](../meta/VisualDesign.md): its
+ideas and Card anatomy, in measures, colors and fonts.
 
 A brief for whoever draws the cards. Measures are on the 63 × 88 mm
 card, about 4 px a mm in the legacy pixels (250 × 350).
 
-#### Anatomy
+### Anatomy
 
 1. **Corner badge**
 	1. **Class**: the [[Class]] color, 15 mm high from the top edge,
@@ -150,7 +98,7 @@ card, about 4 px a mm in the legacy pixels (250 × 350).
    wraps, its longest word fits
 3. **Prerequisites**: at the left edge under the badge
 
-#### Colors
+### Colors
 
 | What | White card | Black card |
 |---|---|---|
@@ -168,7 +116,7 @@ card, about 4 px a mm in the legacy pixels (250 × 350).
 2. [[Card]] stock: Human `#FFFDF6`, Alien `#0E0E14`, a [[World]]
    stone `#C9C3B6`, nobody's
 
-#### Fonts
+### Fonts
 
 Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 
@@ -185,7 +133,7 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 2. The sizes are being tried: they are custom properties on `<html>`
    in `skin/badge.css`, to change in the browser
 
-#### Type shapes
+### Type shapes
 
 | [[Type]] | [[Origin]] | Shape | Darker drawing |
 |---|---|---|---|
@@ -207,7 +155,7 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
    `Card design v2` and `Hero variants`, the [[Tool]] on the canvas
    "Class Symbols"; `shapes.ts` is the reference
 
-#### Class symbols
+### Class symbols
 
 | [[Class]] | Symbol | Ink in the 60 box |
 |---|---|---|
@@ -228,21 +176,20 @@ Barlow Condensed; sizes in legacy pixels, 1 px is 0.7 pt.
 4. Drawings: the design canvas "Class Symbols", boards `v2 symbols`,
    `v2 Culture laurels` and `v2 cards`
 
-#### Board and interface
+### Board and interface
 
-No 8-bit left in the badge skin; the legacy skin keeps all of it.
+No 8-bit left.
 
 1. Panels and controls in dark glass, Barlow for the text, Barlow
    Condensed for titles, buttons and amounts: `skin/ui.css`
 2. The board, `skin/board.css`: pile names, Star numbers, Space
-   lengths and the Show box notes in Barlow Condensed; pile frames
-   as thin lines; Space tiles as in the legacy. The page as large as
-   the board, no legacy canvas to scroll over; the card shown on a
-   hover right of the Scoreboard, not over its labels
+   lengths and the Show box notes in Barlow Condensed; pile frames as
+   thin lines; Space tiles as printed, `spaceLook.ts`; the card shown
+   on a hover right of the Scoreboard, not over its labels
 3. A card back is one design, half hatched: turned, the hatched half
    marks the End that is off, the lower half of a hidden card, the
    upper half of a damaged one, with the legacy stripes of the deck
-4. Layout A, `pp/badge.ts`: the legacy corners with the folded piles
+4. Layout A, `pp/layout.ts`: the legacy corners with the folded piles
    fanned twice as far, 1.8 units, the rows, the Discard and the
    Reserve; the piles of a row a hairline apart as in the legacy.
    The columns widen, the board grows from 82 to 84 units and the
@@ -282,11 +229,6 @@ No 8-bit left in the badge skin; the legacy skin keeps all of it.
 
 ## Consequences
 
-1. Every card carries both DOMs, one hidden: a little more DOM per
-   card, no second build
-2. A shape change touches `shapes.ts` only, the canvas copies it
-3. The Hero is Font Awesome Free `user-large`, CC BY 4.0: the
+1. A shape change touches `shapes.ts` only, the canvas copies it
+2. The Hero is Font Awesome Free `user-large`, CC BY 4.0: the
    Deck gallery credits it beside game-icons.net
-4. The legacy skin stays the default until the badge skin is
-   accepted; then the default flips by `VITE_SKIN`, legacy stays one
-   toggle away

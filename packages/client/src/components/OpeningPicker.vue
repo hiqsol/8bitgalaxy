@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The Opening of one seat, see rules/Opening.md: a named one, the random deal or custom piles.
 // The editor stays closed until asked, so a hot-seat rival doesn't see the stack.
-// In the look of the Action panel whatever the skin, see Lobby.vue: a card shows its badge,
+// In the look of the Action panel, see Lobby.vue: a card shows its badge,
 // components/MiniBadge.vue, a pile is a dark cell. The slot goes first in the top row: the seat's name.
 import { cardDef, cardName, fullName, openingHeroes } from '@8bitgalaxy/engine';
 import { computed, ref, watch } from 'vue';

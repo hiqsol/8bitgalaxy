@@ -1,33 +1,17 @@
-/* The interface in the badge skin, see adr/0005-card-skin.md: the cards are no longer 8-bit, the
-   panels and controls go dark glass in Barlow, as the action panel, components/ActionPanel.vue:
+/* The interface, see adr/0005-card-skin.md: dark glass, as the action panel, components/ActionPanel.vue:
    Barlow Condensed, the cards' own face, for titles, names, buttons and amounts, Barlow for the text.
-   The legacy skin keeps the 8-bit fonts: every rule is under [data-skin="badge"]. */
+   The :root before each rule lifts it over the components' own styles. */
 
-:root[data-skin="badge"] {
-  --font-title: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font: 'Barlow', Arial, sans-serif;
-  --text: #edf0f7;
-  --muted: #9aa3b8;
-  --line: rgba(255, 255, 255, 0.11);
-  /* the Classes in the light tones that read on dark glass */
-  --M: #ff7f79; --C: #4fd884; --P: #ffc62e; --S: #86abff;
-  --glass: linear-gradient(180deg, rgba(21, 28, 44, 0.96), rgba(13, 18, 29, 0.96));
-  --glass-edge: #33405e;
-  --ctl: #1c2438;
-  --ctl-line: #3a4868;
-  --go: #1fae50;
-}
+:root body { font-size: 15px; line-height: 1.3; }
+:root .pp-ui { font-size: 14px; line-height: 1.3; }
 
-[data-skin="badge"] body { font-size: 15px; line-height: 1.3; }
-[data-skin="badge"] .pp-ui { font-size: 14px; line-height: 1.3; }
-
-[data-skin="badge"] h1, [data-skin="badge"] h2, [data-skin="badge"] h3 { font-weight: 800; letter-spacing: 0.01em; line-height: 1.1; }
-[data-skin="badge"] h1 { font-size: 30px; }
-[data-skin="badge"] h2 { font-size: 21px; margin: 0 0 8px; }
-[data-skin="badge"] h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+:root h1, :root h2, :root h3 { font-weight: 800; letter-spacing: 0.01em; line-height: 1.1; }
+:root h1 { font-size: 30px; }
+:root h2 { font-size: 21px; margin: 0 0 8px; }
+:root h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 
 /* a panel: dark glass with a lit top edge */
-[data-skin="badge"] .panel {
+:root .panel {
   background: var(--glass);
   border: 1px solid var(--glass-edge);
   border-radius: 14px;
@@ -35,10 +19,10 @@
   padding: 10px 12px;
 }
 /* a panel that warns keeps its colour on the edge: Combat, a pending discard, an error */
-[data-skin="badge"] .panel.combat, [data-skin="badge"] .panel.pending { border-color: var(--M); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 3px 0 var(--M); }
-[data-skin="badge"] .pp-side .panel.error { border-color: var(--warn); color: var(--text); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 4px 0 0 var(--warn); }
+:root .panel.combat, :root .panel.pending { border-color: var(--M); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 0 3px 0 var(--M); }
+:root .pp-side .panel.error { border-color: var(--warn); color: var(--text); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), inset 4px 0 0 var(--warn); }
 
-[data-skin="badge"] button {
+:root button {
   font-family: var(--font-title);
   font-weight: 600;
   font-size: 15px;
@@ -50,22 +34,22 @@
   border-radius: 7px;
   padding: 4px 11px;
 }
-[data-skin="badge"] button:hover:not(:disabled) { border-color: #7083ad; color: #fff; background: #243049; }
-[data-skin="badge"] button:active:not(:disabled) { transform: translateY(1px); }
-[data-skin="badge"] button:disabled { opacity: 1; color: #8c95aa; background: #2b3244; border-color: transparent; }
+:root button:hover:not(:disabled) { border-color: #7083ad; color: #fff; background: #243049; }
+:root button:active:not(:disabled) { transform: translateY(1px); }
+:root button:disabled { opacity: 1; color: #8c95aa; background: #2b3244; border-color: transparent; }
 /* the main action of a panel: green, as Perform */
-[data-skin="badge"] button.primary:not(:disabled) { background: var(--go); border-color: transparent; color: #fff; font-weight: 800; box-shadow: 0 2px 0 #137535; }
-[data-skin="badge"] button.primary:hover:not(:disabled) { background: #25c25c; }
-[data-skin="badge"] button.on { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.16); }
+:root button.primary:not(:disabled) { background: var(--go); border-color: transparent; color: #fff; font-weight: 800; box-shadow: 0 2px 0 #137535; }
+:root button.primary:hover:not(:disabled) { background: #25c25c; }
+:root button.on { border-color: #fff; color: #fff; background: rgba(255, 255, 255, 0.16); }
 /* a menu item in the Class of its play: its colour on the left edge too */
-[data-skin="badge"] button.k-M:not(:disabled) { box-shadow: inset 3px 0 0 var(--M); }
-[data-skin="badge"] button.k-C:not(:disabled) { box-shadow: inset 3px 0 0 var(--C); }
-[data-skin="badge"] button.k-P:not(:disabled) { box-shadow: inset 3px 0 0 var(--P); }
-[data-skin="badge"] button.k-S:not(:disabled) { box-shadow: inset 3px 0 0 var(--S); }
+:root button.k-M:not(:disabled) { box-shadow: inset 3px 0 0 var(--M); }
+:root button.k-C:not(:disabled) { box-shadow: inset 3px 0 0 var(--C); }
+:root button.k-P:not(:disabled) { box-shadow: inset 3px 0 0 var(--P); }
+:root button.k-S:not(:disabled) { box-shadow: inset 3px 0 0 var(--S); }
 /* the key of a menu item, as a key cap */
-[data-skin="badge"] .kbd { display: inline-block; min-width: 1.3em; margin-right: 2px; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); color: var(--muted); font-size: 0.8em; font-weight: 700; text-align: center; opacity: 1; }
+:root .kbd { display: inline-block; min-width: 1.3em; margin-right: 2px; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); color: var(--muted); font-size: 0.8em; font-weight: 700; text-align: center; opacity: 1; }
 
-[data-skin="badge"] input, [data-skin="badge"] select {
+:root input, :root select {
   font-family: var(--font);
   font-size: 13px;
   font-weight: 500;
@@ -75,25 +59,25 @@
   border-radius: 6px;
   padding: 2px 5px;
 }
-[data-skin="badge"] input[type='radio'], [data-skin="badge"] input[type='checkbox'] { accent-color: var(--go); }
-[data-skin="badge"] .error { color: #ff8a6b; }
-[data-skin="badge"] .ok { color: #5fe08a; }
+:root input[type='radio'], :root input[type='checkbox'] { accent-color: var(--go); }
+:root .error { color: #ff8a6b; }
+:root .ok { color: #5fe08a; }
 
 /* the Keys list and the hot-seat cover over everything */
-:root[data-skin="badge"] .keys-help { background: var(--glass); }
-[data-skin="badge"] .keys-help th { font-family: var(--font-title); font-weight: 700; color: var(--text); }
-[data-skin="badge"] .keys-help td { color: #c9cfdc; }
-[data-skin="badge"] .cover .panel { padding: 30px 50px; }
-[data-skin="badge"] .cover h1 { font-size: 44px; }
-[data-skin="badge"] .cover p { font-size: 17px; }
-[data-skin="badge"] .cover button { font-size: 19px; padding: 7px 18px; border-radius: 8px; }
+:root .keys-help { background: var(--glass); }
+:root .keys-help th { font-family: var(--font-title); font-weight: 700; color: var(--text); }
+:root .keys-help td { color: #c9cfdc; }
+:root .cover .panel { padding: 30px 50px; }
+:root .cover h1 { font-size: 44px; }
+:root .cover p { font-size: 17px; }
+:root .cover button { font-size: 19px; padding: 7px 18px; border-radius: 8px; }
 
 /* the cube count: the condensed face, as on the card headers */
-[data-skin="badge"] .cube-pile .num { font-weight: 800; font-size: 0.95em; }
+:root .cube-pile .num { font-weight: 800; font-size: 0.95em; }
 
 /* the legacy Scoreboard labels on the board, as buttons */
-[data-skin="badge"] .Scoreboard { font-family: var(--font); }
-[data-skin="badge"] .Scoreboard label {
+:root .Scoreboard { font-family: var(--font); }
+:root .Scoreboard label {
   font-family: var(--font-title);
   font-weight: 700;
   font-size: 14px;
@@ -105,9 +89,9 @@
   border-radius: 7px;
   padding: 4px 5px;
 }
-[data-skin="badge"] .Scoreboard label:hover { border-color: #7083ad; color: #fff; background: #243049; }
-[data-skin="badge"] .Scoreboard label.pp-off { opacity: 1; color: #8c95aa; background: #2b3244; border-color: transparent; }
-[data-skin="badge"] .Scoreboard label.pp-on { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
-[data-skin="badge"] .Scoreboard .pp-restore { font-size: 13px; }
-[data-skin="badge"] .pp-status { font-family: var(--font); font-size: 13px; line-height: 1.35; color: var(--text); text-shadow: 0 0 4px #000, 0 0 2px #000; }
-[data-skin="badge"] .pp-status span { font-weight: 700; }
+:root .Scoreboard label:hover { border-color: #7083ad; color: #fff; background: #243049; }
+:root .Scoreboard label.pp-off { opacity: 1; color: #8c95aa; background: #2b3244; border-color: transparent; }
+:root .Scoreboard label.pp-on { border-color: #fff; background: rgba(255, 255, 255, 0.16); }
+:root .Scoreboard .pp-restore { font-size: 13px; }
+:root .pp-status { font-family: var(--font); font-size: 13px; line-height: 1.35; color: var(--text); text-shadow: 0 0 4px #000, 0 0 2px #000; }
+:root .pp-status span { font-weight: 700; }

@@ -1,12 +1,4 @@
-import { type CardDef, type CardType, isWorld } from '@8bitgalaxy/engine';
-import heroImage from '$images/types/astronaut-helmet.svg?raw';
-import baseImage from '$images/types/defense-satellite.svg?raw';
-import shipImage from '$images/types/jet-fighter.svg?raw';
-import colonyImage from '$images/types/moon-orbit.svg?raw';
-import hyperstructureImage from '$images/types/portal.svg?raw';
-import toolImage from '$images/types/cog.svg?raw';
-import worldImage from '$images/types/ringed-planet.svg?raw';
-// Positions of the legacy drawers (legacy/src/legacy/js/DivDrawer), in their unit of 50 board
+// Positions of the drawers of the legacy prototype, adr/0002-appearance.md, in their unit of 50 board
 // pixels, the legacy CSS zooms the board to 0.3. Computed as the drawers do, so they match.
 
 export const M = 50;
@@ -17,64 +9,14 @@ export interface At {
   y: number;
 }
 
-const STEP: Record<Dir, At> = {
-  TopToBottom: { x: 0, y: 1 },
-  BottomToTop: { x: 0, y: -1 },
-  LeftToRight: { x: 1, y: 0 },
-  RightToLeft: { x: -1, y: 0 },
-};
-const COUNTERPART: Record<Dir, Dir> = {
-  TopToBottom: 'LeftToRight',
-  BottomToTop: 'RightToLeft',
-  LeftToRight: 'TopToBottom',
-  RightToLeft: 'BottomToTop',
-};
-
 /** The style of an element the legacy drawer places at `at` */
 export const px = (at: At) => ({ left: `${at.x * M}px`, top: `${at.y * M}px` });
 
-/** BoardDrawer: the Field, Home 1 at the bottom right, Home 2 at the top left */
-export const FIELD: At = { x: 18.1, y: 10.8 };
-export const HOMES = [
-  { at: { x: 72.4, y: 56.5 }, dir: 'BottomToTop' },
-  { at: { x: 1.0, y: 3.0 }, dir: 'TopToBottom' },
-] as const;
+/** BoardDrawer: Home 1 at the bottom right, Home 2 at the top left */
+export const HOME_DIRS = ['BottomToTop', 'TopToBottom'] as const;
 
 export interface Placed extends At {
   dir: Dir;
-}
-
-/** RowDrawer: piles along the Row, each turned across it */
-function row(at: At, dir: Dir, size: number): Placed[] {
-  const s = STEP[dir];
-  return Array.from({ length: size }, (_, i) => ({ x: i * s.x * 6, y: i * s.y * 6, dir: COUNTERPART[dir] })).map((p) => ({
-    ...p,
-    x: at.x + p.x,
-    y: at.y + p.y,
-  }));
-}
-
-/** A card in a Hand Slot is 5 units wide, the row leaves a gap between them */
-const HAND_STEP = 5.3;
-
-/** HomeDrawer.drawHuman without the Progress row, the rules have no such piles */
-export function homeLayout(dir: 'TopToBottom' | 'BottomToTop', factory: number, laboratory: number) {
-  const xs = STEP[COUNTERPART[dir]].x;
-  const ys = STEP[dir].y;
-  const top = dir === 'TopToBottom';
-  const p = (x: number, y: number, d: Dir = dir): Placed => ({ x: x * xs, y: y * ys, dir: d });
-  const factoryAt = top ? p(8, 0) : p(8, -1);
-  const researchAt = top ? p(0, 0) : p(0, -1);
-  return {
-    counter: top ? p(19, 18, 'LeftToRight') : p(14, 12, 'LeftToRight'),
-    hand: top ? p(24, -2, 'TopToBottom') : p(24, 0, 'TopToBottom'),
-    /** the Hand as a row of cards, away from the piles, where the legacy Progress row was */
-    handSlot: (i: number): At => ({ x: i * xs * HAND_STEP, y: 0 }),
-    discard: top ? p(17, 9) : p(15, 9),
-    reserve: top ? p(17, 0) : p(15, 0),
-    factory: { at: factoryAt, piles: row({ x: 0, y: 0 }, dir, factory) },
-    laboratory: { at: researchAt, piles: row({ x: 0, y: 0 }, dir, laboratory) },
-  };
 }
 
 /** StarDrawer: Stars in rows, a narrow row is indented by half a Star */
@@ -115,26 +57,11 @@ export function spaceAt(bearing: number): At & { rotate: number } {
   return { x, y, rotate };
 }
 
-/** Card offsets in a pile (legacy/src/assets/_pile.scss): folded a little, `spread` units across
+/** Card offsets in a pile, as the legacy ones: folded a little, `spread` units across
     the pile, fanned on hover */
-export function pileOffset(k: number, n: number, folded: boolean, spread = 0.9): number {
+export function pileOffset(k: number, n: number, folded: boolean, spread: number): number {
   if (!folded) return k * M;
   return n > 1 ? k * (spread / (n - 1)) * M : 0;
 }
 
 export const KLASS_NAMES = { M: 'Attack', C: 'Colonization', P: 'Production', S: 'Science' } as const;
-/** CardDrawer.drawImage: the game-icons.net SVG of the Type, see public/images/types */
-export const TYPE_IMAGES: Record<CardType, string> = {
-  Hero: heroImage,
-  Ship: shipImage,
-  Base: baseImage,
-  Colony: colonyImage,
-  Hyperstructure: hyperstructureImage,
-  Tool: toolImage,
-};
-/** a World is a Colony with an image of its own */
-export const typeImage = (def: CardDef) => (isWorld(def) ? worldImage : TYPE_IMAGES[def.type]);
-
-/** The width of the Power and Cooperation Values (specs.css) and their font size in the 8bit font */
-export const SPEC_WIDTH = { Unit: 245, Structure: 345 } as const;
-export const SPEC_FONT = { Power: { Unit: 30, Structure: 33 }, Cooperation: { Unit: 30, Structure: 30 } } as const;

@@ -1,0 +1,144 @@
+.Spec {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    font-weight: bold;
+    font-size: 40px;
+    line-height: 54px;
+    text-align: center;
+}
+
+.Spec .Value {
+    position: absolute;
+    white-space: nowrap;
+}
+
+.Spec.Require1 .Value.Attack {
+    background-color: rgba(255, 0, 0, 0.2);
+}
+
+.Spec.Require1 .Value.Colonization {
+    background-color: rgba(0, 255, 0, 0.2);
+}
+
+.Spec.Require1 .Value.Science {
+    background-color: rgba(0, 0, 255, 0.2);
+}
+
+.Spec.Require1 .Value.Production {
+    background-color: rgba(255, 235, 0, 0.7);
+}
+
+.Spec.Require2 .Value.Attack {
+    background-color: rgba(255, 0, 0, 0.2);
+}
+
+.Spec.Require2 .Value.Colonization {
+    background-color: rgba(0, 255, 0, 0.2);
+}
+
+.Spec.Require2 .Value.Science {
+    background-color: rgba(0, 0, 255, 0.2);
+}
+
+.Spec.Require2 .Value.Production {
+    background-color: rgba(255, 235, 0, 0.7);
+}
+
+.Spec.Require1 .Value,
+.Spec.Require2 .Value {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    font-size: 25px;
+    line-height: 45px;
+    font-weight: 100;
+    color: #000 !important;
+}
+
+.Attack {
+    color: rgba(230, 0, 0, 0.8);
+}
+
+.Colonization {
+    color: green;
+}
+
+.Science {
+    color: darkblue;
+}
+
+.Production {
+    color: darkorange;
+}
+
+.Spec.Cooperation .Value {
+    position: absolute;
+    margin-left: -2px;
+    margin-top: 4px;
+    text-align: center;
+    line-height: 50px;
+    font-size: 30px;
+    font-weight: 900;
+}
+
+.Unit .Spec.Require1 .Value {
+    top: 100px;
+    border-top-right-radius: 12px;
+}
+
+.Unit .Spec.Require2 .Value {
+    top: 140px;
+    border-bottom-right-radius: 12px;
+}
+
+.Unit .Spec.Power .Value {
+    left: 0px;
+    width: 245px;
+    font-size: 30px;
+    text-align: right;
+}
+
+.Unit .Spec.Cooperation .Value {
+    top: 50px;
+    left: 0px;
+    width: 245px;
+    text-align: right;
+}
+.Structure .Spec.Require1 .Value {
+    top: 70px;
+    border-top-right-radius: 12px;
+}
+.Structure .Spec.Require2 .Value {
+    left: 310px;
+    top: 110px;
+    border-bottom-right-radius: 12px;
+}
+.Structure .Spec.Power .Value {
+    left: 0px;
+    width: 345px;
+    font-size: 33px;
+    text-align: right;
+}
+.Structure .Spec.Cooperation .Value {
+    left: 0px;
+    width: 345px;
+    top: 50px;
+    text-align: right;
+}
+.Structure .Spec.Text .Value {
+    top: 10px;
+    display: block;
+    width: 340px;
+    text-wrap: wrap;
+    text-align: right;
+    text-indent: 50px;
+    font-weight: 100;
+    line-height: 45px;
+    font-size: 25px;
+    color: black;
+}
+
+.Card .Name {
+    display: none;
+}

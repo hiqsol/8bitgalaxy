@@ -1,57 +1,51 @@
-/* The board in the badge skin, see adr/0005-card-skin.md: no 8-bit left, the pile names, Star
-   numbers, Space lengths, titles and the Show box notes in Barlow Condensed, the cards' own face;
-   frames as thin lines instead of the legacy glow. The layout is pp/badge.ts. Board
-   pixels, the board is zoomed to 0.3. The legacy skin keeps the legacy styles: every rule is under
-   [data-skin="badge"], the titles exist in the badge skin only. */
+/* The board, see adr/0005-card-skin.md: the pile titles, Star numbers and the Show box notes in Barlow
+   Condensed, the cards' own face; frames as thin lines. The layout is pp/layout.ts. Board pixels, the
+   board is zoomed to 0.3. The :root before a rule lifts it over pp/styles. */
 
-[data-skin="badge"] body { font-family: var(--font-title); }
+:root body { font-family: var(--font-title); }
 
-/* a pile and the Hand: a thin frame, its name in small capitals, muted */
-[data-skin="badge"] .Pile,
-[data-skin="badge"] .Home .Slots { box-shadow: none; outline: 4px solid rgba(160, 178, 220, 0.28); outline-offset: -2px; background: rgba(10, 14, 24, 0.35); }
-[data-skin="badge"] .Home .Slot { box-shadow: none; }
-[data-skin="badge"] .Pile .Name .Value,
-[data-skin="badge"] .Home .Slots .Name .Value {
-  font-family: var(--font-title); font-weight: 700; font-size: 44px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(190, 202, 230, 0.55);
-}
+/* a pile and the Hand: a thin frame, its title over it says what it is */
+:root .Pile,
+:root .Home .Slots { box-shadow: none; outline: 4px solid rgba(160, 178, 220, 0.28); outline-offset: -2px; background: rgba(10, 14, 24, 0.35); }
+:root .Home .Slot { box-shadow: none; }
 
 /* a card back, one design for both ways up: half of it hatched with the legacy stripes, so the
    half up shows which End is off, the lower half of a hidden card, the upper half of a damaged one,
    as the legacy back; not dimmed as a whole, a ring in the middle of both */
-[data-skin="badge"] .Card.Turned { filter: none; }
-[data-skin="badge"] .Card.Human.Turned {
+:root .Card.Turned { filter: none; }
+:root .Card.Human.Turned {
   background: radial-gradient(circle, transparent 0 49px, rgba(20, 30, 60, 0.14) 49px 55px, transparent 56px), linear-gradient(160deg, #d9dfec, #b9c2d6);
 }
-[data-skin="badge"] .Card.Alien.Turned {
+:root .Card.Alien.Turned {
   background: radial-gradient(circle, transparent 0 49px, rgba(170, 190, 255, 0.12) 49px 55px, transparent 56px), linear-gradient(160deg, #23283a, #0d1019);
 }
 
 /* a Star: its number, the lengths of its Spaces */
-[data-skin="badge"] .Star .Id { font-family: var(--font-title); font-weight: 700; font-size: 46px; letter-spacing: 0.04em; color: rgba(170, 185, 220, 0.55); }
+:root .Star .Id { font-family: var(--font-title); font-weight: 700; font-size: 46px; letter-spacing: 0.04em; color: rgba(170, 185, 220, 0.55); }
 /* a Space tile as printed, spaceLook.ts, in the box of the legacy pentagon, space.css: 56 across, its point at the
    top, 213 to its flat end; the SVG lies across, its point on the right, 60 units to 56 pixels, turned upright the
    other way round about its top left corner */
-[data-skin="badge"] .Space .pp-tile { position: relative; width: 56px; height: 229.3px; }
-[data-skin="badge"] .Space .pp-tile svg {
+:root .Space .pp-tile { position: relative; width: 56px; height: 229.3px; }
+:root .Space .pp-tile svg {
   position: absolute; left: 0; top: 0; width: 216.91px; height: 59.73px; overflow: visible;
   transform-origin: 0 0; transform: translate(-1.87px, 215.04px) rotate(-90deg);
 }
-[data-skin="badge"] .Space .pp-tile:hover svg { filter: drop-shadow(0 0 10px #fff); }
-[data-skin="badge"] .Space.pp-dest .pp-tile svg { filter: drop-shadow(0 0 14px var(--warn)); }
-[data-skin="badge"] .Space.pp-drop .pp-tile svg { filter: drop-shadow(0 0 14px #fff); }
-[data-skin="badge"] .Space.pp-route .pp-tile svg { filter: drop-shadow(0 0 10px var(--route)); }
-[data-skin="badge"] .Space.pp-via .pp-tile svg { filter: drop-shadow(0 0 16px var(--route)) drop-shadow(0 0 6px var(--route)); }
-[data-skin="badge"] .Space.pp-offer .pp-tile svg { filter: drop-shadow(0 0 10px var(--ok)); }
-[data-skin="badge"] .Space.pp-taken .pp-tile svg { filter: drop-shadow(0 0 16px var(--ok)) drop-shadow(0 0 6px var(--ok)); }
+:root .Space .pp-tile:hover svg { filter: drop-shadow(0 0 10px #fff); }
+:root .Space.pp-dest .pp-tile svg { filter: drop-shadow(0 0 14px var(--warn)); }
+:root .Space.pp-drop .pp-tile svg { filter: drop-shadow(0 0 14px #fff); }
+:root .Space.pp-route .pp-tile svg { filter: drop-shadow(0 0 10px var(--route)); }
+:root .Space.pp-via .pp-tile svg { filter: drop-shadow(0 0 16px var(--route)) drop-shadow(0 0 6px var(--route)); }
+:root .Space.pp-offer .pp-tile svg { filter: drop-shadow(0 0 10px var(--ok)); }
+:root .Space.pp-taken .pp-tile svg { filter: drop-shadow(0 0 16px var(--ok)) drop-shadow(0 0 6px var(--ok)); }
 
-/* the Energy: its count in the title over it, pp/badge.ts, the cubes alone and centred under it; the arrows only in Table mode */
-[data-skin="badge"] .Counter { justify-content: center; font-family: var(--font-title); font-weight: 800; color: #7d88a6; }
-[data-skin="badge"] .Counter .num { display: none; }
-[data-skin="badge"] .Counter .pp-energy { padding: 0; }
-[data-skin="badge"] .Counter .pp-hidden { display: none; }
+/* the Energy: its count in the title over it, pp/layout.ts, the cubes alone and centred under it; the arrows only in Table mode */
+:root .Counter { justify-content: center; font-family: var(--font-title); font-weight: 800; color: #7d88a6; }
+:root .Counter .num { display: none; }
+:root .Counter .pp-energy { padding: 0; }
+:root .Counter .pp-hidden { display: none; }
 .pp-title.pp-centred { text-align: center; }
 
-/* the titles over the piles and rows, pp/badge.ts, in the tint of the player, the count in white */
+/* the titles over the piles and rows, pp/layout.ts, in the tint of the player, the count in white */
 .pp-title {
   position: absolute; z-index: 6; pointer-events: none; white-space: nowrap;
   font-family: var(--font-title); font-weight: 800; font-size: 46px; line-height: 1; letter-spacing: 0.14em; text-transform: uppercase;
@@ -59,21 +53,16 @@
 .pp-title b { font-weight: 800; letter-spacing: 0.04em; margin-left: 4px; color: #fff; }
 .Home[race="Human"] .pp-title { color: #ffe9a8; }
 .Home[race="Alien"] .pp-title { color: #b9f0c9; }
-/* the title says what a pile is: no name inside its frame, no count over its cards */
-[data-skin="badge"] .Pile .Name .Value,
-[data-skin="badge"] .Home .Slots .Name .Value { color: transparent; }
-[data-skin="badge"] .Pile .Size { display: none; }
 /* the Scoreboard under Bob's Laboratory and its title, longer with the doubled fan */
-[data-skin="badge"] div.Scoreboard { top: 590px; }
+:root div.Scoreboard { top: 590px; }
 
-/* the page as large as the board: no legacy canvas to scroll over, the background over the window */
-[data-skin="badge"] #myCanvas { display: none; }
-:root[data-skin="badge"] { min-height: 100%; }
+/* the background over the window */
+:root { min-height: 100%; }
 /* the card shown on a hover right of the Scoreboard, not over its labels */
-[data-skin="badge"] #Show { left: 160px; }
+:root #Show { left: 160px; }
 /* a hovered Space tile there, as printed, a little wider than a card shown (175: the legacy zoom 0.5 of its 350), to look as large: the face up, the other one under it */
 #Show .pp-show-tile { position: absolute; left: 0; bottom: 0; width: 200px; display: flex; flex-direction: column; gap: 8px; filter: drop-shadow(0 0 6px #000); }
 #Show .pp-show-tile svg { display: block; width: 100%; }
 
 /* the Show box notes: what each place of a card is, in the panels' face */
-[data-skin="badge"] .Note .Text { font-family: var(--font-title); font-weight: 700; font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; }
+:root .Note .Text { font-family: var(--font-title); font-weight: 700; font-size: 30px; letter-spacing: 0.06em; text-transform: uppercase; }

@@ -1,4 +1,4 @@
-// How a Space Type looks: the fill and the edge of its tile on the board's FieldView, and the printed tile,
+// How a Space Type looks: the fill and the edge of its tile on the board, and the printed tile,
 // tileSvg, of the Deck gallery and the action panel; see meta/VisualDesign.md, Space tiles
 import { type Klass, type Space, type SpaceType, spacePlus, spaceSpec } from '@8bitgalaxy/engine';
 import { CLASS_SYMBOLS, iconId, iconMarkup } from './skin/symbols';
@@ -27,9 +27,6 @@ export const SPACE_LOOK: Record<SpaceType, SpaceLook> = {
 
 /** The Types a route passes only with [[Navigation]]: printed on black, their edge dashed */
 export const NAVI_SPACES: readonly SpaceType[] = ['void', 'nebula'];
-
-/** The CSS variables a tile's polygon reads: `fill: var(--sp-fill)` */
-export const spaceVars = (type: SpaceType) => `--sp-fill: ${SPACE_LOOK[type].fill}; --sp-stroke: ${SPACE_LOOK[type].stroke}`;
 
 /*
  * The printed tile, a flat poster: a bar 200 x 60 with 5 sides, as it lies along a Star's side: its point fills the
@@ -268,7 +265,7 @@ export interface TileFit {
  * A Space tile as printed, an SVG 200 x 60, read from the flat end on the left: the Length and its arrow, a Black
  * hole's cross and no arrow; by the arrow the Price and what the Type does; its picture toward the point. `plus` as
  * in the Notation, a Deposit `+2g` or a Plus of Power `+1p`; a `weak` face prints its Length hollow, as a card its
- * Weak End's L + X, the same Price on a grey coin, the Strong face's Plus `spent` in grey, see [[Sector]]; the Deck gallery, the action panel and the PP board in the badge skin
+ * Weak End's L + X, the same Price on a grey coin, the Strong face's Plus `spent` in grey, see [[Sector]]; the Deck gallery, the action panel and the board
  * alike. A longer tile gives the picture the room
  */
 export function tileSvg(t: { type: SpaceType; length: number; plus?: string; spent?: string; price?: number; weak?: boolean; was?: SpaceType }, fit: TileFit = {}): string {

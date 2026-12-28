@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { controller, isWild, type Row, type Space, spaceSpec, type SpaceType, type Star } from '@8bitgalaxy/engine';
+import { controller, isWild, type Row, type Space, spaceSpec, type Star } from '@8bitgalaxy/engine';
 import { computed } from 'vue';
 import { game } from '../session';
 import { act, clickSlot, clickTile, clickWorldSlot, routeMark, slotPicked, spaceMark, ui, worldPicked } from '../ui';
-import { BADGE_FIELD } from './badge';
-import { skin } from '../skin/skin';
+import { FIELD } from './layout';
 import { spaceTile, spaceTitle, tileBackSvg } from '../spaceLook';
-import { FIELD, M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
+import { M, px, spaceAt, STAR_CENTER, STAR_R, STAR_STRUCTURES, STAR_UNITS, STAR_WORLD, starAt } from './legacy';
 import TokenPile from '../components/TokenPile.vue';
 import PPCard from './PPCard.vue';
 
@@ -39,22 +38,21 @@ const tileStyle = (bearing: number) => {
   const p = spaceAt(bearing);
   return { ...px(p), transform: p.rotate ? `rotate(${p.rotate}deg)` : undefined };
 };
-/** The legacy pictures of a Space: plain, two more skies, asteroids, nebula, black */
-const LEGACY_TYPE: Record<SpaceType, string> = { normal: 'Type1', quasar: 'Type2', pulsar: 'Type3', hyperpass: 'Type3', belt: 'Type4', nebula: 'Type5', void: 'Type6', blackhole: 'Type6' };
-const tileClass = (sp: Space, bearing: number) => [
-  `oclock${bearing}`,
-  sp.revealed ? LEGACY_TYPE[sp.type] : 'Type1',
-  `sp-${sp.type}`,
-  { even: bearing % 2 === 0, Turned: !sp.revealed, 'pp-dest': ui.draft?.destination === sp.id, 'pp-route': routeMark(sp.id) === 'route', 'pp-via': routeMark(sp.id) === 'via', 'pp-offer': spaceMark(sp.id) === 'offer', 'pp-taken': spaceMark(sp.id) === 'taken' },
-];
+const tileClass = (sp: Space) => ({
+  'pp-dest': ui.draft?.destination === sp.id,
+  'pp-route': routeMark(sp.id) === 'route',
+  'pp-via': routeMark(sp.id) === 'via',
+  'pp-offer': spaceMark(sp.id) === 'offer',
+  'pp-taken': spaceMark(sp.id) === 'taken',
+});
 
-/** The badge skin draws a tile as printed, as long as the legacy pentagon: 213 board pixels to its point, 56 across */
+/** A tile is drawn as printed, as long as the legacy pentagon: 213 board pixels to its point, 56 across */
 const SPAN = (213.2 / 56) * 60;
 /** its contents turned half round where they would stand on their heads, the bearings turned -60 and -120 */
 const upturned = (bearing: number) => [-60, -120].includes(spaceAt(bearing).rotate);
 /** the tiles drawn, by the tile and what it shows: the markup the same while the tile is, no redraw on every move, its ids its own */
 const drawn = new Map<string, string>();
-function badgeTile(sp: Space, bearing: number): string {
+function tileSvg(sp: Space, bearing: number): string {
   const turn = upturned(bearing);
   const key = sp.revealed ? `${sp.id} ${spaceSpec(sp)} ${sp.cost}${sp.strong ? ' weak' : ''} ${turn}` : 'back';
   let svg = drawn.get(key);
@@ -78,16 +76,16 @@ const areaClass = (star: Star) => ({
   'pp-route': !!routeMark(star.id),
 });
 
-const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string; name: string }[] = [
-  { row: 'units', at: STAR_UNITS, dir: 'TopToBottom', name: 'Ship' },
-  { row: 'structures', at: STAR_STRUCTURES, dir: 'LeftToRight', name: 'Base' },
+const ROWS: { row: Row; at: typeof STAR_UNITS; dir: string }[] = [
+  { row: 'units', at: STAR_UNITS, dir: 'TopToBottom' },
+  { row: 'structures', at: STAR_STRUCTURES, dir: 'LeftToRight' },
 ];
 
 const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.value, s.id) ? 'Wild' : s.world ? 'World' : 'no World'}, ${s.def.units}+${s.def.structures}`;
 </script>
 
 <template>
-  <div class="Field" :style="px(skin === 'badge' ? BADGE_FIELD : FIELD)">
+  <div class="Field" :style="px(FIELD)">
     <svg class="pp-areas">
       <polygon v-for="star in stars" :key="star.id" class="pp-area" :class="areaClass(star)" :points="hexPoints(star)" :data-star="star.id" @click.stop="clickTile(star.id)">
         <title>{{ starTitle(star) }}</title>
@@ -105,7 +103,7 @@ const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.va
         v-for="t in tiles[star.id]"
         :key="t.sp.id"
         class="Space"
-        :class="tileClass(t.sp, t.bearing)"
+        :class="tileClass(t.sp)"
         :style="tileStyle(t.bearing)"
         :title="spaceTitle(t.sp)"
         :data-tile="t.sp.id"
@@ -113,11 +111,9 @@ const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.va
         @mouseenter="enterTile(t.sp)"
         @mouseleave="leaveTile(t.sp)"
       >
-        <div v-if="skin === 'badge'" class="pp-tile" v-html="badgeTile(t.sp, t.bearing)" />
-        <div v-else class="pentagon"><span /><div class="Type">{{ t.sp.length }}</div></div>
+        <div class="pp-tile" v-html="tileSvg(t.sp, t.bearing)" />
       </div>
       <div v-for="r in ROWS" :key="r.row" class="Slots" :class="r.dir" :style="px(r.at)">
-        <div class="Name"><div class="Value">{{ r.name }}</div></div>
         <div
           v-for="(uid, i) in star[r.row]"
           :key="i"

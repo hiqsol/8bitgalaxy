@@ -1,0 +1,67 @@
+.Pile.Folded {
+    z-index: 3;
+}
+
+.Pile {
+    position: absolute;
+    border-radius: 20px;
+    padding: 0;
+    margin: 0;
+    box-shadow: 0 0 9px #eee;
+    z-index: 4;
+}
+.Star .Pile {
+    box-shadow: 0 0 0px;
+}
+
+.droppable:hover {
+    border: 1px solid #fff;
+}
+
+.Pile .Name .Value {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    user-select: none;
+    width: 250px;
+    height: 350px;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 30px;
+    font-weight: 100;
+}
+
+.Pile.RightToLeft .Name .Value,
+.Pile.LeftToRight .Name .Value {
+    width: 350px;
+    height: 250px;
+}
+
+.Pile.BottomToTop .Structure {
+    transform-origin: top left;
+    transform: rotate(-90deg) translate(-100%);
+}
+
+.Pile.TopToBottom .Structure {
+    transform-origin: top left;
+    transform: rotate(+90deg) translate(0, -100%);
+}
+
+.Pile.LeftToRight .Unit {
+    transform-origin: top left;
+    transform: rotate(-90deg) translate(-100%);
+}
+
+.Pile.RightToLeft .Unit {
+    transform-origin: top left;
+    transform: rotate(+90deg) translate(0, -100%);
+}
+
+.Row {
+    position: absolute;
+}
+
+.Field {
+    position: absolute;
+}

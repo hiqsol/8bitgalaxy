@@ -1,0 +1,13 @@
+.Star {
+    position: absolute;
+    color: #556;
+}
+
+.Star .Id {
+    position: absolute;
+    top: 750px;
+    left: 320px;
+    font-size: 30px;
+    color: #555555;
+    z-index: 2;
+}

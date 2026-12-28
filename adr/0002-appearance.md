@@ -10,22 +10,25 @@ scope: meta
 
 ## Context
 
-- Three looks to compare on the site:
-	- `/legacy/`: the legacy prototype, the reference look
-	- `/pp/`: the new game in the legacy look, pixel perfect (PP)
-	- `/`: the new game in the legacy look with changes made in one
-	  go, so they can't be judged one by one
+- Three looks were compared on the site:
+	- The legacy prototype, the reference look
+	- The new game in the legacy look, pixel perfect (PP)
+	- The new game in the legacy look with changes made in one go, so
+	  they couldn't be judged one by one, the "new look" below
+- PP is chosen, the other two are deleted, git history has them
 - The legacy look is liked, every change of it needs its own reason
 
 ## Decision
 
-1. PP is a build of the client with `VITE_LOOK=pp`, served at `/pp/`
+1. PP is the only look of the client, served at `/`
 2. PP draws the legacy DOM with the legacy CSS: it imports
-   `legacy/src/legacy/styles` as is and places elements where the
-   legacy drawers do, ported to `packages/client/src/pp/legacy.ts`,
-   so the same state gives the same pixels
-3. PP shares the engine, session, click interaction (`ui.ts`) and
-   panels with the new look, the look changes no rule or move
+   `packages/client/src/pp/styles`, moved from the prototype, and
+   places elements where the legacy drawers do, ported to
+   `packages/client/src/pp/legacy.ts`; the card face, the pile
+   layout and the Space tiles are those of
+   [ADR 0005](0005-card-skin.md)
+3. PP is a view over the engine, session and click interaction
+   (`ui.ts`), it changes no rule or move
 4. PP leaves out what the rules don't have: the Progress piles
    (Attack, Colo, Prod, Science), the third Home, the Star counters
    `◀0▶` and the fifth RnD pile
@@ -37,14 +40,14 @@ scope: meta
 	   a color per role for the other cards and picked piles
 	3. Scoreboard labels after Export, Import and Undo: End turn,
 	   Table, Log, Concede, Leave, then the Turn
-	4. The panels of the new look as overlays at the top right:
+	4. The panels as overlays at the top right:
 	   Action, Combat, Take off, Table, Hand card menu, Log
 6. Proposals below are accepted or rejected one by one, an accepted
    one is applied to PP
 
 ## Proposals
 
-AP1 to AP14 are in the new look already, AP15 to AP22 are new.
+AP1 to AP14 come from the deleted new look, AP15 to AP22 are new.
 
 - AP1 **Player border color**
 	- a) Cards get a ring in the player color, besides the race tint
@@ -148,10 +151,9 @@ AP1 to AP14 are in the new look already, AP15 to AP22 are new.
 
 ## Consequences
 
-1. The site builds the client twice, at `/` and at `/pp/`
-2. PP depends on `legacy/` styles: when legacy goes, its CSS moves
-   to PP
+1. The site builds the client once, `/pp/` and `/legacy/` are gone
+2. The legacy CSS is a part of PP, changed freely
 3. The decision is a list of accepted proposals, applied to PP one
    at a time, a screenshot of each to compare
-4. A look is a view only, both looks play the same game, hot seat
-   and online
+4. A look is a view only, it plays the same game, hot seat and
+   online

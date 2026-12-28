@@ -1,0 +1,23 @@
+.Counter {
+    position: absolute;
+    color: #555;
+    font-size: 50px;
+    display: flex;
+}
+
+.Counter .Count,
+.Counter .Plus,
+.Counter .Minus {
+    display: inline;
+}
+.Counter .Count {
+    font-size: 60px;
+    padding: 10px 10px 15px 20px;
+}
+
+.Counter .Plus:hover {
+    color:white;
+}
+.Counter .Minus:hover {
+    color:white;
+}

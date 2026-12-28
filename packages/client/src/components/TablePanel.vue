@@ -2,7 +2,6 @@
 import { computed } from 'vue';
 import { game } from '../session';
 import { act, reset, ui } from '../ui';
-import { PP } from '../look';
 import CardHeader from './CardHeader.vue';
 
 // Table mode, laid out as the action panel, glass.css: free moves for what the engine doesn't do, each in the log
@@ -33,7 +32,7 @@ const view = computed(() => game.view!);
         <span class="gives" />
         <button class="x" aria-label="drop it" @click="ui.manualCard = ''">✕</button>
       </div>
-      <div class="hint">Click a card, then a Slot or a pile. Click a hidden tile to reveal it. ◀ ▶ change Energy{{ PP ? ' and the Goods of a Star' : '' }}.</div>
+      <div class="hint">Click a card, then a Slot or a pile. Click a hidden tile to reveal it. ◀ ▶ change Energy and the Goods of a Star.</div>
     </div>
   </div>
 </template>

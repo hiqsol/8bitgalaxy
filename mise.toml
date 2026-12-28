@@ -24,16 +24,13 @@ run = "npm run dev -w @8bitgalaxy/client -- --open /deck.html"
 description = "the rules page, rebuilt on every change and reloaded in the browser"
 run = "uwiki serve . --open"
 
-# the game at /, in the pixel perfect legacy look at /pp/, the legacy prototype at /legacy/,
-# the rules at /docs.html, the Deck gallery at /deck.html, online play through /colyseus
+# the game at /, the rules at /docs.html, the Deck gallery at /deck.html, online play through /colyseus
 [tasks.site]
-description = "the site in dist/: game, pp/, legacy/, docs.html, deck.html"
+description = "the site in dist/: game, docs.html, deck.html"
 run = [
   "npm run cards -w @8bitgalaxy/engine",
   "rm -rf dist",
   "VITE_SERVER_URL=/colyseus npm run build -w @8bitgalaxy/client -- --outDir ../../dist",
-  "VITE_SERVER_URL=/colyseus VITE_LOOK=pp npm run build -w @8bitgalaxy/client -- --outDir ../../dist/pp --base /pp/",
-  "cd legacy && npx vite build --outDir ../dist/legacy --emptyOutDir",
   "mise run html",
 ]
 

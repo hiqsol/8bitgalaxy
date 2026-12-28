@@ -9,7 +9,7 @@ import AmountIcon from './AmountIcon.vue';
 import CardCubes from './CardCubes.vue';
 import ClassSymbol from './ClassSymbol.vue';
 
-// A card as the action panel shows it: the two upper lines of its badge skin face, the badge with
+// A card as the action panel shows it: the two upper lines of its face, the badge with
 // L+X, Class, Type and Origin, the Primary, the Secondary, of the End up; the boost cubes on it.
 // Laid out in card pixels as skin/badge.css, scaled down. A shift-click turns a Hand card.
 const props = defineProps<{
@@ -37,7 +37,7 @@ function words(list: Ability[], klass: Klass, secondary: boolean) {
   return list.map((a, i) => {
     let text = cardWord(a, klass);
     if (list.length === 1 && secondary && text.length === 1) text = `+${text}`;
-    // a Plus with an icon prints its number and the icon, as PPFace in the badge skin
+    // a Plus with an icon prints its number and the icon, as PPFace
     const icon = plusIcon(a);
     if (icon) text = icon.number;
     const sym = isClassPower(a) ? (powerClass(a) ?? klass) : undefined;

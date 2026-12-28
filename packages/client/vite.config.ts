@@ -8,12 +8,12 @@ export default defineConfig({
   plugins: [vue()],
   publicDir: '../../public',
   server: { port: 5173 },
-  // the legacy styles of the pixel perfect look refer to $images
+  // the board's legacy styles, src/pp/styles, refer to $images
   resolve: { alias: { $images: resolve(import.meta.dirname, '../../public/images') } },
-  // the game, and the Deck viewer at /deck.html: once, in the build of the default look
+  // the game, and the Deck viewer at /deck.html
   build: {
     rollupOptions: {
-      input: process.env.VITE_LOOK === 'pp' ? { main: page('index.html') } : { main: page('index.html'), deck: page('deck.html') },
+      input: { main: page('index.html'), deck: page('deck.html') },
     },
   },
 });
