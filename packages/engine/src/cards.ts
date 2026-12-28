@@ -41,7 +41,7 @@ export function cardDef(id: string): CardDef {
   return def;
 }
 
-/** A [[World]]: of the [[GalaxyDeck]] or the home one, a Colony of no Faction */
+/** A [[World]]: of the [[GalaxyDeck]] or the home one, a Colony */
 export const isWorld = (def: CardDef) => def.id.startsWith('World') || def.id === HOME_WORLD.id;
 
 /** A card of the [[Galaxy]]: a [[World]] of the [[GalaxyDeck]] or the home one, an Ancient, an Event, an Objective, a Derelict, a Monolith */

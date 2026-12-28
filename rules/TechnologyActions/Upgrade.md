@@ -18,8 +18,8 @@ tags: [tech/action, class/culture, class/production, on/hero, topic/build]
 4. **Direction**: [[Hub]] to the old [[Card]]'s [[Star]]
 5. **Requirements**:
 	1. Old [[Card]] is face up in a [[Slot]]: a [[Damaged]] or
-	   [[Hidden]] [[Card]] can't be upgraded; an own [[Card]] or a
-	   [[World]] the player's [[Faction]] controls
+	   [[Hidden]] [[Card]] can't be upgraded; any [[Card]]
+	   [[ControlledBy]] own [[Faction]], a captured one too
 	2. Old [[Card]] is the target, not a participant, see
 	   [[PerformAction]], and the new one takes part only once
 	   created: a [[Hub]] doesn't **Upgrade** itself

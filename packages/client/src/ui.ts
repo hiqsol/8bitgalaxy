@@ -216,7 +216,7 @@ export function defaultSource(): string {
 /** Can a click select the card at rest: an own active card in the own Turn */
 function selectable(uid: string): boolean {
   const v = view();
-  return v.turn.player === seat() && !v.combat && !v.pending && !v.winner && isActiveFor(v, uid, seat()) && v.cards[uid]?.face !== 'damaged';
+  return v.turn.player === seat() && !v.combat && !v.pending && !v.winner && isActiveFor(v, uid, seat());
 }
 
 const handActor = (uid: string) => inMyHand(uid) && isActor(view().cards[uid]);
@@ -608,7 +608,7 @@ export function clickCard(uid: string): void {
       return;
     }
     const loc = where(uid);
-    // a Field card the seat controls joins, its World too, see [[World]] 6
+    // a Field card the seat controls joins, see [[ControlledBy]] 4
     if (loc && (inMyHand(uid) || (onField(loc) && isActiveFor(v, uid, seat())))) {
       // another card picked: its cubes go back
       if (ui.combat.card !== uid) ui.combat = { card: uid, end: inMyHand(uid) ? turnedEnd(uid) : 'strong', use: 'primary', boost: 0, goods: 0 };

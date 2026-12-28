@@ -52,7 +52,7 @@ import deck from '../src/data/deck.json';
 import { deckLine, galaxyLetter, parseAliases, parseCardTexts, parseDeck as parseDeckMd, parseEvents, parseSpaceBag, parseTechScopes, TECH_FOLDERS } from '../src/deck/parse';
 import { restoreFace, setFace, weaken } from '../src/face';
 import { spaceAt } from '../src/field';
-import { isDisputed } from '../src/board';
+import { isActiveFor, isDisputed } from '../src/board';
 import { drawWorld, placeWorld } from '../src/conquest';
 import { damage } from '../src/combat';
 import { GALAXY, SPACE_BAG } from '../src/scenario';
@@ -947,7 +947,8 @@ describe('Combat', () => {
     // the loser's Supporters too: the starter from Hand goes Damaged into the target, see [[Combat]] 9.1, 11.3
     expect(entryLines(s, total)).toEqual(['1.1.2 A Total: 1m against 1d, B wins, Advantage 0', '      Outcome: S2m,B.S2s Damaged, S1m Damaged -> S12u2']);
     expect(s.cards[f.ship].face).toBe('damaged');
-    expect(cardController(s, f.ship)).toBeNull();
+    expect(cardController(s, f.ship)).toBe('p1');
+    expect(isActiveFor(s, f.ship, 'p1')).toBe(false);
   });
 });
 
@@ -1845,7 +1846,7 @@ describe('Extract, see ADR 0004', () => {
       ...a,
     });
 
-  /** World 6S moved into the home Star: a Galaxy card serves the controller of its Star, see [[World]] 6 */
+  /** World 6S moved into the home Star: see [[ControlledBy]] 4 */
   const world6s = (s: State) => {
     s.cards.w6 = { uid: 'w6', def: 'World 6S', owner: GALAXY, end: 'strong', face: 'front' };
     place(s, 'w6', { zone: 'slot', star: '21', row: 'structures', index: 0 });
@@ -1977,7 +1978,7 @@ describe('Recycle, see ADR 0004', () => {
   });
 });
 
-describe('World Abilities, see [[World]] 6', () => {
+describe('World Abilities, see [[ControlledBy]] 4', () => {
   /** A World of the Galaxy in the World slot of a Star, a home Academy moved out to the Factory */
   function world(s: State, star: string, def: string): string {
     const academy = s.stars[star].world;
@@ -1985,6 +1986,24 @@ describe('World Abilities, see [[World]] 6', () => {
     placeWorld(s, star, def);
     return s.stars[star].world!;
   }
+
+  it('a Colony and a Base revert to their own Factions when the Star becomes Disputed', () => {
+    const s = duel();
+    const colony = world(s, '12', 'World 2P');
+    expect(controller(s, '12')).toBeNull();
+    expect(cardController(s, colony)).toBe(GALAXY);
+
+    const base = toSlot(s, 'p2', 'Base 2M', '12');
+    expect(cardController(s, colony)).toBe('p2');
+    toSlot(s, 'p1', 'Ship 2M', '12');
+    expect(cardController(s, colony)).toBe('p1');
+    expect(cardController(s, base)).toBe('p1');
+
+    toSlot(s, 'p2', 'Ship 2S', '12');
+    expect(isDisputed(s, '12')).toBe(true);
+    expect(cardController(s, colony)).toBe(GALAXY);
+    expect(cardController(s, base)).toBe('p2');
+  });
 
   it('takes part like a Structure: gives its Plus, Depletes, Restores', () => {
     const s = duel();
@@ -2105,10 +2124,11 @@ describe('World Abilities, see [[World]] 6', () => {
     expect(after.homes.p1.energy).toBe(0);
     expect(after.log.at(-1)!.text).toBe('Extract: +1g@S12 from W4c@S12w << 1p');
     expect(deposits(s, 'p1', '12', 'goods')).toEqual([{ uid: s.stars['12'].world, n: 1 }]);
-    // in a Disputed Star the World is nobody's, see [[World]] Note 1
+    // Neither player controls the Star or captures its Colony.
     toSlot(s, 'p2', 'Ship 2S', '12');
     expect(deposits(s, 'p1', '12', 'goods')).toEqual([]);
     expect(deposits(s, 'p2', '12', 'goods')).toEqual([]);
+    expect(deposits(s, GALAXY, '12', 'goods')).toEqual([{ uid: s.stars['12'].world, n: 1 }]);
   });
 });
 
@@ -2166,6 +2186,25 @@ describe('Worlds are Colonies, see [[World]]', () => {
     expect(s.cards[s.stars['21'].world!]).toMatchObject({ def: 'Colony 4C', owner: 'p1' });
     expect(s.cards[w]).toBeUndefined();
     expect(s.worldDiscard).toEqual(['World 2C']);
+  });
+
+  it('upgrades a captured rival Structure, it goes back to its own Factory, see [[Upgrade]] 5.1, 7.2', () => {
+    let s = duel();
+    toSlot(s, 'p1', 'Ship 2M', '21');
+    const captured = toSlot(s, 'p2', 'Colony 2C', '21');
+    expect(cardController(s, captured)).toBe('p1');
+    const fresh = put(s, 'p1', 'Colony 4C', { zone: 'factory', player: 'p1', pile: 3 });
+    const academy = uid(s, 'p1', 'Colony 2C');
+    const upgrade = action({ kind: 'upgrade', starter: toHand(s, 'p1', 'Hero 2M'), starterEnd: 'weak', starterUse: 'secondary', source: '21', destination: '21', participants: [{ card: academy }], upgrade: { old: captured, pile: 3, oldTo: 1 } });
+    const before = structuredClone(s);
+    s = ok(s, 'p1', upgrade);
+    expect(s.homes.p2.factory[1].cards.at(-1)).toBe(captured);
+    expect(s.cards[captured].owner).toBe('p2');
+    expect(s.cards[fresh].owner).toBe('p1');
+    expect(locate(s, fresh)).toMatchObject({ zone: 'slot', star: '21' });
+    expect(s.log.at(-1)!.text).toContain('-> B.Fac2');
+    const { text, lines } = s.log.at(-1)!;
+    expect(readMove(before, 'p1', [text, ...lines!].join('\n'))).toMatchObject({ type: 'action', action: { upgrade: { old: captured, pile: 3, oldTo: 1 } } });
   });
 
   it('a `+1Power` gives to an Action of any Class', () => {

@@ -1,6 +1,7 @@
 // [[Combat]]: commit, alternate add or pass, reveal, resolve; see RulesReview P28, Guidance G5-G7.
 import { deplete, depleteNote, type Gone, goodsRoom, rangeNeeded, routeRules } from './actions';
 import {
+  activeCardsIn,
   card,
   controller,
   fieldCardsIn,
@@ -18,7 +19,7 @@ import {
 import { boostNote, checkTokens, goodsAt, spendTokens, tokensOf } from './boost';
 import { endOf, isActor, isHero, isStructure, typeOf } from './cards';
 import { ancientsNote, discardAncients, discardWorld, drawAncients, drawWorld, placeWorld, toDiscard } from './conquest';
-import { askRival, drawGalaxy, drawWorld as drawGalaxyWorld, galaxyDefenders, guardsOf, hasGalaxy, layWorld, wake } from './galaxy';
+import { askRival, drawGalaxy, drawWorld as drawGalaxyWorld, guardsOf, hasGalaxy, layWorld, wake } from './galaxy';
 import { check } from './errors';
 import { distance } from './field';
 import { amounts, bareNote, cardName, groupNote, markOf, noteAt, placeNote } from './notation';
@@ -55,8 +56,10 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   const rival = opponentOf(state, player);
   const variant = decl.variant;
   if (variant) check(hasTech(pool, variant), `${variant} needs a participant with ${variant}`);
-  // the rival's cards, its Colony in the World slot too, see [[Star]] 4
-  const rivals = fieldCardsIn(state, target.id).filter((c) => c.owner === rival && c.face !== 'damaged');
+  // [[ControlledBy]] 4 applies to every defender, including the [[Galaxy]].
+  const defendingCards = (side: PlayerId) => activeCardsIn(state, target.id, side)
+    .sort((a, b) => Number(b.owner === side) - Number(a.owner === side)); // own cards before captured ones in [[Notation]]
+  const rivals = defendingCards(rival);
   // a Wild Star with no rival cards is conquered, with them the Attacker chooses, see [[Wild]] 3
   const conquest = isWild(state, target.id) && (!!decl.conquest || !rivals.length);
   const galaxyMode = hasGalaxy(state);
@@ -64,9 +67,7 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
   const stronghold = galaxyMode && !conquest && controller(state, target.id) === GALAXY;
   check(conquest || stronghold || rivals.length > 0, `${decl.destination} has no rival cards to attack`);
   check(!variant || (!conquest && !stronghold), `${variant} is an Attack on a rival: no conquest`);
-  // the Galaxy's Colonies, the World first, defend a Star the rival controls, see [[World]] 6
-  const galaxy = controller(state, target.id) === rival ? fieldCardsIn(state, target.id).filter((c) => c.owner === GALAXY && c.face !== 'damaged') : [];
-  let defenders = conquest || stronghold ? [] : [...rivals, ...galaxy];
+  let defenders = conquest || stronghold ? [] : rivals;
   if (variant === 'Decapitation') {
     // one rival face-up Hero is the only defending direct participant, see [[Decapitation]] 2-3
     const hero = decl.decapitate ? state.cards[decl.decapitate] : undefined;
@@ -109,7 +110,7 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
     // then the World goes in, see [[Galaxy]] 6.4
     worldLines.push(lit(`World: ${[...(unmet.length ? [`${unmet.join(',')}->GalaxyDiscard`] : []), cardName(card(state, world).def, end)].join(', ')}`));
     layWorld(state, world, target.id, end);
-    defenders = galaxyDefenders(state, target.id).map((uid) => card(state, uid));
+    defenders = defendingCards(GALAXY);
   } else if (conquest) {
     const draw = drawWorld(state, player);
     const under = draw.unmet.length ? [`${draw.unmet.map((def) => cardName(def)).join(',')}->WorldDiscard`] : [];
@@ -131,7 +132,7 @@ export function startCombat(state: State, player: PlayerId, decl: ActionDecl, po
       }
       if (line) worldLines.push(lit(line));
     }
-    defenders = galaxyDefenders(state, target.id).map((uid) => card(state, uid));
+    defenders = defendingCards(GALAXY);
   }
 
   const entries: CombatEntry[] = [];

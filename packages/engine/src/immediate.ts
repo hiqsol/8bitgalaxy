@@ -39,8 +39,6 @@ function activeNow(state: State, player: PlayerId): boolean {
 export function immediateTechs(state: State, player: PlayerId, uid: string, end?: EndName): string[] {
   if (!state.cards[uid] || !activeNow(state, player) || !isActiveFor(state, uid, player)) return [];
   const c = card(state, uid);
-  // an own card or the World of a Star the player controls, see [[World]] 6
-  if ((c.owner !== player && c.owner !== GALAXY) || c.face === 'damaged') return [];
   if (state.combat?.entries.some((e) => e.card === uid)) return [];
   const hand = locate(state, uid).zone === 'hand';
   // an [[Event]] happens only shown from Hand, by its Strong End that prints it, see [[Event]] 7-8

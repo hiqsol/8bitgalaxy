@@ -40,7 +40,7 @@ import { buildPool, type Contribution, contribution, hasTech, plusOf, type Pool 
 import { cat, joinTwo, lit, playLines, record, two, type Two } from './record';
 import { GALAXY, PLUS_PILE_COST, START } from './scenario';
 import { show, showFor, type Shown } from './tech';
-import type { ActionDecl, ActionKind, CardType, EndName, ExploreTarget, Klass, ManageOp, PlayerId, Resource, Space, State, SupportUse, Tile } from './types';
+import type { ActionDecl, ActionKind, CardType, EndName, ExploreTarget, Klass, Location, ManageOp, PlayerId, Resource, Space, State, SupportUse, Tile } from './types';
 
 export const ACTIONS = {
   move: 'Move',
@@ -80,7 +80,6 @@ export function offeredActions(state: State, player: PlayerId, picks: { card: st
   for (const p of picks) {
     if (!state.cards[p.card] || !isActiveFor(state, p.card, player)) continue;
     const c = card(state, p.card);
-    if (c.face === 'damaged') continue;
     const star = starOf(state, p.card);
     if (star && !landingRefusal(state, player, p.card)) landable = true;
     if (isTool(c) && c.face !== 'hidden') {
@@ -378,7 +377,7 @@ function revealOnField(state: State, uid: string): void {
   if (c.face === 'hidden' && locate(state, uid).zone === 'slot') c.face = 'front';
 }
 
-/** [[Deplete]]: a Unit goes to Discard, a Structure turns to its weak End, a World too, see [[World]] 6 */
+/** [[Deplete]]: a Unit goes to Discard, a Structure turns to its weak End */
 export function deplete(state: State, uid: string): void {
   const c = card(state, uid);
   const loc = locate(state, uid);
@@ -705,7 +704,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const c = card(state, t.card);
   if (c.face !== 'hidden') {
     // Recon of a rival Academy looks at that rival's Hand, see [[Explore]] 9
-    const rival = cardController(state, t.card)!;
+    const rival = cardController(state, t.card);
     const hand = state.homes[rival].hand.map((uid) => bareNote(state, uid, player, player)).join(',');
     const academy = noteAt(state, t.card, player);
     return { keep: new Set(), outcome: { own: `${academy} => Hand[${hand}]`, pub: `${academy} => Hand` }, req, label: ' with Recon' };
@@ -722,8 +721,7 @@ function resolveExplore(state: State, player: PlayerId, decl: ActionDecl, pool: 
 /** Is the target a face-up Academy a rival controls, explored by a Military Explore, a Recon, see [[Explore]] 9 */
 function reconOf(state: State, player: PlayerId, pool: Pool, uid: string): boolean {
   const c = card(state, uid);
-  const owner = cardController(state, uid);
-  if (c.face !== 'front' || !owner || owner === player || pool.klass !== 'M') return false;
+  if (c.face !== 'front' || cardController(state, uid) === player || pool.klass !== 'M') return false;
   return techsOf(printedOf(endOf(c))).includes('Academy');
 }
 
@@ -1040,9 +1038,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   check(u, 'select the card to upgrade');
   check(hasTech(pool, 'Upgrade'), 'Upgrade needs a participant with Upgrade');
   const old = card(state, u.old);
-  // a World of the Galaxy serves the controller of its Star, it upgrades it too, see [[World]] 6
   const world = old.owner === GALAXY;
-  check(old.owner === player || world, 'upgrade your own card');
   check(typeOf(old) !== 'Hyperstructure', 'a Hyperstructure is never upgraded, see [[Hyperstructure]] 7');
   const pile = state.homes[player].factory[u.pile];
   check(pile?.cards.length, 'the Factory pile is empty');
@@ -1063,7 +1059,7 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   const rules = routeRules(state, player, pool, false);
   checkGroups(state, pool, decl.destination, rules);
   const oldTo = u.oldTo ?? 0;
-  check(world || state.homes[player].factory[oldTo], 'select a Factory pile for the old card');
+  check(world || state.homes[old.owner].factory[oldTo], 'select a Factory pile for the old card');
 
   const before = noteAt(state, old.uid, player);
   remove(state, fresh.uid);
@@ -1081,10 +1077,12 @@ function resolveUpgrade(state: State, player: PlayerId, decl: ActionDecl, pool: 
   place(state, fresh.uid, oldLoc);
   fresh.face = 'front';
   fresh.end = 'strong';
-  place(state, old.uid, { zone: 'factory', player, pile: oldTo });
+  // a captured card goes back to its own Faction, see [[Upgrade]] 7.2
+  const back: Location = { zone: 'factory', player: old.owner, pile: oldTo };
+  place(state, old.uid, back);
   old.face = 'front';
   old.end = 'strong';
-  const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bareNote(state, old.uid, player)} -> Fac${oldTo + 1}`);
+  const outcome = lit(`${before} => ${bareNote(state, fresh.uid, player)}, ${bareNote(state, old.uid, player)} -> ${placeNote(state, back, player)}`);
   return { keep: new Set(), outcome, req: withRange(state, pool, decl, rules, buildReq(pool, diff)), label: ` at ${hub}` };
 }
 
@@ -1115,7 +1113,7 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
     return { keep: new Set(), outcome: lit(`${before} -> Discard`), req, label: ` at ${hub}` };
   }
   // a rival wreck becomes the player's: a Structure serves in its Slot, an Actor goes to History, see [[EngineGaps]] 10;
-  // a Galaxy card stays the Galaxy's, it serves the Star's controller, see [[World]] 6
+  // a Galaxy card stays the Galaxy's, see [[ControlledBy]] 4
   if (target.owner !== player && target.owner !== GALAXY) {
     target.owner = player;
     if (isActor(target)) {
@@ -1129,8 +1127,7 @@ function resolveRecover(state: State, player: PlayerId, decl: ActionDecl, pool: 
 // --- Extract
 
 /**
- * The [[Deposit]]s of a [[Resource]] of the player in a Star: its face up Field cards and the World of
- * a Star it controls, see [[World]] 6, by the Resource Plus of their End up, see [[Deposit]] 2-3
+ * [[Deposit]] 2-3: the Resource Plus of each face-up card the player controls.
  */
 export function deposits(state: State, player: PlayerId, starId: string, resource: Resource): { uid: string; n: number }[] {
   const star = state.stars[starId];
@@ -1355,7 +1352,7 @@ function manageOne(
     const c = card(state, op.card);
     check(starOf(state, op.card) === decl.destination, 'direct Manage to the Star of the card');
     // a rival card is let in by the cost check above
-    check(c.face === 'front' && cardController(state, op.card) !== null, 'manage a face up card');
+    check(c.face === 'front', 'manage a face up card');
     allowed(typeOf(c));
     const before = noteAt(state, op.card, player);
     if (op.op === 'rotate') {

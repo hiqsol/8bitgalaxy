@@ -14,12 +14,13 @@ tags: [topic/capture]
 	2. **Actor** - an [[Actor]]
 3. [[Star]] is **controlled by** the [[Faction]] with strictly the
    highest **Control** in it, a tie makes it [[Disputed]]
-4. A [[Card]] is **controlled by** its [[Faction]], but a [[Card]]
-   that is not an [[Actor]] or is [[Damaged]] in a [[Star]]
-   **Controlled by** another [[Faction]] is **Controlled by** that
-   [[Faction]], and
-   a [[Card]] in a player's [[Home]] is **controlled by** that
-   player's [[Faction]], a stolen rival one in [[History]] too
+4. A [[Structure]], a [[Damaged]] [[Card]] and a [[Unit]] that is not
+   an [[Actor]] are **controlled by** the [[Faction]] that controls
+   their [[Star]], or by their own [[Faction]] if nobody does
+	1. Other [[Card]]s on the [[Field]] are **controlled by** their
+	   own [[Faction]]
+	2. A [[Card]] in a player's [[Home]] is **controlled by** that
+	   player's [[Faction]], a stolen rival one in [[History]] too
 
 #### Notes
 
@@ -32,4 +33,4 @@ tags: [topic/capture]
    **Control** is seen even with [[Hidden]] [[Card]]s: a [[Hidden]]
    [[Unit]] counts as an [[Actor]], see [[Hidden#3.1]]
 5. A [[Star]] is held by what acts: a [[Unit]] that is not an
-   [[Actor]] gives no **Control** and is captured as a [[Structure]]
+   [[Actor]] gives no **Control**

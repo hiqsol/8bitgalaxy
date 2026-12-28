@@ -14,7 +14,8 @@ scope: core
 	2. Then as an [[Industrial]] [[Card]], for the [[Level]] +
 	   [[ExtraPrice]] of its [[Weak]] [[End]]
 5. A [[Faction]] **possesses** a **Hyperstructure** while it is on
-    the [[Field]] and [[ControlledBy]] that [[Faction]]
+    the [[Field]] and [[ActiveFor]] that [[Faction]]: a [[Damaged]]
+    one doesn't count
 6. A **Hyperstructure** works for the [[Faction]] that possesses it
 7. A **Hyperstructure** is never moved, [[Upgrade]]d or
    [[Destroy]]ed, see [[Destroy#2]]: its [[Star]] passes it by

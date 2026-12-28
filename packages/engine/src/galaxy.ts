@@ -1,6 +1,6 @@
 // The [[Galaxy]]: its Home of piles, its draws, the rival's placing, the gate of [[Galaxy]] 7.2, the wakes.
 import { performAction } from './actions';
-import { card, controller, freeSlot, isGalaxyStar, moveCard, opponentOf, rowFor } from './board';
+import { card, freeSlot, isGalaxyStar, moveCard, opponentOf, rowFor } from './board';
 import { cardDef, endOf, galaxyKind, galaxyReserveDefs, isWorld } from './cards';
 import { check } from './errors';
 import { cardName } from './notation';
@@ -173,13 +173,6 @@ export function layWorld(state: State, uid: string, star: string, end: EndName):
 
 /** The guards of a conquest: as many as the Level of the World's End, see [[Galaxy]] 6.3 */
 export const guardsOf = (state: State, uid: string, end: EndName): number => endOf(card(state, uid), end).level;
-
-/** The Galaxy cards that defend a Star it controls, the World too, see [[World]] 6; none when it doesn't */
-export function galaxyDefenders(state: State, star: string): string[] {
-  if (controller(state, star) !== GALAXY) return [];
-  const s = state.stars[star];
-  return [s.world, ...s.units, ...s.structures].filter((uid): uid is string => !!uid && card(state, uid).owner === GALAXY && card(state, uid).face !== 'damaged');
-}
 
 /** An [[Event]] card: a Galaxy Ship that names what happens */
 export const isEvent = (def: string) => galaxyKind(def) === 'E';

@@ -157,23 +157,17 @@ export function isStarActiveFor(state: State, star: string, player: PlayerId): b
   return controlLevel(state, star, player) === top;
 }
 
-/** Card [[ControlledBy]]: a Galaxy card is its Star's controller's, nobody's in a [[Disputed]] Star, see [[World]] 6 */
-export function cardController(state: State, uid: string): PlayerId | null {
+/** [[ControlledBy]] 4: a Star captures Structures, non-Actor Units and wrecks. */
+export function cardController(state: State, uid: string): PlayerId {
   const c = card(state, uid);
-  if (c.face === 'damaged') return null;
+  if (c.face !== 'damaged' && actsAsActor(c)) return c.owner;
   const star = starOf(state, uid);
-  // an Actor stays its owner's, a face-up Tool is captured as a Structure, see [[ControlledBy]] 4
-  if (!star || actsAsActor(c)) return c.owner;
-  if (isDisputed(state, star)) {
-    const levels = factions(state).map((p) => controlLevel(state, star, p));
-    const top = Math.max(...levels);
-    return controlLevel(state, star, c.owner) === top ? c.owner : null;
-  }
-  return controller(state, star);
+  return star ? controller(state, star) ?? c.owner : c.owner;
 }
 
 /** [[ActiveFor]]: not Damaged, controlled by the player, on the Field or in Hand */
 export function isActiveFor(state: State, uid: string, player: PlayerId): boolean {
+  if (card(state, uid).face === 'damaged') return false;
   const loc = locate(state, uid);
   if (loc.zone === 'hand') return loc.player === player;
   if (!onField(loc)) return false;
@@ -194,6 +188,10 @@ export function pinsFor(state: State, player: PlayerId): Set<string> {
 /** The Colony in the [[World slot]] of a Star, which serves like its Structures, see [[Star]] 4, and the cards in its rows */
 export const fieldCardsIn = (state: State, star: string): Card[] =>
   [...(state.stars[star].world ? [state.cards[state.stars[star].world!]] : []), ...cardsIn(state, star)];
+
+/** The Field cards in a Star [[ActiveFor]] the player */
+export const activeCardsIn = (state: State, star: string, player: PlayerId): Card[] =>
+  fieldCardsIn(state, star).filter((c) => isActiveFor(state, c.uid, player));
 
 /** Technologies the cards up in a Star give to the Star's controller */
 export function starTechs(state: State, star: string, player: PlayerId): string[] {

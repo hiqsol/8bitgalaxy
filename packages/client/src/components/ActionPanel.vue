@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { actionNeed, buildPool, neighbours, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, prepareAction, printedOf, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
+import { actionNeed, activeCardsIn, buildPool, neighbours, type BoostTo, canSettle, type CardDef, cardDef, type CardType, type Contribution, costOf, deposits, distance, type EndName, extractGain, goodsAt, HANDLES, createHubTech, isUnknown, isWild, type Klass, onField, opponentOf, prepareAction, printedOf, spaceSpec, tileFrom, recycleGoods, recycleLevel, recycleRefusal, sizeOf, type SupportUse } from '@8bitgalaxy/engine';
 import { computed, watch } from 'vue';
 import { boostable, cubes, ENERGY, setBoostTo, tintOf, tokensOn } from '../cubes';
 import { cardName, KLASS_NAMES, USES, useText } from '../format';
@@ -36,7 +36,7 @@ const need = computed(() => actionNeed(view.value, seat.value, plain()));
 const choosesConquest = computed(() => {
   const star = view.value.stars[d.value.destination];
   if (d.value.kind !== 'attack' || !star || !isWild(view.value, star.id)) return false;
-  return [...star.units, ...star.structures].some((uid) => uid && view.value.cards[uid].owner !== seat.value && view.value.cards[uid].face !== 'damaged');
+  return activeCardsIn(view.value, star.id, opponentOf(view.value, seat.value)).length > 0;
 });
 // a conquest picked for another Destination goes
 watch(choosesConquest, (on) => {

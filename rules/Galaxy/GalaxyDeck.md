@@ -161,7 +161,7 @@ Each [[Objective]] names its [[Class]] and [[Level]] and the task of
 the [[Faction]] that claims it:
 
 1. **Beachhead** - [[Military]] 2: controls a [[Star]] with a
-   [[World]], see [[World#6]]
+   [[World]], see [[ControlledBy#3]]
 2. **Settlement** - [[Culture]] 2: controls 3 [[Star]]s
 3. **Industry** - [[Production]] 2: has 3 [[Structure]]s
    [[ActiveFor|Active]] for it on the [[Field]]

@@ -24,10 +24,8 @@ and quantities here are experiments. The current conquest is
 3. A [[Wild]] [[Star]] remains open to traffic, occupation and
    fighting. A [[Faction]] needs a [[World]] there before building
    [[Structure]]s.
-4. Discovery and ownership are separate. A [[World]] gives no
-   [[Control]]. Whoever controls the [[Star]] uses the [[World]]. A
-   [[Disputed]] [[World]] serves nobody. An [[Attack]] needs actual
-   opposition.
+4. Discovery and ownership are separate, see [[ControlledBy#4]].
+   An [[Attack]] needs actual opposition.
 5. The explorer should see the danger before deciding to fight.
    Sometimes the best move is to leave, negotiate or let a rival
    clear the way.
@@ -100,7 +98,7 @@ No dice, counters or new tokens.
 
 | [[Card]] | Ordinary type | On discovery |
 |---|---|---|
-| [[World]] | [[Colony]] | Occupies the [[World slot]] and serves the holder of the [[Star]] |
+| [[World]] | [[Colony]] | Occupies the [[World slot]] |
 | [[Ancient]] | [[Hero]] | Takes a [[Unit]] [[Slot]] and can hold the [[Star]] |
 | [[Immediate]] [[Event]] | [[Ship]] type, resolved directly | Happens once and goes to [[GalaxyScrap\|Galaxy Scrap]] |
 | Capturable [[Event]] | [[Ship]] | Arrives on the [[Field]], available to defeat and [[Recover]] |
@@ -266,7 +264,7 @@ prototype, independent of the printed [[GalaxyDeck]].
 ### F. Ancient strongholds
 
 1. Each opened [[Sector]] or [[World]] wakes one card. The rival can
-   place arrivals at any [[Wild]] [[Star]], uncontrolled [[World]] or
+   place arrivals at any [[Wild]] [[Star]], uncontrolled [[Star]] or
    [[Stronghold]]. Nothing ties them to the destination just
    discovered.
 2. One player opens a peaceful [[World]] and the rival sends an
@@ -331,7 +329,7 @@ Subjective design estimates out of five, before playtesting.
    a gun.
 2. **Print an arrival order.** `Guard` occupies the discovery or
    reinforces a [[Stronghold]]. Invade attacks a bordering occupied
-   [[Star]]. [[Settle]] takes an uncontrolled [[World]] [[Weak]]
+   [[Star]]. [[Settle]] enters an uncontrolled [[Star]] [[Weak]]
    [[End]] up. Offer makes the [[Ancient]] available for recruitment.
    Apply the order once. Afterward the board shows everything needed.
 3. **Give each a want.** Try the [[Weak]] [[Price]] in the [[Class]]
@@ -437,8 +435,7 @@ changes to existing [[Event]]s.
    as [[Cargo]]. Once recruited it enters the deck as a [[Tool]]. Try
    some devices that ordinary [[Research]] cannot reproduce.
 2. **Local knowledge.** Give a [[World]] a distinctive [[Technology]].
-   Whoever holds the [[Star]] uses it. Losing the [[Star]] costs
-   access.
+   Losing the [[Star]] can change a fleet's route home.
 3. **Designs.** Place a discovered design on top of a [[Laboratory]]
    pile. [[Research]] and [[Create]] it normally. The expedition
    brings home plans and the economy determines when they become

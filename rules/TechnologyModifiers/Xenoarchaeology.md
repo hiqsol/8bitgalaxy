@@ -14,4 +14,3 @@ tags: [tech/modifier, class/science, on/colony, planned, galaxy, topic/capture]
 
 1. Choice instead of luck: the ruins of the [[Ancient]]s are studied
    before the landing
-2. On a [[World]] it serves the [[Faction]] that controls its [[Star]]

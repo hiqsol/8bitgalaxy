@@ -1,5 +1,5 @@
 // [[Goal]]: the non-Military achievements, [[Twilight]] they trigger and the [[VictoryPoints]] that break a tie.
-import { card, cardController, fieldCardsIn, isActiveFor, locate, onField } from './board';
+import { activeCardsIn, card, fieldCardsIn, isActiveFor, locate, onField } from './board';
 import { endOf, galaxyKind, printedOf, isActor, isSocialType, isStructure, techsOf, typeOf } from './cards';
 import { type Shown } from './tech';
 import type { PlayerId, State } from './types';
@@ -32,10 +32,10 @@ export function galacticDiaspora(state: State, player: PlayerId): boolean {
   );
 }
 
-/** The [[Hyperstructure]]s the Faction possesses: on the Field, controlled by it, see [[Hyperstructure]] 5 */
+/** The [[Hyperstructure]]s the Faction possesses: on the Field, Active for it, see [[Hyperstructure]] 5 */
 export function hyperstructures(state: State, player: PlayerId): string[] {
   return Object.values(state.cards)
-    .filter((c) => typeOf(c) === 'Hyperstructure' && onField(locate(state, c.uid)) && cardController(state, c.uid) === player)
+    .filter((c) => typeOf(c) === 'Hyperstructure' && onField(locate(state, c.uid)) && isActiveFor(state, c.uid, player))
     .map((c) => c.uid);
 }
 
@@ -49,8 +49,8 @@ export const kardashevAscension = (state: State, player: PlayerId): boolean => h
 export function victoryPoints(state: State, player: PlayerId, faceUp = false): number {
   let points = 0;
   for (const star of Object.keys(state.stars)) {
-    for (const c of fieldCardsIn(state, star)) {
-      if (c.face === 'damaged' || (faceUp && c.face !== 'front') || !isSocialType(typeOf(c)) || cardController(state, c.uid) !== player) continue;
+    for (const c of activeCardsIn(state, star, player)) {
+      if ((faceUp && c.face !== 'front') || !isSocialType(typeOf(c))) continue;
       points += endOf(c).level;
     }
   }

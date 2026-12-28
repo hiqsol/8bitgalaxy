@@ -35,8 +35,8 @@ scope: meta
 	1. A card on the Field with a Resource Plus on its current End is
 	   a Deposit of that much: the Homeworld `+1e`, a Hyperstructure
 	   `+1e` or `+2e`; a Depleted Hyperstructure has none
-	2. A card's Deposit works for its Faction, a World's for the
-	   Faction controlling its Star, see World#6
+	2. A card's Deposit works for the Faction it is active for,
+	   see Deposit#3
 	3. Asteroids are a Goods Deposit of 2, anyone's
 	4. Dyson Collector adds 1 to its Deposit while it is Ready and its
 	   Star holds 3 or more Ready own Structures: still 2 at most

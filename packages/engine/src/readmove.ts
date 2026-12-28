@@ -732,7 +732,8 @@ export function readMove(state: State, player: PlayerId, text: string): Move {
     const pile = state.homes[player].factory.findIndex((p) => p.cards.length && cardName(card(state, p.cards[p.cards.length - 1]).def) === fresh.name);
     if (pile < 0) throw new NotationError(`no ${fresh.name} on top of a Factory pile`);
     const back = cs[1]?.lists[1]?.[0];
-    const oldTo = back?.t === 'place' ? /^Fac(\d+)$/.exec(back.place) : null;
+    // `B.Fac2`: a captured card goes back to the rival's pile
+    const oldTo = back?.t === 'place' ? /^(?:[A-Z][a-z]{0,2}\.)?Fac(\d+)$/.exec(back.place) : null;
     decl.upgrade = { old: target, pile, ...(oldTo ? { oldTo: Number(oldTo[1]) - 1 } : {}) };
     const hub = hubTech(typeOf(card(state, target)));
     if (!onField(targetLoc)) throw new NotationError('Upgrade: a card on the Field, `C2s@S21s2 => C4s`');

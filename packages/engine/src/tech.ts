@@ -1,5 +1,5 @@
 // [[TechLevel|Tech level]]: the cards a player shows for [[Prerequisites]] and [[Singularity]].
-import { card, cardController } from './board';
+import { activeCardsIn, card } from './board';
 import { endOf, printedOf, techsOf } from './cards';
 import { noteAt } from './notation';
 import { shuffle } from './rng';
@@ -26,8 +26,8 @@ export interface Shown {
 }
 
 /**
- * The cards a player can show, see [[TechLevel]] 2: Active on the Field, the [[World]] of a
- * controlled Star too, and own Hand, Discard, Reserve and History; not Laboratory or Factory
+ * The cards a player can show, see [[TechLevel]] 2: Active on the Field, and own Hand, Discard,
+ * Reserve and History; not Laboratory or Factory
  */
 function showable(state: State, player: PlayerId): Showable[] {
   const out: Showable[] = [];
@@ -36,12 +36,8 @@ function showable(state: State, player: PlayerId): Showable[] {
   for (const zone of ['discard', 'history', 'hand', 'reserve'] as const) {
     for (const uid of home[zone]) out.push({ uid, ends: ['strong', 'weak'], known: zone === 'discard' || zone === 'history' });
   }
-  for (const star of Object.values(state.stars)) {
-    // cardController leaves out a Damaged card, takes a captured rival Structure, see [[ControlledBy]] 4
-    // the Colony in the World slot too, a World of the Galaxy by the Star's controller, see [[World]] 6
-    for (const uid of [star.world, ...star.units, ...star.structures]) {
-      if (uid && cardController(state, uid) === player) out.push({ uid, ends: [card(state, uid).end], known: card(state, uid).face === 'front' });
-    }
+  for (const star of Object.keys(state.stars)) {
+    for (const c of activeCardsIn(state, star, player)) out.push({ uid: c.uid, ends: [c.end], known: c.face === 'front' });
   }
   return out;
 }

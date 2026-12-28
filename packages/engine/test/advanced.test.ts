@@ -38,6 +38,10 @@ describe('Hyperstructure, see [[Hyperstructure]] 4', () => {
     expect(locate(s, hs)).toMatchObject({ zone: 'slot', star: '21', row: 'structures' });
     expect(s.log.at(-1)!.text).toMatch(/^Create at Shipyard: HS6c@Fac1 -> S21s\d << 5p$/);
     expect(hyperstructures(s, 'p1')).toEqual([hs]);
+    // a Damaged one doesn't count, see [[Hyperstructure]] 5
+    const wreck = structuredClone(s);
+    wreck.cards[hs].face = 'damaged';
+    expect(hyperstructures(wreck, 'p1')).toEqual([]);
   });
 
   it('the Industrial half alone is no Create: it goes first at the Academy', () => {

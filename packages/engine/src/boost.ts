@@ -4,7 +4,7 @@ import { capacityOf, createHubTech, HANDLES, hubTech, isStructure, typeOf } from
 import { check } from './errors';
 import type { ActionDecl, Boost, BoostTo, CardType, Klass, PlayerId, State, Tokens } from './types';
 
-/** [[Star Capacity]]: the Capacities of the Structures in the Star, its World too, see [[World]] 6; ASSUMPTION: a Damaged one gives none */
+/** [[Star Capacity]]: the Capacities of the Structures in the Star; ASSUMPTION: a Damaged one gives none */
 export function starCapacity(state: State, star: string): number {
   return fieldCardsIn(state, star)
     .filter((c) => isStructure(c) && c.face !== 'damaged')

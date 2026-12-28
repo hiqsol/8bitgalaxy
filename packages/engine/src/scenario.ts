@@ -41,7 +41,7 @@ export const STAR_SLOTS: Record<string, StarDef> = {
   '21': { units: 5, structures: 5 },
 };
 
-/** Owner of the cards of no [[Faction]]: the [[World]]s */
+/** The non-player [[Faction]], see [[Galaxy]] 1 */
 export const GALAXY = 'galaxy';
 
 /**

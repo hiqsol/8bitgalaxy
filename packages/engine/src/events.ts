@@ -1,6 +1,6 @@
 // The [[Galaxy]]'s [[Event]]s, shown from Hand, and its [[Objective]]s, claimed at Check, see [[GalaxyDeck]].
 import { backToBag, deplete, gainEnergy, goodsRoom } from './actions';
-import { card, cardController, controller, fieldCardsIn, isActiveFor, isStarActiveFor, isWild, locate, moveCard, onField } from './board';
+import { activeCardsIn, card, controller, fieldCardsIn, isWild, locate, moveCard, onField } from './board';
 import { cardDef, endOf, galaxyCardDefs, galaxyKind, galaxyName, isStructure, isWorld } from './cards';
 import { askRival, drawGalaxy, drawsLine } from './galaxy';
 import { hyperstructures, victoryPoints } from './goal';
@@ -193,15 +193,15 @@ export function objectivesOnField(state: State): string[] {
     .map((c) => c.uid);
 }
 
-const ownStars = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => isStarActiveFor(state, s, player) && controller(state, s) === player);
+const ownStars = (state: State, player: PlayerId) => Object.keys(state.stars).filter((s) => controller(state, s) === player);
 const starsOf = (state: State, player: PlayerId) => ownStars(state, player).length;
-/** A Galaxy [[World]] in the World slot, not a Faction's own Homeworld, see [[World]] Notes 4 */
+/** A Galaxy [[World]] in the World slot, not a Faction's own Homeworld, see [[World#Notes#3]] */
 const hasWorld = (state: State, star: string) => {
   const uid = state.stars[star].world;
   return !!uid && isWorld(cardDef(card(state, uid).def)) && card(state, uid).def !== HOME_WORLD.id;
 };
 const activeStructures = (state: State, player: PlayerId) =>
-  Object.keys(state.stars).flatMap((s) => fieldCardsIn(state, s)).filter((c) => isStructure(c) && cardController(state, c.uid) === player && isActiveFor(state, c.uid, player)).length;
+  Object.keys(state.stars).flatMap((s) => activeCardsIn(state, s, player)).filter(isStructure).length;
 const showsLevel4 = (state: State, player: PlayerId, classes: number) => {
   const combos = (n: number, from = 0): (typeof KLASSES)[] => (n === 0 ? [[]] : KLASSES.slice(from).flatMap((k, i) => combos(n - 1, from + i + 1).map((rest) => [k, ...rest])));
   return combos(classes).some((ks) => !!showFor(state, player, ks.map((klass) => ({ klass, level: 4 }))));
