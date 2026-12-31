@@ -952,7 +952,7 @@ describe('Combat', () => {
   });
 });
 
-describe('Boost, see ADR 0003', () => {
+describe('Boost', () => {
   /** A Ship 2M on top of the Ship pile, a Create at the Shipyard of 21 costs 3 P */
   function yard() {
     const s = duel();
@@ -1035,7 +1035,7 @@ describe('Boost, see ADR 0003', () => {
     expect(after.homes.p1.energy).toBe(1);
   });
 
-  it('a Plus pays nothing for taking part, see ADR 0004', () => {
+  it('a Plus pays nothing for taking part, see [[Deposit]] 4', () => {
     const s = duel();
     s.cards.hs = { uid: 'hs', def: 'Hyperstructure 6C', owner: 'p1', end: 'strong', face: 'front' };
     place(s, 'hs', { zone: 'slot', star: '21', row: 'structures', index: 1 });
@@ -1731,7 +1731,7 @@ describe('Space bag, see [[SpaceBag]]', () => {
   });
 });
 
-describe('Extract, see ADR 0004', () => {
+describe('Extract', () => {
   /** a Hand card gives one Ability: the Extract card gives Extract, a `S1p` the Power */
   const extract = (s: State, a: Partial<ActionDecl> = {}, power = ['Ship 1P']) =>
     action({
@@ -1795,7 +1795,7 @@ describe('Extract, see ADR 0004', () => {
   });
 });
 
-describe('Recycle, see ADR 0004', () => {
+describe('Recycle', () => {
   /** a Hand card gives one Ability: `H2s` gives Recycle, a `S1s` the Power */
   const recycle = (s: State, card: string, a: Partial<ActionDecl> = {}, power = ['Ship 1S']) =>
     action({

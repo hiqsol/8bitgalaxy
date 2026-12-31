@@ -1,4 +1,4 @@
-// [[Boost]]: a participant adds to the Ability it gives, by up to its amount, paid by Energy from Hand or the Goods of a Star; see ADR 0003.
+// [[Boost]]: a participant adds to the Ability it gives, by up to its amount, paid by Energy from Hand or the Goods of a Star.
 import { card, controller, fieldCardsIn, publicName } from './board';
 import { capacityOf, createHubTech, HANDLES, hubTech, isStructure, typeOf } from './cards';
 import { check } from './errors';

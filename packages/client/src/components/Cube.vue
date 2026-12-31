@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// An Energy or Goods token, see adr/0003-boost.md: a chip, a square of glass, see-through, a white line
-// between two black ones, so it shows on a white card, a black one and the board alike, adr/0005-card-skin.md
+// An Energy or Goods token: a chip, a square of glass, see-through, a white line
+// between two black ones, so it shows on a white card, a black one and the board alike
 const CHIP = { edge: 'M1.2 1.2h7.6v7.6h-7.6z', glint: 'M3 3.1h2.3' };
 </script>
 

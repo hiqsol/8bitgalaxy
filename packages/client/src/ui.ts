@@ -701,7 +701,7 @@ const starAt = (uid: string): string | undefined => {
 /**
  * Does a click at rest on the card start an Extract from it: an own Energy or Goods [[Deposit]] in the own Turn
  * with nothing selected, after a selection when it offers Extract, else the click selects it and the card
- * takes part, see ADR 0004
+ * takes part
  */
 function extractable(uid: string): boolean {
   const star = starAt(uid);
@@ -711,7 +711,7 @@ function extractable(uid: string): boolean {
   return !selectable(uid) || (!ui.selected.includes(uid) && offered().includes('extract'));
 }
 
-/** Does a click at rest on a Star start an Extract there: nothing selected, an own Deposit in it, see ADR 0004 */
+/** Does a click at rest on a Star start an Extract there: nothing selected, an own Deposit in it, see [[Extract]] */
 function starExtractable(star: string): boolean {
   const v = view();
   if (!v.stars[star] || ui.selected.length || !myTurn()) return false;

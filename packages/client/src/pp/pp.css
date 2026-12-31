@@ -1,5 +1,5 @@
 /* The board: the styles of the legacy prototype, then what it has no counterpart for, then the card
-   face and the board of adr/0005-card-skin.md */
+   face and the board, ../skin */
 @import './styles/basic.css';
 @import '../base.css';
 @import './card.css';
@@ -28,7 +28,7 @@
 .Card.pp-fighting { box-shadow: 0 0 30px 10px var(--warn); }
 /* a hover on its note in the log */
 .Card.pp-logged { outline: 6px dashed #fff; outline-offset: 6px; box-shadow: 0 0 40px 14px rgba(255, 255, 255, 0.6); }
-/* a cube can go on the card, the boost on its upper row, see adr/0003-boost.md */
+/* a cube can go on the card, the boost on its second row, see cubes.ts */
 .Card.pp-takes { border: 3px solid #fff; box-shadow: 0 0 40px 14px rgba(255, 255, 255, 0.75); }
 /* `+2▢` in the second row under the Type badge, as CardHeader.vue, the Secondary shows through the chip */
 :root .Card .pp-cubes { top: 60px; left: 10px; right: auto; height: 52px; align-items: center; font-size: 46px; }
@@ -85,7 +85,7 @@
   border-color: var(--ok);
 }
 
-/* Energy and Goods tokens as cubes, AP21 of adr/0002-appearance.md */
+/* Energy and Goods tokens as cubes, see cubes.ts */
 .Counter .pp-energy { font-size: 50px; padding: 0 10px; }
 /* the Energy arrows keep their place hidden, the cubes don't move when Table mode shows them */
 .Counter .pp-hidden { visibility: hidden; }

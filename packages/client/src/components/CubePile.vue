@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import Cube from './Cube.vue';
 
-// A pile of cubes by count, always with the number, see adr/0003-boost.md: the cubes of Energy and
+// A pile of cubes by count, always with the number: the cubes of Energy and
 // Goods look the same, as on the table; two to a row from the top, up to ten. Sizes are in em.
 const props = defineProps<{
   n: number;

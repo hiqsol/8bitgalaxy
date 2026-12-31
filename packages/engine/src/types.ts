@@ -1,4 +1,4 @@
-// Domain model, names follow the rules (rules/), see ADR 0001.
+// Domain model, names follow the rules (rules/).
 
 /** [[Class]]: Military, Culture, Production, Science */
 export type Klass = 'M' | 'C' | 'P' | 'S';

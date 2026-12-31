@@ -1,4 +1,4 @@
-/* The interface, see adr/0005-card-skin.md: dark glass, as the action panel, components/ActionPanel.vue:
+/* The interface: dark glass, as the action panel, components/ActionPanel.vue:
    Barlow Condensed, the cards' own face, for titles, names, buttons and amounts, Barlow for the text.
    The :root before each rule lifts it over the components' own styles. */
 

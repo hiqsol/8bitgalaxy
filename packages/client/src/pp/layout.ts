@@ -1,6 +1,6 @@
 import type { At, Dir, Placed } from './legacy';
 
-// The layout of the board, Layout A of adr/0005-card-skin.md: the legacy corners, roomier. The
+// The layout of the board: the legacy corners, roomier. The
 // folded piles fan twice as far, so a pile is 1.8 units wider and taller than its card: the columns
 // widen, the board grows from 82 to 84 units and the Field moves to its middle. Every pile and row
 // has a title over it. In board units of the legacy drawers, the Homes at the

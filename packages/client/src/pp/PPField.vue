@@ -93,7 +93,7 @@ const starTitle = (s: Star) => `Star ${s.id}: ${s.home ? 'home' : isWild(view.va
     </svg>
     <div v-for="star in stars" :key="star.id" class="Star" :style="px(at(star))">
       <div class="Id">{{ star.id }}</div>
-      <!-- Goods at the top of a Star, see adr/0003-boost.md -->
+      <!-- Goods at the top of a Star -->
       <div v-if="star.goods || table" class="pp-goods" :style="{ left: `${STAR_CENTER.x}px`, top: `${STAR_CENTER.y - STAR_R * 0.84}px` }">
         <b v-if="table" class="pp-arrow" @click.stop="goods(star.id, -1)">◀</b>
         <TokenPile :origin="star.id" :n="star.goods ?? 0" :own="controller(view, star.id) === game.seat" />

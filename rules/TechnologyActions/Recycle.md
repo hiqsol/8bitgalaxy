@@ -31,4 +31,4 @@ tags: [tech/action, class/production, class/science, on/hero, on/base, topic/eco
 1. A captured wreck is [[ControlledBy]] the captor: **Recycle** turns
    a rival's wreck into [[Goods]], see [[Damaged]]
 2. **Recycle** costs what it gives: it thins the [[Deck]] and stocks
-   [[Power]] as [[Goods]], it makes nothing from nothing, see ADR 0004
+   [[Power]] as [[Goods]], it makes nothing from nothing

@@ -11,8 +11,6 @@ mentions-ignore = [
     # page names that are plain words too, used without a link
     "Hidden",
 ]
-# architecture decisions name code and UI, not rule terms
-mentions-exclude = ["adr/*"]
 
 [check]
 orphans = true

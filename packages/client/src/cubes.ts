@@ -1,4 +1,4 @@
-// Energy and Goods as cubes, see adr/0003-boost.md: piles pay a boost, a cube dragged or clicked
+// Energy and Goods as cubes, see [[Boost]]: piles pay a boost, a cube dragged or clicked
 // onto a card boosts it. Pure UI: the engine says how much a card boosts and what pays.
 import {
   type ActionDecl,

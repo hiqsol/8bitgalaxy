@@ -47,8 +47,7 @@ defines the `scope` and `status` values.
 
 ## Code
 
-The game is in `packages/`, see `README.md` and
-`adr/0001-engine-and-multiplayer.md`:
+The game is in `packages/`, see `README.md`:
 
 - The engine holds the rules, never the client or the server
 - The engine reads every deck of the rules into `deck.json`: the

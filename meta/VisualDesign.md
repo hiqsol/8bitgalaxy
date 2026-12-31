@@ -6,9 +6,8 @@ scope: meta
 # Visual Design
 
 How the game looks: the ideas and the requirements every look of the
-cards and the board must meet. The look that implements them is in
-[ADR 0005](../adr/0005-card-skin.md), with its measures, colors and
-fonts.
+cards and the board must meet. The look that implements them is in the
+code, see [[#Measures]].
 
 ## Ideas
 
@@ -207,8 +206,8 @@ color, the marks large in white.
 
 ## Card anatomy
 
-What an [[End]] holds and where, without the measures: the face in
-[ADR 0005](../adr/0005-card-skin.md) give them.
+What an [[End]] holds and where, without the measures, see
+[[#Measures]].
 
 1. **Corner badge**: an [[End]] starts with it at the card's corner
 	1. **Class**: the [[Class]] color, the strongest color on the
@@ -250,3 +249,20 @@ What an [[End]] holds and where, without the measures: the face in
    [[ExtraPrice]] heaviest, the [[Ability|Abilities]] bold
 3. A minimum size for everything on the card, set by reading across
    a table
+
+## Measures
+
+The code is their one source, in `packages/client/src`:
+
+- `skin/badge.css` - the colors on each card stock, the font sizes and
+  the gaps of the face, custom properties to try in the browser
+- `skin/shapes.ts`, `skin/symbols.ts` - the [[Type]] shapes and the
+  [[Class]] symbols, in a box of 60 × 60
+- `pp/layout.ts`, `skin/board.css`, `skin/ui.css` - the board and the
+  panels
+
+1. A printed card is 63 × 88 mm, 250 × 350 in the code: about 4 px a
+   mm, 1 px of a font is 0.7 pt
+2. The badge is 15 mm high, the card's own color between the [[Class]]
+   and the [[Type]] is 2 mm wide
+3. Nothing on a card is under 8.5 pt

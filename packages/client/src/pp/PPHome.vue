@@ -59,7 +59,7 @@ const onRowPile = (zone: PileZone, i: number) => pickPile(props.player, zone, i)
     <div class="Counter" :class="layout.counter.dir" :style="boxed(layout.counter)" title="Energy">
       <!-- the arrows set the Energy by hand: shown in Table mode only -->
       <b class="Minus" :class="{ 'pp-hidden': ui.mode !== 'manual' }" @click.stop="energy(-1)">◀</b>
-      <!-- Energy tokens as cubes instead of the number, AP21 of adr/0002-appearance.md -->
+      <!-- Energy tokens as cubes instead of the number -->
       <TokenPile class="Count pp-energy" :origin="ENERGY" :n="home.energy" :own="player === game.seat" />
       <b class="Plus" :class="{ 'pp-hidden': ui.mode !== 'manual' }" @click.stop="energy(1)">▶</b>
     </div>

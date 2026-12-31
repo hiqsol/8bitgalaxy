@@ -11,7 +11,7 @@ import CardHeader from './CardHeader.vue';
 import ClassSymbol from './ClassSymbol.vue';
 import CubePile from './CubePile.vue';
 
-// The Action panel of adr/0003-boost.md, laid out as a card: the corner in the Class of the Action's
+// The Action panel, laid out as a card: the corner in the Class of the Action's
 // Power with what it needs, a row a participant shown by its card header with what it provides of
 // what the Action uses, the total line of what is provided against what is needed, then the picks
 // of the Action, Perform green when it is ready. Only the Power of the Action's Class counts.

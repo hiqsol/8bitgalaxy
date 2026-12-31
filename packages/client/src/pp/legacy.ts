@@ -1,4 +1,4 @@
-// Positions of the drawers of the legacy prototype, adr/0002-appearance.md, in their unit of 50 board
+// Positions of the drawers of the legacy prototype, deleted, in their unit of 50 board
 // pixels, the legacy CSS zooms the board to 0.3. Computed as the drawers do, so they match.
 
 export const M = 50;

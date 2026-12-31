@@ -24,7 +24,7 @@ scope: meta
 
 A 4X strategy card game, see [PITCH](PITCH.md). The rules live in
 `rules/`, the source of truth; the code follows them, see
-[ADR 0001](adr/0001-engine-and-multiplayer.md).
+[Code](#code).
 
 ## Run
 
@@ -46,8 +46,8 @@ mise run site    # the site in dist/: game, Deck gallery at /deck, docs.html
   playing; an `Export` keeps the start and every move since, an older
   one shows its last position and log only
 - `?seed=N` in the URL starts a reproducible hot-seat game
-- The look of the board is in [ADR 0002](adr/0002-appearance.md), of
-  the cards in [ADR 0005](adr/0005-card-skin.md)
+- The look of the cards and the board is in
+  [Visual Design](meta/VisualDesign.md)
 - `VITE_SERVER_URL` points the client to another server, a path
   like `/colyseus` is on the page host, as on the site
 
@@ -69,10 +69,15 @@ to fan it out, the panels show up at the top right when needed.
 ## Code
 
 - `packages/engine`: pure TypeScript rules, no DOM:
-  `apply(state, player, move)` returns a new state or the broken
-  rule, `viewFor(state, player)` hides what a player may not see
+  `apply(state, player, move)` returns a new state or the broken rule,
+  `viewFor(state, player)` hides what a player may not see; it owns
+  the seeded random, the log and the undo, so a game replays from its
+  moves. Not boardgame.io: it is in maintenance mode, and its turns
+  don't fit a [[Combat]] where the rival acts too
 - `packages/client`: Vue 3 + Vite, renders a view, sends moves
-- `packages/server`: Colyseus room that runs the engine
+- `packages/server`: Colyseus room that runs the engine and sends each
+  player a whole `viewFor`; no Colyseus schema, it would repeat the
+  state in classes of its own
 - `packages/bot`: a seat for a player outside the browser, e.g. an
   AI: `seat.ts` joins a room and keeps the view in files,
   `move.ts` sends moves written in [[Notation]], waits for the

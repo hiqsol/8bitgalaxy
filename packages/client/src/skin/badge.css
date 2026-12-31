@@ -1,4 +1,4 @@
-/* The card face over the PPFace DOM, see adr/0005-card-skin.md and meta/VisualDesign.md. Positions in
+/* The card face over the PPFace DOM, see meta/VisualDesign.md, Card anatomy. Positions in
    legacy pixels, a Unit is 250 x 350. The :root before each rule lifts it over pp/styles. */
 
 /* The sizes, in one place to try them in the browser's inspector: select <html> and edit them */
